@@ -1,0 +1,14 @@
+jiku 2 release
+
+@ 2 0 0 1a4b569c46c0d23b1fe97f448bff103e
++     error 13
++       summary  A loop is not one which can run where its collections are
++       source lib/phalanx/src/simt/phalanx.simtinternal.scala
++     error 14 device
++       symbol Gpu.Error
++       source lib/phalanx/src/simt/phalanx.Gpu.scala
++       variant 1 unavailable
++       variant 2 refused
++       variant 3 unbuilt
++       variant 4 apart
++       variant 5 overlapping

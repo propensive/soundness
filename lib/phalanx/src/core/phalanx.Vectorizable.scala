@@ -70,6 +70,12 @@ object Vectorizable:
   // `Holding`, which needs no instance of `Updatable`.
   trait Detached extends Vectorizable
 
+  // A collection which lies in the memory of a device, such as a GPU, and not in this
+  // program's. It lends nothing: a loop over it is compiled for the device and runs there, so
+  // it is the collection of a `simt` loop, and of no other. The loop stores into it as it
+  // reads it, and needs no instance of `Updatable`.
+  trait Resident extends Vectorizable
+
   // Bytes which lie wherever an `Offheap` has them.
   given offheap: [captures^, offheap <: Offheap^{captures}] => offheap is Detached:
     type Operand = Byte
