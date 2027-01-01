@@ -112,7 +112,7 @@ object Cas:
   // checked here, once, for every digest the store will compute.
   def apply[algorithm <: Algorithm]
     (using hash: Hash in algorithm, erased weakness: Permit[HashWeakness[algorithm]])[locus]
-    (root: locus, suffix: Text = t"")(using storage: locus is Storage)
+    (root: locus, suffix: Text = "")(using storage: locus is Storage)
   :   Cas in algorithm on locus =
 
     val root0 = root

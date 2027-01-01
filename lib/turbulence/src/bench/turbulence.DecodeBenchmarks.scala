@@ -79,7 +79,7 @@ object DecodeBenchmarks extends Suite("decode-bench", m"UTF-8 decoding by conten
       builder.append(lines((line*5)%lines.length)).append('\n')
       line += 1
 
-    Data(Universal.toString(builder).getBytes("UTF-8").nn*)
+    Data(Primitive.getBytes(Universal.toString(builder), "UTF-8")*)
 
   lazy val accentedArray: scala.Array[Byte] = Universal.cast[scala.Array[Byte]](accentedData)
 

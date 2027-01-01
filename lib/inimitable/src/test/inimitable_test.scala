@@ -91,18 +91,18 @@ object Tests extends Suite("uuid", m"Inimitable Tests"):
 
       test(m"Convert a UUID to Text"):
         uuid"a0cb16f0-d41e-4c28-862f-bd6164bbcc8c".text
-      . assert(_ == t"a0cb16f0-d41e-4c28-862f-bd6164bbcc8c")
+      . assert(_ == "a0cb16f0-d41e-4c28-862f-bd6164bbcc8c")
 
       test(m"Parse a UUID at runtime"):
-        unsafely(Uuid.parse(t"a0cb16f0-d41e-4c28-862f-bd6164bbcc8c"))
+        unsafely(Uuid.parse("a0cb16f0-d41e-4c28-862f-bd6164bbcc8c"))
       . assert(_ == Uuid(-6860364383762101208L, -8777588922722300788L))
 
       test(m"Parse a bad UUID at runtime"):
-        unsafely(capture[Uuid.Error](Uuid.parse(t"not-a-uuid")))
-      . assert(_ == Uuid.Error(t"not-a-uuid"))
+        unsafely(capture[Uuid.Error](Uuid.parse("not-a-uuid")))
+      . assert(_ == Uuid.Error("not-a-uuid"))
 
       test(m"A UUID one hexadecimal digit short is not parsed"):
-        Uuid.extract(t"a0cb16f0-d41e-4c28-862f-bd6164bbcc8")
+        Uuid.extract("a0cb16f0-d41e-4c28-862f-bd6164bbcc8")
       . assert(_ == Unset)
 
       val uuid1 = Uuid()(using capricious.Random.global)
@@ -120,7 +120,7 @@ object Tests extends Suite("uuid", m"Inimitable Tests"):
         demilitarize:
           uuid"not-a-uuid"
         .map(_.message)
-      . assert(_ == List(t"↯/s.47.1 not-a-uuid is not a valid UUID: n is not a hexadecimal digit"))
+      . assert(_ == List("↯/s.47.1 not-a-uuid is not a valid UUID: n is not a hexadecimal digit"))
 
       test(m"A bad digit in a UUID literal is marked where it is"):
         demilitarize:
@@ -132,7 +132,7 @@ object Tests extends Suite("uuid", m"Inimitable Tests"):
         demilitarize:
           uuid"a0cb16f0-d41e-4c28-862f"
         .map(_.message)
-      . assert(_ == List(t"↯/s.47.1 a0cb16f0-d41e-4c28-862f is not a valid UUID: it has 23 characters, and needs 36"))
+      . assert(_ == List("↯/s.47.1 a0cb16f0-d41e-4c28-862f is not a valid UUID: it has 23 characters, and needs 36"))
 
       test(m"A missing hyphen in a UUID literal is marked where it should be"):
         demilitarize:
@@ -147,4 +147,4 @@ object Tests extends Suite("uuid", m"Inimitable Tests"):
 
       test(m"A UUID shows its canonical hyphenated form"):
         uuid"a0cb16f0-d41e-4c28-862f-bd6164bbcc8c".inspect
-      . assert(_ == t"a0cb16f0-d41e-4c28-862f-bd6164bbcc8c")
+      . assert(_ == "a0cb16f0-d41e-4c28-862f-bd6164bbcc8c")

@@ -38,20 +38,20 @@ import hieroglyph.*
 
 package dagStyles:
   given boxDrawingDagStyle: [text: Textual] => DagDiagram.TextualStyle[text] =
-    DagDiagram.TextualStyle("  ".tt, "└─".tt, "│ ".tt, "├─".tt, "──".tt, "┴─".tt, "│─".tt, "┼─".tt)
+    DagDiagram.TextualStyle("  ", "└─", "│ ", "├─", "──", "┴─", "│─", "┼─")
 
   given asciiDagStyle: [text: Textual] => DagDiagram.TextualStyle[text] =
-    DagDiagram.TextualStyle("  ".tt, "+-".tt, "| ".tt, "+-".tt, "--".tt, "+-".tt, "|-".tt, "+-".tt)
+    DagDiagram.TextualStyle("  ", "+-", "| ", "+-", "--", "+-", "|-", "+-")
 
 package laneDagStyles:
   given boxDrawingLaneDagStyle: [text: Textual] => (Text is Measurable)
   =>  LaneDagDiagram.TextualStyle[text] =
     LaneDagDiagram.TextualStyle
-      ( "  ".tt, "│ ".tt, "──".tt, "╰─".tt, "╯ ".tt, "╭─".tt, "╮ ".tt,
-        "┴─".tt, "┬─".tt, "├─".tt, "┤ ".tt, "┼─".tt, "──".tt, "● ".tt )
+      ( "  ", "│ ", "──", "╰─", "╯ ", "╭─", "╮ ",
+        "┴─", "┬─", "├─", "┤ ", "┼─", "──", "● " )
 
   given asciiLaneDagStyle: [text: Textual] => (Text is Measurable)
   =>  LaneDagDiagram.TextualStyle[text] =
     LaneDagDiagram.TextualStyle
-      ( "  ".tt, "| ".tt, "--".tt, "+-".tt, "+ ".tt, "+-".tt, "+ ".tt,
-        "+-".tt, "+-".tt, "+-".tt, "+ ".tt, "+-".tt, "--".tt, "* ".tt )
+      ( "  ", "| ", "--", "+-", "+ ", "+-", "+ ",
+        "+-", "+-", "+-", "+ ", "+-", "--", "* " )

@@ -35,7 +35,6 @@ package exoskeleton
 import anticipation.*
 import contingency.*
 import distillate.*
-import gossamer.*
 import prepositional.*
 import rudiments.*
 import spectacular.*
@@ -56,6 +55,6 @@ object UserId:
   extension (userId: UserId)
     def text: Text = userId
     def unix: Optional[Int] = safely(userId.text.as[Int])
-    def sid: Optional[Text] = if userId.text.starts(t"S-") then userId.text else Unset
+    def sid: Optional[Text] = if userId.text.starts("S-") then userId.text else Unset
 
 opaque type UserId = Text

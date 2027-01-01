@@ -37,7 +37,6 @@ import scala.quoted.Quotes
 import anticipation.*
 import contingency.*
 import hellenism.*
-import hieroglyph.*
 import murmuration.to
 import prepositional.*
 import rudiments.*
@@ -75,6 +74,6 @@ object embedding:
       val (names, members) = ast.obj
 
       Datum.Entries
-        ( Nil, names.to[List].zip(members.to[List]).map { (name, item) => (name.tt, read(item)) } )
+        ( Nil, names.to[List].zip(members.to[List]).map { (name, item) => (name, read(item)) } )
     else
       Datum.Absent

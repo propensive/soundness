@@ -98,12 +98,12 @@ trait protointernal extends caps.Pure:
           Term.summon[Amount[units, ?]].let: amount =>
             amount.tpe.widen.absolve match
               case '[Amount[?, name]] => Type[name].absolve match
-                case Type.Constant(name: String) => name.tt
+                case Type.Constant(name: String) => name
 
   def readUnitPower(tpe: Type)(using Quotes): UnitPower = strip(tpe).absolve match
     case Type.Applied(unit, constant) => strip(constant).absolve match
       case Type.Constant(power: Int) => strip(unit).absolve match
-        case unit: Type.Ref => UnitPower(UnitRef(unit, unit.show.s), power)
+        case unit: Type.Ref => UnitPower(UnitRef(unit, unit.show), power)
 
   case class UnitsMap(map: Map[DimensionRef, UnitPower]) derives Discernible:
     def repr(using Quotes): Optional[Type] = apply(map.values)
@@ -162,12 +162,12 @@ trait protointernal extends caps.Pure:
     def designation: Macro[Text] =
       power(1).absolve match
         case '[unit] =>
-          Term.summon[Designation[unit]].lay[Term of Text]('{${Term(name)}.tt}): designation =>
+          Term.summon[Designation[unit]].lay[Term of Text](Term(name)): designation =>
             '{$designation.text}
 
     def dimensionRef(using Quotes): DimensionRef = ref.absolve match
       case '[Units[power, unit]] => Type[unit].absolve match
-        case dimension: Type.Ref => DimensionRef(dimension, dimension.show.s)
+        case dimension: Type.Ref => DimensionRef(dimension, dimension.show)
 
     def power(n: Int)(using Quotes): Type = Type.Applied(ref, Type.Constant(n))
 
@@ -184,7 +184,7 @@ trait protointernal extends caps.Pure:
       case '[type dimension <: Dimension; dimension] =>
         val principal = Term.summon[Principal[dimension, ?]].or:
           val dimensionName =
-            dimensionality.quantityName.lay(t"the same quantity"): name =>
+            dimensionality.quantityName.lay("the same quantity"): name =>
               t"the physical quantity $name"
 
           halt:
@@ -196,7 +196,7 @@ trait protointernal extends caps.Pure:
         principal.tpe.widen.absolve match
           case '[Principal[dimension, units]] => Type[units] match
             case Type.Lambda(body) => body.absolve match
-              case Type.Applied(unit: Type.Ref, _*) => UnitRef(unit, unit.show.s)
+              case Type.Applied(unit: Type.Ref, _*) => UnitRef(unit, unit.show)
 
             case other =>
               halt(m"principal units had an unexpected type: ${other.show}")
@@ -241,7 +241,7 @@ trait protointernal extends caps.Pure:
             else
               val quantityName = from.dimensionRef.dimensionality.quantityName
 
-              val dimensionName = quantityName.lay(t"the same physical quantity"): name =>
+              val dimensionName = quantityName.lay("the same physical quantity"): name =>
                 t"the physical quantity $name"
 
               halt:
@@ -343,13 +343,13 @@ trait protointernal extends caps.Pure:
     val amount = UnitsMap(Type[units]).dimensionality.quantityName.or:
       halt(m"the name of this amount is not known")
 
-    '{${Term(amount.s)}.tt}
+    Term(amount)
 
   private def incompatibleTypes(left: UnitsMap, right: UnitsMap)(using Quotes): Nothing =
     halt(m"${incompatibleTypeText(left, right)}")
 
   private def incompatibleTypeText(left: UnitsMap, right: UnitsMap)(using Quotes): Text =
-    val unnamed = t"the operands represent different physical quantities"
+    val unnamed = "the operands represent different physical quantities"
 
     left.dimensionality.quantityName.lay(unnamed): leftName =>
       right.dimensionality.quantityName.lay(unnamed): rightName =>
@@ -526,7 +526,7 @@ trait protointernal extends caps.Pure:
     val (left2, leftValue) = normalize(left, right, '{$leftTerm.underlying})
     val (right2, rightValue) = normalize(right, left, '{$rightTerm.underlying})
 
-    if left2 != right2 then '{compiletime.error(${Term(incompatibleTypeText(left, right).s)})} else
+    if left2 != right2 then '{compiletime.error(${Term(incompatibleTypeText(left, right))})} else
       if !literal(invert)
       then if closed then '{$leftValue <= $rightValue} else '{$leftValue < $rightValue}
       else if closed then '{$leftValue >= $rightValue} else '{$leftValue > $rightValue}
@@ -541,7 +541,7 @@ trait protointernal extends caps.Pure:
     val (left2, leftValue) = normalize(left, right, '{$leftTerm.underlying})
     val (right2, rightValue) = normalize(right, left, '{$rightTerm.underlying})
 
-    if left2 != right2 then '{compiletime.error(${Term(incompatibleTypeText(left, right).s)})} else
+    if left2 != right2 then '{compiletime.error(${Term(incompatibleTypeText(left, right))})} else
       val resultValue: Term of Double = '{$leftValue + $rightValue}
 
       left2.repr.lay[Term of (? <: Any)](resultValue):
@@ -558,7 +558,7 @@ trait protointernal extends caps.Pure:
     val (left2, leftValue) = normalize(left, right, '{$leftTerm.underlying})
     val (right2, rightValue) = normalize(right, left, '{$rightTerm.underlying})
 
-    if left2 != right2 then '{compiletime.error(${Term(incompatibleTypeText(left, right).s)})}
+    if left2 != right2 then '{compiletime.error(${Term(incompatibleTypeText(left, right))})}
     else '{$leftValue.coincides($rightValue)}
 
 
@@ -571,7 +571,7 @@ trait protointernal extends caps.Pure:
     val (left2, leftValue) = normalize(left, right, '{$leftTerm.underlying})
     val (right2, rightValue) = normalize(right, left, '{$rightTerm.underlying})
 
-    if left2 != right2 then '{compiletime.error(${Term(incompatibleTypeText(left, right).s)})} else
+    if left2 != right2 then '{compiletime.error(${Term(incompatibleTypeText(left, right))})} else
       val resultValue: Term of Double = '{$leftValue - $rightValue}
 
       left2.repr.lay[Term of (? <: Any)](resultValue):
@@ -769,9 +769,9 @@ trait protointernal extends caps.Pure:
     val name = UnitsMap(Type[units]).dimensionality.quantityName.or:
       halt(m"there is no descriptive name for this physical quantity")
 
-    '{${Term(name.s)}.tt}
+    Term(name)
 
   // The same name, or `Unset` where the dimension has none, for callers that can do without.
   def describeOptional[units <: Measure: Lucid]: Macro[Optional[Text]] =
     UnitsMap(Type[units]).dimensionality.quantityName.lay[Term of Optional[Text]]('{Unset}): name =>
-      '{${Term(name.s)}.tt}
+      Term(name)

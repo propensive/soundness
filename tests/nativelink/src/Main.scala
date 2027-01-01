@@ -28,7 +28,7 @@ object Main:
     holding.set8(6L, 0x23)
     holding.expand(24576L)
     holding.set64(16384L, 0x0102030405060708L)
-    holding.write(20000L, t"Hamlet".in[Data])
+    holding.write(20000L, "Hamlet".in[Data])
     holding.move(0L, 8L, 8L)
     holding.zero(4L, 4L)
     val within = holding.u32(8L) == 1599L && holding.u64(16384L) == 0x0102030405060708L
@@ -45,7 +45,7 @@ object Main:
     val kept =
       mapping.size == 24576L && mapping.u32(0L) == 1599L && mapping.u32(4L) == 0L
       && mapping.u32(8L) == 1599L && mapping.u16(12L) == 0x1616 && mapping.u8(14L) == 0x23
-      && mapping.u64(16384L) == 0x0102030405060708L && mapping.same(20000L, t"Hamlet".in[Data])
+      && mapping.u64(16384L) == 0x0102030405060708L && mapping.same(20000L, "Hamlet".in[Data])
 
     mapping.unmap()
     val again = unsafely(fs.holding(ledger, 0L, Unset))
@@ -66,14 +66,14 @@ object Main:
     out.println(scala.Universal.toString(present.or(0) + absent.or(8)))
 
     // gossamer
-    out.println(t"hello, ${args.length} args".s)
+    out.println(t"hello, ${args.length} args")
 
     // hypotenuse
     val n: U64 = 42
     out.println(scala.Universal.toString(n))
 
     // spectacular
-    out.println(43.show.s)
+    out.println(43.show)
 
     // aviation
     out.println(scala.Universal.toString(calendars.gregorianCalendar.daysInYear(Year(2000))))
@@ -90,11 +90,11 @@ object Main:
     out.println("pow(2, 10) via native FFI: "+power)
 
     // (v3) a string argument marshalled to a `CString`, and a string result read back.
-    val length: Long = Foreign["library", Native].strlen(t"hello, world").call[Long]()
+    val length: Long = Foreign["library", Native].strlen("hello, world").call[Long]()
     out.println("strlen(hello, world) via native FFI: "+length)
 
-    val home: Text = Foreign["library", Native].getenv(t"HOME").call[Text]()
-    out.println("getenv(HOME) via native FFI: "+home.s)
+    val home: Text = Foreign["library", Native].getenv("HOME").call[Text]()
+    out.println("getenv(HOME) via native FFI: "+home)
 
     // (v4) raw pointers: a pointer-returning call (`malloc`), an `Address` argument satisfying a
     // `void*` parameter (`memset`, whose pointer result is discarded into an `Address` too), and
@@ -124,7 +124,7 @@ object Main:
     if fs.exists(file, false) then unsafely(fs.delete(file))
     unsafely:
       fs.open(file, List(OpenFlag.Write, OpenFlag.Create), Unset): handle =>
-        handle.writer(Chain(t"hello native fs".in[Data]))
+        handle.writer(Chain("hello native fs".in[Data]))
     out.println("fs: file size after write = "+unsafely(fs.stat(file, false)).size)
     val readBytes = unsafely(fs.open(file, List(OpenFlag.Read), Unset)(_.reader().stdlib.map(_.length).sum))
     out.println("fs: bytes read back       = "+readBytes)
@@ -137,7 +137,7 @@ object Main:
     // true of turbulence's stdio and capricious's randomness: their core givens use SN-supported
     // `System.*`/`java.util.Random` APIs).
     import environments.javaBaseEnvironment
-    out.println("ambience HOME = "+summon[Environment].variable(t"HOME").or(t"?").s)
+    out.println("ambience HOME = "+summon[Environment].variable("HOME").or("?"))
 
     // coaxial: a UDP loopback round-trip straight through the native `Socket.Backend` — bind a
     // datagram socket, dispatch a payload to it, receive it back.
@@ -146,7 +146,7 @@ object Main:
     val udpPort = Port.unsafe[Udp](55555)
     val server = sb.listenUdp(udpPort, Unset, Nil)
     val courier = sb.routeUdpPort(udpPort, Unset, Nil)
-    val payload: Data = t"ping".in[Data]
+    val payload: Data = "ping".in[Data]
     unsafely(sb.dispatch(courier, summon[Data is Streamable by Data over Credit].stream(payload)))
     val packet = unsafely(sb.receive(server))
     sb.unbind(server)
@@ -191,14 +191,14 @@ object Main:
       import contingency.strategies.throwUnsafely
       given (Exec.Event is Loggable) = Loggable.silent[Exec.Event]
       val terminal = sh"sh -c '[ -t 0 ] && [ -t 1 ] && [ -t 2 ] && echo terminal'".pty().exec[Text]()
-      out.println("pty: child sees a terminal = "+(terminal.trim == t"terminal"))
+      out.println("pty: child sees a terminal = "+(terminal.trim == "terminal"))
       val size = sh"stty size".pty(100, 30).exec[Text]()
-      out.println("pty: stty size = "+size.trim.s+" (expected 30 100)")
+      out.println("pty: stty size = "+size.trim+" (expected 30 100)")
 
     // enigmatic: OpenSSL crypto through xenophile's cross-compiled C navigation — the same
     // `OpensslCrypto` source that runs on the JVM via Panama, here materialized as direct C
     // calls. The HMAC is checked against RFC 4231-style known output, and AES/CBC round-trips.
-    val mac = enigmatic.OpensslCrypto.hmac(t"HmacSHA256").mac(t"key".in[Data], t"message".in[Data])
+    val mac = enigmatic.OpensslCrypto.hmac("HmacSHA256").mac("key".in[Data], "message".in[Data])
     val hex = mac.to[List].stdlib.map(b => String.format("%02x", Int.box(b & 255))).mkString
     out.println("hmac-sha256(key, message) = "+hex)
     out.println("hmac verified = "+(hex == "6e9ef29b75fffc5b7abae527d58fdadb2fe42e7219011976917343065f58ed4a"))
@@ -206,18 +206,18 @@ object Main:
     val aes = enigmatic.OpensslCrypto.aes
     val aesKey = aes.generateKey(256)
     val aesIv = enigmatic.OpensslCrypto.random.bytes(16)
-    val secret = t"attack at dawn!!".in[Data]
-    val sealed0 = aes.encrypt(t"AES/CBC/PKCS7", aesKey, aesIv, secret)
-    val opened = aes.decrypt(t"AES/CBC/PKCS7", aesKey, 16, sealed0)
+    val secret = "attack at dawn!!".in[Data]
+    val sealed0 = aes.encrypt("AES/CBC/PKCS7", aesKey, aesIv, secret)
+    val opened = aes.decrypt("AES/CBC/PKCS7", aesKey, 16, sealed0)
     out.println("aes-256-cbc round-trip = "+(opened.to[List] == secret.to[List]))
 
     // coaxial TLS: a real HTTPS exchange through the OpenSSL-backed `SecureEndpoint` — the one
     // networked scenario, so gated on `SOUNDNESS_CI_ONLINE` like wasm-e2e's outgoing-HTTP check.
     if java.lang.System.getenv("SOUNDNESS_CI_ONLINE") == "1" then
       import internetAccess.online
-      val secure = coaxial.SecureEndpoint(t"example.com", 443)
+      val secure = coaxial.SecureEndpoint("example.com", 443)
       val tlsDuplex = unsafely(summon[coaxial.SecureEndpoint is Connectable].connect(secure, Unset))
-      val request = t"HEAD / HTTP/1.0\r\nHost: example.com\r\nConnection: close\r\n\r\n".in[Data]
+      val request = "HEAD / HTTP/1.0\r\nHost: example.com\r\nConnection: close\r\n\r\n".in[Data]
       tlsDuplex.send(summon[Data is Streamable by Data over Credit].stream(request))
       val response = unsafely(tlsDuplex.source.memoize)
       tlsDuplex.close()

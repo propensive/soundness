@@ -144,7 +144,7 @@ object Ratel:
 
     . protect:
         val axiom = Tels.Axiom.tels
-        SchemaSignature.fromElement(Tels.Renderer.element(Tels.tels[topic](t"root"), axiom), axiom)
+        SchemaSignature.fromElement(Tels.Renderer.element(Tels.tels[topic]("root"), axiom), axiom)
 
   // What may be asked of `open[Ratel]`: `Verify` makes it a verifying reader (§7.2), which
   // checks the whole image before the block runs; `Canonical` has every value of an encoded
@@ -2551,10 +2551,10 @@ object Ratel:
 
     private def text(cell: Cell): Text = cell match
       case Cell.Value(text) => text
-      case _                => t""
+      case _                => ""
 
-    private def whole(cell: Cell): Int = Integer.parseInt(text(cell).s)
-    private def large(cell: Cell): Long = java.lang.Long.parseLong(text(cell).s)
+    private def whole(cell: Cell): Int = Integer.parseInt(text(cell))
+    private def large(cell: Cell): Long = java.lang.Long.parseLong(text(cell))
 
     // A scalar is found by the name of its encoding, if it has one, and of its first validator
     // if not. One whose encoding is a standard codec every value of which a number holds
@@ -2579,7 +2579,7 @@ object Ratel:
     given uuid: ("uuid" is Intensional in Ratel.Provider from Cell to Text) = Intensional(text(_))
 
     given f64: ("f64" is Intensional in Ratel.Provider from Cell to Double) =
-      Intensional: cell => java.lang.Double.parseDouble(text(cell).s)
+      Intensional: cell => java.lang.Double.parseDouble(text(cell))
 
     given blake3: ("blake3-256" is Intensional in Ratel.Provider from Cell to Text) =
       Intensional(text(_))

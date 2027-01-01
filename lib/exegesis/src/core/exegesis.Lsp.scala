@@ -475,17 +475,17 @@ object Lsp:
       cancellable: Optional[Boolean] = Unset,
       message:     Optional[Text]    = Unset,
       percentage:  Optional[Int]     = Unset,
-      kind:        Text              = t"begin" )
+      kind:        Text              = "begin" )
   extends WorkDoneProgress
 
   case class WorkDoneProgressReport
     ( cancellable: Optional[Boolean] = Unset,
       message:     Optional[Text]    = Unset,
       percentage:  Optional[Int]     = Unset,
-      kind:        Text              = t"report" )
+      kind:        Text              = "report" )
   extends WorkDoneProgress
 
-  case class WorkDoneProgressEnd(message: Optional[Text] = Unset, kind: Text = t"end")
+  case class WorkDoneProgressEnd(message: Optional[Text] = Unset, kind: Text = "end")
   extends WorkDoneProgress
 
   object WorkDoneProgress:
@@ -502,10 +502,10 @@ object Lsp:
     =>  ( (WorkDoneProgress is Json.Decodable)^{tactic} ) =
 
       Json.Decodable(Morphology.Any): json =>
-        val kind: Text = json.as[Probe].kind.or(t"")
+        val kind: Text = json.as[Probe].kind.or("")
 
-        if kind == t"begin" then json.as[WorkDoneProgressBegin]
-        else if kind == t"end" then json.as[WorkDoneProgressEnd]
+        if kind == "begin" then json.as[WorkDoneProgressBegin]
+        else if kind == "end" then json.as[WorkDoneProgressEnd]
         else json.as[WorkDoneProgressReport]
 
   sealed trait WorkDoneProgress
@@ -532,47 +532,47 @@ object Lsp:
     // `utf-16` alone if it names none, which every client must support. Exegesis reads and
     // writes positions as UTF-16.
     def positionEncodings: List[Text] =
-      val offered = texts(t"general", t"positionEncodings")
-      if offered.nil then List(t"utf-16") else offered
+      val offered = texts("general", "positionEncodings")
+      if offered.nil then List("utf-16") else offered
 
     // Whether the client takes a registration made after initialization for a capability, named
     // as the protocol's path to it under the client's capabilities: `textDocument.rename`,
     // `workspace.didChangeWatchedFiles`.
     def dynamic(capability: Text): Boolean =
-      at(capability.cut(t".")).let: json =>
-        safely(json.as[Map[Text, Json]]).let(_.at(t"dynamicRegistration"))
+      at(capability.cut(".")).let: json =>
+        safely(json.as[Map[Text, Json]]).let(_.at("dynamicRegistration"))
 
       . let { json => safely(json.as[Boolean]) }
       . or(false)
 
     // The formats of markup the client shows, in its order of preference, in a hover, a
     // completion's documentation and a signature's.
-    def hoverFormats: List[Text] = texts(t"textDocument", t"hover", t"contentFormat")
+    def hoverFormats: List[Text] = texts("textDocument", "hover", "contentFormat")
 
     def completionFormats: List[Text] =
-      texts(t"textDocument", t"completion", t"completionItem", t"documentationFormat")
+      texts("textDocument", "completion", "completionItem", "documentationFormat")
 
     def signatureFormats: List[Text] =
-      texts(t"textDocument", t"signatureHelp", t"signatureInformation", t"documentationFormat")
+      texts("textDocument", "signatureHelp", "signatureInformation", "documentationFormat")
 
     // Whether the client takes a `LocationLink` in answer to each navigation. One which does
     // not is to be given `Location`s.
-    def definitionLinks: Boolean = flag(t"textDocument", t"definition", t"linkSupport")
-    def declarationLinks: Boolean = flag(t"textDocument", t"declaration", t"linkSupport")
-    def typeDefinitionLinks: Boolean = flag(t"textDocument", t"typeDefinition", t"linkSupport")
-    def implementationLinks: Boolean = flag(t"textDocument", t"implementation", t"linkSupport")
+    def definitionLinks: Boolean = flag("textDocument", "definition", "linkSupport")
+    def declarationLinks: Boolean = flag("textDocument", "declaration", "linkSupport")
+    def typeDefinitionLinks: Boolean = flag("textDocument", "typeDefinition", "linkSupport")
+    def implementationLinks: Boolean = flag("textDocument", "implementation", "linkSupport")
 
     // Whether the client shows document symbols as a tree. One which does not shows a
     // `DocumentSymbol`'s children nowhere.
     def hierarchicalSymbols: Boolean =
-      flag(t"textDocument", t"documentSymbol", t"hierarchicalDocumentSymbolSupport")
+      flag("textDocument", "documentSymbol", "hierarchicalDocumentSymbolSupport")
 
     // Whether the client takes `WorkspaceEdit#documentChanges`, and which file operations in
     // them (`create`, `rename`, `delete`).
-    def documentChanges: Boolean = flag(t"workspace", t"workspaceEdit", t"documentChanges")
+    def documentChanges: Boolean = flag("workspace", "workspaceEdit", "documentChanges")
 
     def resourceOperations: List[Text] =
-      texts(t"workspace", t"workspaceEdit", t"resourceOperations")
+      texts("workspace", "workspaceEdit", "resourceOperations")
 
   object InitializeResult:
     // Pure and throwing, like the other derivation anchors; see `CompletionItem.decodable`.
@@ -588,7 +588,7 @@ object Lsp:
 
   // Language features
 
-  case class MarkupContent(kind: Text = t"markdown", value: Text)
+  case class MarkupContent(kind: Text = "markdown", value: Text)
 
   case class CompletionContext(triggerKind: Int, triggerCharacter: Optional[Text] = Unset)
 
@@ -733,7 +733,7 @@ object Lsp:
         val version: Json =
           identifier.version.lay(Json.ast(Json.Ast(Json.JsonNull)))(_.in[Json])
 
-        Map(t"uri" -> identifier.uri.in[Json], t"version" -> version).in[Json]
+        Map("uri" -> identifier.uri.in[Json], "version" -> version).in[Json]
 
     given decodable: (tactic: Tactic[Json.Error])
     =>  ( (OptionalVersionedTextDocumentIdentifier is Json.Decodable)^{tactic} ) =
@@ -755,21 +755,21 @@ object Lsp:
     ( overwrite: Optional[Boolean] = Unset, ignoreIfExists: Optional[Boolean] = Unset )
 
   case class CreateFile
-    ( uri: Text, options: Optional[CreateFileOptions] = Unset, kind: Text = t"create" )
+    ( uri: Text, options: Optional[CreateFileOptions] = Unset, kind: Text = "create" )
   extends DocumentChange
 
   case class RenameFile
     ( oldUri:  Text,
       newUri:  Text,
       options: Optional[CreateFileOptions] = Unset,
-      kind:    Text                        = t"rename" )
+      kind:    Text                        = "rename" )
   extends DocumentChange
 
   case class DeleteFileOptions
     ( recursive: Optional[Boolean] = Unset, ignoreIfNotExists: Optional[Boolean] = Unset )
 
   case class DeleteFile
-    ( uri: Text, options: Optional[DeleteFileOptions] = Unset, kind: Text = t"delete" )
+    ( uri: Text, options: Optional[DeleteFileOptions] = Unset, kind: Text = "delete" )
   extends DocumentChange
 
   object DocumentChange:
@@ -787,11 +787,11 @@ object Lsp:
     =>  ( (DocumentChange is Json.Decodable)^{tactic} ) =
 
       Json.Decodable(Morphology.Any): json =>
-        val kind: Text = json.as[Probe].kind.or(t"")
+        val kind: Text = json.as[Probe].kind.or("")
 
-        if kind == t"create" then json.as[CreateFile]
-        else if kind == t"rename" then json.as[RenameFile]
-        else if kind == t"delete" then json.as[DeleteFile]
+        if kind == "create" then json.as[CreateFile]
+        else if kind == "rename" then json.as[RenameFile]
+        else if kind == "delete" then json.as[DeleteFile]
         else json.as[TextDocumentEdit]
 
   // One step of a `WorkspaceEdit#documentChanges`: the edits of one document, with its
@@ -866,7 +866,7 @@ object Lsp:
             case _                   => Unset
           catch case _: Exception => Unset
 
-        val label: Text = if offsets.present then t"" else wire.label.as[Text]
+        val label: Text = if offsets.present then "" else wire.label.as[Text]
         ParameterInformation(label, wire.documentation, offsets)
 
   // One parameter of a signature. `offsets`, where given, are sent in place of the label: the
@@ -1268,7 +1268,7 @@ object Lsp:
       Json.DecodableDerivation.derived
 
   case class DocumentDiagnosticReport
-    ( kind:             Text                                          = t"full",
+    ( kind:             Text                                          = "full",
       resultId:         Optional[Text]                                = Unset,
       items:            List[Diagnostic]                              = Nil,
       relatedDocuments: Optional[Map[Text, DocumentDiagnosticReport]] = Unset )
@@ -1282,7 +1282,7 @@ object Lsp:
   case class WorkspaceDocumentDiagnosticReport
     ( uri:      Text,
       version:  Optional[Int]    = Unset,
-      kind:     Text             = t"full",
+      kind:     Text             = "full",
       resultId: Optional[Text]   = Unset,
       items:    List[Diagnostic] = Nil )
 
@@ -1599,18 +1599,18 @@ object Lsp:
       val starts = Scroll[Int]()
       val ends = Scroll[Int]()
       starts.append(0)
-      val string: String = text.s
+      val string: String = text
       var next: Int = 0
 
       while next < string.length do
-        val char = string.charAt(next)
+        val char = Primitive.charAt(string, next)
 
         if char == '\n' then
           ends.append(next)
           starts.append(next + 1)
         else if char == '\r' then
           ends.append(next)
-          if next + 1 < string.length && string.charAt(next + 1) == '\n' then next += 1
+          if next + 1 < string.length && Primitive.charAt(string, next + 1) == '\n' then next += 1
           starts.append(next + 1)
 
         next += 1
@@ -1691,12 +1691,12 @@ object Lsp:
         changes.each: change =>
           change.range match
             case range: Range =>
-              val string = state.text.s
+              val string = state.text
               val start = state.lines.offset0(range.start)
               val end = java.lang.Math.max(state.lines.offset0(range.end), start)
 
               val spliced =
-                (string.substring(0, start).nn + change.text.s + string.substring(end).nn).tt
+                Primitive.substring(string, 0, start)+change.text+Primitive.substring(string, end)
 
               edits = Document.Edit(start.z, end.z, change.text) :: edits
               state = State(uri, language, state.version, spliced)
@@ -1737,14 +1737,14 @@ object Lsp:
 
     // The word (a run of letters, digits and underscores) under the given position, if any.
     def word(position: Position): Optional[Text] =
-      val string = state.text.s
+      val string = state.text
       val point = state.lines.offset0(position)
       def wordChar(char: Char): Boolean = char.alphanumeric || char == '_'
       var start: Int = point
-      while start > 0 && wordChar(string.charAt(start - 1)) do start -= 1
+      while start > 0 && wordChar(Primitive.charAt(string, start - 1)) do start -= 1
       var end: Int = point
-      while end < string.length && wordChar(string.charAt(end)) do end += 1
-      if start == end then Unset else string.substring(start, end).nn.tt
+      while end < string.length && wordChar(Primitive.charAt(string, end)) do end += 1
+      if start == end then Unset else Primitive.substring(string, start, end)
 
     def fullRange: Range = Range(Position(0, 0), state.lines.position0(state.text.length))
 
@@ -2364,7 +2364,7 @@ object Lsp:
     def refresh(shown: Text): Unit = ()
 
     def applyEdit(label: Optional[Text], edit: WorkspaceEdit): ApplyWorkspaceEditResult =
-      ApplyWorkspaceEditResult(false, t"this client applies no edits")
+      ApplyWorkspaceEditResult(false, "this client applies no edits")
 
     def configuration(items: List[ConfigurationItem]): List[Json] =
       items.map { item => Json.ast(Json.Ast(Json.JsonNull)) }
@@ -2646,10 +2646,10 @@ object Lsp:
       val response: Optional[Json] =
         try dispatch(json) catch
           case error: Json.Error =>
-            JsonRpc.failure(-32602, t"Invalid params", requestId(json))
+            JsonRpc.failure(-32602, "Invalid params", requestId(json))
 
           case error: Exception =>
-            JsonRpc.failure(-32603, t"Internal error", requestId(json))
+            JsonRpc.failure(-32603, "Internal error", requestId(json))
 
       served.conclude(json, response).let(served.put)
 
@@ -2665,10 +2665,10 @@ object Lsp:
       val response: Optional[Json] =
         try dispatch(json) catch
           case error: Json.Error =>
-            JsonRpc.failure(-32602, t"Invalid params", requestId(json))
+            JsonRpc.failure(-32602, "Invalid params", requestId(json))
 
           case error: Exception =>
-            JsonRpc.failure(-32603, t"Internal error", requestId(json))
+            JsonRpc.failure(-32603, "Internal error", requestId(json))
 
       val concluded: Optional[Json] = served.conclude(json, response)
       if request.settle() then concluded.let(served.put)
@@ -2695,7 +2695,7 @@ object Lsp:
     // loop ends when the session has been told to exit, before another message is waited for.
     LspTransport.pumpWhile(summon[Stdio].in.source[Data], observer.or(Observer.Silent)):
       message =>
-        safely(message.as[Json]).lay(session.put(JsonRpc.failure(-32700, t"Parse error"))):
+        safely(message.as[Json]).lay(session.put(JsonRpc.failure(-32700, "Parse error"))):
           json =>
             if session.admit(json) then
               // A cancellation is not dispatched: it finds the request it names, if that is
@@ -2706,7 +2706,7 @@ object Lsp:
                 pending(_.at(id.encode)).let { (_, request) => session.cancel(request, id) }
 
               else if !session.concurrent(json) then answer(json) else
-                val key: Text = identifier(json).let(_.encode).or(t"")
+                val key: Text = identifier(json).let(_.encode).or("")
                 val request: LspSession.Request = session.request(json)
 
                 // The task waits to be recorded before it starts, so that it is not taken
@@ -2934,7 +2934,7 @@ object Lsp:
 
     def initialize
       ( root:         Optional[Text]        = Unset,
-        name:         Text                  = t"soundness",
+        name:         Text                  = "soundness",
         version:      Optional[Text]        = Unset,
         folders:      List[Lsp.Folder]      = Nil,
         capabilities: Json                  = Map[Text, Json]().in[Json] )
@@ -3432,7 +3432,7 @@ object Lsp:
     // operation and not for some files.
     private def operation(registered: AnyRef | Null): Optional[FileOperationRegistrationOptions] =
       flag(registered).let: _ =>
-        FileOperationRegistrationOptions(List(FileOperationFilter(FileOperationPattern(t"**/*"))))
+        FileOperationRegistrationOptions(List(FileOperationFilter(FileOperationPattern("**/*"))))
 
     private def workspaceCapabilities: Optional[WorkspaceServerCapabilities] =
       val operations: Optional[FileOperationOptions] =
@@ -3517,7 +3517,7 @@ object Lsp:
                                                flag(resolveWorkspaceSymbol0).let: resolve =>
                                                  WorkspaceSymbolOptions(resolveProvider = resolve),
           executeCommandProvider           = commandOptions,
-          positionEncoding                 = t"utf-16",
+          positionEncoding                 = "utf-16",
           workspace                        = workspaceCapabilities,
           textDocumentSyncOptions          = TextDocumentSyncOptions
                                                ( openClose         = true,
@@ -3669,7 +3669,7 @@ object Lsp:
                 id.let: id => pending(id.encode) = method
                 server.send(message)
 
-                if connected0 != null && startup == null && method == t"initialized"
+                if connected0 != null && startup == null && method == "initialized"
                 then startup = async(relent(connected0.nn()))
 
               if outbound0 == null then forward(json) else
@@ -3692,7 +3692,7 @@ object Lsp:
       safely[Json.Error]:
         val result = json.result
         val rewritten = rewrite.rewrite(result)
-        Map(t"jsonrpc" -> t"2.0".in[Json], t"result" -> rewritten, t"id" -> json.id).in[Json]
+        Map("jsonrpc" -> "2.0".in[Json], "result" -> rewritten, "id" -> json.id).in[Json]
 
       . or(json)
 
@@ -3707,14 +3707,14 @@ object Lsp:
         // Rebuilt rather than amended in place: a notification carries no id, and a request the
         // server made of its client must keep the one it chose.
         Lsp.identifier(json).lay:
-          Map(t"jsonrpc" -> t"2.0".in[Json], t"method" -> method, t"params" -> params).in[Json]
+          Map("jsonrpc" -> "2.0".in[Json], "method" -> method, "params" -> params).in[Json]
 
         . apply: id =>
             Map
-              ( t"jsonrpc" -> t"2.0".in[Json],
-                t"method"  -> method,
-                t"params"  -> params,
-                t"id"      -> id )
+              ( "jsonrpc" -> "2.0".in[Json],
+                "method"  -> method,
+                "params"  -> params,
+                "id"      -> id )
 
             . in[Json]
 

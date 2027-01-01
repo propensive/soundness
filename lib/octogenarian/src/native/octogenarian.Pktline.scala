@@ -55,21 +55,21 @@ private[octogenarian] object Pktline:
 
     def text: Text = this match
       case Line(data) => Objects.text(data)
-      case Flush      => t""
-      case Delim      => t""
-      case End        => t""
+      case Flush      => ""
+      case Delim      => ""
+      case End        => ""
 
-  private val truncated: Text = t"the stream ended mid-packet"
+  private val truncated: Text = "the stream ended mid-packet"
 
-  def flush: Data = Objects.bytes(t"0000")
-  def delim: Data = Objects.bytes(t"0001")
-  def end: Data = Objects.bytes(t"0002")
+  def flush: Data = Objects.bytes("0000")
+  def delim: Data = Objects.bytes("0001")
+  def end: Data = Objects.bytes("0002")
 
   def line(text: Text): Data = frame(Objects.bytes(text))
 
   def frame(data: Data): Data =
     val length = data.length + 4
-    val digits = String.format("%04x", Integer.valueOf(length)).nn.tt
+    val digits = String.format("%04x", Integer.valueOf(length)).nn
     Store.concatenate(Objects.bytes(digits), data)
 
   // Pieces, in groups, concatenated into one request body.
@@ -153,7 +153,7 @@ private[octogenarian] object Pktline:
     update def next()(using Tactic[Git.Error]): Optional[Packet] = exactly(4).let(decode(_))
 
     private update def decode(header: Data)(using Tactic[Git.Error]): Packet =
-      val length = java.lang.Integer.parseInt(Objects.text(header).s, 16)
+      val length = java.lang.Integer.parseInt(Objects.text(header), 16)
 
       if length == 0 then Packet.Flush
       else if length == 1 then Packet.Delim

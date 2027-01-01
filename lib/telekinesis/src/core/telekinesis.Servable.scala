@@ -38,7 +38,6 @@ import anticipation.*
 import contingency.*
 import fulminate.*
 import gesticulate.*
-import gossamer.*
 import prepositional.*
 import spectacular.*
 import turbulence.*
@@ -51,7 +50,7 @@ object Servable:
 
     response =>
 
-      val headers = List(Http.Header(t"content-type", mediaType(response).show))
+      val headers = List(Http.Header("content-type", mediaType(response).show))
       Http.Ok(headers, lambda(response))
 
   // For a media type that does not depend on the value: the `content-type` header is
@@ -59,13 +58,13 @@ object Servable:
   def apply[response](mediaType: MediaType)(lambda: response => Http.Body)
   :   ((response is Servable)^{lambda}) =
 
-    val headers = List(Http.Header(t"content-type", mediaType.show))
+    val headers = List(Http.Header("content-type", mediaType.show))
     response => Http.Ok(headers, lambda(response))
 
 
   given content: Content is Servable:
     def serve(content: Content): Http.Response =
-      val headers = List(Http.Header(t"content-type", content.media.show))
+      val headers = List(Http.Header("content-type", content.media.show))
 
       val spring: Stream.Source[Data] = new Stream.Source[Data]:
         def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
@@ -100,7 +99,7 @@ object Servable:
   // evaluated at every summons because of its context parameter. More specific than
   // `media`, so it is the instance chosen for `Text`.
   private val textHeaders: List[Http.Header] =
-    List(Http.Header(t"content-type", media"text/plain".show))
+    List(Http.Header("content-type", media"text/plain".show))
 
   given text: (encoder: hieroglyph.Codepage) => Text is Servable =
     text => Http.Ok(textHeaders, Http.Body.Fixed(text.in[Data]))
@@ -108,12 +107,12 @@ object Servable:
   inline given media: [media: Media] => media is Servable = compiletime.summonFrom:
     case encodable: (`media` is Encodable in Data) =>
       value =>
-        val headers = List(Http.Header(t"content-type", media.mediaType(value).show))
+        val headers = List(Http.Header("content-type", media.mediaType(value).show))
         Http.Ok(headers, Http.Body.Fixed(encodable.encode(value)))
 
     case streamable: (`media` is Streamable by Data over Credit) =>
       value =>
-        val headers = List(Http.Header(t"content-type", media.mediaType(value).show))
+        val headers = List(Http.Header("content-type", media.mediaType(value).show))
 
         val spring: Stream.Source[Data]^ = new Stream.Source[Data]:
           def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
@@ -126,7 +125,7 @@ object Servable:
       val buffering0: zephyrine.Buffering = compiletime.summonInline[zephyrine.Buffering]
 
       value =>
-        val headers = List(Http.Header(t"content-type", media.mediaType(value).show))
+        val headers = List(Http.Header("content-type", media.mediaType(value).show))
         given buffering: zephyrine.Buffering = buffering0
 
         val spring: Stream.Source[Data]^ = new Stream.Source[Data]:

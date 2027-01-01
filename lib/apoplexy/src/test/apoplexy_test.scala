@@ -99,7 +99,7 @@ object Tests extends Suite("openapi", m"OpenAPI tests"):
           }
         }
       }
-    }""".tt
+    }"""
 
   val yamlSpec: Text =
     """openapi: "3.0.3"
@@ -156,7 +156,7 @@ components:
           type: string
         pet:
           $ref: "#/components/schemas/Pet"
-""".tt
+"""
 
   def run(): Unit =
     val fromJson = jsonSpec.read[OpenApi]
@@ -165,34 +165,34 @@ components:
     test(m"JSON and YAML specs decode to the same model")(fromYaml).assert(_ == fromJson)
 
     test(m"the operationId of GET /pets is read"):
-      fromJson.paths(t"/pets").let(_.get).let(_.operationId)
-    .assert(_ == t"listPets")
+      fromJson.paths("/pets").let(_.get).let(_.operationId)
+    .assert(_ == "listPets")
 
     test(m"the path parameter location is decoded as Path"):
-      fromJson.paths(t"/pets/{id}").let(_.get).let(_.parameters.head)
+      fromJson.paths("/pets/{id}").let(_.get).let(_.parameters.head)
     .assert:
       case parameter: OpenApi.Parameter => parameter.in == OpenApi.Parameter.In.Path
       case _                            => false
 
     test(m"a reference property is kept lazy"):
-      fromJson.components.let(_.schemas(t"Pet"))
+      fromJson.components.let(_.schemas("Pet"))
     .assert:
       case schema: JsonSchema.Object =>
-        schema.properties(t"owner") match
-          case JsonSchema.Ref(pointer, _, _) => pointer.encode == t"#/components/schemas/Owner"
+        schema.properties("owner") match
+          case JsonSchema.Ref(pointer, _, _) => pointer.encode == "#/components/schemas/Owner"
           case _                             => false
       case _ => false
 
     test(m"a component reference resolves to its schema"):
       given OpenApi = fromJson
-      JsonSchema.Ref(t"#/components/schemas/Pet".as[JsonPointer])()
+      JsonSchema.Ref("#/components/schemas/Pet".as[JsonPointer])()
     .assert:
       case _: JsonSchema.Object => true
       case _                    => false
 
     test(m"a cyclic reference resolves one hop without looping"):
       given OpenApi = fromJson
-      JsonSchema.Ref(t"#/components/schemas/Owner".as[JsonPointer])()
+      JsonSchema.Ref("#/components/schemas/Owner".as[JsonPointer])()
     .assert:
       case _: JsonSchema.Object => true
       case _                    => false
@@ -200,29 +200,29 @@ components:
     val refstore = cp"/openapi/local/refstore.json".read[Text].read[OpenApi]
 
     test(m"a referenced parameter decodes as a Ref"):
-      refstore.paths(t"/items").let(_.get).let(_.parameters.head)
+      refstore.paths("/items").let(_.get).let(_.parameters.head)
     .assert:
-      case OpenApi.Ref(pointer) => pointer.encode == t"#/components/parameters/limit"
+      case OpenApi.Ref(pointer) => pointer.encode == "#/components/parameters/limit"
       case _                    => false
 
     test(m"a referenced parameter resolves through the components"):
       given OpenApi = refstore
-      refstore.paths(t"/items").let(_.get).let(_.parameters.head).let(_()).let(_.name)
-    .assert(_ == t"limit")
+      refstore.paths("/items").let(_.get).let(_.parameters.head).let(_()).let(_.name)
+    .assert(_ == "limit")
 
     test(m"a referenced response resolves through the components"):
       given OpenApi = refstore
-      refstore.paths(t"/items/{itemId}").let(_.get).let(_.responses(t"200")).let(_()).let(_.description)
-    .assert(_ == t"an item")
+      refstore.paths("/items/{itemId}").let(_.get).let(_.responses("200")).let(_()).let(_.description)
+    .assert(_ == "an item")
 
     test(m"a reference outside the components is an error"):
       given OpenApi = refstore
-      capture[OpenApi.Error](Universal.cast[OpenApi.Referable[OpenApi.Parameter]](OpenApi.Ref(t"#/paths/x".as[JsonPointer]))())
-    .assert(_.reason == OpenApi.Error.Reason.UnsupportedRef(t"#/paths/x"))
+      capture[OpenApi.Error](Universal.cast[OpenApi.Referable[OpenApi.Parameter]](OpenApi.Ref("#/paths/x".as[JsonPointer]))())
+    .assert(_.reason == OpenApi.Error.Reason.UnsupportedRef("#/paths/x"))
 
     test(m"a server URL resolves its variables to their defaults"):
       refstore.servers.head.let(_.resolved)
-    .assert(_ == t"/v2")
+    .assert(_ == "/v2")
 
     test(m"an operation requiring a credential nobody provides does not compile"):
       demilitarize:
@@ -233,6 +233,6 @@ components:
 
     test(m"an unsupported OpenAPI version is rejected"):
       capture[OpenApi.Error]:
-        """{"openapi": "2.0", "info": {"title": "x", "version": "1"}}""".tt.read[OpenApi]
-    .assert(_.reason == OpenApi.Error.Reason.UnsupportedVersion(t"2.0"))
+        """{"openapi": "2.0", "info": {"title": "x", "version": "1"}}""".read[OpenApi]
+    .assert(_.reason == OpenApi.Error.Reason.UnsupportedVersion("2.0"))
 

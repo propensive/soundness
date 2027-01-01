@@ -32,17 +32,16 @@
                                                                                                   */
 package geodesy
 
-import gossamer.*
 import spectacular.*
 
 object CardinalWind:
   // The abbreviation, as for the other winds: half-winds have no arrow of their own, and a
   // bearing of sixteen points should read the same way whichever point it lands on.
   given showable: CardinalWind is Showable =
-    case North => t"N"
-    case East  => t"E"
-    case South => t"S"
-    case West  => t"W"
+    case North => "N"
+    case East  => "E"
+    case South => "S"
+    case West  => "W"
 
 enum CardinalWind derives Discernible:
   case North, East, South, West

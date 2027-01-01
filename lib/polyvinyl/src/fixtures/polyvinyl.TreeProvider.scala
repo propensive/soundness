@@ -51,13 +51,13 @@ object TreeProvider:
 
   private def leaf(tree: Tree): Text = tree match
     case Tree.Leaf(text) => text
-    case _               => t""
+    case _               => ""
 
   given text: ("text" is Intensional in TreeProvider from Tree to Text) = Intensional(leaf(_))
 
   // A result type which is neither the origin type nor `Text`
   given length: ("length" is Intensional in TreeProvider from Tree to Int) =
-    Intensional(leaf(_).s.length)
+    Intensional(leaf(_).length)
 
   given flag: ("flag" is Intensional in TreeProvider from Tree to Boolean) =
     Intensional(_ != Tree.Absent)
@@ -74,7 +74,7 @@ object TreeProvider:
   // A leaf's text as a number, failing through the reader's `Tactic` for any other value
   given number: Intensional.Reading["number", TreeProvider, Tree, Int, TreeError] =
     Intensional.Reading: (tree, params) =>
-      leaf(tree).s.toIntOption.getOrElse(abort(TreeError(t"not a number")))
+      leaf(tree).stdlib.toIntOption.getOrElse(abort(TreeError("not a number")))
 
   // A reader whose error is not the specification's `Failure`, which no record may use
   given mismatched: Intensional.Reading["mismatched", TreeProvider, Tree, Int, OtherError] =
@@ -110,10 +110,10 @@ abstract class TreeProvider(fields0: List[(Text, Member)]) extends Specification
     case other             => List(other)
 
   override def kind(tree: Tree): Text = tree match
-    case Tree.Leaf(_)  => t"leaf"
-    case Tree.Node(_)  => t"node"
-    case Tree.Items(_) => t"items"
-    case Tree.Absent   => t"absent"
+    case Tree.Leaf(_)  => "leaf"
+    case Tree.Node(_)  => "node"
+    case Tree.Items(_) => "items"
+    case Tree.Absent   => "absent"
 
   override def pairs(tree: Tree)(using Tactic[TreeError]): List[(Text, Tree)] = tree match
     case Tree.Node(children) => children.to[List]

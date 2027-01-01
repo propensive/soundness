@@ -62,10 +62,10 @@ object Manifest:
     =>  ( (label is Decodable of Semver)^{tactic} ) =
       _.as[Semver]
 
-    given boolean: [label <: Label] => label is Decodable of Boolean = _.lower == t"true"
+    given boolean: [label <: Label] => label is Decodable of Boolean = _.lower == "true"
 
     given texts: [label <: Label] => label is Decodable of List[Text] =
-      _.cut(t" ").filter(_ != t"")
+      _.cut(" ").filter(_ != "")
 
   trait Decodable extends Typeclass, Topical:
     type Self <: Label
@@ -74,19 +74,19 @@ object Manifest:
 
   object Encodable:
     // The format has one version, so the attribute has nothing to be told.
-    given manifestVersion: ("Manifest-Version" is Encodable of Unit) = _ => "1.0".tt
+    given manifestVersion: ("Manifest-Version" is Encodable of Unit) = _ => "1.0"
 
     // An attribute says what its value is in its own type, `Manifest.Attribute[label, topic]`, so
     // how a value is written depends on that type alone, whatever the attribute.
     given text: [label <: Label] => label is Encodable of Text = identity(_)
     given fqcn: [label <: Label] => label is Encodable of Fqcn = _.text
-    given texts: [label <: Label] => label is Encodable of List[Text] = _.join(t" ")
+    given texts: [label <: Label] => label is Encodable of List[Text] = _.join(" ")
 
     given semver: [label <: Label] => label is Encodable of Semver =
       Semver.encodable.encoded(_)
 
     given boolean: [label <: Label] => label is Encodable of Boolean =
-      if _ then t"true" else t"false"
+      if _ then "true" else "false"
 
   trait Encodable extends Topical:
     type Self <: Label
@@ -98,7 +98,7 @@ object Manifest:
 
     Manifest:
       (java.getMainAttributes.nn: _root_.java.util.Map[Object, Object]).to[List]
-      . map: (key, value) => (Universal.toString(key).tt, Universal.toString(value).tt)
+      . map: (key, value) => (Universal.toString(key), Universal.toString(value))
       . to[Map]
 
   given streamable: Manifest is Streamable by Data over Credit = manifest =>
@@ -127,7 +127,7 @@ object Manifest:
   // that type, and what is read from a manifest has it.
   abstract class Attribute[label <: Label: ValueOf, topic]():
     type Topic = topic
-    val key: Text = valueOf[label].tt
+    val key: Text = valueOf[label]
 
     def parse(value: Text)(using decoder: (label is Decodable of topic)^): topic =
       decoder.decoded(value)
@@ -153,7 +153,7 @@ case class Manifest(entries: Map[Text, Text]):
   def serialize: Data =
     val manifest = juj.Manifest()
 
-    entries.each: (key, value) => manifest.getMainAttributes.nn.putValue(key.s, value.s)
+    entries.each: (key, value) => manifest.getMainAttributes.nn.putValue(key, value)
 
     // A genuine `OutputStream` sink, not a buffer: `java.util.jar.Manifest.write` writes INTO
     // the stream it is given, so `Scribe` cannot stand in for it. One of the two places where

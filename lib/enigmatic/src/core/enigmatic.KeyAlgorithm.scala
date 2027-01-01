@@ -103,7 +103,7 @@ object KeyAlgorithm:
     new KeyAlgorithm:
       type Self = cipher
       def name: Text = t"RSA-$bits"
-      def sshName: Optional[Text] = t"ssh-rsa"
+      def sshName: Optional[Text] = "ssh-rsa"
       def algorithm: Optional[Asn1] = Asn1.Sequence(List(Asn1.ObjectId(Rsa), Asn1.Null))
 
       def conforms(algorithm: Asn1, material: Material): Boolean =
@@ -113,22 +113,22 @@ object KeyAlgorithm:
   // A human-readable name for what a key document carries, for the `Mismatch` error: the known
   // algorithms by name and size, and anything else by its dotted object identifier.
   def describe(algorithm: Asn1, material: Material): Text =
-    identifier(algorithm).lay(t"an unrecognized algorithm"): (arcs, parameters) =>
-      if arcs == Rsa then rsaModulus(material).lay(t"RSA"): modulus => t"RSA-${modulus.bitLength}"
-      else if arcs == Ed25519 then t"Ed25519"
-      else if arcs == X25519 then t"X25519"
+    identifier(algorithm).lay("an unrecognized algorithm"): (arcs, parameters) =>
+      if arcs == Rsa then rsaModulus(material).lay("RSA"): modulus => t"RSA-${modulus.bitLength}"
+      else if arcs == Ed25519 then "Ed25519"
+      else if arcs == X25519 then "X25519"
       else if arcs == Ec then parameters match
-        case Asn1.ObjectId(P256) => t"ECDSA P-256"
-        case Asn1.ObjectId(P384) => t"ECDSA P-384"
-        case Asn1.ObjectId(P521) => t"ECDSA P-521"
-        case _                   => t"ECDSA over an unrecognized curve"
+        case Asn1.ObjectId(P256) => "ECDSA P-256"
+        case Asn1.ObjectId(P384) => "ECDSA P-384"
+        case Asn1.ObjectId(P521) => "ECDSA P-521"
+        case _                   => "ECDSA over an unrecognized curve"
       else if arcs == Dsa then parameters match
         case Asn1.Sequence(Asn1.Integer(p) :: _) => t"DSA-${p.bitLength}"
-        case _                                   => t"DSA"
-      else if arcs == MlDsa(44) then t"ML-DSA-44"
-      else if arcs == MlDsa(65) then t"ML-DSA-65"
-      else if arcs == MlDsa(87) then t"ML-DSA-87"
-      else t"the object identifier ${arcs.map(_.show).join(t".")}"
+        case _                                   => "DSA"
+      else if arcs == MlDsa(44) then "ML-DSA-44"
+      else if arcs == MlDsa(65) then "ML-DSA-65"
+      else if arcs == MlDsa(87) then "ML-DSA-87"
+      else t"the object identifier ${arcs.map(_.show).join(".")}"
 
 trait KeyAlgorithm extends Typeclass:
   def name: Text

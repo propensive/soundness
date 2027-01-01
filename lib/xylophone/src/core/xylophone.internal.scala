@@ -47,6 +47,7 @@ import denominative.*
 import fulminate.*
 import gigantism.*
 import gossamer.*
+import gossamer.collationComparable, gossamer.collations.codepointCollation
 import prepositional.*
 import rudiments.*
 import spectacular.*
@@ -61,34 +62,40 @@ object internal:
   // the type of the value as it would be written, without the name of the `val` it came from,
   // and the kind of the attribute by its name, not by the form the compiler prints of its type.
   private[xylophone] def described(tpe: Type)(using Quotes): Text =
-    val name: String = tpe.widen.dealias.symbol.lay("")(_.name.s)
+    val name: String = tpe.widen.dealias.symbol.lay("")(_.name)
 
     val shown: String =
-      if name.isEmpty || name.startsWith("<") || name.contains("$") then tpe.widen.show.s else name
+      if Primitive.isEmpty(name) || Primitive.startsWith(name, "<") || name.contains("$")
+      then tpe.widen.show
+      else name
 
-    ((if "AEIOUaeiou".indexOf(shown.charAt(0)) >= 0 then "an " else "a ")+shown).tt
+    val vowel = Primitive.indexOf("AEIOUaeiou", Primitive.charAt(shown, 0)) >= 0
+    (if vowel then "an " else "a ")+shown
 
   private[xylophone] def kind(tpe: Type)(using Quotes): Text =
-    tpe.dealias.symbol.lay("")(_.name.s) match
-      case "Url"                           => t"a URL"
-      case "Integral"                      => t"an integer"
-      case "PositiveInt"                   => t"a positive integer"
-      case "Decimal"                       => t"a number"
-      case "Presence" | "Switch" | "Truth" => t"a Boolean"
-      case "Textual"                       => t"text"
-      case "Id"                            => t"an identifier"
-      case "Ids"                           => t"identifiers"
-      case "CssClassList"                  => t"CSS class names"
-      case "Css"                           => t"CSS declarations"
+    tpe.dealias.symbol.lay("")(_.name) match
+      case "Url"                           => "a URL"
+      case "Integral"                      => "an integer"
+      case "PositiveInt"                   => "a positive integer"
+      case "Decimal"                       => "a number"
+      case "Presence" | "Switch" | "Truth" => "a Boolean"
+      case "Textual"                       => "text"
+      case "Id"                            => "an identifier"
+      case "Ids"                           => "identifiers"
+      case "CssClassList"                  => "CSS class names"
+      case "Css"                           => "CSS declarations"
 
       case name =>
         // The words of the kind's name, as `ButtonType` is `a button type`.
-        val words = name.replaceAll("([a-z0-9])([A-Z])", "$1 $2").nn.toLowerCase.nn
+        val words = Primitive.toLowerCase(Primitive.replaceAll(name, "([a-z0-9])([A-Z])", "$1 $2"))
 
         val article =
-          if words.nonEmpty && "aeiou".indexOf(words.charAt(0)) >= 0 then "an " else "a "
+          if !Primitive.isEmpty(words)
+             && Primitive.indexOf("aeiou", Primitive.charAt(words, 0)) >= 0
+          then "an "
+          else "a "
 
-        (if words.isEmpty then "another kind of value" else article+words).tt
+        (if Primitive.isEmpty(words) then "another kind of value" else article+words)
 
   // The holes a parse reported, in the order of their positions. A position reported more than
   // once keeps the hole it was given last: the list has the latest first, and the sort is
@@ -116,7 +123,7 @@ object internal:
       given XmlSchema = XmlSchema.Freeform
 
       val generic: Tag = Tag.root(Set())
-      val xml: Xml = Xml.parse(Iterator(parts.map(_.tt).join(t"\u0000")), generic, capture(_, _))
+      val xml: Xml = Xml.parse(Iterator(parts.join("\u0000")), generic, capture(_, _))
 
       // The holes yet to be met: the walk is shared by the local defs below.
       var pending: List[Xml.Hole] = arranged(holes)
@@ -216,7 +223,7 @@ object internal:
 
           case head :: tail =>
             attributes(tail):
-              val picked = Attributes.pick(pattern.attributes, head).s
+              val picked = Attributes.pick(pattern.attributes, head)
 
               val boolean: Term of Boolean = picked.absolve match
                 case "\u0000" =>
@@ -245,7 +252,7 @@ object internal:
                         Attributes.pick
                           ( Universal.cast[Attributes]($scrutinee.attributes),
                             ${Term(head)} ) ==
-                        ${Term(text.s)}.tt
+                        ${Term(text)}
                     }
 
               '{$expr && $boolean}
@@ -298,7 +305,7 @@ object internal:
                   }
               }
 
-          case Xml.ProcessingInstruction("\u0000", t"") =>
+          case Xml.ProcessingInstruction("\u0000", "") =>
             index += 1
             types ::= Type[Xml.ProcessingInstruction]
 
@@ -336,7 +343,7 @@ object internal:
             if text.contains("\u0000") then halt:
               m"""
                 only the entire comment text can be matched; write the extractor as
-                ${t"<!--$$text-->"}
+                ${"<!--$text-->"}
               """
 
             val checked = checkComment(array, comment, '{Universal.cast[Xml.Comment]($scrutinee)})
@@ -347,7 +354,7 @@ object internal:
             if content.contains("\u0000") then halt:
               m"""
                 only the entire CDATA content can be matched; write the extractor as
-                ${t"<![CDATA[$$text]]>"}
+                ${"<![CDATA[$text]]>"}
               """
 
             val checked = checkCdata(array, cdata, '{Universal.cast[Xml.Cdata]($scrutinee)})
@@ -449,13 +456,13 @@ object internal:
   // The URI bound to each prefix by a `Namespace` given at the expansion site, for those
   // prefixes that have one; the reserved `xml` prefix is always bound.
   private def summonBindings(prefixes: List[Text])(using Quotes): List[(Text, Text)] =
-    prefixes.distinct.order(_.s).bind: prefix =>
-      if prefix == t"xml" then Nil else
-        (Type.Constant(prefix.s): Type).absolve match
+    prefixes.distinct.sort.bind: prefix =>
+      if prefix == "xml" then Nil else
+        (Type.Constant(prefix): Type).absolve match
           case '[prefix] => Term.summon[Namespace { type Self = prefix }].option match
             case Some('{type uri <: Label; $namespace: Namespace { type Topic = uri }}) =>
               Type[uri].dealias match
-                case Type.Constant(uri: String) => List((prefix, uri.tt))
+                case Type.Constant(uri: String) => List((prefix, uri))
                 case _                          => Nil
 
             case _ =>
@@ -464,7 +471,7 @@ object internal:
   // A scope is a frozen array, which is no `Term`'s topic: it is held as an `Expr`.
   private def liftScope(bindings: List[(Text, Text)])(using Quotes): Expr[Scope] =
     val pairs = bindings.map[Term of (Text, Text)]: (prefix, uri) =>
-      '{(${Term(prefix.s)}.tt, ${Term(uri.s)}.tt)}
+      '{(${Term(prefix)}, ${Term(uri)})}
 
     // [quote-wall] the opaque is transparent here, so the quoted literal re-mints `any.rd`
     Universal.cast[Expr[Scope]]:
@@ -474,7 +481,7 @@ object internal:
   private def lenient(using Quotes): Boolean =
     Term.summon[Xml.Namespacing].lay(false):
       case '{Xml.Namespacing.Lenient} => true
-      case found                      => found.symbol.lay(false)(_.name.s == "lenientNamespaces")
+      case found                      => found.symbol.lay(false)(_.name == "lenientNamespaces")
 
   def xpath[parts <: Tuple: Lucid, origins <: Tuple: Lucid](insertions0: Term of Variadic[Any])
   :   Macro[XPath] =
@@ -486,7 +493,7 @@ object internal:
     val partOrigins: List[(Int, Int)] = Interpolation.decodeOrigins[origins]
 
     val macroPos = Position.expansion
-    val sourceContent: Optional[String] = macroPos.content.let(_.s)
+    val sourceContent: Optional[String] = macroPos.content
 
     // Per part, the value→source offset mapping (escape sequences in the source expand to
     // multiple characters). Unlike `Interpolation.sourcePosition`, an offset at the very end
@@ -498,7 +505,7 @@ object internal:
         val mapping: Int -> Int = sourceContent.lay[Int -> Int](identity): content =>
           if srcStart > 0 && srcStart < content.length then
             val upper = (srcStart + part.length * 6 + 16).min(content.length)
-            Interpolation.buildMapping(content.substring(srcStart, upper).nn, part)
+            Interpolation.buildMapping(Primitive.substring(content, srcStart, upper), part)
           else
             (i: Int) => i
 
@@ -531,7 +538,7 @@ object internal:
       insertions.map[Term of (? <: Expression)]: insertion =>
         insertion.absolve match
           case '{$text: Text}     => '{Expression.Literal($text)}
-          case '{$string: String} => '{Expression.Literal($string.tt)}
+          case '{$string: String} => '{Expression.Literal($string)}
           case '{$int: Int}       => '{Expression.Number($int.toDouble)}
           case '{$double: Double} => '{Expression.Number($double)}
           case '{$xpath: XPath}   => '{$xpath.expression}
@@ -544,7 +551,7 @@ object internal:
       . to[Sequence]
 
     def liftName(optional: Optional[Text]): Term of (? <: Optional[Text]) = optional match
-      case text: Text => '{${Term(text.s)}.tt}
+      case text: Text => Term(text)
       case _          => '{Unset}
 
     def liftAxis(axis: Axis): Term of (? <: Axis) = axis match
@@ -564,10 +571,10 @@ object internal:
 
     def liftTest(test: NodeTest): Term of (? <: NodeTest) = test match
       case NodeTest.Name(prefix, local) =>
-        '{NodeTest.Name(${liftName(prefix)}, ${Term(local.s)}.tt)}
+        '{NodeTest.Name(${liftName(prefix)}, ${Term(local)})}
 
       case NodeTest.Wildcard               => '{NodeTest.Wildcard}
-      case NodeTest.PrefixWildcard(prefix) => '{NodeTest.PrefixWildcard(${Term(prefix.s)}.tt)}
+      case NodeTest.PrefixWildcard(prefix) => '{NodeTest.PrefixWildcard(${Term(prefix)})}
       case NodeTest.Node                   => '{NodeTest.Node}
       case NodeTest.Textual                => '{NodeTest.Textual}
       case NodeTest.Comment                => '{NodeTest.Comment}
@@ -636,14 +643,14 @@ object internal:
       case Expression.Union(l, r) =>
         '{Expression.Union(${liftExpression(l)}, ${liftExpression(r)})}
 
-      case Expression.Literal(text) => '{Expression.Literal(${Term(text.s)}.tt)}
+      case Expression.Literal(text) => '{Expression.Literal(${Term(text)})}
       case Expression.Number(value) => '{Expression.Number(${Term(value)})}
 
       case Expression.Variable(prefix, name) =>
-        '{Expression.Variable(${liftName(prefix)}, ${Term(name.s)}.tt)}
+        '{Expression.Variable(${liftName(prefix)}, ${Term(name)})}
 
       case Expression.Call(prefix, name, arguments) =>
-        '{Expression.Call(${liftName(prefix)}, ${Term(name.s)}.tt, ${liftExpressions(arguments)})}
+        '{Expression.Call(${liftName(prefix)}, ${Term(name)}, ${liftExpressions(arguments)})}
 
       case Expression.Route(origin, steps) =>
         '{Expression.Route(${liftOrigin(origin)}, ${liftSteps(steps)})}
@@ -651,7 +658,7 @@ object internal:
       case Expression.Substitution(index) =>
         substitutions.at(index.z).or(halt(m"a substitution is missing from the path"))
 
-    val joined: Text = parts.map(_.tt).join(t"\u0000")
+    val joined: Text = parts.join("\u0000")
 
     val expression: Expression =
       recover:
@@ -739,7 +746,7 @@ object internal:
               pe.unlocated,
               Interpolation.sourcePosition(nativeParts, partOrigins, 1, off, length) )
 
-      Xml.parse(Iterator(parts.map(_.tt).join(t"\u0000")), XmlSchema.generic, capture(_, _))
+      Xml.parse(Iterator(parts.join("\u0000")), XmlSchema.generic, capture(_, _))
 
     abortive:
 
@@ -752,8 +759,8 @@ object internal:
           expr.absolve match
             case '{$expr: value} => hole match
               case Hole.Attribute(tag, attribute) =>
-                (Type.Constant(tag.s): Type).absolve match
-                  case '[tag] => (Type.Constant(attribute.s): Type).absolve match
+                (Type.Constant(tag): Type).absolve match
+                  case '[tag] => (Type.Constant(attribute): Type).absolve match
                     case '[attribute] =>
                       Term.summon[attribute is Xml.XmlAttribute].option match
                         case
@@ -783,7 +790,7 @@ object internal:
                                 position )
 
               case Hole.Element(tag) =>
-                (Type.Constant(tag.s): Type).absolve match
+                (Type.Constant(tag): Type).absolve match
                   case '[tag] => Term.summon[(? >: value) is Encodable in Xml].option match
                     case Some('{$encodable: Encodable}) =>
                       '{$encodable.encode($expr)}
@@ -797,7 +804,7 @@ object internal:
                           position )
 
               case Hole.Node(tag) =>
-                (Type.Constant(tag.s): Type).absolve match
+                (Type.Constant(tag): Type).absolve match
                   case '[tag] =>
                     Term.summon[(? >: value) is Renderable in (? >: tag)].option match
                       case Some(renderable) =>
@@ -858,7 +865,7 @@ object internal:
             prefix.let(List(_)).or(Nil)
 
           val here = (used + attributePrefixes).bind: prefix =>
-            if prefix != t"xmlns" && !inner.binds(prefix) then List(prefix) else Nil
+            if prefix != "xmlns" && !inner.binds(prefix) then List(prefix) else Nil
 
           here + element.children.to[List].bind(undeclaredPrefixes(_, inner))
 
@@ -869,7 +876,7 @@ object internal:
       val bindings = summonBindings(undeclared)
       val bound: List[Text] = bindings.map(_(0))
 
-      if !lenient then undeclared.order(_.s).seek(!bound.has(_)).let: prefix =>
+      if !lenient then undeclared.sort.seek(!bound.has(_)).let: prefix =>
         halt(m"the prefix $prefix is not bound to a namespace here", macroPos)
 
       val literalScope: Scope = Scope.xml + Scope(bindings*)
@@ -893,7 +900,7 @@ object internal:
               Attributes.iterator(attributes).to[List].map[Term of (Text, Text)]:
                 (key, value) =>
                   val content: Term of Text =
-                    if value == "\u0000".tt then substitution().narrow[Text] else Term(value)
+                    if value == "\u0000" then substitution().narrow[Text] else Term(value)
 
                   '{(${Term(key)}, $content)}
 
@@ -911,28 +918,28 @@ object internal:
 
             val scopeExpr: Expr[Scope] =
               if own.bindings.nil then '{Scope.empty}
-              else liftScope(own.bindings.map { (prefix, uri) => (prefix.or(t""), uri) })
+              else liftScope(own.bindings.map { (prefix, uri) => (prefix.or(""), uri) })
 
             List[Term of (? <: Xml.Node)]:
               '{Xml.Element(${Term(label)}, Attributes.from($map), $elements, $scopeExpr)}
 
           case Xml.Comment(text) =>
-            List[Term of (? <: Xml.Node)]('{Xml.Comment(${substituted(text)}.tt)})
+            List[Term of (? <: Xml.Node)]('{Xml.Comment(${substituted(text)})})
 
           case Xml.Cdata(text) =>
-            List[Term of (? <: Xml.Node)]('{Xml.Cdata(${substituted(text)}.tt)})
+            List[Term of (? <: Xml.Node)]('{Xml.Cdata(${substituted(text)})})
 
           case Xml.ProcessingInstruction(target, data) =>
             val content = substituted(data)
 
             List[Term of (? <: Xml.Node)]:
-              '{Xml.ProcessingInstruction(${Term(target)}, $content.tt)}
+              '{Xml.ProcessingInstruction(${Term(target)}, $content)}
 
           case Xml.Text("\u0000") =>
             List[Term of (? <: Xml.Node)](substitution().narrow[Xml.Node])
 
           case Xml.Text(text) =>
-            List[Term of (? <: Xml.Node)]('{Xml.Text(${substituted(text)}.tt)})
+            List[Term of (? <: Xml.Node)]('{Xml.Text(${substituted(text)})})
 
           case Xml.Doctype(text) =>
             List[Term of (? <: Xml.Node)]('{Xml.Doctype(${Term(text)})})
@@ -946,13 +953,13 @@ object internal:
           case head :: tail =>
             recur(tail, '{$term+${substitution().narrow[Text]}+${Term(head)}})
 
-        text.cut(t"\u0000").map(_.s) match
+        text.cut("\u0000") match
           case head :: tail => recur(tail, Term(head))
           case Nil          => Term("")
 
       def resultType(xml: Xml): List[String] = xml match
         case Xml.Text(_)            => List("#text")
-        case Xml.Element(tag, _, _) => List(tag.s)
+        case Xml.Element(tag, _, _) => List(tag)
         case Xml.Fragment(values*)  => values.bind(resultType(_))
         case _                      => Nil
 
@@ -1027,7 +1034,7 @@ object internal:
 
                           attributive.absolve match
                             case '{$converter: Attributive} =>
-                              '{$converter.attribute(${Term(key.tt)}, $value)}
+                              '{$converter.attribute(${Term(key)}, $value)}
 
                         case _ =>
                           halt(m"the attribute $key cannot be used on the element <$topic>")
@@ -1062,18 +1069,18 @@ object internal:
     given inspectable: [attributes <: Attributes] => attributes is Inspectable = attributes =>
       val array = storage(attributes)
       val builder: TextBuilder^ = TextBuilder()
-      builder.append(t"xml{")
+      builder.append("xml{")
       var index = 0
 
       while index < array.length do
-        if index > 0 then builder.append(t", ")
-        builder.append(array(index).tt)
-        builder.append(t"=\"")
+        if index > 0 then builder.append(", ")
+        builder.append(array(index))
+        builder.append("=\"")
         val value = array(index + 1)
         var offset = 0
 
         while offset < value.length do
-          builder.append(Inspectable.escape(value.charAt(offset)))
+          builder.append(Inspectable.escape(Primitive.charAt(value, offset)))
           offset += 1
 
         builder.append('"')
@@ -1100,8 +1107,8 @@ object internal:
         var i = 0
 
         pairs.each: (key, value) =>
-          buffer(i*2) = key.s
-          buffer(i*2 + 1) = value.s
+          buffer(i*2) = key
+          buffer(i*2 + 1) = value
           i += 1
 
         Array.freeze(buffer)
@@ -1113,8 +1120,8 @@ object internal:
         var i = 0
 
         map.each: (key, value) =>
-          buffer(i*2) = key.s
-          buffer(i*2 + 1) = value.s
+          buffer(i*2) = key
+          buffer(i*2 + 1) = value
           i += 1
 
         Array.freeze(buffer)
@@ -1142,7 +1149,7 @@ object internal:
     // Whether the attribute is there, for a caller which must not have `pick` throw.
     private[xylophone] def holds(attrs: Array[String]^{caps.any.rd}, key: Text): Boolean =
       val a = Array.unsafeJvm(attrs)
-      val keyStr: String = key.s
+      val keyStr: String = key
       var i = 0
       var found = false
 
@@ -1154,7 +1161,7 @@ object internal:
 
     private[xylophone] def pick(attrs: Array[String]^{caps.any.rd}, key: Text): Text =
       val a = Array.unsafeJvm(attrs)
-      val keyStr: String = key.s
+      val keyStr: String = key
       val n = a.length
       var i = 0
       var found: String | Null = null
@@ -1169,7 +1176,7 @@ object internal:
     extension (attrs: Attributes)
       def apply(key: Text): Text =
         val a = storage(attrs)
-        val keyStr: String = key.s
+        val keyStr: String = key
         val n = a.length
         var i = 0
 
@@ -1184,7 +1191,7 @@ object internal:
       // staged parsers' generated `@attribute` steps.
       def fetch(key: Text): Optional[Text] =
         val a = storage(attrs)
-        val keyStr: String = key.s
+        val keyStr: String = key
         val n = a.length
         var i = 0
 
@@ -1199,13 +1206,15 @@ object internal:
         val a = storage(attrs)
 
         def recur(i: Int): Boolean =
-          if i >= a.length then false else if a(i).startsWith("xmlns") then true else recur(i + 2)
+          if i >= a.length
+          then false
+          else if Primitive.startsWith(a(i), "xmlns") then true else recur(i + 2)
 
         recur(0)
 
       def contains(key: Text): Boolean =
         val a = storage(attrs)
-        val keyStr: String = key.s
+        val keyStr: String = key
         val n = a.length
         var i = 0
 
@@ -1281,7 +1290,7 @@ object internal:
 
       def removed(key: Text): Attributes =
         val a = storage(attrs)
-        val keyStr: String = key.s
+        val keyStr: String = key
         val n = a.length
         var idx = -1
         var i = 0
@@ -1306,7 +1315,7 @@ object internal:
 
       def updated(key: Text, value: Text): Attributes =
         val a = storage(attrs)
-        val keyStr: String = key.s
+        val keyStr: String = key
         val n = a.length
         var idx = -1
         var i = 0
@@ -1318,13 +1327,13 @@ object internal:
         if idx >= 0 then
           val nu = Array.allocate[String](n)
           nu.place(attrs, 0, 0, n)
-          nu(idx + 1) = value.s
+          nu(idx + 1) = value
           Array.freeze(nu)
         else
           val nu = Array.allocate[String](n + 2)
           nu.place(attrs, 0, 0, n)
           nu(n) = keyStr
-          nu(n + 1) = value.s
+          nu(n + 1) = value
           Array.freeze(nu)
 
       def `++`(other: Attributes): Attributes =
@@ -1400,7 +1409,7 @@ object internal:
   // through closures are unpicklable.
 
   private enum StagedKind derives Discernible:
-    case IntK, LongK, DoubleK, FloatK, BooleanK, TextK, StringK, InstanceK
+    case IntK, LongK, DoubleK, FloatK, BooleanK, TextK, InstanceK
 
   // The namespace bindings in scope at an element: prefixes paired with URIs, interleaved
   // `[p0, u0, p1, u1, ...]`, with `""` as the prefix of the default namespace and `""` as the URI
@@ -1414,13 +1423,13 @@ object internal:
   object Scope:
     given discernible: Scope is Discernible = summon[(Array[String]^{}) is Discernible]
 
-    val xmlNamespace: Text = t"http://www.w3.org/XML/1998/namespace"
-    val xmlnsNamespace: Text = t"http://www.w3.org/2000/xmlns/"
+    val xmlNamespace: Text = "http://www.w3.org/XML/1998/namespace"
+    val xmlnsNamespace: Text = "http://www.w3.org/2000/xmlns/"
 
     val empty: Scope = Array.empty[String]
 
     // The reserved `xml` prefix is bound in every document without a declaration
-    val xml: Scope = Array("xml", xmlNamespace.s)
+    val xml: Scope = Array("xml", xmlNamespace)
 
     // The scope a document is parsed in, and in which a prefixed name is selected, unless
     // another is in scope: only the reserved binding.
@@ -1429,14 +1438,14 @@ object internal:
     given inspectable: [scope <: Scope] => scope is Inspectable = scope =>
       val array = storage(scope)
       val builder: TextBuilder^ = TextBuilder()
-      builder.append(t"xmlns{")
+      builder.append("xmlns{")
 
       array.indices.by(2).foreach: index =>
-        if index > 0 then builder.append(t", ")
+        if index > 0 then builder.append(", ")
         val prefix = array(index)
-        builder.append(if prefix.isEmpty then t"\"\"" else prefix.tt)
-        builder.append(t"=\"")
-        builder.append(array(index + 1).tt)
+        builder.append(if Primitive.isEmpty(prefix) then "\"\"" else prefix)
+        builder.append("=\"")
+        builder.append(array(index + 1))
         builder.append('"')
 
       builder.append('}')
@@ -1450,8 +1459,8 @@ object internal:
         var index = 0
 
         bindings.each: (prefix, uri) =>
-          buffer(index*2) = prefix.s
-          buffer(index*2 + 1) = uri.s
+          buffer(index*2) = prefix
+          buffer(index*2 + 1) = uri
           index += 1
 
         Array.freeze(buffer)
@@ -1481,14 +1490,14 @@ object internal:
       val buffer = scala.collection.mutable.ArrayBuffer[String]()
 
       attributes.eachPair: (key, value) =>
-        val keyStr = key.s
+        val keyStr = key
 
         if keyStr == "xmlns" then
           buffer += ""
-          buffer += value.s
-        else if keyStr.startsWith("xmlns:") then
-          buffer += keyStr.substring(6).nn
-          buffer += value.s
+          buffer += value
+        else if Primitive.startsWith(keyStr, "xmlns:") then
+          buffer += Primitive.substring(keyStr, 6)
+          buffer += value
 
       if buffer.isEmpty then parent else parent + (Array.from(buffer): Scope)
 
@@ -1501,16 +1510,16 @@ object internal:
       import Attributes.eachPair
 
       def check(name: String): Optional[Text] =
-        val colon = name.indexOf(':')
+        val colon = Primitive.indexOf(name, ':')
 
         if colon < 0 then Unset else
-          val prefix = name.substring(0, colon).nn
-          if prefix == "xmlns" || scope.binds(prefix.tt) then Unset else prefix.tt
+          val prefix = Primitive.substring(name, 0, colon)
+          if prefix == "xmlns" || scope.binds(prefix) then Unset else prefix
 
-      check(label.s).or:
+      check(label).or:
         if !checkAttributes then Unset else
           var found: Optional[Text] = Unset
-          attributes.eachPair: (key, _) => if found.absent then found = check(key.s)
+          attributes.eachPair: (key, _) => if found.absent then found = check(key)
           found
 
     private[xylophone] inline def storage(scope: Scope): scala.Array[String] =
@@ -1548,15 +1557,15 @@ object internal:
       // unbound or has been undeclared with an empty URI.
       def resolve(prefix: Optional[Text]): Optional[Text] =
         val array = storage(scope)
-        val index = lastIndex(array, prefix.let(_.s).or(""))
+        val index = lastIndex(array, prefix.or(""))
 
         if index < 0 then Unset else
           val uri = array(index + 1)
-          if uri.isEmpty then Unset else uri.tt
+          if Primitive.isEmpty(uri) then Unset else uri
 
       // Whether the prefix has a binding, including an undeclaring one
       def binds(prefix: Optional[Text]): Boolean =
-        lastIndex(storage(scope), prefix.let(_.s).or("")) >= 0
+        lastIndex(storage(scope), prefix.or("")) >= 0
 
       // The most recently bound prefix for the URI (`Unset` for the default namespace), or
       // `Unset` if no prefix is bound to it; used to write a name in a namespace.
@@ -1565,10 +1574,10 @@ object internal:
 
         def recur(index: Int): Optional[Optional[Text]] =
           if index < 0 then Unset
-          else if array(index + 1) != uri.s then recur(index - 2)
+          else if array(index + 1) != uri then recur(index - 2)
           else
             val prefix = array(index)
-            if prefix.isEmpty then Optional(Unset) else Optional(prefix.tt)
+            if Primitive.isEmpty(prefix) then Optional(Unset) else Optional(prefix)
 
         recur(array.length - 2)
 
@@ -1576,8 +1585,8 @@ object internal:
         val array = storage(scope)
         val buffer = Array.allocate[String](array.length + 2)
         if array.length > 0 then buffer.place(scope, 0, 0, array.length)
-        buffer(array.length) = prefix.let(_.s).or("")
-        buffer(array.length + 1) = uri.s
+        buffer(array.length) = prefix.or("")
+        buffer(array.length + 1) = uri
         Array.freeze(buffer)
 
       // This scope with the other's bindings appended, so the other's shadow this one's
@@ -1599,7 +1608,7 @@ object internal:
             val prefix = array(index)
 
             val binding: (Optional[Text], Text) =
-              (if prefix.isEmpty then Unset else prefix.tt, array(index + 1).tt)
+              (if Primitive.isEmpty(prefix) then Unset else prefix, array(index + 1))
 
             recur(index - 2, binding :: done)
 
@@ -1643,14 +1652,14 @@ object internal:
       else if fieldType =:= Type[Float] then FloatK
       else if fieldType =:= Type[Boolean] then BooleanK
       else if fieldType =:= Type[Text] then TextK
-      else if fieldType =:= Type[String] then StringK
       else InstanceK
 
     // A name packs when it is at most sixteen printable ASCII characters.
     def packedName(name: String): Optional[(Long, Long)] =
       val length = name.length
 
-      val packs = length > 0 && length <= 16 && name.forall: char => char >= '!' && char < 127
+      val packs =
+        length > 0 && length <= 16 && name.stdlib.forall: char => char >= '!' && char < 127
 
       if !packs then Unset else
         var low = 0L
@@ -1658,7 +1667,7 @@ object internal:
         var position = 0
 
         while position < length do
-          val byte = name.charAt(position).toLong & 0xFF
+          val byte = Primitive.charAt(name, position).toLong & 0xFF
           if position < 8 then low |= byte << (position*8) else high |= byte << ((position - 8)*8)
           position += 1
 
@@ -1685,12 +1694,12 @@ object internal:
 
           Member
             ( ordinal.n0,
-              field.name.s,
+              field.name,
               fieldType,
               kindOf(fieldType),
               annotations.exists(_.tpe <:< Type[Xml.attribute]),
               annotations.exists(_.tpe <:< Type[adversaria.name[?]]),
-              packedName(field.name.s) )
+              packedName(field.name) )
 
     // Names compile to literal packed-word comparisons when no `@name`
     // annotation can rename them (renames resolve at runtime, so annotated
@@ -1737,7 +1746,7 @@ object internal:
 
     // The key of a field, as the tables have it.
     def keyOf(keys: Expr[Array[String]^{}], index: Int): Term of Text =
-      '{$keys.readUnchecked(${Term(index)}).tt}
+      '{$keys.readUnchecked(${Term(index)})}
 
     // What a field which never arrived takes, where it has no declared default: its instance's
     // absent value, or a raise and the zero of its type.
@@ -1762,8 +1771,7 @@ object internal:
         case DoubleK  => '{Xml.Parsable.missing[Double](0.0)(using $tactic)}
         case FloatK   => '{Xml.Parsable.missing[Float](0.0f)(using $tactic)}
         case BooleanK => '{Xml.Parsable.missing[Boolean](false)(using $tactic)}
-        case TextK    => '{Xml.Parsable.missing[Text](t"")(using $tactic)}
-        case StringK  => '{Xml.Parsable.missing[String]("")(using $tactic)}
+        case TextK    => '{Xml.Parsable.missing[Text]("")(using $tactic)}
 
       absent.narrow[fieldType]
 
@@ -1842,10 +1850,10 @@ object internal:
       val cells: List[Cell] = members.map: member =>
         Cell
           ( member,
-            Definition.Var(("slot"+member.index).tt, member.fieldType, zero(member.fieldType)),
-            Definition.Var(("seen"+member.index).tt, Type[Boolean], Term(false)),
+            Definition.Var(("slot"+member.index), member.fieldType, zero(member.fieldType)),
+            Definition.Var(("seen"+member.index), Type[Boolean], Term(false)),
             if member.kind != InstanceK then Unset
-            else Definition.Var(("gather"+member.index).tt, Type[Buffer | Null], '{null}) )
+            else Definition.Var(("gather"+member.index), Type[Buffer | Null], '{null}) )
 
       val unit: Term = '{()}
       val miss: Term of Int = Term(-1)
@@ -1879,7 +1887,6 @@ object internal:
                 case FloatK   => '{Xml.floatParsable.attribute($value)(using $tactic, $foci)}
                 case BooleanK => '{Xml.booleanParsable.attribute($value)(using $tactic, $foci)}
                 case TextK    => value
-                case StringK  => '{$value.s}
 
                 case InstanceK =>
                   ' {
@@ -1939,17 +1946,7 @@ object internal:
                   ' {
                       Xml.Parsable.focusing($foci, $keyText):
                         $reader.text()
-                        . or { $reader.fault(Xml.Error.Reason.Untextual(t"Text")); t"" }
-                    }
-
-              case StringK =>
-                firstWins:
-                  ' {
-                      Xml.Parsable.focusing($foci, $keyText):
-                        ( $reader.text()
-                          . or { $reader.fault(Xml.Error.Reason.Untextual(t"String")); t"" } )
-
-                        . s
+                        . or { $reader.fault(Xml.Error.Reason.Untextual("Text")); "" }
                     }
 
               case InstanceK =>
@@ -1993,9 +1990,9 @@ object internal:
       // words against the field names as immediate constants, resolving an
       // opaque name through the linear text step; otherwise (runtime
       // renames) every child resolves through the text step.
-      val run = Definition.Var("run".tt, Type[Boolean], Term(true))
-      val word = Definition.Val("word".tt, Type[Long], '{$reader.childWord()})
-      val high = Definition.Val("high".tt, Type[Long], '{$reader.childWordHigh})
+      val run = Definition.Var("run", Type[Boolean], Term(true))
+      val word = Definition.Val("word", Type[Long], '{$reader.childWord()})
+      val high = Definition.Val("high", Type[Long], '{$reader.childWordHigh})
       val wordRef = word.ref.narrow[Long]
       val highRef = high.ref.narrow[Long]
 
@@ -2035,7 +2032,7 @@ object internal:
         then Term.If('{$wordRef == Xml.Reader.NameOpaque}, textStep, block(high)(dispatch))
         else textStep
 
-      val found = Definition.Val("found".tt, Type[Int], resolve)
+      val found = Definition.Val("found", Type[Int], resolve)
 
       val step: Term =
         block(word):

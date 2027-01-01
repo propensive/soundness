@@ -56,15 +56,15 @@ object Termios:
   given showable: Termios is Showable = termios =>
     val switches =
       List
-        ( t"echo"      -> termios.echo,
-          t"icanon"    -> termios.canonical,
-          t"isig"      -> termios.signals,
-          t"iexten"    -> termios.extensions,
-          t"icrnl"     -> termios.translateReturn,
-          t"ixon"      -> termios.flowControl,
-          t"opost"     -> termios.postprocessing )
+        ( "echo"      -> termios.echo,
+          "icanon"    -> termios.canonical,
+          "isig"      -> termios.signals,
+          "iexten"    -> termios.extensions,
+          "icrnl"     -> termios.translateReturn,
+          "ixon"      -> termios.flowControl,
+          "opost"     -> termios.postprocessing )
 
-    switches.map { (name, on) => if on then name else t"-$name" }.join(t" ")
+    switches.map { (name, on) => if on then name else t"-$name" }.join(" ")
 
 // The line discipline of a terminal, as `stty` would set it: the switches a program most often
 // changes, named after the POSIX flags they stand for. `canonical` is `icanon`, whether input is

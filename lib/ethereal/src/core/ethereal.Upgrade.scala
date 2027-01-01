@@ -90,26 +90,26 @@ object Upgrade:
     . protect:
         val target: Path on Local = directory()
         if !target.existent() then target.create[Directory](CreateFlag.Parents)
-        val partial: Path on Local = target/t".pending.tmp"
+        val partial: Path on Local = target/".pending.tmp"
 
         partial.open[File](Write, OpenFlag.Create, OpenFlag.Truncate): file ?=>
           file.write(Chain(bytes))
 
-        partial.moveTo(target/t".pending")
+        partial.moveTo(target/".pending")
 
 
   // Whether a staged upgrade is waiting for the launcher, which applies it the next time the
   // command is run.
   def pending(using Environment, System): Boolean =
-    safely((directory()/t".pending").existent()).or(false)
+    safely((directory()/".pending").existent()).or(false)
 
   // What the launcher last did with a staged upgrade, until it is acknowledged. A missing or
   // unreadable file, and an outcome this version does not know, are all `Unset`.
   def outcome(using Environment, System): Optional[Upgrade.Outcome] =
     safely:
-      val result: Path on Local = directory()/t".upgrade-result"
+      val result: Path on Local = directory()/".upgrade-result"
 
-      if !result.existent() then Unset else result.read[Text].trim.cut(t" ") match
+      if !result.existent() then Unset else result.read[Text].trim.cut(" ") match
         case List(word, candidate, previous, time) =>
           Outcome.Result.parse(word).let: result =>
             Outcome(result, candidate.as[Long], previous.as[Long], time.as[Long])
@@ -121,13 +121,13 @@ object Upgrade:
 
   // Forgets the last outcome, so that an application reports each one once.
   def acknowledge()(using Environment, System): Unit =
-    safely((directory()/t".upgrade-result").wipe())
+    safely((directory()/".upgrade-result").wipe())
 
   // Whether the running executable's launcher would accept a signed upgrade at all: false for
   // one built without a release key and application id, such as a development build, and
   // false when the property is absent (an older launcher, or no launcher).
   def enabled(using System): Boolean =
-    safely(System.properties.ethereal.upgradable[Text]()).let(_ == t"true").or(false)
+    safely(System.properties.ethereal.upgradable[Text]()).let(_ == "true").or(false)
 
   // The data directory the launcher reads (xek `spec/layout.md`): `$XDG_DATA_HOME`, or
   // `~/.local/share`, on Unix; `%LOCALAPPDATA%` on Windows, which is what
@@ -145,7 +145,7 @@ object Upgrade:
 
 
   private def windows(using system: System): Boolean =
-    system(t"os.name").let(_.as[Os]) == Os.Windows
+    system("os.name").let(_.as[Os]) == Os.Windows
 
   object Outcome:
     object Result:
@@ -160,14 +160,14 @@ object Upgrade:
 
       // The word the launcher writes for each outcome.
       def parse(word: Text): Optional[Result] = word match
-        case t"applied"           => Applied
-        case t"disabled"          => Disabled
-        case t"no-record"         => NoRecord
-        case t"wrong-application" => WrongApplication
-        case t"bad-signature"     => BadSignature
-        case t"not-newer"         => NotNewer
-        case t"swap-failed"       => SwapFailed
-        case _                    => Unset
+        case "applied"           => Applied
+        case "disabled"          => Disabled
+        case "no-record"         => NoRecord
+        case "wrong-application" => WrongApplication
+        case "bad-signature"     => BadSignature
+        case "not-newer"         => NotNewer
+        case "swap-failed"       => SwapFailed
+        case _                   => Unset
 
     enum Result:
       case Applied, Disabled, NoRecord, WrongApplication, BadSignature, NotNewer, SwapFailed

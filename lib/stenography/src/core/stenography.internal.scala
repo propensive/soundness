@@ -159,7 +159,7 @@ object internal:
           // Where two aliases claim the same member, choose by name, so that the rendering
           // does not depend on the order the scopes happened to be walked in.
           val aliases = harvested.flatMap(_(1)).groupBy(_(0)).view.mapValues: candidates =>
-            candidates.map(_(1).s).min.tt
+            candidates.map(_(1)).min
 
           (harvested.flatMap(_(0)).toSet, aliases.toMap)
 
@@ -169,7 +169,7 @@ object internal:
         // The tree is built first, because building it is what finds the forwarders the type
         // names: a second `export` of a type some scope here already exports, which is written by
         // its leaf like the first (`anticipation.Text`, where `soundness.Text` is in scope and
-        // both forward to `anticipation.internal.Text`).
+        // both are names for `String`).
         val syntax = Syntax(typeRepr)
 
         val siblings = cache.bindings.forwarded: target =>
@@ -199,7 +199,7 @@ object internal:
     val directDecls = rootSym.info.decls.toList
 
     val packageClasses = directDecls.filter: decl =>
-      Universal.toString(decl.name).endsWith("$package")
+      Primitive.endsWith(Universal.toString(decl.name), "$package")
 
     val nestedDecls = packageClasses.flatMap(_.info.decls.toList)
 
@@ -313,7 +313,7 @@ object internal:
         lambda.resType.dealias match
           case Types.RefinedType(parent, name, Types.TypeAlias(rhs))
           if parameter(parent, lambda, 0) && parameter(rhs, lambda, 1) =>
-            List(Universal.toString(name) -> Universal.toString(decl.name).tt)
+            List(Universal.toString(name) -> Universal.toString(decl.name))
 
           case _ =>
             Nil

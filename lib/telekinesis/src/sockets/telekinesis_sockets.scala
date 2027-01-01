@@ -78,9 +78,9 @@ package httpBackends:
       val parsed: HttpUrl = safely(url.as[HttpUrl]).or(abort(Connect.Error(Unknown)))
       val scheme: Text = parsed.scheme.name
 
-      if scheme != t"http" && scheme != t"https" then abort(Connect.Error(Unknown))
+      if scheme != "http" && scheme != "https" then abort(Connect.Error(Unknown))
 
-      val secure: Boolean = scheme == t"https"
+      val secure: Boolean = scheme == "https"
       val defaultPort: Int = if secure then 443 else 80
       val host: Host = parsed.host.or(abort(Connect.Error(Dns)))
       val port: Int = parsed.authority.lay(defaultPort)(_.port.or(defaultPort))
@@ -89,7 +89,7 @@ package httpBackends:
 
       // An origin-form URL has an empty path; its request target is `/`.
       val target: Text =
-        if parsed.location == t"" then t"/${parsed.requestTarget}" else parsed.requestTarget
+        if parsed.location == "" then t"/${parsed.requestTarget}" else parsed.requestTarget
 
       if secure then Secure.exchange(host, port, target, method, headers, body)
       else plaintextExchange(host, tcpPort, origin, target, method, headers, body)
@@ -177,15 +177,15 @@ private def plaintextExchange
         response.textHeaders.exists: header =>
           val key = header.key.lower
 
-          key == t"content-length" ||
-            (key == t"transfer-encoding" && header.value.lower.contains(t"chunked"))
+          key == "content-length" ||
+            (key == "transfer-encoding" && header.value.lower.contains("chunked"))
 
     val serverClose: Boolean = response.textHeaders.exists: header =>
-      header.key.lower == t"connection" && header.value.lower.contains(t"close")
+      header.key.lower == "connection" && header.value.lower.contains("close")
 
     val reusable: Boolean =
       framed && !serverClose && response.version.coincides(1.1) &&
-        !headers.exists(_.key.lower == t"connection")
+        !headers.exists(_.key.lower == "connection")
 
     if reusable then surrender(duplex) else duplex.close()
 

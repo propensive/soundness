@@ -67,7 +67,7 @@ object JsonPointer extends Root(""):
     val separator: Text = "/"
 
   given JsonPointer is Encodable in Text = pointer =>
-    if pointer.path.descent.length == 0 then t"#" else t"#/${pointer.path}"
+    if pointer.path.descent.length == 0 then "#" else t"#/${pointer.path}"
 
   inline given interpolable: JsonPointer is Interpolable:
     transparent inline def interpolate[parts <: Tuple, origins <: Tuple]
@@ -87,25 +87,25 @@ object JsonPointer extends Root(""):
 
   given decodable: (tactic: Tactic[JsonPointer.Error])
   =>  ( (JsonPointer is Decodable in Text)^{tactic} ) = text =>
-    val string = text.s
+    val string = text
 
-    if string.isEmpty || string.charAt(0) != '#'
+    if Primitive.isEmpty(string) || Primitive.charAt(string, 0) != '#'
     then abort(JsonPointer.Error(JsonPointer.Error.Reason.ExpectedHash, 0))
-    else if string.length > 1 && string.charAt(1) != '/'
+    else if string.length > 1 && Primitive.charAt(string, 1) != '/'
     then abort(JsonPointer.Error(JsonPointer.Error.Reason.ExpectedSlash, 1))
     else
       var index = 1
 
       while index < string.length do
-        if string.charAt(index) == '~' then
-          val next = if index + 1 < string.length then string.charAt(index + 1) else ' '
+        if Primitive.charAt(string, index) == '~' then
+          val next = if index + 1 < string.length then Primitive.charAt(string, index + 1) else ' '
 
           if next != '0' && next != '1'
           then abort(JsonPointer.Error(JsonPointer.Error.Reason.BadEscape, index))
 
         index += 1
 
-      text.skip(1).cut(t"/").filter(_ != t"").fold(JsonPointer(): JsonPointer):
+      text.skip(1).cut("/").filter(_ != "").fold(JsonPointer(): JsonPointer):
         (pointer, segment) => pointer(filesystem.unescape(segment))
 
   given divisible: JsonPointer is Divisible by Text to JsonPointer =

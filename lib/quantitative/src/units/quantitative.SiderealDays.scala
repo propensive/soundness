@@ -32,10 +32,9 @@
                                                                                                   */
 package quantitative
 
-import anticipation.*
 
 object SiderealDays:
-  given designation: Designation[SiderealDays[1]] = () => "sd".tt
+  given designation: Designation[SiderealDays[1]] = () => "sd"
 
   erased given ratio: Ratio[Seconds[1] & SiderealDays[-1], 86164.0905] =
     Ratio.Evidence[Seconds[1] & SiderealDays[-1], 86164.0905]()

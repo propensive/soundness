@@ -40,14 +40,12 @@ import anticipation.*
 import contingency.*
 import denominative.*
 import digression.*
-import distillate.*
 import eucalyptus.*
 import fulminate.*
 import galilei.*
 import gossamer.*
 import hellenism.*
 import jacinta.*
-import nomenclature.*
 import parasite.*
 import prepositional.*
 import rudiments.*
@@ -55,10 +53,7 @@ import serpentine.*
 import symbolism.*
 import vacuous.*
 
-import errorDiagnostics.stackTracesDiagnostics
 import logging.silentLogging
-import pathInterfaces.pathOnLocal
-import strategies.mitigation
 import systems.javaBaseSystem
 import threads.platformThreads
 import workingDirectories.javaBaseWorkingDirectory
@@ -70,9 +65,9 @@ object LinkedRig:
   // the stand-in is deleted before the program is linked, and the staged class is linked in its
   // place.
   private val standIn: Text =
-    t"""|class `Generated$$Code$$From$$Quoted`:
+    """|class `Generated$Code$From$Quoted`:
         |  def apply(): Any = null
-        |""".s.stripMargin.tt
+        |""".stripMargin
 
 // A rig whose staged code is compiled for a universe other than the JVM's and linked into one
 // program, which a runtime with no JVM is given for each dispatch.
@@ -152,23 +147,23 @@ trait LinkedRig(using Classloader)(using counterparts: Counterparts) extends Rig
     LocalClasspath.of(classloader).entries.bind: entry =>
       entry.path.let(List(_)).or(Nil)
 
-  private def separator: Text = java.io.File.pathSeparator.nn.tt
+  private def separator: Text = java.io.File.pathSeparator.nn
 
   override def arguments(using Tactic[Rig.Error]): List[Text] =
     val classpath: Text = (counterpart + native).join(separator)
-    emitter.flags + List(t"-classpath", classpath) + counterparts.options
+    emitter.flags + List("-classpath", classpath) + counterparts.options
     + scalac.commandLineArguments
 
   // The TASTy which defines the class the linker names, as a path under a classpath root: that
   // of its top-level class, which is the name up to one of its `$`s.
   private def tasty(name: String): Optional[String] =
-    val path = name.replace('.', '/').nn
+    val path = Primitive.replace(name, '.', '/')
 
     def recur(end: Int): Optional[String] =
       if end <= 0 then Unset else
-        val candidate = path.substring(0, end).nn+".tasty"
+        val candidate = Primitive.substring(path, 0, end)+".tasty"
         if classloader.java.getResource(candidate) != null then candidate
-        else recur(path.lastIndexOf('$', end - 1))
+        else recur(Primitive.lastIndexOf(path, '$', end - 1))
 
     recur(path.length)
 
@@ -178,19 +173,19 @@ trait LinkedRig(using Classloader)(using counterparts: Counterparts) extends Rig
     val sources = jnf.Files.createTempDirectory(recompiled, "tasty").nn
 
     val files: List[Text] = paths.map: path =>
-      val file = sources.resolve(path.s).nn
+      val file = sources.resolve(path).nn
       jnf.Files.createDirectories(file.getParent)
-      val stream = classloader.java.getResourceAsStream(path.s).nn
+      val stream = classloader.java.getResourceAsStream(path).nn
       try jnf.Files.copy(stream, file) finally stream.close()
-      Universal.toString(file).tt
+      Universal.toString(file)
 
-    val output: Text = Universal.toString(recompiled).tt
+    val output: Text = Universal.toString(recompiled)
     // What is written here is not read here: every definition is read from the TASTy the JVM
     // has, and a class compiled from TASTy is written without its own.
     val classpath: Text = (counterpart + native).join(separator)
 
     val options: List[Text] =
-      emitter.flags + List(t"-from-tasty", t"-d", output, t"-classpath", classpath)
+      emitter.flags + List("-from-tasty", "-d", output, "-classpath", classpath)
       + counterparts.options
       + files
 
@@ -201,16 +196,16 @@ trait LinkedRig(using Classloader)(using counterparts: Counterparts) extends Rig
     var index: Int = 0
 
     options.each: option =>
-      words(index) = option.s
+      words(index) = option
       index += 1
 
     recompiler.process(words, reporter)
 
     if reporter.hasErrors then
       var said: List[Text] = Nil
-      reporter.allErrors.foreach { error => said ::= error.message.tt }
-      val names: Text = paths.join(t", ")
-      val errors: Text = said.reverse.join(t"; ")
+      reporter.allErrors.foreach: error => said ::= error.message
+      val names: Text = paths.join(", ")
+      val errors: Text = said.reverse.join("; ")
 
       abort:
         Rig.Error
@@ -240,15 +235,15 @@ trait LinkedRig(using Classloader)(using counterparts: Counterparts) extends Rig
       var paths: List[Text] = Nil
 
       said.each: line =>
-        absent(line.s).let(tasty(_)).let: path =>
-          if (known + paths).find(_ == path.tt).absent then paths ::= path.tt
+        absent(line).let(tasty(_)).let: path =>
+          if (known + paths).find(_ == path).absent then paths ::= path
 
       paths
 
     val (artifact, edges) = linkage
     val staged: Path on Local = (out / "staged").on[Local]
     val beside: Path on Local = (out / "entry").on[Local]
-    jnf.Files.createDirectories(jnf.Path.of(beside.encode.s))
+    jnf.Files.createDirectories(jnf.Path.of(beside.encode))
     val entries: List[Classpath.Entry.Directory | Classpath.Entry.Jar] = counterpart.map(entry(_))
     val classpath: LocalClasspath = LocalClasspath(entries*)
 
@@ -258,7 +253,7 @@ trait LinkedRig(using Classloader)(using counterparts: Counterparts) extends Rig
       LocalClasspath
         ( ( List[Classpath.Entry.Directory | Classpath.Entry.Jar](Classpath.Directory(beside))
             + entries
-            + List(Classpath.Entry.Directory(Universal.toString(recompiled).tt)) )* )
+            + List(Classpath.Entry.Directory(Universal.toString(recompiled))) )* )
 
     def attempt(): Optional[Rig.Error] =
       reported.clear()
@@ -274,7 +269,7 @@ trait LinkedRig(using Classloader)(using counterparts: Counterparts) extends Rig
                 case Link.Error.Reason.Failed(trace) => m"${trace.className}: ${trace.message}"
                 case _                               => m""
 
-              val lines: Text = said.join(t"; ")
+              val lines: Text = said.join("; ")
               Rig.Error(Rig.Error.Reason.Staging, m"${error.message}: $lines $thrown")
                 ( using error.diagnostics )
 
@@ -308,10 +303,10 @@ trait LinkedRig(using Classloader)(using counterparts: Counterparts) extends Rig
 
           val process =
             Scalac[3.7](Nil).targeting[Emitted]
-              (classpath)(Map(t"superlunary.scala" -> t"${LinkedRig.standIn}\n$entry"), beside)
+              (classpath)(Map("superlunary.scala" -> t"${LinkedRig.standIn}\n$entry"), beside)
 
           if process.complete() != Compiler.Result.Success then
-            val notices: Text = process.notices.map(_.message).join(t"; ")
+            val notices: Text = process.notices.map(_.message).join("; ")
 
             abort:
               Rig.Error
@@ -320,7 +315,7 @@ trait LinkedRig(using Classloader)(using counterparts: Counterparts) extends Rig
 
           List("class", "sjsir", "nir", "tasty").foreach: extension =>
             jnf.Files.deleteIfExists:
-              jnf.Path.of(beside.encode.s, s"Generated$$Code$$From$$Quoted.$extension")
+              jnf.Path.of(beside.encode, s"Generated$$Code$$From$$Quoted.$extension")
 
     // A link which fails for want of a class is tried again with that class, for as long as
     // each failure names one whose TASTy the JVM has, and which has not been compiled.
@@ -328,7 +323,7 @@ trait LinkedRig(using Classloader)(using counterparts: Counterparts) extends Rig
       attempt().let: error =>
         val paths = wanted
         if paths.nil then abort(error) else
-          recompile(paths, said.join(t"; "))
+          recompile(paths, said.join("; "))
           known = known + paths
           settle()
 
@@ -349,11 +344,11 @@ trait LinkedRig(using Classloader)(using counterparts: Counterparts) extends Rig
     val returned = jnf.Files.createTempFile("superlunary", ".out").nn
 
     try
-      jnf.Files.writeString(sent, input.s)
+      jnf.Files.writeString(sent, input)
       val words: java.util.ArrayList[String] = java.util.ArrayList()
 
-      command(Universal.toString(sent).tt, Universal.toString(returned).tt).each: word =>
-        words.add(word.s)
+      command(Universal.toString(sent), Universal.toString(returned)).each: word =>
+        words.add(word)
 
       val process =
         try ProcessBuilder(words).start().nn catch case error: java.io.IOException =>
@@ -368,12 +363,12 @@ trait LinkedRig(using Classloader)(using counterparts: Counterparts) extends Rig
       val printed: Thread = Thread(copy)
 
       printed.start()
-      val failure = String(process.getErrorStream.nn.readAllBytes().nn, "UTF-8").nn.tt
+      val failure = String(process.getErrorStream.nn.readAllBytes().nn, "UTF-8").nn
       val status: Int = process.waitFor()
       printed.join()
-      val code: Text = java.lang.Integer.toString(status).nn.tt
+      val code: Text = java.lang.Integer.toString(status).nn
 
-      if status == 0 then jnf.Files.readString(returned).nn.tt else
+      if status == 0 then jnf.Files.readString(returned).nn else
         abort:
           Rig.Error
             ( Rig.Error.Reason.Invocation,
@@ -384,5 +379,5 @@ trait LinkedRig(using Classloader)(using counterparts: Counterparts) extends Rig
       jnf.Files.deleteIfExists(returned)
 
   private def entry(text: Text): Classpath.Entry.Directory | Classpath.Entry.Jar =
-    if jnf.Files.isDirectory(jnf.Path.of(text.s)) then Classpath.Entry.Directory(text)
+    if jnf.Files.isDirectory(jnf.Path.of(text)) then Classpath.Entry.Directory(text)
     else Classpath.Entry.Jar(text)

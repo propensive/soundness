@@ -36,7 +36,6 @@ import java.lang as jl
 
 import scala.annotation.tailrec
 import scala.language.dynamics
-import scala.quoted.*
 import scala.util.NotGiven
 import scala.{caps, compiletime}
 
@@ -60,6 +59,10 @@ import vacuous.*
 import zephyrine.*
 import murmuration.to
 
+// A text among the nodes of foreign content, which gives way to the conversion in `Html` itself.
+transparent trait Html2:
+  given foreignText: Conversion[Text, Html of "#foreign"] = Html.Text(_).of["#foreign"]
+
 object Html extends Tag.Container
   ( label       = "html",
     autoclose   = true,
@@ -67,7 +70,7 @@ object Html extends Tag.Container
     mode        = Html.Mode.Whitespace,
     insertable  = true,
     foreign     = false,
-    boundary    = true ), Parse.Format:
+    boundary    = true ), Parse.Format, Html2:
   private type BaseText = anticipation.Text
 
   // What a node or a fragment is, in a form in which two can be compared and hashed. In the
@@ -107,14 +110,14 @@ object Html extends Tag.Container
 
       def part(index: Int): Optional[BaseText] = pairs(index) match
         case null          => Unset
-        case value: String => value.tt
+        case value: String => value
 
       if canonical then
         val unordered = Map.build[BaseText, Optional[BaseText]]: entries =>
           var index = 0
 
           while index < pairs.length do
-            entries(pairs(index).nn.tt) = part(index + 1)
+            entries(pairs(index).nn) = part(index + 1)
             index += 2
 
         Shape.Tagged(label, foreign, unordered, nodes)
@@ -158,7 +161,7 @@ object Html extends Tag.Container
     extension (value: Document[Html])
       def mediaType: MediaType = media"text/html"(charset = "UTF-8")
 
-  def doctype: Doctype = Doctype(t"html")
+  def doctype: Doctype = Doctype("html")
 
   extension (html: List[Html])
     def nodes: Array[Node]^{} =
@@ -234,11 +237,11 @@ object Html extends Tag.Container
       type Operand = BaseText
 
       def aggregate(input: Chain[BaseText]): Html of content =
-        val root = Tag.root(content.reify.map(_.tt).to[Set])
+        val root = Tag.root(content.reify.to[Set])
         HtmlParser.fromChain(input, permissive = false).parseHtml(root).of[content]
 
       override def accept(consume stream: (Stream[BaseText] over Credit)^): Html of content =
-        val root = Tag.root(content.reify.map(_.tt).to[Set])
+        val root = Tag.root(content.reify.to[Set])
         HtmlParser.fromStream(stream, permissive = false).parseHtml(root).of[content]
 
   given strictAggregable2: (dom: Dom, tactic: Tactic[Parse.Error])
@@ -271,7 +274,7 @@ object Html extends Tag.Container
     ( using dom: Dom, tactic: Tactic[Parse.Error] )
   :   Document[Html] =
 
-    val root = Tag.root(Set(t"html"))
+    val root = Tag.root(Set("html"))
     val stream = Universal.cast[(Stream[BaseText] over Credit)^](streamRef)
 
     val parser =
@@ -317,14 +320,14 @@ object Html extends Tag.Container
 
       def aggregate(input: Chain[BaseText]): Html of content =
         given Tactic[Parse.Error] = lenientTactic
-        val root = Tag.root(content.reify.map(_.tt).to[Set])
+        val root = Tag.root(content.reify.to[Set])
 
         lenient(Fragment().of[content]):
           HtmlParser.fromChain(input, permissive = true).parseHtml(root).of[content]
 
       override def accept(consume stream: (Stream[BaseText] over Credit)^): Html of content =
         given Tactic[Parse.Error] = lenientTactic
-        val root = Tag.root(content.reify.map(_.tt).to[Set])
+        val root = Tag.root(content.reify.to[Set])
 
         lenient(Fragment().of[content]):
           HtmlParser.fromStream(stream, permissive = true).parseHtml(root).of[content]
@@ -402,12 +405,12 @@ object Html extends Tag.Container
     val builder: TextBuilder^ = TextBuilder()
     markup.each: char => builder.append(Inspectable.escape(char))
 
-    ("html\""+builder().s+"\"").tt
+    ("html\""+builder()+"\"")
 
   // HTML5 text-content escaping: `&`, `<` and `>`. Raw-text elements such as `script` and `style`
   // use `Mode.Raw` and are written verbatim by `writeHtml`.
   private def writeEscapedText(producer: Producer[BaseText]^, text: BaseText): Unit =
-    val source = text.s
+    val source = text
     val length = source.length
     var start = 0
     var index = 0
@@ -418,10 +421,10 @@ object Html extends Tag.Container
       start = index + 1
 
     while index < length do
-      source.charAt(index) match
-        case '&' => escape(t"&amp;")
-        case '<' => escape(t"&lt;")
-        case '>' => escape(t"&gt;")
+      Primitive.charAt(source, index) match
+        case '&' => escape("&amp;")
+        case '<' => escape("&lt;")
+        case '>' => escape("&gt;")
         case _   => ()
 
       index += 1
@@ -431,7 +434,7 @@ object Html extends Tag.Container
   // HTML5 escaping for a double-quoted attribute value: `&` and the `"` delimiter. `<` and `>` are
   // permitted literally in attribute values.
   private def writeEscapedAttribute(producer: Producer[BaseText]^, text: BaseText): Unit =
-    val source = text.s
+    val source = text
     val length = source.length
     var start = 0
     var index = 0
@@ -442,9 +445,9 @@ object Html extends Tag.Container
       start = index + 1
 
     while index < length do
-      source.charAt(index) match
-        case '&' => escape(t"&amp;")
-        case '"' => escape(t"&quot;")
+      Primitive.charAt(source, index) match
+        case '&' => escape("&amp;")
+        case '"' => escape("&quot;")
         case _   => ()
 
       index += 1
@@ -526,8 +529,8 @@ object Html extends Tag.Container
     case Ascend, Descend, Peer, Skip
 
   private val formattingTags: Set[BaseText] = Set(
-    t"a", t"b", t"big", t"code", t"em", t"font", t"i", t"nobr",
-    t"s", t"small", t"strike", t"strong", t"tt", t"u" )
+    "a", "b", "big", "code", "em", "font", "i", "nobr",
+    "s", "small", "strike", "strong", "tt", "u" )
 
   trait Vacuiscible:
     node: Element =>
@@ -550,13 +553,10 @@ object Html extends Tag.Container
 
 
   import Issue.*
-  def name: BaseText = t"HTML"
+  def name: BaseText = "HTML"
 
   given text: [label >: "#text" <: Label] => Conversion[BaseText, Html of label] =
     Text(_).of[label]
-
-  given string: [label >: "#text" <: Label] => Conversion[String, Html of label] =
-    string => Text(string.tt).of[label]
 
   given conversion3: [label <: Label, content >: label <: Label]
   =>  Conversion[Html of label, Html of content] =
@@ -565,9 +565,6 @@ object Html extends Tag.Container
 
   given comment: [content <: Label] =>  Conversion[Comment, Html of content] =
     _.of[content]
-
-  given string2: Conversion[String, Html of "#foreign"] =
-    string => Text(string.tt).of["#foreign"]
 
   given renderable: [content <: Label, value: Renderable in content]
   =>  Conversion[value, Html of content] =
@@ -1381,8 +1378,8 @@ object Html extends Tag.Container
     :   Html =
 
       val buffer: jl.StringBuilder = jl.StringBuilder()
-      def result(): BaseText = String(buffer).tt.also(buffer.setLength(0))
-      var content: BaseText = t""
+      def result(): BaseText = String(buffer).also(buffer.setLength(0))
+      var content: BaseText = ""
       var extra: Attributes = Attributes.empty
       // The positions of `extra`'s attributes (tracked parses only; empty for none).
       var extraPositions: Array[Int]^{} = Array.empty[Int]
@@ -1643,7 +1640,7 @@ object Html extends Tag.Container
 
                 . label
 
-              val key2Str: String = key2.s
+              val key2Str: String = key2
               val h: Int = Universal.hashCode(key2Str)
 
               val mix = h*HtmlParseState.AttrScramble
@@ -1674,13 +1671,13 @@ object Html extends Tag.Container
 
                   case '\u0000' =>
                     callback(position.toInt.z, Hole.Attribute(tag, key2))
-                    next() yet t"\u0000"
+                    next() yet "\u0000"
 
                   case _ =>
                     unquoted(begin()) // FIXME: Only alphanumeric characters
 
               if !isDuplicate then
-                state.attrAppend(n, key2Str, assignment.lay(null: String | Null)(_.s))
+                state.attrAppend(n, key2Str, assignment.lay(null: String | Null) { text => text })
 
                 if tracking
                 then state.attrPositionAppend(n, attrLine, attrColumn, position.toInt - attrMark)
@@ -2030,7 +2027,7 @@ object Html extends Tag.Container
 
               if lay(false)(_ == '\u0000') then
                 callback(position.toInt.z, Hole.Element(parent.label))
-                content = t"\u0000"
+                content = "\u0000"
                 node()
                 expect('>')
                 next()
@@ -2082,7 +2079,7 @@ object Html extends Tag.Container
                         level = Level.Descend
                   else if focus.void then
                     empty()
-                  else if (content == t"a" || content == t"nobr") &&
+                  else if (content == "a" || content == "nobr") &&
                     (parent.label == content || state.stackContainsAncestor(content)) then
                     reset(mark)
                     close()
@@ -2395,12 +2392,12 @@ object Html extends Tag.Container
         case attribute: (name.type is Attribute on (? >: this.Topic) in this.Form) =>
           compiletime.summonFrom:
             case unattributive: (attribute.Topic is Unattributive) =>
-              unattributive.unattribute(attributes(name.tt))
+              unattributive.unattribute(attributes(name))
 
         case attribute: (name.type is Attribute in this.Form) =>
           compiletime.summonFrom:
             case unattributive: (attribute.Topic is Unattributive) =>
-              unattributive.unattribute(attributes(name.tt))
+              unattributive.unattribute(attributes(name))
 
 
     inline def updateDynamic[value](name: Label)(value: value)
@@ -2411,7 +2408,7 @@ object Html extends Tag.Container
           val attributive = infer[value is Attributive to attribute.Topic]
 
           attributive.attribute(name, value).match
-            case Unset => Element(label, attributes.removed(name.tt), children, foreign)
+            case Unset => Element(label, attributes.removed(name), children, foreign)
 
             case pair =>
               val (key, value) = Universal.cast[(BaseText, Optional[BaseText])](pair)
@@ -2425,7 +2422,7 @@ object Html extends Tag.Container
           val attributive = infer[value is Attributive to attribute.Topic]
 
           attributive.attribute(name, value).match
-            case Unset => Element(label, attributes.removed(name.tt), children, foreign)
+            case Unset => Element(label, attributes.removed(name), children, foreign)
 
             case pair =>
               val (key, value) = Universal.cast[(BaseText, Optional[BaseText])](pair)

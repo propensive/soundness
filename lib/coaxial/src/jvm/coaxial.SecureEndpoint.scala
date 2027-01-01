@@ -79,7 +79,7 @@ object SecureEndpoint:
         // SNI lets the server select its certificate; endpoint identification then checks
         // that certificate against the hostname (skipped only when verification is off).
         val params = socket.getSSLParameters.nn
-        params.setServerNames(ju.List.of(jns.SNIHostName(endpoint.host.s)))
+        params.setServerNames(ju.List.of(jns.SNIHostName(endpoint.host)))
         if tls.verify then params.setEndpointIdentificationAlgorithm("HTTPS")
 
         // Offer the ALPN protocols (in preference order) so the peer can select the
@@ -87,15 +87,15 @@ object SecureEndpoint:
         // stdlib bridge: the SSL parameter setters take Java arrays of *nullable* `String`, and no
         // `ClassTag` witnesses a union element, so the native `to[Array]` cannot build them.
         if !tls.protocols.nil
-        then params.setApplicationProtocols(tls.protocols.stdlib.map(_.s).toArray)
+        then params.setApplicationProtocols(tls.protocols.stdlib.toArray)
 
         // Restrict the TLS protocol versions when the configuration asks for it.
-        if !tls.versions.nil then params.setProtocols(tls.versions.stdlib.map(_.s).toArray)
+        if !tls.versions.nil then params.setProtocols(tls.versions.stdlib.toArray)
 
         socket.setSSLParameters(params)
 
         try
-          socket.connect(jn.InetSocketAddress(endpoint.host.s, endpoint.port))
+          socket.connect(jn.InetSocketAddress(endpoint.host, endpoint.port))
           socket.startHandshake()
         catch
           case error: jns.SSLException =>
@@ -108,7 +108,7 @@ object SecureEndpoint:
         // could be `null`); either way the transport carries no ALPN protocol.
         val negotiated: Optional[Text] = socket.getApplicationProtocol match
           case null | "" => Unset
-          case protocol  => protocol.tt
+          case protocol  => protocol
 
         streamsDuplex(socket.getInputStream.nn, socket.getOutputStream.nn, negotiated): () =>
           socket.close()

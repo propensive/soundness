@@ -77,7 +77,7 @@ object DagDiagram:
           lines.add((tiles, nodes(row)))
 
   given printable: [node: Showable] => (style: Style[Text]) => DagDiagram[node] is Printable =
-    (diagram, termcap) => (diagram.render[Text] { node => t"▪ $node" }).join(t"\n")
+    (diagram, termcap) => (diagram.render[Text] { node => t"▪ $node" }).join("\n")
 
   enum Tile derives Discernible:
     case Space, CornerNe, Vertical, TeeE, Horizontal, TeeN, Crossing, Junction

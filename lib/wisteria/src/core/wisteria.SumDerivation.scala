@@ -70,7 +70,7 @@ object SumDerivation:
     :   List[Text] =
 
       val labels = constValueTuple[reflection.MirroredElemLabels]
-      labels.toList.map { value => Universal.cast[String](value).tt }.to(List)
+      labels.toList.map { value => Universal.cast[String](value) }.to(List)
 
 
     // A value-less fold over every variant of the sum — the sum analogue of `contexts` — yielding
@@ -124,7 +124,7 @@ object SumDerivation:
                 val accumulator2 =
                   lambda(accumulator)[variant0](typeclass)
                     ( using typeclass.aka["contextual"],
-                            label.tt.aka["label"],
+                            label.aka["label"],
                             variantIndex.aka["index"] )
 
                 choicesFold[derivation, moreVariants, moreLabels, result]
@@ -155,7 +155,7 @@ object SumDerivation:
             case _: (label *: labelsType) =>
               type variant0 = variant & derivation
 
-              if predicate(valueOf[label & String].tt)
+              if predicate(valueOf[label & String])
               then infer[Mirror.ProductOf[variant0]].fromProduct(Zero)
               else singletonFold[derivation, variants, labelsType](predicate)
 
@@ -230,7 +230,7 @@ object SumDerivation:
                   case label: String =>
                     val index2: Int & Variant.Index[derivation] = Variant.Index[derivation](index)
 
-                    if predicate(using label.tt.aka["label"], index2.aka["index"])
+                    if predicate(using label.aka["label"], index2.aka["index"])
                     then
                       val index3: Int & Variant.Index[variant0] = Variant.Index[variant0](index)
 
@@ -239,7 +239,7 @@ object SumDerivation:
 
                       lambda[variant0](context)
                         ( using context.aka["contextual"],
-                                label.tt.aka["label"],
+                                label.aka["label"],
                                 index3.aka["index"] )
                     else
                       fold
@@ -280,7 +280,7 @@ object SumDerivation:
                   case label: String =>
                     val index2: Int & Variant.Index[derivation] = Variant.Index[derivation](index)
 
-                    if predicate(using label.tt.aka["label"], index2.aka["index"]) then
+                    if predicate(using label.aka["label"], index2.aka["index"]) then
                       val index3: Int & Variant.Index[variant0] = Variant.Index[variant0](index)
                       val variant: variant0 = Universal.cast[variant0](sum)
 
@@ -289,7 +289,7 @@ object SumDerivation:
 
                       lambda[variant0](variant)
                         ( using context.aka["contextual"],
-                                label.tt.aka["label"],
+                                label.aka["label"],
                                 index3.aka["index"] )
                     else
                       fold[derivation, variants, moreLabels](sum, size, index + 1, fallible)
@@ -298,7 +298,7 @@ object SumDerivation:
 
         case _ =>
           inline if fallible
-          then provide[Tactic[Variant.Error]](abort(Variant.Error[derivation]("".tt)))
+          then provide[Tactic[Variant.Error]](abort(Variant.Error[derivation]("")))
           else panic(m"Should be unreachable")
 
 

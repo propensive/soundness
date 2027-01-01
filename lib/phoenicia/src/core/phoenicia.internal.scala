@@ -170,29 +170,29 @@ object internal:
   private def check(face: Term, provision: Term)(using Quotes): Unit =
     val members = refinements(provision.tpe) ++ refinements(provision.tpe.widen)
 
-    members.get(t"Locus").foreach: locus =>
+    members.get("Locus").foreach: locus =>
       strip(locus) match
         case Type.Constant(path: String) =>
-          coverage(path.tt).let: coverage =>
+          coverage(path).let: coverage =>
             val request = refinements(face.tpe) ++ refinements(face.tpe.widen)
 
-            val weight: Optional[Weight] = request.get(t"Weights").map(strip(_)).optional.let:
+            val weight: Optional[Weight] = request.get("Weights").map(strip(_)).optional.let:
               case Type.Constant(value: Int) => Weight(value)
               case _                         => Unset
 
-            val slant: Optional[Slant] = request.get(t"Slanting").map(strip(_)).optional.let:
+            val slant: Optional[Slant] = request.get("Slanting").map(strip(_)).optional.let:
               case Type.Constant("italic")  => Slant.Italic
               case Type.Constant("upright") => Slant.Upright
               case _                        => Unset
 
             val enabled: List[Face.Feature.Setting] =
-              request.get(t"Enabled").map(tags).getOrElse(Nil).map(Face.Feature(_).enabled)
+              request.get("Enabled").map(tags).getOrElse(Nil).map(Face.Feature(_).enabled)
 
-            val name = refinements(face.tpe.widen).get(t"Topic").map(strip(_)).optional.let:
-              case Type.Constant(family: String) => family.tt
+            val name = refinements(face.tpe.widen).get("Topic").map(strip(_)).optional.let:
+              case Type.Constant(family: String) => family
               case _                             => Unset
 
-            . or(t"the typeface")
+            . or("the typeface")
 
             coverage.complaint(name, weight, slant, Unset, Nil, enabled).let: reason =>
               halt(m"the font at $path cannot set this face: $reason")
@@ -204,12 +204,12 @@ object internal:
   // known only at runtime — is skipped.
   private def tags(tpe: Type)(using Quotes): List[Text] = strip(tpe) match
     case Type.Union(left, right)    => tags(left) + tags(right)
-    case Type.Constant(tag: String) => List(tag.tt)
+    case Type.Constant(tag: String) => List(tag)
     case _                          => Nil
   // The coverage of the font file at a classpath path, or nothing if it is not there or cannot
   // be read, in which case the check is left to runtime.
   private def read(path: Text): Optional[Font.Coverage] =
-    Optional(runtimeClass(this).getResourceAsStream(path.s)).let: stream =>
+    Optional(runtimeClass(this).getResourceAsStream(path)).let: stream =>
       val bytes = stream.readAllBytes().nn
       stream.close()
       Font.Coverage.of(Sfnt(Array.unsafeFrozen(bytes)))

@@ -76,7 +76,7 @@ object Zip:
 
   given radical: %.type is Radical:
     type Plane = Zip
-    def encode(root: %.type): Text = t""
+    def encode(root: %.type): Text = ""
 
   // An archive's root is implicit in every entry's text, so reading it cannot fail.
   given eradicable: %.type is Eradicable:

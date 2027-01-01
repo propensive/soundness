@@ -51,11 +51,11 @@ object XsdTests extends Suite("xsd", m"Xylophone XML Schema tests"):
       test(m"The purchase order schema has its global elements and types"):
         val xsd = schema(cp"/xsd/po.xsd")
         (xsd.elements.keys, xsd.complexTypes.keys, xsd.simpleTypes.keys)
-      . assert(_ == (Set(t"purchaseOrder", t"comment"), Set(t"PurchaseOrderType", t"USAddress", t"Items"), Set(t"SKU")))
+      . assert(_ == (Set("purchaseOrder", "comment"), Set("PurchaseOrderType", "USAddress", "Items"), Set("SKU")))
 
       test(m"The shipping order schema resolves its default-namespace type names"):
         schema(cp"/xsd/shiporder.xsd").complexTypes.keys
-      . assert(_ == Set(t"shiptotype", t"itemtype", t"shipordertype"))
+      . assert(_ == Set("shiptotype", "itemtype", "shipordertype"))
 
       test(m"The purchase order schema has no target namespace"):
         schema(cp"/xsd/po.xsd").targetNamespace
@@ -63,76 +63,76 @@ object XsdTests extends Suite("xsd", m"Xylophone XML Schema tests"):
 
       test(m"The Maven POM schema declares its target namespace"):
         schema(cp"/xsd/maven-4.0.0.xsd").targetNamespace
-      . assert(_ == t"http://maven.apache.org/POM/4.0.0")
+      . assert(_ == "http://maven.apache.org/POM/4.0.0")
 
       test(m"The Maven POM schema has many complex types"):
         schema(cp"/xsd/maven-4.0.0.xsd").complexTypes.keys.size
       . assert(_ > 30)
 
       test(m"GPX declares a restricted latitude type"):
-        schema(cp"/xsd/gpx.xsd").simpleTypes.at(t"latitudeType").let(_.definition)
+        schema(cp"/xsd/gpx.xsd").simpleTypes.at("latitudeType").let(_.definition)
       . assert:
           case Xsd.SimpleType.Restriction(Xsd.TypeRef.Named(base), facets) =>
-            base == Xml.Name(Xsd.namespace, t"decimal") && facets.size == 2
+            base == Xml.Name(Xsd.namespace, "decimal") && facets.size == 2
           case _ => false
 
       test(m"The xml namespace schema declares global attributes and an attribute group"):
         val xsd = schema(cp"/xsd/xml.xsd")
         (xsd.attributes.keys, xsd.attributeGroups.keys)
-      . assert(_ == (Set(t"lang", t"space", t"base", t"id"), Set(t"specialAttrs")))
+      . assert(_ == (Set("lang", "space", "base", "id"), Set("specialAttrs")))
 
       test(m"The SOAP envelope schema declares its four elements"):
         schema(cp"/xsd/soap-envelope.xsd").elements.keys
-      . assert(_ == Set(t"Envelope", t"Header", t"Body", t"Fault"))
+      . assert(_ == Set("Envelope", "Header", "Body", "Fault"))
 
       test(m"The nuspec schema is qualified"):
         schema(cp"/xsd/nuspec.xsd").elementFormDefault
       . assert(_ == Xsd.Form.Qualified)
 
       test(m"The Spring beans schema declares groups"):
-        schema(cp"/xsd/spring-beans.xsd").groups.keys.has(t"beanElements")
+        schema(cp"/xsd/spring-beans.xsd").groups.keys.has("beanElements")
       . assert(_ == true)
 
       test(m"The XLIFF schema records its imports"):
         schema(cp"/xsd/xliff-core-2.0.xsd").imports.map(_.namespace)
-      . assert(_.has(Optional(t"http://www.w3.org/XML/1998/namespace")))
+      . assert(_.has(Optional("http://www.w3.org/XML/1998/namespace")))
 
       test(m"Documentation is kept"):
-        schema(cp"/xsd/po.xsd").documentation.head.let(_.trim.s.take(21))
+        schema(cp"/xsd/po.xsd").documentation.head.let(_.trim.keep(21))
       . assert(_ == "Purchase order schema")
 
     suite(m"Errors"):
       test(m"A document that is not a schema is rejected"):
-        capture[Xsd.Error](Xsd.parse(t"<root/>".read[Xml])).reason
-      . assert(_ == Xsd.Error.Reason.NotSchema(Xml.Name(t"root")))
+        capture[Xsd.Error](Xsd.parse("<root/>".read[Xml])).reason
+      . assert(_ == Xsd.Error.Reason.NotSchema(Xml.Name("root")))
 
       test(m"An unknown child of the schema is rejected"):
         capture[Xsd.Error]:
-          Xsd.parse(t"""<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:oops/></xs:schema>""".read[Xml])
+          Xsd.parse("""<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:oops/></xs:schema>""".read[Xml])
         . reason
-      . assert(_ == Xsd.Error.Reason.Unexpected(Xml.Name(Xsd.namespace, t"oops"), t"schema"))
+      . assert(_ == Xsd.Error.Reason.Unexpected(Xml.Name(Xsd.namespace, "oops"), "schema"))
 
       test(m"A bad occurrence count is rejected"):
         capture[Xsd.Error]:
           Xsd.parse:
-            t"""<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="a"><xs:complexType><xs:sequence><xs:element name="b" type="xs:string" maxOccurs="lots"/></xs:sequence></xs:complexType></xs:element></xs:schema>"""
+            """<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="a"><xs:complexType><xs:sequence><xs:element name="b" type="xs:string" maxOccurs="lots"/></xs:sequence></xs:complexType></xs:element></xs:schema>"""
             . read[Xml]
         . reason
-      . assert(_ == Xsd.Error.Reason.BadOccurs(t"lots"))
+      . assert(_ == Xsd.Error.Reason.BadOccurs("lots"))
 
       test(m"A type with an unbound prefix is rejected"):
         import namespaceOptions.lenientNamespaces
         capture[Xsd.Error]:
           Xsd.parse:
-            t"""<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="a" type="zz:thing"/></xs:schema>"""
+            """<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="a" type="zz:thing"/></xs:schema>"""
             . read[Xml]
         . reason
-      . assert(_ == Xsd.Error.Reason.UnknownPrefix(t"zz"))
+      . assert(_ == Xsd.Error.Reason.UnknownPrefix("zz"))
 
       test(m"A duplicate global element is rejected"):
         capture[Xsd.Error]:
           Xsd.parse:
-            t"""<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="a" type="xs:string"/><xs:element name="a" type="xs:int"/></xs:schema>"""
+            """<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="a" type="xs:string"/><xs:element name="a" type="xs:int"/></xs:schema>"""
             . read[Xml]
         . reason
-      . assert(_ == Xsd.Error.Reason.Duplicate(t"element", t"a"))
+      . assert(_ == Xsd.Error.Reason.Duplicate("element", "a"))

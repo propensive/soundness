@@ -343,7 +343,7 @@ final class BufferData(val size: Int):
       buffer.add(words(index))
       index += 1
 
-    buffer.size.toLong + buffer.read(size - 1).length
+    buffer.size.toLong + Primitive.length(buffer.read(size - 1))
 
   def refillTextsBuffer(): Long =
     val buffer = Buffer[String]()
@@ -361,7 +361,7 @@ final class BufferData(val size: Int):
 
       round += 1
 
-    buffer.size.toLong + buffer.read(size - 1).length
+    buffer.size.toLong + Primitive.length(buffer.read(size - 1))
 
   def readTextsBuffer(): Long =
     val buffer = Buffer[String]()
@@ -381,7 +381,7 @@ final class BufferData(val size: Int):
 
       // Bounded by the size.
       while index < size do
-        total += buffer.read(index).length
+        total += Primitive.length(buffer.read(index))
         index += 1
 
       round += 1
@@ -403,7 +403,7 @@ final class BufferData(val size: Int):
     // Sixteen rounds.
     while round < 16 do
       val array = buffer.array()
-      total += array(size - 1).nn.length + array.length
+      total += Primitive.length(array(size - 1).nn) + array.length
       round += 1
 
     total
@@ -417,7 +417,7 @@ final class BufferData(val size: Int):
       buffer.addOne(words(index))
       index += 1
 
-    buffer.length.toLong + buffer.apply(size - 1).length
+    buffer.length.toLong + Primitive.length(buffer.apply(size - 1))
 
   def refillTextsArrayBuffer(): Long =
     val buffer = new scm.ArrayBuffer[String]()
@@ -435,7 +435,7 @@ final class BufferData(val size: Int):
 
       round += 1
 
-    buffer.length.toLong + buffer.apply(size - 1).length
+    buffer.length.toLong + Primitive.length(buffer.apply(size - 1))
 
   def readTextsArrayBuffer(): Long =
     val buffer = new scm.ArrayBuffer[String]()
@@ -455,7 +455,7 @@ final class BufferData(val size: Int):
 
       // Bounded by the size.
       while index < size do
-        total += buffer.apply(index).length
+        total += Primitive.length(buffer.apply(index))
         index += 1
 
       round += 1
@@ -477,7 +477,7 @@ final class BufferData(val size: Int):
     // Sixteen rounds.
     while round < 16 do
       val array = buffer.toArray
-      total += array(size - 1).nn.length + array.length
+      total += Primitive.length(array(size - 1).nn) + array.length
       round += 1
 
     total
@@ -491,7 +491,7 @@ final class BufferData(val size: Int):
       buffer.add(words(index))
       index += 1
 
-    buffer.size.toLong + buffer.read(size - 1).length
+    buffer.size.toLong + Primitive.length(buffer.read(size - 1))
 
   def refillTextsFlat(): Long =
     val buffer = new FlatTexts()
@@ -509,7 +509,7 @@ final class BufferData(val size: Int):
 
       round += 1
 
-    buffer.size.toLong + buffer.read(size - 1).length
+    buffer.size.toLong + Primitive.length(buffer.read(size - 1))
 
   def readTextsFlat(): Long =
     val buffer = new FlatTexts()
@@ -529,7 +529,7 @@ final class BufferData(val size: Int):
 
       // Bounded by the size.
       while index < size do
-        total += buffer.read(index).length
+        total += Primitive.length(buffer.read(index))
         index += 1
 
       round += 1
@@ -551,7 +551,7 @@ final class BufferData(val size: Int):
     // Sixteen rounds.
     while round < 16 do
       val array = buffer.array()
-      total += array(size - 1).nn.length + array.length
+      total += Primitive.length(array(size - 1).nn) + array.length
       round += 1
 
     total
@@ -576,17 +576,20 @@ final class BufferData(val size: Int):
 object BufferTiming:
   def main(arguments: scala.Array[String]): Unit =
     val sizes =
-      if arguments.length > 0 then arguments(0).split(",").nn.map(_.nn.toInt).toList
+      if arguments.length > 0
+      then Primitive.split(arguments(0), ",").map(value => Integer.parseInt(value.nn)).toList
       else scala.List(8, 32, 1024)
 
-    val budget = (if arguments.length > 1 then arguments(1).toLong else 1500L)*1000000L
+    val budget =
+      (if arguments.length > 1 then java.lang.Long.parseLong(arguments(1)) else 1500L)*1000000L
+
     val only = if arguments.length > 2 then arguments(2) else ""
 
     sizes.foreach: size =>
       val data = new BufferData(size)
       java.lang.System.out.nn.println("size "+size+" unsound "+data.unsound)
 
-      data.rows.filter { row => only == "" || only.split(",").nn.contains(row(0)) }.foreach:
+      data.rows.filter { row => only == "" || Primitive.split(only, ",").contains(row(0)) }.foreach:
         (name, buffer, standard, flat) =>
 
         // Each warmed, in turn, before any is measured.

@@ -37,7 +37,6 @@ import anthology.*
 import anticipation.*
 import aperture.*
 import contingency.*
-import gossamer.*
 import hellenism.*
 import parasite.*
 
@@ -59,7 +58,7 @@ extension (halt: Halt)
 
     // `-experimental` because the debuggee's own types (and `Inspectable`) use experimental
     // language features, so a renderer or expression referencing them must compile in that mode.
-    val options = List(Scalac.Option[3.9](t"-experimental"))
+    val options = List(Scalac.Option[3.9]("-experimental"))
     val purview = Purview(classpath)
 
     Scalac[3.9](options).on(classpath).session: session ?=>

@@ -199,9 +199,9 @@ private[octogenarian] object Transfer:
 
   // Whether `pattern` (with at most one `*`) matches `name`, and what the `*` stood for.
   private def matchGlob(pattern: Text, name: Text): Optional[Text] =
-    val star = pattern.s.indexOf('*')
+    val star = Primitive.indexOf(pattern, '*')
 
-    if star < 0 then if pattern == name then t"" else Unset
+    if star < 0 then if pattern == name then "" else Unset
     else
       val prefix = pattern.keep(star)
       val suffix = pattern.skip(star + 1)
@@ -211,11 +211,11 @@ private[octogenarian] object Transfer:
       else Unset
 
   private def substitute(pattern: Text, middle: Text): Text =
-    val star = pattern.s.indexOf('*')
+    val star = Primitive.indexOf(pattern, '*')
     if star < 0 then pattern else t"${pattern.keep(star)}$middle${pattern.skip(star + 1)}"
 
   private def isHex(text: Text): Boolean =
-    text.length == 40 && text.s.chars.nn.allMatch: char =>
+    text.length == 40 && text.all: char =>
       (char >= '0' && char <= '9') || (char >= 'a' && char <= 'f')
 
   // The full name of a ref given by a short name, as git's DWIM rules find it among `refs`.
@@ -251,7 +251,7 @@ private[octogenarian] object Transfer:
 
     refspec.source match
       case source: Text =>
-        if source.s.indexOf('*') >= 0 then refs.bind(globbed(source, _))
+        if Primitive.indexOf(source, '*') >= 0 then refs.bind(globbed(source, _))
         else if isHex(source)
         then List(Selection(source, Git.Hash.unsafe(source), refspec.destination, refspec.force))
         else expand(source, refs).let(named(_)).or(Nil)
@@ -267,26 +267,26 @@ private[octogenarian] object Transfer:
     ( using Tactic[Io.Error] )
   :   Optional[Text] =
 
-    Operations.setting(config(context), Git.Config.Key(t"remote", remote, name))
+    Operations.setting(config(context), Git.Config.Key("remote", remote, name))
 
   private def remoteSettings(context: Context, remote: Text, name: Text)
     ( using Tactic[Io.Error] )
   :   List[Text] =
 
-    val key = Git.Config.Key(t"remote", remote, name)
+    val key = Git.Config.Key("remote", remote, name)
     config(context).sweep { case (`key`, value) => value }
 
   // The URL a remote name stands for, or the text itself if it is not a configured remote.
   private def url(context: Context, remote: Text, push: Boolean)(using Tactic[Io.Error]): Text =
-    val pushUrl = if push then remoteSetting(context, remote, t"pushurl") else Unset
-    pushUrl.or(remoteSetting(context, remote, t"url")).or(remote)
+    val pushUrl = if push then remoteSetting(context, remote, "pushurl") else Unset
+    pushUrl.or(remoteSetting(context, remote, "url")).or(remote)
 
   private def isLocalUrl(url: Text): Boolean =
-    url.starts(t"file://") || url.starts(t"./") || url.starts(t"../") ||
+    url.starts("file://") || url.starts("./") || url.starts("../") ||
       Refstore.absolute(url).present
 
   private def localPath(url: Text): Text =
-    if url.starts(t"file://") then url.skip(7) else url
+    if url.starts("file://") then url.skip(7) else url
 
   def connect
     ( url: Text,
@@ -310,8 +310,8 @@ private[octogenarian] object Transfer:
   // ──────────────────────────────────────────── Fetching ──────────────────────────────────────
 
   private def describe(name: Text): Text =
-    if name.starts(t"refs/heads/") then t"branch '${name.skip(11)}'"
-    else if name.starts(t"refs/tags/") then t"tag '${name.skip(10)}'"
+    if name.starts("refs/heads/") then t"branch '${name.skip(11)}'"
+    else if name.starts("refs/tags/") then t"tag '${name.skip(10)}'"
     else if isHex(name) then name
     else t"'$name'"
 
@@ -338,7 +338,7 @@ private[octogenarian] object Transfer:
     ( using Tactic[Git.Error], Tactic[Io.Error] )
   :   List[(Text, Git.Hash)] =
 
-    val refs = peer.refs().filter(!_(0).ends(t"^{}"))
+    val refs = peer.refs().filter(!_(0).ends("^{}"))
 
     // A configured refspec that does not parse is the repository's fault, not a throw.
     def parseRefspec(text: Text): Git.Refspec =
@@ -349,10 +349,10 @@ private[octogenarian] object Transfer:
 
     val configured =
       if refspecs != Nil then refspecs
-      else remoteSettings(context, remote, t"fetch").map(parseRefspec(_))
+      else remoteSettings(context, remote, "fetch").map(parseRefspec(_))
 
     val specs =
-      configured + (if tags then List(Git.Refspec(t"refs/tags/*", t"refs/tags/*", false)) else Nil)
+      configured + (if tags then List(Git.Refspec("refs/tags/*", "refs/tags/*", false)) else Nil)
 
     val selections = specs.bind(select(_, refs))
     def have(hash: Git.Hash): Boolean = Store.exists(context.objects, hash)
@@ -375,13 +375,13 @@ private[octogenarian] object Transfer:
       val file = context.gitDir / "shallow"
 
       val existing =
-        if file.existent() then Objects.text(file.read[Data]).cut(t"\n").filter(_.length == 40)
+        if file.existent() then Objects.text(file.read[Data]).cut("\n").filter(_.length == 40)
         else Nil
 
       val all = (existing + boundary.map(_.text)).distinct
 
       if file.existent() then file.delete()
-      file.write(Objects.bytes(t"${all.join(t"\n")}\n"))
+      file.write(Objects.bytes(t"${all.join("\n")}\n"))
 
     // Moves a local ref to what the peer has, if that is a fast-forward or forcing is allowed.
     def update
@@ -407,7 +407,7 @@ private[octogenarian] object Transfer:
             local,
             selection.hash,
             Git.Backend.Expectation(current),
-            t"fetch $url: ${if fastForward then t"fast-forward" else t"forced-update"}",
+            t"fetch $url: ${if fastForward then "fast-forward" else "forced-update"}",
             context.identity,
             context.logging )
 
@@ -424,7 +424,7 @@ private[octogenarian] object Transfer:
     // Locals matching a pattern destination whose remote counterpart has gone.
     if prune then
       def stale(spec: Git.Refspec): List[Text] = spec.destination match
-        case destination: Text if destination.s.indexOf('*') >= 0 =>
+        case destination: Text if Primitive.indexOf(destination, '*') >= 0 =>
           val remoteNames = selections.map(_.local)
 
           Refstore.list(context.commonDir, Unset).map(_(0)).filter: name =>
@@ -449,7 +449,7 @@ private[octogenarian] object Transfer:
 
     // `FETCH_HEAD`: every selection, the first one for merging.
     def fetchHeadLine(selection: Selection, first: Boolean): Text =
-      val marker = if first then t"" else t"not-for-merge"
+      val marker = if first then "" else "not-for-merge"
       t"${selection.hash.text}\t$marker\t${describe(selection.remote)} of $url"
 
     val lines = selections match
@@ -458,7 +458,7 @@ private[octogenarian] object Transfer:
 
     val fetchHead = context.gitDir / "FETCH_HEAD"
     if fetchHead.existent() then fetchHead.delete()
-    if lines != Nil then fetchHead.write(Objects.bytes(t"${lines.join(t"\n")}\n"))
+    if lines != Nil then fetchHead.write(Objects.bytes(t"${lines.join("\n")}\n"))
 
     activity.finish()
     updated
@@ -467,10 +467,10 @@ private[octogenarian] object Transfer:
 
   // Where a push refspec's source lands on the peer.
   private def destinationOf(source: Text, local: Text, remoteRefs: List[(Text, Git.Hash)]): Text =
-    if local.starts(t"refs/") then local
-    else if local.starts(t"refs/tags/") then local
+    if local.starts("refs/") then local
+    else if local.starts("refs/tags/") then local
     else
-      val fallback = if source.starts(t"refs/tags/") then source else t"refs/heads/$local"
+      val fallback = if source.starts("refs/tags/") then source else t"refs/heads/$local"
       expand(local, remoteRefs).or(fallback)
 
   def push
@@ -486,7 +486,7 @@ private[octogenarian] object Transfer:
     ( using Tactic[Git.Error], Tactic[Io.Error] )
   :   List[(Text, Git.Push.Outcome)] =
 
-    def listed(entry: (Text, Git.Hash)): Boolean = entry(0) != t"HEAD" && !entry(0).ends(t"^{}")
+    def listed(entry: (Text, Git.Hash)): Boolean = entry(0) != "HEAD" && !entry(0).ends("^{}")
     val remoteRefs = peer.refs().filter(listed(_))
 
     // A move the peer can make without discarding history: its current commit is one we have
@@ -496,7 +496,7 @@ private[octogenarian] object Transfer:
 
     val localRefs = Refstore.list(context.commonDir, Unset)
 
-    val headRef: Optional[Text] = Refstore.read(context.gitDir, context.commonDir, t"HEAD") match
+    val headRef: Optional[Text] = Refstore.read(context.gitDir, context.commonDir, "HEAD") match
       case Git.Backend.Target.Symbolic(ref) => ref
       case _                                => Unset
 
@@ -506,7 +506,7 @@ private[octogenarian] object Transfer:
       else headRef.lay(abort(Git.Error(Reason.Detached))): ref => List(Git.Refspec(ref, ref, false))
 
     val specs =
-      specs0 + (if tags then List(Git.Refspec(t"refs/tags/*", t"refs/tags/*", false)) else Nil)
+      specs0 + (if tags then List(Git.Refspec("refs/tags/*", "refs/tags/*", false)) else Nil)
 
     // Resolves one refspec to the remote ref it names, what the peer should hold and whether
     // forcing was asked for.
@@ -524,7 +524,7 @@ private[octogenarian] object Transfer:
 
     def intents(spec: Git.Refspec): List[Intent] = spec.source match
       case source: Text =>
-        if source.s.indexOf('*') >= 0 then localRefs.bind(globbed(spec, source, _))
+        if Primitive.indexOf(source, '*') >= 0 then localRefs.bind(globbed(spec, source, _))
         else
           val resolved =
             Revwalk.resolve(context.gitDir, context.commonDir, context.objects, source)
@@ -557,14 +557,14 @@ private[octogenarian] object Transfer:
 
       val leased: Optional[(Text, Optional[Git.Hash])] = lease.filter(_(0) == intent.remote).head
 
-      if leased.lay(false)(_(1) != current) then (intent, Left(t"stale info")) else
+      if leased.lay(false)(_(1) != current) then (intent, Left("stale info")) else
         intent.to match
           case to: Git.Hash =>
             current match
               case from: Git.Hash =>
                 if from == to then (intent, Right(Git.Push.Outcome.UpToDate))
                 else if !fastForward(from, to) then
-                  if forced then (intent, Right(Unset)) else (intent, Left(t"non-fast-forward"))
+                  if forced then (intent, Right(Unset)) else (intent, Left("non-fast-forward"))
                 else
                   (intent, Right(Unset))
 
@@ -573,7 +573,7 @@ private[octogenarian] object Transfer:
           case _ =>
             current match
               case from: Git.Hash => (intent, Right(Unset))
-              case _              => (intent, Left(t"remote ref does not exist"))
+              case _              => (intent, Left("remote ref does not exist"))
 
     val decided = all.map(decide(_))
 
@@ -628,16 +628,16 @@ private[octogenarian] object Transfer:
 
     val outcomes = decided.map(outcome(_))
 
-    def configureUpstream(ref: Text): Unit = if ref.starts(t"refs/heads/") then
+    def configureUpstream(ref: Text): Unit = if ref.starts("refs/heads/") then
       val branch = ref.skip(11)
       val file = context.gitDir / "config"
       val lines = Gitconfig.readFile(file)
 
       val withRemote =
-        Gitconfig.set(lines, Git.Config.Key(t"branch", branch, t"remote"), remote, true)
+        Gitconfig.set(lines, Git.Config.Key("branch", branch, "remote"), remote, true)
 
       val withMerge =
-        Gitconfig.set(withRemote, Git.Config.Key(t"branch", branch, t"merge"), ref, true)
+        Gitconfig.set(withRemote, Git.Config.Key("branch", branch, "merge"), ref, true)
 
       Gitconfig.writeFile(file, withMerge)
 

@@ -40,7 +40,6 @@ import anticipation.{Data as Bytes}
 import coaxial.*
 import contingency.*
 import fulminate.*
-import gossamer.*
 import parasite.*
 import prepositional.*
 import rudiments.*
@@ -110,7 +109,7 @@ object Http2:
       var code = 0
 
       while code < 600 do
-        texts(code) = java.lang.Integer.toString(code).nn.tt
+        texts(code) = java.lang.Integer.toString(code).nn
         code += 1
 
       Array.freeze(texts)
@@ -844,7 +843,7 @@ object Http2:
             case Field.ContentLength =>
               regular = true
               builder += entry.header
-              val value = contentLength(entry.value.s)
+              val value = contentLength(entry.value)
 
               if value < 0 || length >= 0 && length != value then malformed = true
               else length = value
@@ -882,10 +881,10 @@ object Http2:
     private def contentLength(value: String): Long =
       var result = 0L
       var position = 0
-      if value.isEmpty || value.length > 18 then result = -1L
+      if Primitive.isEmpty(value) || Primitive.length(value) > 18 then result = -1L
 
-      while result >= 0 && position < value.length do
-        val digit = value.charAt(position) - '0'
+      while result >= 0 && position < Primitive.length(value) do
+        val digit = Primitive.charAt(value, position) - '0'
         result = if digit < 0 || digit > 9 then -1L else result*10 + digit
         position += 1
 
@@ -980,7 +979,7 @@ object Http2:
         case 500 => out(position) = 0x8e.toByte; position += 1
 
         case _ =>
-          position = Hpack.encode(out, position, t":status", statuses.readUnchecked(status))
+          position = Hpack.encode(out, position, ":status", statuses.readUnchecked(status))
 
       rest = headers
       continue = true
@@ -1255,14 +1254,14 @@ object Http2:
     // the first frame — the server role's first read on a new connection. A
     // mismatch (or a stream ending mid-preface) is a protocol error.
     update def expectPreface(preface: Bytes)(using Tactic[Http2.Error]): Unit =
-      if !ensure(preface.length) then abort(Http2.Error(Reason.Protocol(t"bad connection preface")))
+      if !ensure(preface.length) then abort(Http2.Error(Reason.Protocol("bad connection preface")))
 
       val read: Bytes = slice(preface.length)
       var index: Int = 0
 
       while index < preface.length do
         if read.readUnchecked(index) != preface.readUnchecked(index)
-        then abort(Http2.Error(Reason.Protocol(t"bad connection preface")))
+        then abort(Http2.Error(Reason.Protocol("bad connection preface")))
 
         index += 1
 
@@ -1289,7 +1288,7 @@ object Http2:
           continue = !endHeaders
 
         case _ =>
-          abort(Http2.Error(Reason.Protocol(t"a header block was interrupted")))
+          abort(Http2.Error(Reason.Protocol("a header block was interrupted")))
 
       Frame.Headers(stream, block, endStream, true)
 
@@ -1465,11 +1464,11 @@ object Http2:
       if !Flags.set(flags, Flags.Padded) then payload else
         if payload.length < 1 then abort(Http2.Error(Reason.Truncated))
         val padLength = payload.readUnchecked(0) & 0xff
-        if 1 + padLength > payload.length then abort(Http2.Error(Reason.Protocol(t"bad padding")))
+        if 1 + padLength > payload.length then abort(Http2.Error(Reason.Protocol("bad padding")))
         payload.segment((1).z till (payload.length - padLength).z)
 
     private def decodeSettings(payload: Bytes): List[Setting] raises Http2.Error =
-      if payload.length%6 != 0 then abort(Http2.Error(Reason.Protocol(t"bad SETTINGS length")))
+      if payload.length%6 != 0 then abort(Http2.Error(Reason.Protocol("bad SETTINGS length")))
       val builder = scala.collection.immutable.List.newBuilder[Setting]
       var i = 0
 
@@ -1728,7 +1727,7 @@ object Http2:
           ( using (Http.Event is Loggable)^ )
         :   Http.Response =
 
-          target.connect().fetch(request, t"http", target.authority)(1)
+          target.connect().fetch(request, "http", target.authority)(1)
 
   // Http2Error → Http2.Error
   object Error:
@@ -1775,7 +1774,7 @@ object Http2:
     // The client connection preface (RFC 7540 §3.5): a fixed octet sequence that
     // precedes the first SETTINGS frame in prior-knowledge h2c.
     private[telekinesis] val connectionPreface: Bytes =
-      t"PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n".in[Bytes]
+      "PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n".in[Bytes]
 
     // The HTTP/2 default flow-control window (RFC 7540 §6.9.2): the initial
     // send budget for the connection, and for a stream until SETTINGS say

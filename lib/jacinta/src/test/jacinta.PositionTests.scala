@@ -47,27 +47,27 @@ object PositionTests extends Suite("json-positions", m"Jacinta position-index te
   def run(): Unit =
     suite(m"Single-line root primitives"):
       test(m"Locate a root number"):
-        val json = t"42".read[Json]
+        val json = "42".read[Json]
         json.locate(JsonPointer())
       . assert(_ == at(1, 1, 2))
 
       test(m"Locate a root string"):
-        val json = t""""hello"""".read[Json]
+        val json = """"hello"""".read[Json]
         json.locate(JsonPointer())
       . assert(_ == at(1, 1, 7))
 
       test(m"Locate a root boolean"):
-        val json = t"true".read[Json]
+        val json = "true".read[Json]
         json.locate(JsonPointer())
       . assert(_ == at(1, 1, 4))
 
       test(m"Locate a root null"):
-        val json = t"null".read[Json]
+        val json = "null".read[Json]
         json.locate(JsonPointer())
       . assert(_ == at(1, 1, 4))
 
       test(m"Locate a negative number includes the minus sign in length"):
-        val json = t"-42".read[Json]
+        val json = "-42".read[Json]
         json.locate(JsonPointer())
       . assert(_ == at(1, 1, 3))
 
@@ -79,9 +79,9 @@ object PositionTests extends Suite("json-positions", m"Jacinta position-index te
         val lengths = (0 until 80).map(index => (index*7)%50)
 
         val lines = (0 until 80).map: index =>
-          " ".repeat(indents(index)).nn+"\""+"x".repeat(lengths(index)).nn+"\""
+          Primitive.repeat(" ", indents(index))+"\""+Primitive.repeat("x", lengths(index))+"\""
 
-        val json = ("[\n"+lines.mkString(",\n")+"\n]").tt.read[Json]
+        val json = ("[\n"+lines.mkString(",\n")+"\n]").read[Json]
 
         (0 until 80).count: index =>
           json.locate(JsonPointer()(index.z)) != at(index + 2, indents(index) + 1, lengths(index) + 2)
@@ -90,110 +90,110 @@ object PositionTests extends Suite("json-positions", m"Jacinta position-index te
 
     suite(m"Single-line objects"):
       test(m"Locate the root object"):
-        val json = t"""{"a":1,"b":2}""".read[Json]
+        val json = """{"a":1,"b":2}""".read[Json]
         json.locate(JsonPointer())
       . assert(_ == at(1, 1, 13))
 
       test(m"Locate the value at key 'a'"):
-        val json = t"""{"a":1,"b":2}""".read[Json]
-        json.locate(JsonPointer()(t"a"))
+        val json = """{"a":1,"b":2}""".read[Json]
+        json.locate(JsonPointer()("a"))
       . assert(_ == at(1, 6, 1))
 
       test(m"Locate the value at key 'b'"):
-        val json = t"""{"a":1,"b":2}""".read[Json]
-        json.locate(JsonPointer()(t"b"))
+        val json = """{"a":1,"b":2}""".read[Json]
+        json.locate(JsonPointer()("b"))
       . assert(_ == at(1, 12, 1))
 
       test(m"Locate the key 'a' itself"):
-        val json = t"""{"a":1,"b":2}""".read[Json]
-        json.locateKey(JsonPointer()(t"a"))
+        val json = """{"a":1,"b":2}""".read[Json]
+        json.locateKey(JsonPointer()("a"))
       . assert(_ == at(1, 2, 3))
 
       test(m"Locate the key 'b' itself"):
-        val json = t"""{"a":1,"b":2}""".read[Json]
-        json.locateKey(JsonPointer()(t"b"))
+        val json = """{"a":1,"b":2}""".read[Json]
+        json.locateKey(JsonPointer()("b"))
       . assert(_ == at(1, 8, 3))
 
       test(m"Missing key returns Unset"):
-        val json = t"""{"a":1}""".read[Json]
-        json.locate(JsonPointer()(t"missing"))
+        val json = """{"a":1}""".read[Json]
+        json.locate(JsonPointer()("missing"))
       . assert(_ == Unset)
 
     suite(m"Single-line arrays"):
       test(m"Locate the root array"):
-        val json = t"[10,20,30]".read[Json]
+        val json = "[10,20,30]".read[Json]
         json.locate(JsonPointer())
       . assert(_ == at(1, 1, 10))
 
       test(m"Locate the first array element"):
-        val json = t"[10,20,30]".read[Json]
+        val json = "[10,20,30]".read[Json]
         json.locate(JsonPointer()(Prim))
       . assert(_ == at(1, 2, 2))
 
       test(m"Locate the last array element"):
-        val json = t"[10,20,30]".read[Json]
+        val json = "[10,20,30]".read[Json]
         json.locate(JsonPointer()(Ter))
       . assert(_ == at(1, 8, 2))
 
       test(m"Out-of-bounds index returns Unset"):
-        val json = t"[10,20]".read[Json]
+        val json = "[10,20]".read[Json]
         json.locate(JsonPointer()(Ter))
       . assert(_ == Unset)
 
       test(m"Empty array locates only the root"):
-        val json = t"[]".read[Json]
+        val json = "[]".read[Json]
         json.locate(JsonPointer())
       . assert(_ == at(1, 1, 2))
 
     suite(m"Nested structures"):
       test(m"Locate a key in a nested object"):
-        val json = t"""{"a":{"b":42}}""".read[Json]
-        json.locate(JsonPointer()(t"a")(t"b"))
+        val json = """{"a":{"b":42}}""".read[Json]
+        json.locate(JsonPointer()("a")("b"))
       . assert(_ == at(1, 11, 2))
 
       test(m"Locate an element of a nested array"):
-        val json = t"""{"xs":[1,2,3]}""".read[Json]
-        json.locate(JsonPointer()(t"xs")(Sec))
+        val json = """{"xs":[1,2,3]}""".read[Json]
+        json.locate(JsonPointer()("xs")(Sec))
       . assert(_ == at(1, 10, 1))
 
       test(m"Locate an object inside an array"):
-        val json = t"""[{"id":1},{"id":2}]""".read[Json]
-        json.locate(JsonPointer()(Sec)(t"id"))
+        val json = """[{"id":1},{"id":2}]""".read[Json]
+        json.locate(JsonPointer()(Sec)("id"))
       . assert(_ == at(1, 17, 1))
 
     suite(m"Multi-line input"):
       test(m"Second-line key is on line 2"):
-        val source = t"{\n  \"a\": 42\n}"
+        val source = "{\n  \"a\": 42\n}"
         val json = source.read[Json]
-        json.locate(JsonPointer()(t"a")).let(_.line)
+        json.locate(JsonPointer()("a")).let(_.line)
       . assert(_ == 2)
 
       test(m"Second-line value column is past the indent"):
-        val source = t"{\n  \"a\": 42\n}"
+        val source = "{\n  \"a\": 42\n}"
         val json = source.read[Json]
-        json.locate(JsonPointer()(t"a")).let(_.column)
+        json.locate(JsonPointer()("a")).let(_.column)
       . assert(_ == 8)
 
       test(m"Third-line element is on line 3"):
-        val source = t"[\n  1,\n  2,\n  3\n]"
+        val source = "[\n  1,\n  2,\n  3\n]"
         val json = source.read[Json]
         json.locate(JsonPointer()(Sec)).let(_.line)
       . assert(_ == 3)
 
     suite(m"Number-array specialisations"):
       test(m"Small-BCD array still has per-element positions"):
-        val json = t"[1,2,3]".read[Json]
+        val json = "[1,2,3]".read[Json]
         json.locate(JsonPointer()(Sec))
       . assert(_ == at(1, 4, 1))
 
       test(m"BCD-Long array still has per-element positions"):
-        val json = t"[12345678901234,1]".read[Json]
+        val json = "[12345678901234,1]".read[Json]
         json.locate(JsonPointer()(Prim)).let(_.length)
       . assert(_ == 14)
 
     suite(m"Subsequence property"):
       test(m"A nested object's descriptor slice has length == slot 0"):
-        val json = t"""{"a":{"b":42}}""".read[Json]
+        val json = """{"a":{"b":42}}""".read[Json]
         json.positionIndex.let: index =>
           val data = index.ints
           val firstEntryOff = data.readUnchecked(5) // the header offsets the fixture is known to carry
@@ -206,7 +206,7 @@ object PositionTests extends Suite("json-positions", m"Jacinta position-index te
     suite(m"Non-tracking mode"):
       test(m"Plain parse leaves positionIndex Unset"):
         given PositionTracking = PositionTracking.Off
-        t"42".read[Json].positionIndex
+        "42".read[Json].positionIndex
       . assert(_.absent)
 
     suite(m"Span derivation"):

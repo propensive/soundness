@@ -47,7 +47,7 @@ object RecordsTests extends Suite("json-records", m"Jacinta records tests"):
     val record = test(m"Construct a new record"):
 
       val spec: Json =
-        t"""{
+        """{
           "name": "Jim",
           "active": true,
           "sub": { "date": "11/12/20" },
@@ -67,15 +67,15 @@ object RecordsTests extends Suite("json-records", m"Jacinta records tests"):
 
     test(m"An array of strings is a list of Text"):
       record.tags
-    . assert(_ == List(t"red", t"green"))
+    . assert(_ == List("red", "green"))
 
     test(m"An absent array is an empty list"):
-      RecordsExampleSchema.record(t"""{"name": "Jo"}""".read[Json]).tags
+      RecordsExampleSchema.record("""{"name": "Jo"}""".read[Json]).tags
     . assert(_ == List())
 
     test(m"A nested object is a record"):
       record.address.let(_.city)
-    . assert(_ == t"Tallinn")
+    . assert(_ == "Tallinn")
 
     test(m"An optional member of a nested object is Unset when absent"):
       record.address.let(_.postcode)
@@ -83,21 +83,21 @@ object RecordsTests extends Suite("json-records", m"Jacinta records tests"):
 
     test(m"A record's data has the origin type"):
       val data: Json = record.data
-      data(t"name").as[Text]
-    . assert(_ == t"Jim")
+      data("name").as[Text]
+    . assert(_ == "Jim")
 
     test(m"A field the schema does not declare does not compile"):
-      demilitarize(RecordsExampleSchema.record(t"{}".read[Json]).nope)
+      demilitarize(RecordsExampleSchema.record("{}".read[Json]).nope)
     . assert(_.exists(_.reason == Subcompiler.Diagnostic.Reason.NotAMember))
 
     test(m"A field cannot be read at the wrong type"):
       demilitarize:
-        val name: Int = RecordsExampleSchema.record(t"{}".read[Json]).name
+        val name: Int = RecordsExampleSchema.record("{}".read[Json]).name
     . assert(_.exists(_.reason == Subcompiler.Diagnostic.Reason.TypeMismatch))
 
     test(m"Get a text value"):
       record.name
-    . assert(_ == t"Jim")
+    . assert(_ == "Jim")
 
     test(m"Get an integer value"):
       record.age
@@ -120,18 +120,18 @@ object RecordsTests extends Suite("json-records", m"Jacinta records tests"):
         // The blueprint error escapes `let`: the lambda runs eagerly on a present value.
         record.children.head.let(_.color)
       . reason
-    . assert(_ == Json.Provider.Error.Reason.PatternMismatch(t"green", r"#[0-9a-f]{6}"))
+    . assert(_ == Json.Provider.Error.Reason.PatternMismatch("green", r"#[0-9a-f]{6}"))
 
     test(m"Get a color"):
       record.children.at(Sec).let(_.color)
-    . assert(_ == t"#ff0000")
+    . assert(_ == "#ff0000")
 
     test(m"Get a nested item value"):
       record.sub.date
-    . assert(_ == t"11/12/20")
+    . assert(_ == "11/12/20")
 
     test(m"Get a regex value"):
-      record.pattern.matches(t"acb")
+      record.pattern.matches("acb")
     . assert(identity)
 
     test(m"Get some values in a list"):
@@ -165,7 +165,7 @@ object RecordsTests extends Suite("json-records", m"Jacinta records tests"):
     . assert(_ == Unset)
 
     val valid: Json =
-      t"""{
+      """{
         "name": "Jim",
         "active": true,
         "sub": { "date": "11/12/20" },
@@ -178,11 +178,11 @@ object RecordsTests extends Suite("json-records", m"Jacinta records tests"):
     test(m"A tuple's elements follow the schema's order"):
       val (name, active, _, _, _, _, _, _, _, _, _, _, _, _) = RecordsExampleSchema.tuple(valid)
       (name, active)
-    . assert(_ == (t"Jim", true))
+    . assert(_ == ("Jim", true))
 
     test(m"A nested array becomes a list of tuples"):
       RecordsExampleSchema.tuple(valid).children.head.let(_.color)
-    . assert(_ == t"#ff0000")
+    . assert(_ == "#ff0000")
 
     test(m"A fallible element has its successful type"):
       val email: EmailAddress = RecordsExampleSchema.tuple(valid).email
@@ -191,7 +191,7 @@ object RecordsTests extends Suite("json-records", m"Jacinta records tests"):
 
     test(m"An invalid element fails when the tuple is built"):
       val invalid: Json =
-        t"""{
+        """{
           "name": "Jim",
           "active": true,
           "sub": { "date": "11/12/20" },

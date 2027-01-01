@@ -32,10 +32,9 @@
                                                                                                   */
 package quantitative
 
-import anticipation.*
 
 object Ounces:
-  given designation: Designation[Ounces[1]] = () => "oz".tt
+  given designation: Designation[Ounces[1]] = () => "oz"
 
   erased given ratio: Ratio[Kilograms[1] & Ounces[-1], 0.028349523125] =
     Ratio.Evidence[Kilograms[1] & Ounces[-1], 0.028349523125]()

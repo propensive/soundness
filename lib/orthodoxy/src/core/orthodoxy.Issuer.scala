@@ -77,8 +77,8 @@ class Issuer
     ( using Tactic[OAuth.Error] )
   :   Authorization =
 
-    val identity = Query(List(t"client_id" -> client))
-    val secrecy = secret.lay(Query()): secret => Query(List(t"client_secret" -> secret))
+    val identity = Query(List("client_id" -> client))
+    val secrecy = secret.lay(Query()): secret => Query(List("client_secret" -> secret))
     val query = parameters ++ identity ++ secrecy
 
     // A given, where a `protect` would have to return the response out of its block: the
@@ -109,8 +109,8 @@ class Issuer
     ( using Tactic[OAuth.Error] )
   :   Authorization =
 
-    val scope = if scopes.nil then Query() else Query(List(t"scope" -> scopes.join(t" ")))
-    grant(Query(List(t"grant_type" -> t"client_credentials")) ++ scope)
+    val scope = if scopes.nil then Query() else Query(List("scope" -> scopes.join(" ")))
+    grant(Query(List("grant_type" -> "client_credentials")) ++ scope)
 
   // A refresh (RFC 6749 §6): a new authorization from a refresh token
   def refresh(token: Text)
@@ -118,7 +118,7 @@ class Issuer
     ( using Tactic[OAuth.Error] )
   :   Authorization =
 
-    grant(Query(List(t"grant_type" -> t"refresh_token", t"refresh_token" -> token)))
+    grant(Query(List("grant_type" -> "refresh_token", "refresh_token" -> token)))
 
   // As `refresh(token)`, for an authorization which carries its refresh token
   def refresh(authorization: Authorization)
@@ -135,16 +135,16 @@ class Issuer
     ( using Tactic[OAuth.Error] )
   :   Authorization =
 
-    val redirection = endpoint(redirect, t"an authorization code needs a redirect URI")
+    val redirection = endpoint(redirect, "an authorization code needs a redirect URI")
 
-    val verifier = pkce.lay(Query()): pkce => Query(List(t"code_verifier" -> pkce.verifier))
+    val verifier = pkce.lay(Query()): pkce => Query(List("code_verifier" -> pkce.verifier))
 
     val query =
       Query
         ( List
-            ( t"grant_type"   -> t"authorization_code",
-              t"code"         -> code,
-              t"redirect_uri" -> redirection.show ) )
+            ( "grant_type"   -> "authorization_code",
+              "code"         -> code,
+              "redirect_uri" -> redirection.show ) )
 
     grant(query ++ verifier)
 
@@ -155,20 +155,20 @@ class Issuer
     ( using Tactic[OAuth.Error] )
   :   HttpUrl =
 
-    val authorization = endpoint(init, t"the authorization-code flow needs an authorization URL")
-    val redirection = endpoint(redirect, t"the authorization-code flow needs a redirect URI")
+    val authorization = endpoint(init, "the authorization-code flow needs an authorization URL")
+    val redirection = endpoint(redirect, "the authorization-code flow needs a redirect URI")
 
     val challenge = pkce.lay(Query()): pkce =>
-      Query(List(t"code_challenge" -> pkce.challenge, t"code_challenge_method" -> t"S256"))
+      Query(List("code_challenge" -> pkce.challenge, "code_challenge_method" -> "S256"))
 
-    val scope = if scopes.nil then Query() else Query(List(t"scope" -> scopes.join(t" ")))
+    val scope = if scopes.nil then Query() else Query(List("scope" -> scopes.join(" ")))
 
     val query =
       Query
         ( List
-            ( t"client_id"     -> client,
-              t"redirect_uri"  -> redirection.show,
-              t"response_type" -> t"code",
-              t"state"         -> state ) )
+            ( "client_id"     -> client,
+              "redirect_uri"  -> redirection.show,
+              "response_type" -> "code",
+              "state"         -> state ) )
 
     authorization.query(query ++ scope ++ challenge)

@@ -93,8 +93,8 @@ extends Subprocess, Process.Ref, anticipation.Durable:
   def stderr()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
     summon[(ji.InputStream is Streamable by Data over Credit)^].stream(tail.getErrorStream.nn)
 
-  def text(): Text = String(tail.getInputStream.nn.readAllBytes().nn, "UTF-8").nn.tt
-  def errorText(): Text = String(tail.getErrorStream.nn.readAllBytes().nn, "UTF-8").nn.tt
+  def text(): Text = String(tail.getInputStream.nn.readAllBytes().nn, "UTF-8").nn
+  def errorText(): Text = String(tail.getErrorStream.nn.readAllBytes().nn, "UTF-8").nn
 
   // Standard output as a record stream of its lines: UTF-8 through the duct
   // kernel, with adaptive line separation — matching the treatment of `\n`,

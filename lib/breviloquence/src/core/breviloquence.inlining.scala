@@ -122,7 +122,7 @@ object inlining:
   // A recursive occurrence of the root type reads (or writes) through the instance being
   // generated.
   private def rootFor[fieldType: Lucid](using Quotes): Option[Term] =
-    val name = Type[fieldType].dealias.show.s
+    val name = Type[fieldType].dealias.show
 
     ongoing.value.flatMap(_.roots.get(name))
 
@@ -140,20 +140,20 @@ object inlining:
 
     case other =>
       other.symbol.lay(false): symbol =>
-        symbol.name.s == "generated" && symbol.owner.let(_.reference).lay(false): owner =>
+        symbol.name == "generated" && symbol.owner.let(_.reference).lay(false): owner =>
           alike(owner, Type[Cbor.Parsable2]) || alike(owner, Type[Cbor.Printable2])
 
   // A type with any `Form` refinement removed: a read of `Play in Cbor` infers the instance's
   // type as `Play { type Form = Cbor }`, whose codec is `Play`'s.
   private def formless(tpe: Type)(using Quotes): Type = tpe.dealias match
-    case Type.Refinement(parent, name, _) if name.s == "Form" => formless(parent)
-    case other                                                => other
+    case Type.Refinement(parent, name, _) if name == "Form" => formless(parent)
+    case other                                              => other
 
   private def resolve[field: Lucid](cache: Cache)(using Quotes): Option[Inlinable] =
     val tpe = Type[field].dealias
 
     builtinFor(tpe).orElse:
-      cache.instances.getOrElseUpdate(tpe.show.s, Inlinable.Stager.summon[field].map(unwrap))
+      cache.instances.getOrElseUpdate(tpe.show, Inlinable.Stager.summon[field].map(unwrap))
       . orElse(structuralFor[field](cache))
       . orElse(runtimeFor[field])
 
@@ -273,7 +273,7 @@ object inlining:
   // `Type.of[Data]`: under capture checking, a quoted `Array[Byte]^{}` unpickles as
   // `Array[Byte]^{any.rd}`, which no longer conforms to the type it was quoted from.
   private def dataType(using Quotes): Type =
-    Symbol.Class.named("breviloquence.Cbor.Reader".tt).let(_.method("byteString".tt))
+    Symbol.Class.named("breviloquence.Cbor.Reader").let(_.method("byteString"))
     . or(halt(m"Cbor.Reader has no byteString method"))
     . result
 
@@ -284,7 +284,6 @@ object inlining:
     else if tpe =:= Type[Float] then Some(Inlinable.float)
     else if tpe =:= Type[Boolean] then Some(Inlinable.boolean)
     else if tpe =:= Type[Text] then Some(Inlinable.text)
-    else if tpe =:= Type[String] then Some(Inlinable.string)
     else if tpe =:= dataType then Some(Inlinable.byteString)
     else if tpe =:= Type[Cbor] then Some(Inlinable.cbor)
     else None
@@ -341,7 +340,7 @@ object inlining:
         None
     // A recursive occurrence degrades to the runtime seam, whose
     // derivation is lazy.
-    else if cache.active.contains(tpe.show.s) then None
+    else if cache.active.contains(tpe.show) then None
     else if productSupported(tpe) then Some(Inlinable.ProductInlinable[field]())
     else sumFor[field](cache)
 
@@ -379,7 +378,7 @@ object inlining:
 
       val variants = children.collect:
         case Symbol.Class(child) if child.caseClass && !hasRenames(child) =>
-          (child.name.s, child.tpe)
+          (child.name, child.tpe)
 
       val supported =
         !applied(tpe) && classSymbol.sealedClass && children.nonEmpty &&
@@ -472,7 +471,7 @@ object inlining:
     ( using Quotes )
   :   Term of product =
 
-    val name = Type[product].dealias.show.s
+    val name = Type[product].dealias.show
     cache.active += name
 
     try productBody0[product](reader, cache) finally cache.active -= name
@@ -495,16 +494,17 @@ object inlining:
     val classSymbol = tpe.classSymbol.or(halt(m"${tpe.show} is not a class"))
     val fields = caseFields(classSymbol)
     val arity = fields.length
-    val fieldNames: List[String] = fields.map(_.name.s)
+    val fieldNames: List[String] = fields.map(_.name)
     val fieldTypes: List[Type] = fields.map: field => tpe.memberType(field).dealias
 
     // Field names pack exactly as `directKeyWord` packs wire keys: 1-16
     // bytes, all 7-bit ASCII, little-endian into a low and high word.
     def packedName(index: Int): Option[(Long, Long)] =
       val name = fieldNames(index)
-      val length = name.length
+      val length = Primitive.length(name)
 
-      val packs = length > 0 && length <= 16 && name.forall: char => char >= ' ' && char < 127
+      val packs =
+        length > 0 && length <= 16 && name.stdlib.forall: char => char >= ' ' && char < 127
 
       if !packs then None else
         var low = 0L
@@ -512,7 +512,7 @@ object inlining:
         var position = 0
 
         while position < length do
-          val byte = name.charAt(position).toLong & 0xFF
+          val byte = Primitive.charAt(name, position).toLong & 0xFF
           if position < 8 then low |= byte << (position*8) else high |= byte << ((position - 8)*8)
           position += 1
 
@@ -535,10 +535,10 @@ object inlining:
           case '[fieldType] => '{Universal.cast[fieldType](null)}
 
       val slots: List[Definition.Val] = List.range(0, arity).map: index =>
-        Definition.Var(("slot"+index).tt, fieldTypes(index), zero(fieldTypes(index)))
+        Definition.Var(("slot"+index), fieldTypes(index), zero(fieldTypes(index)))
 
       val seens: List[Definition.Val] = List.range(0, arity).map: index =>
-        Definition.Var(("seen"+index).tt, Type[Boolean], Term(false))
+        Definition.Var(("seen"+index), Type[Boolean], Term(false))
 
       val unit: Term = '{()}
 
@@ -554,8 +554,6 @@ object inlining:
         else if tpe =:= Type[Boolean] then
           Some('{$parser.directBoolean()(using $tactic)})
         else if tpe =:= Type[Text] then
-          Some('{$parser.directString()(using $tactic).tt})
-        else if tpe =:= Type[String] then
           Some('{$parser.directString()(using $tactic)})
         else if tpe =:= dataType then
           Some('{$parser.directBytes()(using $tactic)}.untyped)
@@ -599,7 +597,7 @@ object inlining:
                     case None =>
                       '{inlining.fieldSeam[fieldType]($reader)}
 
-            Definition.Method(("readField"+index).tt, Nil.to(proscenium.List), fieldTypes(index)):
+            Definition.Method(("readField"+index), Nil.to(proscenium.List), fieldTypes(index)):
               _ => rhs
 
       def arms: List[Term.Case] = List.range(0, arity).map: index =>
@@ -624,10 +622,10 @@ object inlining:
         Term.Case(Pattern.Wildcard(), '{$parser.directSkipValue()(using $tactic)})
 
       val remaining =
-        Definition.Var("remaining".tt, Type[Int], '{$parser.directOpenMap()(using $tactic)})
+        Definition.Var("remaining", Type[Int], '{$parser.directOpenMap()(using $tactic)})
 
       val remainingRef = remaining.ref.narrow[Int]
-      val run = Definition.Var("run".tt, Type[Boolean], '{$remainingRef != 0})
+      val run = Definition.Var("run", Type[Boolean], '{$remainingRef != 0})
       val runRef = run.ref.narrow[Boolean]
       val miss: Term of Int = Term(-1)
 
@@ -667,8 +665,8 @@ object inlining:
       // decoder — the key is already consumed, and the unknown arm skips
       // the value.
       def step: Term =
-        val word = Definition.Val("word".tt, Type[Long], '{$parser.directKeyWord()})
-        val high = Definition.Val("high".tt, Type[Long], '{$parser.directKeyHigh})
+        val word = Definition.Val("word", Type[Long], '{$parser.directKeyWord()})
+        val high = Definition.Val("high", Type[Long], '{$parser.directKeyHigh})
         val wordRef = word.ref.narrow[Long]
         val highRef = high.ref.narrow[Long]
 
@@ -685,7 +683,7 @@ object inlining:
               Term.Block
                 ( List[Statement](high).to(proscenium.List), packedDispatch(wordRef, highRef) ) )
 
-        val found = Definition.Val("found".tt, Type[Int], resolveStep)
+        val found = Definition.Val("found", Type[Int], resolveStep)
         val cases = (arms ::: List(fallthrough)).to(proscenium.List)
 
         val entry: Term =
@@ -751,7 +749,7 @@ object inlining:
     ( using Quotes )
   :   Term of sum =
 
-    val name = Type[sum].dealias.show.s
+    val name = Type[sum].dealias.show
     cache.active += name
 
     try sumBody0[sum](reader, key, cache) finally cache.active -= name
@@ -773,7 +771,7 @@ object inlining:
       if index == arity then
         ' {
             provide[Tactic[wisteria.Variant.Error]]:
-              abort(wisteria.Variant.Error[sum]($tag.tt))
+              abort(wisteria.Variant.Error[sum]($tag))
           }
       else
         variants(index)(1).absolve match
@@ -855,7 +853,7 @@ object inlining:
   :   Term of Unit =
 
     val tpe = Type[product].dealias
-    val name = tpe.show.s
+    val name = tpe.show
     cache.active += name
 
     try
@@ -897,7 +895,7 @@ object inlining:
         val entries: List[Term of Unit] = List.range(0, fields.length).map: index =>
           fieldTypes(index).absolve match
             case '[fieldType] =>
-              val key = Term(fields(index).name.s)
+              val key = Term(fields(index).name)
               val typed = field(index).narrow[fieldType]
 
               encoded(index) match
@@ -977,7 +975,7 @@ object inlining:
     sumVariants(tpe.dealias).exists: variants =>
       variants.forall: (_, variant) =>
         productSupported(variant) && variant.classSymbol.lay(true): classSymbol =>
-          !caseFields(classSymbol).exists(_.name.s == key)
+          !caseFields(classSymbol).exists(_.name == key)
 
   // Whether the generator builds a type's codec structurally, as a record: the condition on
   // `import codecs.direct`'s generated instances. A cheap shape test, so a search under the mode
@@ -1014,7 +1012,7 @@ object inlining:
       halt(m"${Type[value].show} has no generated printer; use its `Encodable in Cbor`")
 
     val instance = Universal.cast[Inlinable { type Self = value }](root)
-    val name = Type[value].dealias.show.s
+    val name = Type[value].dealias.show
 
     ' {
         lazy val self: value is Cbor.Printable =
@@ -1061,7 +1059,7 @@ object inlining:
         """
 
     val instance = Universal.cast[Inlinable { type Self = value }](root)
-    val name = Type[value].dealias.show.s
+    val name = Type[value].dealias.show
 
     ' {
         lazy val self: value is Cbor.Parsable =

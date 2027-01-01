@@ -32,26 +32,24 @@
                                                                                                   */
 package imperial
 
-import anticipation.*
-import gossamer.*
 import vacuous.*
 
 object Home extends BaseLayout(Unset)(using BaseLayout.Dir(true, Nil)):
   // The layouts below which name a variable are those the XDG Base Directory specification
   // lets a user relocate; each is where the variable says, when it is set.
-  object Cache extends BaseLayout[(".cache", Home.type)](t".cache", variable = t"XDG_CACHE_HOME")
+  object Cache extends BaseLayout[(".cache", Home.type)](".cache", variable = "XDG_CACHE_HOME")
 
   object Config
-  extends BaseLayout[(".config", Home.type)](t".config", variable = t"XDG_CONFIG_HOME")
+  extends BaseLayout[(".config", Home.type)](".config", variable = "XDG_CONFIG_HOME")
 
-  object Local extends BaseLayout[(".local", Home.type)](t".local"):
+  object Local extends BaseLayout[(".local", Home.type)](".local"):
     object Bin
-    extends BaseLayout[("bin", ".local", Home.type)](t"bin", variable = t"XDG_BIN_HOME")
+    extends BaseLayout[("bin", ".local", Home.type)]("bin", variable = "XDG_BIN_HOME")
 
-    object Lib extends BaseLayout[("lib", ".local", Home.type)](t"lib")
+    object Lib extends BaseLayout[("lib", ".local", Home.type)]("lib")
 
     object Share
-    extends BaseLayout[("share", ".local", Home.type)](t"share", variable = t"XDG_DATA_HOME")
+    extends BaseLayout[("share", ".local", Home.type)]("share", variable = "XDG_DATA_HOME")
 
     object State
-    extends BaseLayout[("state", ".local", Home.type)](t"state", variable = t"XDG_STATE_HOME")
+    extends BaseLayout[("state", ".local", Home.type)]("state", variable = "XDG_STATE_HOME")

@@ -42,18 +42,18 @@ object Tests extends Suite("mcp", m"Synesthesia Tests") uses soundness.threads:
     // only `Mcp.TextInt`, whose `id` is a `Text | Int` union, needs an instance of its own.
     suite(m"Native-rendering coverage"):
       test(m"a Discourse message inspects structurally"):
-        Discourse.Human(t"hello").inspect
-      . assert(_ == t"Human(message:t\"hello\")")
+        Discourse.Human("hello").inspect
+      . assert(_ == "Human(message:\"hello\")")
 
       test(m"a TextInt inspects with its union field resolved"):
         Mcp.TextInt(42).inspect
-      . assert(_ == t"TextInt(id:42)")
+      . assert(_ == "TextInt(id:42)")
 
       test(m"synesthesia's types inspect natively"):
         Inspectable.fallbacks
-         ( Discourse.Human(t"hello").inspect,
-           Discourse.Agent(t"hi").inspect,
-           Mcp.BaseMetadata(t"name").inspect,
+         ( Discourse.Human("hello").inspect,
+           Discourse.Agent("hi").inspect,
+           Mcp.BaseMetadata("name").inspect,
            Mcp.LoggingLevel.Debug.inspect,
            Mcp.TaskStatus.Working.inspect,
            Mcp.TextInt(42).inspect )
@@ -68,14 +68,14 @@ object Tests extends Suite("mcp", m"Synesthesia Tests") uses soundness.threads:
 
       def respond(method: Http.Method, session: Optional[Text]): Http.Status =
         val headers: proscenium.List[Http.Header] =
-          session.lay(proscenium.List())(id => proscenium.List(Http.Header(t"Mcp-Session-Id", id)))
+          session.lay(proscenium.List())(id => proscenium.List(Http.Header("Mcp-Session-Id", id)))
 
         given request: Http.Request =
           Http.Request
             ( method,
               1.1,
-              t"localhost".as[Host],
-              t"/mcp",
+              "localhost".as[Host],
+              "/mcp",
               headers,
               new Stream.Source[Data]:
                 def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
@@ -84,18 +84,18 @@ object Tests extends Suite("mcp", m"Synesthesia Tests") uses soundness.threads:
         supervise(TestMcpServer.serve.status)
 
       test(m"Deleting an open session answers No Content"):
-        respond(Http.Options, t"session-1")
-        respond(Http.Delete, t"session-1")
+        respond(Http.Options, "session-1")
+        respond(Http.Delete, "session-1")
       . check(_ == Http.NoContent)
 
       test(m"Deleting a session twice answers Not Found the second time"):
-        respond(Http.Options, t"session-2")
-        respond(Http.Delete, t"session-2")
-        respond(Http.Delete, t"session-2")
+        respond(Http.Options, "session-2")
+        respond(Http.Delete, "session-2")
+        respond(Http.Delete, "session-2")
       . check(_ == Http.NotFound)
 
       test(m"Deleting an unknown session answers Not Found"):
-        respond(Http.Delete, t"session-unknown")
+        respond(Http.Delete, "session-unknown")
       . check(_ == Http.NotFound)
 
       test(m"Deleting without a session id answers Bad Request"):
@@ -103,7 +103,7 @@ object Tests extends Suite("mcp", m"Synesthesia Tests") uses soundness.threads:
       . check(_ == Http.BadRequest)
 
       test(m"An unsupported method answers Method Not Allowed"):
-        respond(Http.Put, t"session-3")
+        respond(Http.Put, "session-3")
       . check(_ == Http.MethodNotAllowed)
 
     // The specification is derived here, in a module compiled with capture checking, which
@@ -114,7 +114,7 @@ object Tests extends Suite("mcp", m"Synesthesia Tests") uses soundness.threads:
       import codepages.utf8Codepage
 
       val spec = summon[TestMcpServer.type is Mcp.Specification]
-      val interface = Mcp.Interface(t"session-spec", TestMcpServer)
+      val interface = Mcp.Interface("session-spec", TestMcpServer)
 
       def schema(name: Text): Optional[JsonSchema.Object] =
         spec.tools().seek(_.name == name).let(_.inputSchema).let:
@@ -125,49 +125,49 @@ object Tests extends Suite("mcp", m"Synesthesia Tests") uses soundness.threads:
         interface.`tools/call`(name, arguments.read[Json], Unset)
 
       test(m"An Optional parameter and one with a default are not required"):
-        schema(t"greet").let(_.required)
-      . assert(_ == List(t"name"))
+        schema("greet").let(_.required)
+      . assert(_ == List("name"))
 
       test(m"A parameter with no default or Optional type is required"):
-        schema(t"color").let(_.required)
-      . assert(_ == List(t"name"))
+        schema("color").let(_.required)
+      . assert(_ == List("name"))
 
       test(m"A parameter's description comes from its own @about"):
-        schema(t"greet").let(_.properties.at(t"name")).let(_.description)
-      . assert(_ == t"whom to greet")
+        schema("greet").let(_.properties.at("name")).let(_.description)
+      . assert(_ == "whom to greet")
 
       test(m"An omitted Optional parameter is Unset and the default argument applies"):
-        call(t"greet", t"""{"name": "Horatio"}""").structuredContent
-      . assert(_ == t"""{"result": "Hello, Horatio!"}""".read[Json])
+        call("greet", """{"name": "Horatio"}""").structuredContent
+      . assert(_ == """{"result": "Hello, Horatio!"}""".read[Json])
 
       test(m"Supplied Optional and defaulted parameters are decoded"):
-        call(t"greet", t"""{"name": "Horatio", "greeting": "Hi", "punctuation": "?"}""")
+        call("greet", """{"name": "Horatio", "greeting": "Hi", "punctuation": "?"}""")
         . structuredContent
-      . assert(_ == t"""{"result": "Hi, Horatio?"}""".read[Json])
+      . assert(_ == """{"result": "Hi, Horatio?"}""".read[Json])
 
       test(m"A missing required parameter is a protocol error"):
         try
-          call(t"greet", t"""{"greeting": "Hi"}""")
+          call("greet", """{"greeting": "Hi"}""")
           Unset
         catch case error: Mcp.Error => error.reason
       . assert(_ == Mcp.Error.Reason.MissingParameter)
 
       test(m"An unknown tool is a protocol error"):
         try
-          call(t"vanish", t"{}")
+          call("vanish", "{}")
           Unset
         catch case error: Mcp.Error => error.reason
       . assert(_ == Mcp.Error.Reason.UnknownMethod)
 
       test(m"A tool that throws answers a result marked isError"):
-        val result = call(t"explode", t"""{"reason": "boom"}""")
+        val result = call("explode", """{"reason": "boom"}""")
 
         val texts = result.content.map:
           case content: Mcp.TextContent => content.text
-          case _                        => t""
+          case _                        => ""
 
         (texts, result.isError)
-      . assert(_ == (List(t"boom"), true))
+      . assert(_ == (List("boom"), true))
 
       def mimeType(uri: Text): Optional[Text] =
         interface.`resources/read`(uri, Unset).contents.head.let(_.contents).let:
@@ -175,25 +175,25 @@ object Tests extends Suite("mcp", m"Synesthesia Tests") uses soundness.threads:
           case contents: Mcp.BlobResourceContents => contents.mimeType
 
       test(m"A resource is read with the MIME type its annotation gives"):
-        mimeType(t"doc://schema")
-      . assert(_ == t"application/schema+json")
+        mimeType("doc://schema")
+      . assert(_ == "application/schema+json")
 
       test(m"A text resource with no MIME type is read as text/plain"):
-        mimeType(t"doc://notes")
-      . assert(_ == t"text/plain")
+        mimeType("doc://notes")
+      . assert(_ == "text/plain")
 
       test(m"A resource a tool's @ui names is read with the MCP app profile"):
-        mimeType(t"ui://html/content")
-      . assert(_ == t"text/html;profile=mcp-app")
+        mimeType("ui://html/content")
+      . assert(_ == "text/html;profile=mcp-app")
 
       test(m"The resource listing carries the MIME type"):
-        spec.resources().seek(_.uri == t"doc://schema").let(_.mimeType)
-      . assert(_ == t"application/schema+json")
+        spec.resources().seek(_.uri == "doc://schema").let(_.mimeType)
+      . assert(_ == "application/schema+json")
 
       test(m"A tool's @ui becomes its visibility metadata"):
-        spec.tools().seek(_.name == t"encodeMagic").let(_._meta)
+        spec.tools().seek(_.name == "encodeMagic").let(_._meta)
       . assert:
-          _ == t"""{"ui": {"visibility": ["model", "app"], "resourceUri": "ui://html/content"}}"""
+          _ == """{"ui": {"visibility": ["model", "app"], "resourceUri": "ui://html/content"}}"""
                 . read[Json]
 
     // Manual-only MCP server runner — NOT an automated test. It serves MCP on :8080

@@ -67,7 +67,7 @@ object internal:
           Type[keyType].absolve match
             case Type.Constant(key: String) =>
               val header: Term of Http.Header =
-                '{Http.Header(${Term(key)}.tt.uncamel.kebab, $directive.encode($value))}
+                '{Http.Header(${Term(key)}.uncamel.kebab, $directive.encode($value))}
 
               expand(tail, method, status, header :: done)
 
@@ -93,14 +93,14 @@ object internal:
 
       case '{type keyType <: Label; ($key: keyType, $value: valueType)} :: tail =>
         val label: String = key.term.value.or(halt(m"the header name is not a literal"))
-        val name: Text = label.tt.uncamel.map(_.capitalize).kebab
+        val name: Text = label.uncamel.map(_.capitalize).kebab
 
         val Directive = Term.summon[keyType is Directive of valueType].or:
           val typeName = Type[valueType].quoted.show
           halt(m"the header $name cannot take a value of type $typeName")
 
         val header: Term of Http.Header =
-          '{Http.Header($key.tt.uncamel.kebab, $Directive.encode($value))}
+          '{Http.Header(Text($key).uncamel.kebab, $Directive.encode($value))}
 
         expand(tail, method, status, header :: done)
 
@@ -146,7 +146,7 @@ object internal:
 
             val host: Host = $submit.host
             val path = $submit.originForm
-            val contentType = Http.Header(t"content-type", postable0.mediaType($payload).show)
+            val contentType = Http.Header("content-type", postable0.mediaType($payload).show)
 
             val request =
               Http.Request

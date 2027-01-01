@@ -93,14 +93,14 @@ object ClassSurface:
     // on anything else is not a constant a consumer's compiler inlines, so the predicate tests
     // all three conditions, not merely the attribute's presence.
     def inlinable: Boolean =
-      val constable = descriptor == t"Ljava/lang/String;" || descriptor.length == 1
+      val constable = descriptor == "Ljava/lang/String;" || descriptor.length == 1
       kind == Kind.Field && static && finl && constable && constant.present
 
-  private def text(entry: jlc.constantpool.Utf8Entry): Text = entry.stringValue.nn.tt
+  private def text(entry: jlc.constantpool.Utf8Entry): Text = entry.stringValue.nn
 
   private def signatureOf(attributes: List[jlc.Attribute[?]]): Optional[Text] =
     attributes.reap:
-      case attribute: jlca.SignatureAttribute => attribute.signature.nn.stringValue.nn.tt
+      case attribute: jlca.SignatureAttribute => attribute.signature.nn.stringValue.nn
 
   // The constant's *class* is folded alongside its value: `1` as an `Integer` and `"1"` as a
   // `String` are different contracts, and their `toString` forms are not.
@@ -108,7 +108,7 @@ object ClassSurface:
     attributes.reap:
       case attribute: jlca.ConstantValueAttribute =>
         val value = attribute.constant.nn.constantValue.nn
-        t"${runtimeClass(value).nn.getName.nn.tt}:${Universal.toString(value).nn.tt}"
+        t"${runtimeClass(value).nn.getName.nn}:${Universal.toString(value).nn}"
 
   // A nested class's own `access_flags` record the *outer* view — a `protected` member class has
   // neither `ACC_PUBLIC` nor `ACC_PROTECTED` there — while its real accessibility lives in the
@@ -119,7 +119,7 @@ object ClassSurface:
       case attribute: jlca.InnerClassesAttribute => attribute
 
     . let: attribute =>
-        attribute.classes.nn.to[List].seek(_.innerClass.nn.asInternalName.nn.tt == name)
+        attribute.classes.nn.to[List].seek(_.innerClass.nn.asInternalName.nn == name)
         . let(_.flagsMask)
 
   private def exceptionsOf(attributes: List[jlc.Attribute[?]]): List[Text] =
@@ -129,7 +129,7 @@ object ClassSurface:
         // The `.nn` result is bound first: passed inline to `to`, its null-elision proxy leaks
         // into the inferred receiver type and fails to conform.
         val entries = attribute.exceptions.nn
-        val names: List[Text] = entries.to[List].map(_.asInternalName.nn.tt)
+        val names: List[Text] = entries.to[List].map(_.asInternalName.nn)
 
         names.sort[List[Text]]
 
@@ -164,16 +164,16 @@ object ClassSurface:
 
     // Members are sorted by selector: `java.lang.classfile` yields them in file order, and file
     // order is an artifact of the compilation run, not of the interface (§11.2 requirement 3).
-    val members: List[Member] = (fields + methods).order(_.selector.s)
+    val members: List[Member] = (fields + methods).order(_.selector)
 
-    val name = model.thisClass.nn.asInternalName.nn.tt
+    val name = model.thisClass.nn.asInternalName.nn
     val attributes = model.attributes.nn.to[List]
 
     ClassSurface
       ( name,
         model.flags.nn.flagsMask,
-        Optional(model.superclass.nn.orElse(null)).let(_.asInternalName.nn.tt),
-        model.interfaces.nn.to[List].map(_.asInternalName.nn.tt).sort[List[Text]],
+        Optional(model.superclass.nn.orElse(null)).let(_.asInternalName.nn),
+        model.interfaces.nn.to[List].map(_.asInternalName.nn).sort[List[Text]],
         signatureOf(attributes),
         members,
         innerFlagsOf(attributes, name) )

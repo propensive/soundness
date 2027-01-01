@@ -39,7 +39,7 @@ import strategies.throwUnsafely
 
 object DetectionTests extends Suite("mime-detection", m"Gesticulate detection tests"):
   given gif: ("image/gif" is Detectable under Likely over Probe to Data) =
-    Detectable.signature(t"GIF8".in[Data])
+    Detectable.signature("GIF8".in[Data])
 
   given json: ("application/json" is Detectable under Plausible over Probe to Data) =
     Detectable(_.next() == '{'.toByte)
@@ -47,11 +47,11 @@ object DetectionTests extends Suite("mime-detection", m"Gesticulate detection te
   // A format which is identified by its last four bytes, as a ZIP file is by its index, but
   // which usually begins with a recognisable header.
   given tailedStream: ("application/zip" is Detectable under Plausible over Probe to Data) =
-    Detectable.signature(t"HEAD".in[Data])
+    Detectable.signature("HEAD".in[Data])
 
   given tailedExpanse: ("application/zip" is Detectable under Likely over Expanse to Data) =
     Detectable.positional: expanse =>
-      expanse.size >= 4 && expanse.read(expanse.size - 4, 4).utf8 == t"TAIL"
+      expanse.size >= 4 && expanse.read(expanse.size - 4, 4).utf8 == "TAIL"
 
   given throwing: ("image/png" is Detectable under Likely over Probe to Data) =
     Detectable: probe =>
@@ -80,35 +80,35 @@ object DetectionTests extends Suite("mime-detection", m"Gesticulate detection te
   def run(): Unit =
     suite(m"Sequential detection"):
       test(m"a stream with the signature is detected"):
-        val cursor = Cursor(Iterator(t"GIF89a-and-more".in[Data]))
+        val cursor = Cursor(Iterator("GIF89a-and-more".in[Data]))
 
         cursor match
-          case Media["image/gif"](gif) => t"gif"
-          case _                       => t"unknown"
+          case Media["image/gif"](gif) => "gif"
+          case _                       => "unknown"
 
-      . assert(_ == t"gif")
+      . assert(_ == "gif")
 
       test(m"a stream without the signature is not detected"):
-        val cursor = Cursor(Iterator(t"JFIF-and-more".in[Data]))
+        val cursor = Cursor(Iterator("JFIF-and-more".in[Data]))
 
         cursor match
-          case Media["image/gif"](gif) => t"gif"
-          case _                       => t"unknown"
+          case Media["image/gif"](gif) => "gif"
+          case _                       => "unknown"
 
-      . assert(_ == t"unknown")
+      . assert(_ == "unknown")
 
       test(m"a later case sees the stream from its start"):
-        val cursor = Cursor(Iterator(t"{\"key\": 1}".in[Data]))
+        val cursor = Cursor(Iterator("{\"key\": 1}".in[Data]))
 
         cursor match
-          case Media["image/gif"](gif)         => t"gif"
-          case Media["application/json"](json) => t"json"
-          case _                               => t"unknown"
+          case Media["image/gif"](gif)         => "gif"
+          case Media["application/json"](json) => "json"
+          case _                               => "unknown"
 
-      . assert(_ == t"json")
+      . assert(_ == "json")
 
       test(m"the bound detection carries its certainty"):
-        val cursor = Cursor(Iterator(t"GIF89a-and-more".in[Data]))
+        val cursor = Cursor(Iterator("GIF89a-and-more".in[Data]))
 
         cursor match
           case Media["image/gif"](gif) =>
@@ -121,62 +121,62 @@ object DetectionTests extends Suite("mime-detection", m"Gesticulate detection te
       . assert(_ == media"image/gif")
 
       test(m"a demanded certainty is met by a likely detector"):
-        val cursor = Cursor(Iterator(t"GIF89a-and-more".in[Data]))
+        val cursor = Cursor(Iterator("GIF89a-and-more".in[Data]))
 
         cursor match
-          case Media["image/gif", Likely](gif) => t"gif"
-          case _                               => t"unknown"
+          case Media["image/gif", Likely](gif) => "gif"
+          case _                               => "unknown"
 
-      . assert(_ == t"gif")
+      . assert(_ == "gif")
 
       for size <- List(1, 2, 3, 5, 64) do
         test(m"a signature split into blocks of $size is detected"):
-          val cursor = Cursor(split(t"GIF89a-and-more", size))
+          val cursor = Cursor(split("GIF89a-and-more", size))
 
           cursor match
-            case Media["image/gif"](gif) => t"gif"
-            case _                       => t"unknown"
+            case Media["image/gif"](gif) => "gif"
+            case _                       => "unknown"
 
-        . assert(_ == t"gif")
+        . assert(_ == "gif")
 
         test(m"all of a stream in blocks of $size is read after a match"):
-          val cursor = Cursor(split(t"GIF89a-and-more", size))
+          val cursor = Cursor(split("GIF89a-and-more", size))
 
           cursor match
             case Media["image/gif"](gif) => gif.read(cursor).utf8
-            case _                       => t"unknown"
+            case _                       => "unknown"
 
-        . assert(_ == t"GIF89a-and-more")
+        . assert(_ == "GIF89a-and-more")
 
         test(m"all of a stream in blocks of $size is read after no match"):
-          val cursor = Cursor(split(t"JFIF-and-more", size))
+          val cursor = Cursor(split("JFIF-and-more", size))
 
           cursor match
-            case Media["image/gif"](gif) => t"gif"
+            case Media["image/gif"](gif) => "gif"
             case _                       => rest(cursor)
 
-        . assert(_ == t"JFIF-and-more")
+        . assert(_ == "JFIF-and-more")
 
       test(m"a stream shorter than the signature is not detected"):
-        val cursor = Cursor(Iterator(t"GI".in[Data]))
+        val cursor = Cursor(Iterator("GI".in[Data]))
 
         cursor match
-          case Media["image/gif"](gif) => t"gif"
+          case Media["image/gif"](gif) => "gif"
           case _                       => rest(cursor)
 
-      . assert(_ == t"GI")
+      . assert(_ == "GI")
 
       test(m"an empty stream is not detected"):
         val cursor = Cursor(Iterator[Data]())
 
         cursor match
-          case Media["image/gif"](gif) => t"gif"
-          case _                       => t"unknown"
+          case Media["image/gif"](gif) => "gif"
+          case _                       => "unknown"
 
-      . assert(_ == t"unknown")
+      . assert(_ == "unknown")
 
       test(m"a failing detector leaves the stream at its start"):
-        val cursor = Cursor(split(t"PNG-and-more", 2))
+        val cursor = Cursor(split("PNG-and-more", 2))
 
         val failed =
           try
@@ -187,35 +187,35 @@ object DetectionTests extends Suite("mime-detection", m"Gesticulate detection te
 
         (failed, cursor.position.n0, rest(cursor))
 
-      . assert(_ == (true, 0, t"PNG-and-more"))
+      . assert(_ == (true, 0, "PNG-and-more"))
 
       test(m"a detector which reads everything leaves the stream at its start"):
-        val cursor = Cursor(split(t"a,b,c\n1,2,3\n", 3))
+        val cursor = Cursor(split("a,b,c\n1,2,3\n", 3))
 
         cursor match
           case Media["text/csv", Certain](csv) => (cursor.position.n0, csv.read(cursor).utf8)
-          case _                               => (-1, t"unknown")
+          case _                               => (-1, "unknown")
 
-      . assert(_ == (0, t"a,b,c\n1,2,3\n"))
+      . assert(_ == (0, "a,b,c\n1,2,3\n"))
 
       test(m"a detection is accepted where its certainty is demanded"):
-        def demand(detection: Detection of "image/gif" under (? <: Likely)): Text = t"accepted"
-        val cursor = Cursor(Iterator(t"GIF89a-and-more".in[Data]))
+        def demand(detection: Detection of "image/gif" under (? <: Likely)): Text = "accepted"
+        val cursor = Cursor(Iterator("GIF89a-and-more".in[Data]))
 
         cursor match
           case Media["image/gif"](gif) => demand(gif)
-          case _                       => t"unknown"
+          case _                       => "unknown"
 
-      . assert(_ == t"accepted")
+      . assert(_ == "accepted")
 
     suite(m"Compile errors"):
       test(m"a literal which the parser rejects is reported with its code"):
         demilitarize(media"text/plain;").map(_.message)
-      . assert(_.exists(_.startsWith("↯/s.81.1.2 ")))
+      . assert(_.exists(Primitive.startsWith(_, "↯/s.81.1.2 ")))
 
       test(m"a media type with no detector in scope does not compile"):
         demilitarize:
-          Cursor(Iterator(t"abc".in[Data])) match
+          Cursor(Iterator("abc".in[Data])) match
             case Media["image/jpeg"](jpeg) => 1
             case _                         => 0
 
@@ -224,7 +224,7 @@ object DetectionTests extends Suite("mime-detection", m"Gesticulate detection te
 
       test(m"a demanded certainty no detector meets does not compile"):
         demilitarize:
-          Cursor(Iterator(t"abc".in[Data])) match
+          Cursor(Iterator("abc".in[Data])) match
             case Media["application/json", Likely](json) => 1
             case _                                       => 0
 
@@ -233,7 +233,7 @@ object DetectionTests extends Suite("mime-detection", m"Gesticulate detection te
 
       test(m"an unregistered media type does not compile"):
         demilitarize:
-          Cursor(Iterator(t"abc".in[Data])) match
+          Cursor(Iterator("abc".in[Data])) match
             case Media["image/jpog"](jpeg) => 1
             case _                         => 0
 
@@ -242,7 +242,7 @@ object DetectionTests extends Suite("mime-detection", m"Gesticulate detection te
 
       test(m"a stream cannot meet a certainty which needs random access"):
         demilitarize:
-          Cursor(Iterator(t"abc".in[Data])) match
+          Cursor(Iterator("abc".in[Data])) match
             case Media["application/zip", Likely](zip) => 1
             case _                                     => 0
 
@@ -251,36 +251,36 @@ object DetectionTests extends Suite("mime-detection", m"Gesticulate detection te
 
     suite(m"Random-access detection"):
       test(m"a stream is only plausibly the tailed format"):
-        val cursor = Cursor(Iterator(t"HEAD-body-TAIL".in[Data]))
+        val cursor = Cursor(Iterator("HEAD-body-TAIL".in[Data]))
 
         cursor match
           case Media["application/zip"](zip) =>
             val typed: Detection of "application/zip" under Plausible to Data = zip
-            t"zip"
+            "zip"
 
           case _ =>
-            t"unknown"
+            "unknown"
 
-      . assert(_ == t"zip")
+      . assert(_ == "zip")
 
       test(m"data in memory is likely the tailed format"):
-        val data: Data = t"prefixed-HEAD-body-TAIL".in[Data]
+        val data: Data = "prefixed-HEAD-body-TAIL".in[Data]
 
         data match
           case Media["application/zip", Likely](zip) =>
             val typed: Detection of "application/zip" under Likely to Data = zip
-            t"zip"
+            "zip"
 
           case _ =>
-            t"unknown"
+            "unknown"
 
-      . assert(_ == t"zip")
+      . assert(_ == "zip")
 
       test(m"a sequential detector reads data in memory"):
-        val data: Data = t"GIF89a-and-more".in[Data]
+        val data: Data = "GIF89a-and-more".in[Data]
 
         data match
-          case Media["image/gif"](gif) => t"gif"
-          case _                       => t"unknown"
+          case Media["image/gif"](gif) => "gif"
+          case _                       => "unknown"
 
-      . assert(_ == t"gif")
+      . assert(_ == "gif")

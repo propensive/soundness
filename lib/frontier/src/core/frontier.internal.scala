@@ -95,12 +95,12 @@ object internal:
     // against absence — the real recursion stop is the name check in `seek`.
     // (Each is a top-level definition, and is found as a member of its package.)
     val self: List[Symbol] =
-      List(t"frontier.context.explainMissingContext", t"soundness.explainMissingContext")
+      List("frontier.context.explainMissingContext", "soundness.explainMissingContext")
       . flatMap: path => Symbol.Method.named(path).lay[List[Symbol]](Nil)(List(_))
 
     // The message is a tree which is already drawn, or marked up: it is reported as it is,
     // and not as a `Message`, which would be laid out again.
-    def abort(text: Text): Nothing = quotes.reflect.report.errorAndAbort(text.s)
+    def abort(text: Text): Nothing = quotes.reflect.report.errorAndAbort(text)
 
     val compiler: core.Contexts.Context = quotes.absolve match
       case quotes: scala.quoted.runtime.impl.QuotesImpl => quotes.ctx
@@ -117,7 +117,7 @@ object internal:
       val symbol: Symbol = Universal.cast[Symbol](candidate.ref.symbol(using compiler))
       self.exists(_ == symbol)
 
-    if trials > 1 then abort(t"contextual value not found")
+    if trials > 1 then abort("contextual value not found")
 
     val scope: AnyRef = compiler.implicits
     val known = resolutions(compiler.run.nn)
@@ -201,7 +201,7 @@ object internal:
           case _ =>
             ()
 
-      if text == "" then Unset else text.tt
+      if text == "" then Unset else text
 
     object Prohibition:
       def unapply(tpe: Type): Option[Type] = tpe.dealias match
@@ -306,10 +306,12 @@ object internal:
     // each group, prefer an exported symbol over the original (tie-breaking
     // by shortest stenography rendering).
     def dedupeExportsByCanonical(matched: List[Matched]): List[Matched] =
-      matched.groupBy(_.symbol.name.s.stripSuffix("$")).values.toList.map: group =>
+      val grouped = matched.groupBy { value => value.symbol.name.stdlib.stripSuffix("$") }
+
+      grouped.values.toList.map: group =>
         val exports = group.filter(_.symbol.exported)
         val candidates = if exports.nonEmpty then exports else group
-        candidates.minBy: m => renderSymbol(m.symbol).length
+        candidates.minBy: m => Primitive.length(renderSymbol(m.symbol))
 
     // Same export-preferring dedupe applied to method-level candidates
     // surfaced by the implicit-search-failure trace.
@@ -318,10 +320,13 @@ object internal:
       val known: List[(Symbol, Candidate)] = candidates.flatMap: candidate =>
         candidate.symbol.lay[List[(Symbol, Candidate)]](Nil): symbol => List(symbol -> candidate)
 
-      known.groupBy(_(0).name.s.stripSuffix("$")).values.toList.flatMap: group =>
+      val named = known.groupBy: candidate =>
+        candidate(0).name.stdlib.stripSuffix("$")
+
+      named.values.toList.flatMap: group =>
         val exports = group.filter(_(0).exported)
         val pool = if exports.nonEmpty then exports else group
-        val closest = pool.minBy: (symbol, _) => renderSymbol(symbol).length
+        val closest = pool.minBy: (symbol, _) => Primitive.length(renderSymbol(symbol))
         List(closest(1))
 
     // Render a proposal: the symbol's stenography path, suffixed by an
@@ -330,14 +335,14 @@ object internal:
     // required type. Lets the user see exactly which choices the search has
     // committed to before recursing.
     def formatProposal(matched: Matched): Text =
-      val baseName = renderSymbol(matched.symbol).s
+      val baseName = renderSymbol(matched.symbol)
 
       val pairs = matched.typeParams.collect:
         case tp if matched.bindings.contains(tp) =>
-          s"${tp.name.s} = ${stenography.internal.name(matched.bindings(tp)).s}"
+          s"${tp.name} = ${stenography.internal.name(matched.bindings(tp))}"
 
-      if pairs.isEmpty then baseName.tt
-      else s"$baseName [${pairs.mkString(", ")}]".tt
+      if pairs.isEmpty then baseName
+      else s"$baseName [${pairs.mkString(", ")}]"
 
     // Render a symbol's path via Stenography (so import-scope abbreviations
     // apply). Strip the trailing `.type` that comes from rendering a singleton
@@ -345,10 +350,10 @@ object internal:
     // for top-level definitions.
     def renderSymbol(symbol: Symbol): Text =
       val path: Optional[Type] = paths.get(symbol).getOrElse(symbol.singleton)
-      val raw = path.lay(symbol.name.s): tpe => stenography.internal.name(tpe).s
-      raw.stripSuffix(".type").split('.').iterator
-      . filterNot(_.stripSuffix("$").endsWith("$package"))
-      . mkString(".").tt
+      val raw = path.lay(symbol.name): tpe => stenography.internal.name(tpe)
+      Primitive.split(raw.stdlib.stripSuffix(".type"), "\\.").map(_.nn).iterator
+      . filterNot: value => Primitive.endsWith(value.stdlib.stripSuffix("$"), "$package")
+      . mkString(".")
 
     // Determine whether a given symbol can produce a value conforming to
     // `target`, and if so, what bindings its type parameters must take.
@@ -585,14 +590,15 @@ object internal:
     // Whether `tpe` is a `scala.ContextFunctionN`, the type of a given written
     // `result prohibits prohibited`.
     def isContextFunction(tpe: Type): Boolean =
-      tpe.widen.dealias.symbol.lay(false)(_.fullName.s.matches("scala\\.ContextFunction[0-9]+"))
+      tpe.widen.dealias.symbol.lay(false): value =>
+        Primitive.matches(value.fullName, "scala\\.ContextFunction[0-9]+")
 
     // The account which another diagnostic given gave of a search's failure, if one did. This
     // catch-all is tried in the searches for a candidate's own requirements too, and its
     // account of one of those is not another's: it is known by its headline.
     def specific(failure: Term.Failure): Optional[Text] =
       harmlessly(failure.diagnosis).let: account =>
-        if account.s.contains("contextual value") then Unset else account
+        if Primitive.contains(account, "contextual value") then Unset else account
 
     def search(repr: Type, exclusions: List[Symbol], depth: Int): Result =
       Term.search(repr, (self ::: exclusions)*) match
@@ -612,7 +618,7 @@ object internal:
             // An inline candidate fails as its expansion; what it was is the call expanded.
             case inlined: Term.Inlined => inlined.call match
               case call@Term.TypeApply(_, arguments*) =>
-                if call.symbol.lay(false)(_.name == t"explainMissingContext")
+                if call.symbol.lay(false)(_.name == "explainMissingContext")
                 then missing(repr, Nil)
                 else
                   val excluded = call.symbol.lay(exclusions)(_ :: exclusions)
@@ -635,7 +641,7 @@ object internal:
                 // are instantiated), not from `ContextFunctionN.apply`.
                 val candidate: (Optional[Symbol], Optional[Type]) = function match
                   case Term.Select(qualifier, name)
-                    if name == t"apply" && isContextFunction(qualifier.tpe) =>
+                    if name == "apply" && isContextFunction(qualifier.tpe) =>
 
                     (underlyingSymbol(qualifier), function.tpe.widen)
 
@@ -707,7 +713,7 @@ object internal:
       // The violating `Found` is labelled with the given that satisfied it,
       // which is the one the user has to remove (or guard against).
       case Prohibited(name, found) =>
-        found.lay(Diagnostic.Prohibits(name, t"absent", proscenium.Nil)): found =>
+        found.lay(Diagnostic.Prohibits(name, "absent", proscenium.Nil)): found =>
           val label: Optional[Text] =
             harmlessly:
               underlyingSymbol(found.term).let: symbol =>
@@ -772,9 +778,9 @@ object internal:
         case Nil  => wanting.flatMap { name => sought.get(name).toList.flatMap(said) }.distinct
         case own  => own
 
-      if accounts.nonEmpty then accounts.map(_.s).mkString("\n").tt
-      else if wanting.isEmpty || wanting == List(missing.name) then t"contextual value not found"
-      else t"contextual value not found: ${wanting.map(_.s).mkString(", ").tt}"
+      if accounts.nonEmpty then accounts.mkString("\n")
+      else if wanting.isEmpty || wanting == List(missing.name) then "contextual value not found"
+      else t"contextual value not found: ${wanting.mkString(", ")}"
 
     // Under `-Zsemantic-diagnostics` the compiler's messages carry markup which says what
     // each part of them is, and whoever compiles is going to parse it; so the tree is written
@@ -802,7 +808,7 @@ object internal:
         '{scala.util.NotGiven.value}.term.narrow[target]
 
       case tpe if remembered(tpe) =>
-        abort(t"contextual value resolves without the catch-all")
+        abort("contextual value resolves without the catch-all")
 
       case _ =>
         seek(Type[target], Nil, 1).absolve match
@@ -819,7 +825,7 @@ object internal:
             // search fails for a reason the re-search did not see.
             val found = Diagnostic.Found(name, Unset, proscenium.Nil)
             val tree = Diagnostic.Resolving(name, Unset, proscenium.List(found))
-            val headline = t"contextual value resolves without the catch-all"
+            val headline = "contextual value resolves without the catch-all"
             abort(message(tree, headline))
 
           case m: Missing =>

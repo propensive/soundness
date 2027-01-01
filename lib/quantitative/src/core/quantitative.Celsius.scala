@@ -33,9 +33,8 @@
 package quantitative
 
 import anticipation.*
-import gossamer.*
 
 object Celsius extends Temperature.Scale:
-  def suffix: Text = t"°C"
+  def suffix: Text = "°C"
   def apply(value: Double): Temperature = Temperature(value + 273.15)
   def reading(value: Temperature): Double = value.celsius

@@ -61,7 +61,7 @@ object FocusTests extends Suite("yaml-focus", m"Ypsiloid focus + position tests"
       ( Captured(),
         { case error: Yaml.Error =>
             val position = prior.let(_.position)
-            accrual + ( prior.let(_.pointer.encode).or(t"#"),
+            accrual + ( prior.let(_.pointer.encode).or("#"),
                         position.let(_.line),
                         position.let(_.column) ) } )
     . protect(decode(yaml)).items
@@ -69,17 +69,17 @@ object FocusTests extends Suite("yaml-focus", m"Ypsiloid focus + position tests"
   def run(): Unit =
     suite(m"Pointer-only focus (untracked Yaml)"):
       test(m"Missing field reports the focus pointer (no position)"):
-        val yaml = t"name: Percy\nage: 30".read[Yaml]
-        captureFoci(yaml)(_.as[FPerson]).map(_(0).s).to[Set]
+        val yaml = "name: Percy\nage: 30".read[Yaml]
+        captureFoci(yaml)(_.as[FPerson]).map(_(0)).to[Set]
       . assert(_ == Set("#/email"))
 
       test(m"Wrong-type field reports the focus pointer (no position)"):
-        val yaml = t"name: Percy\nage: thirty\nemail: a@b".read[Yaml]
-        captureFoci(yaml)(_.as[FPerson]).map(_(0).s).to[Set]
+        val yaml = "name: Percy\nage: thirty\nemail: a@b".read[Yaml]
+        captureFoci(yaml)(_.as[FPerson]).map(_(0)).to[Set]
       . assert(_ == Set("#/age"))
 
       test(m"Nested case-class missing field reports root-first path"):
-        val yaml = t"""
+        val yaml = """
 person:
   name: X
   age: 1
@@ -91,11 +91,11 @@ address:
         // decoders raise+yet on the `Unset` sentinel so both accrue
         // their own errors rather than the first one aborting the
         // whole decode.
-        captureFoci(yaml)(_.as[FContact]).map(_(0).s).to[Set]
+        captureFoci(yaml)(_.as[FContact]).map(_(0)).to[Set]
       . assert(_ == Set("#/address/city", "#/address/zip"))
 
       test(m"Untracked roots leave the focus position Unset"):
-        val yaml = t"name: Percy\nage: 30".read[Yaml]
+        val yaml = "name: Percy\nage: 30".read[Yaml]
         captureFoci(yaml)(_.as[FPerson]).all((_, line, _) => line == Unset)
       . assert(identity)
 
@@ -109,19 +109,19 @@ address:
         // focus *path* is registered by the focus block's try/finally
         // either way, so we verify that path here and exercise the
         // `withPosition` plumbing in a separate direct test below.
-        val yaml = t"name: Percy\nage: 30".read[Yaml]
-        captureFoci(yaml)(_.as[FPerson]).map(_(0).s).to[Set]
+        val yaml = "name: Percy\nage: 30".read[Yaml]
+        captureFoci(yaml)(_.as[FPerson]).map(_(0)).to[Set]
       . assert(_ == Set("#/email"))
 
       test(m"Nested missing field reports root-first path on a tracked root"):
-        val source = t"""person:
+        val source = """person:
   name: C
   age: 25
   email: c@x
 address:
   street: X
 """
-        captureFoci(source.read[Yaml])(_.as[FContact]).map(_(0).s).to[Set]
+        captureFoci(source.read[Yaml])(_.as[FContact]).map(_(0)).to[Set]
       . assert(_ == Set("#/address/city", "#/address/zip"))
 
       test(m"withPosition on a tracked Yaml resolves the pointer to a real position"):
@@ -130,12 +130,12 @@ address:
         // run, the plumbing is wired correctly — once primitive
         // decoders gain raise+yet sentinels in PR 3, wrong-type errors
         // will land with `position` populated through this same path.
-        val source = t"name: Percy\nage: 30\nemail: a@b\n"
+        val source = "name: Percy\nage: 30\nemail: a@b\n"
         val yaml = source.read[Yaml]
-        Yaml.Focus(YamlPath()(t"age")).withPosition(yaml).position.let(_.line)
+        Yaml.Focus(YamlPath()("age")).withPosition(yaml).position.let(_.line)
       . assert(_ == 2)
 
       test(m"withPosition leaves position Unset when the pointer doesn't resolve"):
-        val yaml = t"name: Percy".read[Yaml]
-        Yaml.Focus(YamlPath()(t"missing")).withPosition(yaml).position
+        val yaml = "name: Percy".read[Yaml]
+        Yaml.Focus(YamlPath()("missing")).withPosition(yaml).position
       . assert(_ == Unset)

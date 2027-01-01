@@ -47,7 +47,7 @@ import vacuous.*
 
 object Authority:
   given showable: Authority is Showable = auth =>
-    t"${auth.userInfo.lay(t"")(_+t"@")}${auth.host.show}${auth.port.let(_.show).lay(t"")(t":"+_)}"
+    t"${auth.userInfo.lay("")(_+"@")}${auth.host.show}${auth.port.let(_.show).lay("")(":"+_)}"
 
   // The authority as it appears in a URL, with the `//` which introduces it: that prefix says
   // which part of a URL the value is, and keeps the rendering from being mistaken for a bare
@@ -72,7 +72,7 @@ object Authority:
     import Url.Error.{Expectation, Reason}, Expectation.*, Reason.*
 
     def parsePort(portText: Text, offset: Ordinal): Int =
-      safely(portText.s.toInt).match
+      safely(Integer.parseInt(portText)).match
         case port: Int if port >= 0 && port <= 65535 => port
 
         case port: Int =>

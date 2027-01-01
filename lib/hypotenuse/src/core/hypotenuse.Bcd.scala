@@ -132,11 +132,11 @@ object Bcd:
         if      n <= 9     then sb.append(('0' + n).toChar)
         else if n == 0xA   then sb.append('.')
         else if n == 0xB   then sb.append('e')
-        else if n == 0xC   then sb.append("e-".tt)
+        else if n == 0xC   then sb.append("e-")
 
         j -= 1
 
-      sb().s
+      sb()
 
   // Convert a single-Long BCD value to `Double` via its text form.
   inline def bcdLongToDouble(value: Long): Double =
@@ -191,11 +191,11 @@ object Bcd:
         if      n <= 9     then sb.append(('0' + n).toChar)
         else if n == 0xA   then sb.append('.')
         else if n == 0xB   then sb.append('e')
-        else if n == 0xC   then sb.append("e-".tt)
+        else if n == 0xC   then sb.append("e-")
 
         j -= 1
 
-      sb().s
+      sb()
 
   inline def bcdIntToDouble(value: Int): Double =
     java.lang.Double.parseDouble(bcdIntText(value))
@@ -236,8 +236,8 @@ object Bcd:
   // textual JSON number.
   def apply(value: BigDecimal): Bcd =
     val s: String = value.bigDecimal.toPlainString.nn
-    val negative = s.startsWith("-")
-    fromString(if negative then s.substring(1).nn else s, negative)
+    val negative = Primitive.startsWith(s, "-")
+    fromString(if negative then Primitive.substring(s, 1) else s, negative)
 
   // Public construction from a positive-magnitude JSON-number string. The
   // caller is responsible for stripping any leading `-`. The string may
@@ -246,12 +246,16 @@ object Bcd:
   // convention (the printer reinserts the `0` on emit).
   def fromString(text: String, negative: Boolean): Bcd =
     val builder = new Builder
-    var i = if text.length >= 2 && text.charAt(0) == '0' && text.charAt(1) == '.' then 1 else 0
-    val n = text.length
+    val fractional =
+      Primitive.length(text) >= 2 && Primitive.charAt(text, 0) == '0' &&
+        Primitive.charAt(text, 1) == '.'
+
+    var i = if fractional then 1 else 0
+    val n = Primitive.length(text)
     var prevWasE = false
 
     while i < n do
-      val char = text.charAt(i)
+      val char = Primitive.charAt(text, i)
 
       (char: @scala.annotation.switch) match
         case '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' =>
@@ -394,13 +398,13 @@ object Bcd:
           if nibble <= 9 then sb.append(('0' + nibble).toChar)
           else if nibble == 0xA then sb.append('.')
           else if nibble == 0xB then sb.append('e')
-          else if nibble == 0xC then sb.append("e-".tt)
+          else if nibble == 0xC then sb.append("e-")
 
-        sb().s
+        sb()
 
     def toBigDecimal: BigDecimal = BigDecimal(bcd.text)
     def toDouble:     Double     = java.lang.Double.parseDouble(bcd.text)
 
     // Returns the value as a `Long` if it represents an exact integer that
     // fits in `Long`'s range; `Unset` otherwise.
-    def toLong: Optional[Long] = Numerals.long(bcd.text.tt)(Unset)
+    def toLong: Optional[Long] = Numerals.long(bcd.text)(Unset)

@@ -59,7 +59,7 @@ object System:
       :   property =
 
         val name = property+"."+key
-        reader.read(properties(name.tt), name.tt)
+        reader.read(properties(name), name)
 
 
       inline def apply[property]()
@@ -67,7 +67,7 @@ object System:
       :   property =
 
         val name = valueOf[name]
-        reader.read(properties(name.tt), name.tt)
+        reader.read(properties(name), name)
 
 
     def apply[name <: String, property](lambda: Text => property)

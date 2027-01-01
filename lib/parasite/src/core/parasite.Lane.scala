@@ -70,7 +70,7 @@ final class Lane private (name: Text, stack: Optional[Memory]):
 
   private val thread: Thread =
     val runnable: Runnable = () => run()
-    val thread: Thread = new Thread(null, runnable, name.s, stack.let(_.long).or(0L))
+    val thread: Thread = new Thread(null, runnable, name, stack.let(_.long).or(0L))
     thread.setDaemon(true)
     thread.start()
     thread

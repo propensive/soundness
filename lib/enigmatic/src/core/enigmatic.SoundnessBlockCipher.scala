@@ -83,18 +83,18 @@ private[enigmatic] object SoundnessBlockCipher:
     case Pkcs7, Iso10126, None
 
   private def parse(transformation: Text): (Mode, Padding) =
-    transformation.cut(t"/") match
-      case List(algorithm, mode, padding) if algorithm == t"AES" =>
+    transformation.cut("/") match
+      case List(algorithm, mode, padding) if algorithm == "AES" =>
         val mode0 =
-          if mode == t"CBC" then Mode.Cbc else if mode == t"ECB" then Mode.Ecb
-          else if mode == t"CTR" then Mode.Ctr else if mode == t"CFB" then Mode.Cfb
-          else if mode == t"OFB" then Mode.Ofb
+          if mode == "CBC" then Mode.Cbc else if mode == "ECB" then Mode.Ecb
+          else if mode == "CTR" then Mode.Ctr else if mode == "CFB" then Mode.Cfb
+          else if mode == "OFB" then Mode.Ofb
           else CryptoFailure.invalidAlgorithm(s"unsupported mode $mode")
 
         val padding0 =
-          if padding == t"PKCS5Padding" then Padding.Pkcs7
-          else if padding == t"ISO10126Padding" then Padding.Iso10126
-          else if padding == t"NoPadding" then Padding.None
+          if padding == "PKCS5Padding" then Padding.Pkcs7
+          else if padding == "ISO10126Padding" then Padding.Iso10126
+          else if padding == "NoPadding" then Padding.None
           else CryptoFailure.invalidAlgorithm(s"unsupported padding $padding")
 
         // The JDK refuses to pad a counter-mode ciphertext, so a padded CTR transformation would

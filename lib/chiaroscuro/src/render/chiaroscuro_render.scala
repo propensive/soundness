@@ -85,13 +85,13 @@ package teletypeables:
           import tableStyles.thickTableStyle
           val columns = 110
           val length = comparison.size
-          val topRule = e"\n$subdued(────┬${(t"─"*(length.min(columns)))}┬────)\n"
-          val midRule = e"$subdued(────┼${(t"─"*(length.min(columns)))}┼────)\n"
-          val bottomRule = e"$subdued(────┴${(t"─"*(length%columns))}┴────)\n"
+          val topRule = e"\n$subdued(────┬${("─"*(length.min(columns)))}┬────)\n"
+          val midRule = e"$subdued(────┼${("─"*(length.min(columns)))}┼────)\n"
+          val bottomRule = e"$subdued(────┴${("─"*(length%columns))}┴────)\n"
 
           val penultimateRule = if length%columns == 0 then midRule else
             val count = columns - length%columns - 1
-            e"$subdued(────┼${(t"─"*(length%columns))}┬${(t"─"*count)}┴────)\n"
+            e"$subdued(────┼${("─"*(length%columns))}┬${("─"*count)}┴────)\n"
 
           if comparison.all(_(1).singleChar) then
             var topSum = 0
@@ -168,14 +168,14 @@ package teletypeables:
               data(1) match
                 case Same(v) =>
                   Row
-                    ( line(t"▪"),
+                    ( line("▪"),
                       e"${Fg(palette.informative)}($v)",
                       e"${Fg(palette.informative)}($v)",
                       e"" )
 
                 case Different(left, right, difference) =>
                   Row
-                    ( line(t"▪"),
+                    ( line("▪"),
                       e"${Fg(palette.positive)}($left)",
                       e"${Fg(palette.negative)}($right)",
                       difference.let(_.teletype).or(e"") )
@@ -188,14 +188,14 @@ package teletypeables:
                     val distance = left.proximity(right).toInt
 
                     Row
-                      ( line(t"▪"),
+                      ( line("▪"),
                         e"${Fg(palette.positive)}($left)",
                         e"${Fg(palette.negative)}($right)",
                         e"lev = $distance" )
 
                   else
                     Row
-                      ( line(t"■"),
+                      ( line("■"),
                         e"${Fg(palette.informative)}($left)",
                         e"${Fg(palette.informative)}($right)",
                         e"" )

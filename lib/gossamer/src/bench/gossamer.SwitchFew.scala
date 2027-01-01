@@ -47,17 +47,17 @@ object SwitchFew:
       ${Switchable.always[value, result]('subject, 'cases)}
 
   private val names: Array[Text]^{} =
-    Array(t"Hamlet", t"Macbeth", t"Othello", t"Cymbeline", t"Pericles", t"Coriolanus")
+    Array("Hamlet", "Macbeth", "Othello", "Cymbeline", "Pericles", "Coriolanus")
 
   private def subjects(count: Int): Array[Text]^{} =
     val random = new java.util.Random(2718281828L)
-    Array.tabulate(size) { index => new String(names(random.nextInt(count)).s).tt }
+    Array.tabulate(size) { index => new String(names(random.nextInt(count))) }
 
   val two: Array[Text]^{} = subjects(2)
 
   def twoHashedOne(label: Text): Int = label.hashed:
-    case t"Hamlet" => 1
-    case t"Macbeth" => 2
+    case "Hamlet" => 1
+    case "Macbeth" => 2
     case _ => 0
 
   def twoHashed(): Int =
@@ -66,8 +66,8 @@ object SwitchFew:
     sum
 
   def twoMatchedOne(label: Text): Int = label match
-    case t"Hamlet" => 1
-    case t"Macbeth" => 2
+    case "Hamlet" => 1
+    case "Macbeth" => 2
     case _ => 0
 
   def twoMatched(): Int =
@@ -78,9 +78,9 @@ object SwitchFew:
   val three: Array[Text]^{} = subjects(3)
 
   def threeHashedOne(label: Text): Int = label.hashed:
-    case t"Hamlet" => 1
-    case t"Macbeth" => 2
-    case t"Othello" => 3
+    case "Hamlet" => 1
+    case "Macbeth" => 2
+    case "Othello" => 3
     case _ => 0
 
   def threeHashed(): Int =
@@ -89,9 +89,9 @@ object SwitchFew:
     sum
 
   def threeMatchedOne(label: Text): Int = label match
-    case t"Hamlet" => 1
-    case t"Macbeth" => 2
-    case t"Othello" => 3
+    case "Hamlet" => 1
+    case "Macbeth" => 2
+    case "Othello" => 3
     case _ => 0
 
   def threeMatched(): Int =
@@ -102,10 +102,10 @@ object SwitchFew:
   val four: Array[Text]^{} = subjects(4)
 
   def fourHashedOne(label: Text): Int = label.hashed:
-    case t"Hamlet" => 1
-    case t"Macbeth" => 2
-    case t"Othello" => 3
-    case t"Cymbeline" => 4
+    case "Hamlet" => 1
+    case "Macbeth" => 2
+    case "Othello" => 3
+    case "Cymbeline" => 4
     case _ => 0
 
   def fourHashed(): Int =
@@ -114,10 +114,10 @@ object SwitchFew:
     sum
 
   def fourMatchedOne(label: Text): Int = label match
-    case t"Hamlet" => 1
-    case t"Macbeth" => 2
-    case t"Othello" => 3
-    case t"Cymbeline" => 4
+    case "Hamlet" => 1
+    case "Macbeth" => 2
+    case "Othello" => 3
+    case "Cymbeline" => 4
     case _ => 0
 
   def fourMatched(): Int =
@@ -128,12 +128,12 @@ object SwitchFew:
   val six: Array[Text]^{} = subjects(6)
 
   def sixHashedOne(label: Text): Int = label.hashed:
-    case t"Hamlet" => 1
-    case t"Macbeth" => 2
-    case t"Othello" => 3
-    case t"Cymbeline" => 4
-    case t"Pericles" => 5
-    case t"Coriolanus" => 6
+    case "Hamlet" => 1
+    case "Macbeth" => 2
+    case "Othello" => 3
+    case "Cymbeline" => 4
+    case "Pericles" => 5
+    case "Coriolanus" => 6
     case _ => 0
 
   def sixHashed(): Int =
@@ -142,12 +142,12 @@ object SwitchFew:
     sum
 
   def sixMatchedOne(label: Text): Int = label match
-    case t"Hamlet" => 1
-    case t"Macbeth" => 2
-    case t"Othello" => 3
-    case t"Cymbeline" => 4
-    case t"Pericles" => 5
-    case t"Coriolanus" => 6
+    case "Hamlet" => 1
+    case "Macbeth" => 2
+    case "Othello" => 3
+    case "Cymbeline" => 4
+    case "Pericles" => 5
+    case "Coriolanus" => 6
     case _ => 0
 
   def sixMatched(): Int =
@@ -159,13 +159,13 @@ object SwitchFew:
   // subject against every case.
   private def strangers(count: Int): Array[Text]^{} =
     val random = new java.util.Random(2718281828L)
-    val others: Array[Text]^{} = Array(t"Timon", t"Troilus", t"Pandarus")
+    val others: Array[Text]^{} = Array("Timon", "Troilus", "Pandarus")
 
     Array.tabulate(size): index =>
       val from = if random.nextBoolean() then names(random.nextInt(count)) else
         others(random.nextInt(others.length))
 
-      new String(from.s).tt
+      new String(from)
 
   val twoStrange: Array[Text]^{} = strangers(2)
 

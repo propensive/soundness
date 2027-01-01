@@ -67,27 +67,27 @@ trait SyntaxMatching:
 
   private val lengthUnits: Set[Text] =
     Set
-      ( t"px", t"em", t"rem", t"ex", t"ch", t"cap", t"ic", t"lh", t"rlh", t"vw", t"vh", t"vi",
-        t"vb", t"vmin", t"vmax", t"svw", t"svh", t"lvw", t"lvh", t"dvw", t"dvh", t"cm", t"mm", t"q",
-        t"in", t"pt", t"pc" )
+      ( "px", "em", "rem", "ex", "ch", "cap", "ic", "lh", "rlh", "vw", "vh", "vi",
+        "vb", "vmin", "vmax", "svw", "svh", "lvw", "lvh", "dvw", "dvh", "cm", "mm", "q",
+        "in", "pt", "pc" )
 
-  private val angleUnits: Set[Text] = Set(t"deg", t"grad", t"rad", t"turn")
-  private val timeUnits: Set[Text] = Set(t"s", t"ms")
-  private val resolutionUnits: Set[Text] = Set(t"dpi", t"dpcm", t"dppx", t"x")
-  private val frequencyUnits: Set[Text] = Set(t"hz", t"khz")
-  private val flexUnits: Set[Text] = Set(t"fr")
-  private val substitutions: Set[Text] = Set(t"var", t"env")
+  private val angleUnits: Set[Text] = Set("deg", "grad", "rad", "turn")
+  private val timeUnits: Set[Text] = Set("s", "ms")
+  private val resolutionUnits: Set[Text] = Set("dpi", "dpcm", "dppx", "x")
+  private val frequencyUnits: Set[Text] = Set("hz", "khz")
+  private val flexUnits: Set[Text] = Set("fr")
+  private val substitutions: Set[Text] = Set("var", "env")
 
   // The CSS-wide keywords are valid as the sole value of every property, but appear
   // in no property's grammar, so they are accepted before grammar matching.
-  private val globalKeywords: Set[Text] = Set(t"inherit", t"initial", t"unset", t"revert",
-      t"revert-layer")
+  private val globalKeywords: Set[Text] = Set("inherit", "initial", "unset", "revert",
+      "revert-layer")
 
   private val mathFunctions: Set[Text] =
     Set
-      ( t"calc", t"min", t"max", t"clamp", t"sin", t"cos", t"tan", t"asin", t"acos", t"atan",
-        t"atan2", t"pow", t"sqrt", t"hypot", t"log", t"exp", t"abs", t"sign", t"mod", t"rem",
-        t"round" )
+      ( "calc", "min", "max", "clamp", "sin", "cos", "tan", "asin", "acos", "atan",
+        "atan2", "pow", "sqrt", "hypot", "log", "exp", "abs", "sign", "mod", "rem",
+        "round" )
 
   private def substitution(token: ValueToken): Boolean = token match
     case ValueToken.Function(name) => substitutions(name.lower)
@@ -208,7 +208,7 @@ trait SyntaxMatching:
         Nil
 
     private def literal(token: Text, tokens: List[ValueToken]): List[List[ValueToken]] =
-      if token == t"," then comma(tokens)
+      if token == "," then comma(tokens)
       else tokens match
         case ValueToken.Delim(char) :: tail if token == char.show =>
           List(tail)
@@ -286,50 +286,50 @@ trait SyntaxMatching:
 
     private def primitive(name: Text, tokens: List[ValueToken]): List[List[ValueToken]] =
       name.lower.switch:
-        case t"length" =>
+        case "length" =>
           numeric(tokens)(lengthLeaf)
 
-        case t"percentage" =>
+        case "percentage" =>
           numeric(tokens)(percentageLeaf)
 
-        case t"number" | t"number-token" | t"integer" =>
+        case "number" | "number-token" | "integer" =>
           numeric(tokens)(numberLeaf)
 
-        case t"angle" =>
+        case "angle" =>
           numeric(tokens)(unitLeaf(angleUnits))
 
-        case t"time" =>
+        case "time" =>
           numeric(tokens)(unitLeaf(timeUnits))
 
-        case t"resolution" =>
+        case "resolution" =>
           numeric(tokens)(unitLeaf(resolutionUnits))
 
-        case t"frequency" =>
+        case "frequency" =>
           numeric(tokens)(unitLeaf(frequencyUnits))
 
-        case t"flex" =>
+        case "flex" =>
           unitLeaf(flexUnits)(tokens)
 
-        case t"ratio" =>
+        case "ratio" =>
           ratioLeaf(tokens)
 
-        case t"declaration-value" | t"any-value" =>
+        case "declaration-value" | "any-value" =>
           List(Nil)
 
-        case t"dimension" | t"dimension-token" =>
+        case "dimension" | "dimension-token" =>
           dimensionLeaf(tokens)
 
-        case t"string" | t"string-token" =>
+        case "string" | "string-token" =>
           stringLeaf(tokens)
 
-        case t"url" | t"url-token" =>
+        case "url" | "url-token" =>
           urlLeaf(tokens)
 
-        case t"hex-color" | t"hash-token" =>
+        case "hex-color" | "hash-token" =>
           hashLeaf(tokens)
 
-        case t"custom-ident" | t"ident" | t"ident-token" | t"dashed-ident"
-        | t"custom-property-name" =>
+        case "custom-ident" | "ident" | "ident-token" | "dashed-ident"
+        | "custom-property-name" =>
           identLeaf(tokens)
 
         case _ =>
@@ -394,7 +394,7 @@ trait SyntaxMatching:
       case ValueToken.Url(_) :: tail =>
         List(tail)
 
-      case ValueToken.Function(name) :: tail if name.lower == t"url".lower =>
+      case ValueToken.Function(name) :: tail if name.lower == "url".lower =>
         afterFunction(tail)
 
       case _ =>

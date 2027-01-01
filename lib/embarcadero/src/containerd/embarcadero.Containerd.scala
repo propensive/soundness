@@ -39,7 +39,6 @@ import coaxial.*
 import contingency.*
 import distillate.*
 import fulminate.*
-import gossamer.*
 import locomotion.*
 import obligatory.*
 import parasite.*
@@ -51,32 +50,32 @@ object Containerd:
   // containerd multiplexes every service over the one connection; each method is
   // addressed by its fully-qualified proto path.
   private val versionMethod: Grpc.Method =
-    Grpc.Method(t"containerd.services.version.v1.Version", t"Version")
+    Grpc.Method("containerd.services.version.v1.Version", "Version")
 
-  private val containersService: Text = t"containerd.services.containers.v1.Containers"
-  private val listContainersMethod: Grpc.Method = Grpc.Method(containersService, t"List")
-  private val getContainerMethod: Grpc.Method = Grpc.Method(containersService, t"Get")
-  private val createContainerMethod: Grpc.Method = Grpc.Method(containersService, t"Create")
-  private val deleteContainerMethod: Grpc.Method = Grpc.Method(containersService, t"Delete")
+  private val containersService: Text = "containerd.services.containers.v1.Containers"
+  private val listContainersMethod: Grpc.Method = Grpc.Method(containersService, "List")
+  private val getContainerMethod: Grpc.Method = Grpc.Method(containersService, "Get")
+  private val createContainerMethod: Grpc.Method = Grpc.Method(containersService, "Create")
+  private val deleteContainerMethod: Grpc.Method = Grpc.Method(containersService, "Delete")
 
-  private val namespacesService: Text = t"containerd.services.namespaces.v1.Namespaces"
-  private val listNamespacesMethod: Grpc.Method = Grpc.Method(namespacesService, t"List")
-  private val createNamespaceMethod: Grpc.Method = Grpc.Method(namespacesService, t"Create")
-  private val deleteNamespaceMethod: Grpc.Method = Grpc.Method(namespacesService, t"Delete")
+  private val namespacesService: Text = "containerd.services.namespaces.v1.Namespaces"
+  private val listNamespacesMethod: Grpc.Method = Grpc.Method(namespacesService, "List")
+  private val createNamespaceMethod: Grpc.Method = Grpc.Method(namespacesService, "Create")
+  private val deleteNamespaceMethod: Grpc.Method = Grpc.Method(namespacesService, "Delete")
 
-  private val imagesService: Text = t"containerd.services.images.v1.Images"
-  private val listImagesMethod: Grpc.Method = Grpc.Method(imagesService, t"List")
-  private val getImageMethod: Grpc.Method = Grpc.Method(imagesService, t"Get")
-  private val deleteImageMethod: Grpc.Method = Grpc.Method(imagesService, t"Delete")
+  private val imagesService: Text = "containerd.services.images.v1.Images"
+  private val listImagesMethod: Grpc.Method = Grpc.Method(imagesService, "List")
+  private val getImageMethod: Grpc.Method = Grpc.Method(imagesService, "Get")
+  private val deleteImageMethod: Grpc.Method = Grpc.Method(imagesService, "Delete")
 
-  private val tasksService: Text = t"containerd.services.tasks.v1.Tasks"
-  private val createTaskMethod: Grpc.Method = Grpc.Method(tasksService, t"Create")
-  private val startTaskMethod: Grpc.Method = Grpc.Method(tasksService, t"Start")
-  private val killTaskMethod: Grpc.Method = Grpc.Method(tasksService, t"Kill")
-  private val waitTaskMethod: Grpc.Method = Grpc.Method(tasksService, t"Wait")
-  private val deleteTaskMethod: Grpc.Method = Grpc.Method(tasksService, t"Delete")
-  private val getTaskMethod: Grpc.Method = Grpc.Method(tasksService, t"Get")
-  private val listTasksMethod: Grpc.Method = Grpc.Method(tasksService, t"List")
+  private val tasksService: Text = "containerd.services.tasks.v1.Tasks"
+  private val createTaskMethod: Grpc.Method = Grpc.Method(tasksService, "Create")
+  private val startTaskMethod: Grpc.Method = Grpc.Method(tasksService, "Start")
+  private val killTaskMethod: Grpc.Method = Grpc.Method(tasksService, "Kill")
+  private val waitTaskMethod: Grpc.Method = Grpc.Method(tasksService, "Wait")
+  private val deleteTaskMethod: Grpc.Method = Grpc.Method(tasksService, "Delete")
+  private val getTaskMethod: Grpc.Method = Grpc.Method(tasksService, "Get")
+  private val listTasksMethod: Grpc.Method = Grpc.Method(tasksService, "List")
 
   // Connect to a containerd endpoint (typically a Unix socket carrying cleartext h2c),
   // binding every call to `namespace` via the mandatory `containerd-namespace` header.
@@ -86,7 +85,7 @@ object Containerd:
     ( using monitor: Monitor, probate: Probate, tactic: Tactic[Containerd.Error] )
   :   Containerd^{monitor, caps.any} =
 
-    val metadata = Grpc.Metadata(List(t"containerd-namespace" -> namespace))
+    val metadata = Grpc.Metadata(List("containerd-namespace" -> namespace))
     Containerd(Grpc.Channel(endpoint, metadata))
 
   // Containerd.Error
@@ -166,7 +165,7 @@ object Containerd:
   // `Data` field: inline protobuf derivation freshens a frozen-array field to an `any.rd`
   // capture that the `Data` codec instances cannot match.
   case class AnyMessage
-    ( @field(1) typeUrl: Text               = t"",
+    ( @field(1) typeUrl: Text               = "",
       @field(2) value:   AnyMessage.Payload = AnyMessage.Payload.empty ) derives Discernible
 
   // A containerd container metadata record (`containerd.services.containers.v1`). The
@@ -177,52 +176,52 @@ object Containerd:
   case class Container
     ( @field(1)  id:          Text,
       @field(2)  labels:      Map[Text, Text] = Map(),
-      @field(3)  image:       Text            = t"",
+      @field(3)  image:       Text            = "",
       @field(4)  runtime:     Runtime         = Runtime(),
       @field(5)  spec:        AnyMessage      = AnyMessage(),
-      @field(6)  snapshotter: Text            = t"",
-      @field(7)  snapshotKey: Text            = t"",
+      @field(6)  snapshotter: Text            = "",
+      @field(7)  snapshotKey: Text            = "",
       @field(8)  createdAt:   Timestamp       = Timestamp(),
       @field(9)  updatedAt:   Timestamp       = Timestamp(),
-      @field(11) sandbox:     Text            = t"" )
+      @field(11) sandbox:     Text            = "" )
   derives Discernible
 
   // containerd's protobuf content descriptor (`containerd.types.Descriptor`): a typed,
   // digest-addressed pointer to a blob. Named `ContentDescriptor` to avoid clashing with
   // the OCI JSON `Descriptor` in this same package; the field numbers match the proto.
   case class ContentDescriptor
-    ( @field(1) mediaType:   Text            = t"",
-      @field(2) digest:      Text            = t"",
+    ( @field(1) mediaType:   Text            = "",
+      @field(2) digest:      Text            = "",
       @field(3) size:        Long            = 0L,
       @field(5) annotations: Map[Text, Text] = Map() )
   derives Discernible
 
   // The request for `Containers.Create`: the full container record to register.
-  case class CreateContainerRequest(@field(1) container: Container = Container(t""))
+  case class CreateContainerRequest(@field(1) container: Container = Container(""))
 
   // The reply from `Containers.Create`: the container as stored.
-  case class CreateContainerResponse(@field(1) container: Container = Container(t""))
+  case class CreateContainerResponse(@field(1) container: Container = Container(""))
 
   // The request for `Namespaces.Create`: the namespace to create.
-  case class CreateNamespaceRequest(@field(1) namespace: Namespace = Namespace(t""))
+  case class CreateNamespaceRequest(@field(1) namespace: Namespace = Namespace(""))
 
   // The reply from `Namespaces.Create`: the created namespace, as stored.
-  case class CreateNamespaceResponse(@field(1) namespace: Namespace = Namespace(t""))
+  case class CreateNamespaceResponse(@field(1) namespace: Namespace = Namespace(""))
 
   // The request for `Tasks.Create`: a new task for `containerId`, with its root filesystem
   // `rootfs` mounts, optional stdio paths, a `terminal` flag, and opaque runtime `options`.
   case class CreateTaskRequest
-    ( @field(1)  containerId: Text        = t"",
+    ( @field(1)  containerId: Text        = "",
       @field(3)  rootfs:      List[Mount] = Nil,
-      @field(4)  stdin:       Text        = t"",
-      @field(5)  stdout:      Text        = t"",
-      @field(6)  stderr:      Text        = t"",
+      @field(4)  stdin:       Text        = "",
+      @field(5)  stdout:      Text        = "",
+      @field(6)  stderr:      Text        = "",
       @field(7)  terminal:    Boolean     = false,
       @field(10) options:     AnyMessage  = AnyMessage() )
   derives Discernible
 
   // The reply from `Tasks.Create`: the container id and the host pid of the new task.
-  case class CreateTaskResponse(@field(1) containerId: Text = t"", @field(2) pid: Int = 0)
+  case class CreateTaskResponse(@field(1) containerId: Text = "", @field(2) pid: Int = 0)
   derives Discernible
 
   // The request for `Containers.Delete`: the id of the container to remove.
@@ -236,13 +235,13 @@ object Containerd:
   case class DeleteNamespaceRequest(@field(1) name: Text)
 
   // The request for `Tasks.Delete`: the task (and optional exec process) to remove.
-  case class DeleteTaskRequest(@field(1) containerId: Text = t"", @field(2) execId: Text = t"")
+  case class DeleteTaskRequest(@field(1) containerId: Text = "", @field(2) execId: Text = "")
   derives Discernible
 
   // The reply from `Tasks.Delete`: the removed task's exec `id`, host `pid`, and the
   // `exitStatus`/`exitedAt` it stopped with.
   case class DeleteTaskResponse
-    ( @field(1) id:         Text      = t"",
+    ( @field(1) id:         Text      = "",
       @field(2) pid:        Int       = 0,
       @field(3) exitStatus: Int       = 0,
       @field(4) exitedAt:   Timestamp = Timestamp() )
@@ -275,7 +274,7 @@ object Containerd:
   case class GetContainerRequest(@field(1) id: Text)
 
   // The reply from `Containers.Get`: the requested container.
-  case class GetContainerResponse(@field(1) container: Container = Container(t""))
+  case class GetContainerResponse(@field(1) container: Container = Container(""))
 
   // The request for `Images.Get`: the image reference to fetch.
   case class GetImageRequest(@field(1) name: Text)
@@ -284,7 +283,7 @@ object Containerd:
   case class GetImageResponse(@field(1) image: ImageRecord = ImageRecord())
 
   // The request for `Tasks.Get`: the task (or exec process) to look up.
-  case class GetTaskRequest(@field(1) containerId: Text = t"", @field(2) execId: Text = t"")
+  case class GetTaskRequest(@field(1) containerId: Text = "", @field(2) execId: Text = "")
   derives Discernible
 
   // The reply from `Tasks.Get`: the requested process state.
@@ -294,7 +293,7 @@ object Containerd:
   // (the image reference) pointing at content via `target`, plus labels and timestamps.
   // Named `ImageRecord` to avoid clashing with the OCI `Image` config in this package.
   case class ImageRecord
-    ( @field(1) name:      Text                = t"",
+    ( @field(1) name:      Text                = "",
       @field(2) labels:    Map[Text, Text]     = Map(),
       @field(3) target:    ContentDescriptor   = ContentDescriptor(),
       @field(7) createdAt: Timestamp           = Timestamp(),
@@ -304,8 +303,8 @@ object Containerd:
   // The request for `Tasks.Kill`: send `signal` to the task (or a specific exec process),
   // or to `all` processes in the container.
   case class KillRequest
-    ( @field(1) containerId: Text    = t"",
-      @field(2) execId:      Text    = t"",
+    ( @field(1) containerId: Text    = "",
+      @field(2) execId:      Text    = "",
       @field(3) signal:      Int     = 0,
       @field(4) all:         Boolean = false )
   derives Discernible
@@ -324,13 +323,13 @@ object Containerd:
   case class ListImagesResponse(@field(1) images: List[ImageRecord] = Nil)
 
   // The request for `Namespaces.List`: an optional containerd filter expression.
-  case class ListNamespacesRequest(@field(1) filter: Text = t"")
+  case class ListNamespacesRequest(@field(1) filter: Text = "")
 
   // The reply from `Namespaces.List`: every matching namespace.
   case class ListNamespacesResponse(@field(1) namespaces: List[Namespace] = Nil)
 
   // The request for `Tasks.List`: an optional containerd filter expression.
-  case class ListTasksRequest(@field(1) filter: Text = t"")
+  case class ListTasksRequest(@field(1) filter: Text = "")
   derives Discernible
 
   // The reply from `Tasks.List`: the matching task processes.
@@ -339,9 +338,9 @@ object Containerd:
   // A mount in a task's root filesystem (`containerd.types.Mount`): a `source` mounted at
   // `target` with a filesystem `mountType` (proto `type`) and mount `options`.
   case class Mount
-    ( @field(1) mountType: Text       = t"",
-      @field(2) source:    Text       = t"",
-      @field(3) target:    Text       = t"",
+    ( @field(1) mountType: Text       = "",
+      @field(2) source:    Text       = "",
+      @field(3) target:    Text       = "",
       @field(4) options:   List[Text] = Nil )
   derives Discernible
 
@@ -364,11 +363,11 @@ object Containerd:
 
   // A container's runtime binding (`containerd.services.containers.v1.Container.Runtime`):
   // the runtime plugin `name` (e.g. `io.containerd.runc.v2`) and its opaque `options`.
-  case class Runtime(@field(1) name: Text = t"", @field(2) options: AnyMessage = AnyMessage())
+  case class Runtime(@field(1) name: Text = "", @field(2) options: AnyMessage = AnyMessage())
   derives Discernible
 
   // The request for `Tasks.Start`: the task (and optional exec process) to start.
-  case class StartRequest(@field(1) containerId: Text = t"", @field(2) execId: Text = t"")
+  case class StartRequest(@field(1) containerId: Text = "", @field(2) execId: Text = "")
   derives Discernible
 
   // The reply from `Tasks.Start`: the host pid of the started process.
@@ -398,7 +397,7 @@ object Containerd:
   case class VersionResponse(@field(1) version: Text, @field(2) revision: Text)
 
   // The request for `Tasks.Wait`: the task (or exec process) to wait for.
-  case class WaitRequest(@field(1) containerId: Text = t"", @field(2) execId: Text = t"")
+  case class WaitRequest(@field(1) containerId: Text = "", @field(2) execId: Text = "")
   derives Discernible
 
   // The reply from `Tasks.Wait`: the task's exit status and the time it exited.
@@ -474,7 +473,7 @@ case class Containerd(channel: Grpc.Channel^):
     Log.info(Containerd.Event.ContainerDeleted(id))
 
   // The namespaces known to the daemon (`Namespaces.List`).
-  def namespaces(filter: Text = t"")
+  def namespaces(filter: Text = "")
   ( using Monitor^ )
   ( using Tactic[Containerd.Error] )
   :   List[Namespace] =
@@ -552,7 +551,7 @@ case class Containerd(channel: Grpc.Channel^):
     channel.unary[CreateTaskRequest, CreateTaskResponse](Containerd.createTaskMethod, request)
 
   // Start a created task (`Tasks.Start`), returning its host pid.
-  def startTask(containerId: Text, execId: Text = t"")
+  def startTask(containerId: Text, execId: Text = "")
   ( using Monitor^ )
   ( using Tactic[Containerd.Error] )
   :   Int =
@@ -565,7 +564,7 @@ case class Containerd(channel: Grpc.Channel^):
     pid
 
   // Send a signal to a task (`Tasks.Kill`); `all` targets every process in the container.
-  def killTask(containerId: Text, signal: Int, execId: Text = t"", all: Boolean = false)
+  def killTask(containerId: Text, signal: Int, execId: Text = "", all: Boolean = false)
   ( using Monitor^ )
   ( using Tactic[Containerd.Error] )
   :   Unit =
@@ -577,7 +576,7 @@ case class Containerd(channel: Grpc.Channel^):
     Log.info(Containerd.Event.TaskKilled(containerId, signal))
 
   // Wait for a task to exit (`Tasks.Wait`), returning its exit status and time.
-  def waitTask(containerId: Text, execId: Text = t"")
+  def waitTask(containerId: Text, execId: Text = "")
   ( using Monitor^ )
   ( using Tactic[Containerd.Error] )
   :   WaitResponse =
@@ -586,7 +585,7 @@ case class Containerd(channel: Grpc.Channel^):
     channel.unary[WaitRequest, WaitResponse](Containerd.waitTaskMethod, request)
 
   // Delete a task (`Tasks.Delete`), returning its final exit status.
-  def deleteTask(containerId: Text, execId: Text = t"")
+  def deleteTask(containerId: Text, execId: Text = "")
   ( using Monitor^ )
   ( using Tactic[Containerd.Error] )
   :   DeleteTaskResponse =
@@ -596,7 +595,7 @@ case class Containerd(channel: Grpc.Channel^):
     channel.unary[DeleteTaskRequest, DeleteTaskResponse](Containerd.deleteTaskMethod, request)
 
   // The state of a single task (`Tasks.Get`).
-  def task(containerId: Text, execId: Text = t"")
+  def task(containerId: Text, execId: Text = "")
   ( using Monitor^ )
   ( using Tactic[Containerd.Error] )
   :   Workload =
@@ -605,7 +604,7 @@ case class Containerd(channel: Grpc.Channel^):
     channel.unary[GetTaskRequest, GetTaskResponse](Containerd.getTaskMethod, request).process
 
   // Every task known to the daemon (`Tasks.List`), optionally filtered.
-  def tasks(filter: Text = t"")
+  def tasks(filter: Text = "")
   ( using Monitor^ )
   ( using Tactic[Containerd.Error] )
   :   List[Workload] =

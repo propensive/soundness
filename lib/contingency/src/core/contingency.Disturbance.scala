@@ -40,11 +40,11 @@ import fulminate.*
 // as the error's cause, for a diagnostic to show.
 object Disturbance:
   private def describe(throwable: Throwable): Message =
-    val name: Text = runtimeClass(throwable).nn.getName.nn.tt
+    val name: Text = runtimeClass(throwable).nn.getName.nn
 
     throwable.getMessage match
       case null    => m"foreign code threw $name"
-      case message => m"foreign code threw $name with the message, ${message.tt}"
+      case message => m"foreign code threw $name with the message, ${message}"
 
 case class Disturbance(throwable: Throwable)(using Diagnostics)
 extends fulminate.Error(24, 17, 0)(Disturbance.describe(throwable), throwable)

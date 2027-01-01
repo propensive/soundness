@@ -35,6 +35,7 @@ package symbolism
 import java.lang as jl
 
 import scala.math.Ordering
+import scala.util.NotGiven
 
 import prepositional.*
 
@@ -44,7 +45,12 @@ import prepositional.*
 // body so that a native instance always outranks it; same-scope specificity is not reliable
 // enough to depend on (see `murmuration.Traversable2`).
 transparent trait Comparable2:
-  given ordering: [value] => (ordering: Ordering[value]) => value is Comparable =
+  //
+  // Text is the exception: the stdlib orders a `String` by its UTF-16 code units, and there is no
+  // one order of text to choose without being asked. A collation is that choice.
+  given ordering: [value] => NotGiven[value <:< String] => (ordering: Ordering[value])
+  =>  value is Comparable =
+
     (left, right) => Comparison(ordering.compare(left, right))
 
 object Comparable extends Comparable2:

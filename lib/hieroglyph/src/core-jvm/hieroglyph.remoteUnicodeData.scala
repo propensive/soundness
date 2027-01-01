@@ -44,5 +44,5 @@ import vacuous.*
 // native binaries embed the tables, and there is no downloading them at run time).
 private[hieroglyph] def remoteUnicodeData(path: Text): Optional[ji.InputStream] =
   safely:
-    val uri = new java.net.URI("https://www.unicode.org/Public/"+path.s)
+    val uri = new java.net.URI("https://www.unicode.org/Public/"+path)
     uri.toURL().nn.openStream().nn: ji.InputStream

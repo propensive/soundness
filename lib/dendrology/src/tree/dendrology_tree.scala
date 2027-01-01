@@ -32,15 +32,14 @@
                                                                                                   */
 package dendrology
 
-import anticipation.*
 import gossamer.*
 
 package treeStyles:
   given squareTreeStyle: [text: Textual] => TreeDiagram.TextualStyle[text] =
-    TreeDiagram.TextualStyle(t"  ", t"└─", t"├─", t"│ ")
+    TreeDiagram.TextualStyle("  ", "└─", "├─", "│ ")
 
   given roundedTreeStyle: [text: Textual] => TreeDiagram.TextualStyle[text] =
-    TreeDiagram.TextualStyle(t"  ", t"╰─", t"├─", t"│ ")
+    TreeDiagram.TextualStyle("  ", "╰─", "├─", "│ ")
 
   given asciiTreeStyle: [text: Textual] => TreeDiagram.TextualStyle[text] =
-    TreeDiagram.TextualStyle(t"  ", t"+-", t"|-", t"| ")
+    TreeDiagram.TextualStyle("  ", "+-", "|-", "| ")

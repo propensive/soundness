@@ -46,13 +46,13 @@ object DetectionTests extends Suite("svg-detection", m"Savagery detection tests"
 
   def run(): Unit =
     test(m"an svg element is plausibly SVG"):
-      detect(t"<svg xmlns=\"http://www.w3.org/2000/svg\"/>")
+      detect("<svg xmlns=\"http://www.w3.org/2000/svg\"/>")
     . assert(_ == true)
 
     test(m"an XML declaration is plausibly SVG"):
-      detect(t"<?xml version=\"1.0\"?><svg/>")
+      detect("<?xml version=\"1.0\"?><svg/>")
     . assert(_ == true)
 
     test(m"an HTML document is not plausibly SVG"):
-      detect(t"<!DOCTYPE html>")
+      detect("<!DOCTYPE html>")
     . assert(_ == false)

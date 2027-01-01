@@ -55,25 +55,25 @@ object EmbeddingTests extends Suite("yaml-embedding", m"Ypsiloid embedding tests
     test(m"a mapping is the list of its entries, in order"):
       plays.map(_(0))
 
-    . assert(_ == List(t"Hamlet", t"Othello", t"Tempest"))
+    . assert(_ == List("Hamlet", "Othello", "Tempest"))
 
     test(m"a case class is made from the entries which are its fields"):
-      index.at(t"Othello")
+      index.at("Othello")
 
-    . assert(_ == Play(t"tragedy", 5, List(Role(t"Iago", 1088, false)), 1604.0, Unset))
+    . assert(_ == Play("tragedy", 5, List(Role("Iago", 1088, false)), 1604.0, Unset))
 
     test(m"a sequence is a list, whether it is written in flow or in block"):
-      index.at(t"Hamlet").let(_.roles.map(_.name))
+      index.at("Hamlet").let(_.roles.map(_.name))
 
-    . assert(_ == List(t"Hamlet", t"Ophelia"))
+    . assert(_ == List("Hamlet", "Ophelia"))
 
     test(m"an entry which is in the document is the value of an optional field"):
-      index.at(t"Hamlet").let(_.source)
+      index.at("Hamlet").let(_.source)
 
-    . assert(_ == t"Saxo Grammaticus")
+    . assert(_ == "Saxo Grammaticus")
 
     test(m"a list which the document does not have is empty"):
-      index.at(t"Tempest").let(_.roles.nil)
+      index.at("Tempest").let(_.roles.nil)
 
     . assert(_ == true)
 

@@ -161,12 +161,12 @@ object Acme:
         if existing then m"found the account $account" else m"registered the account $account"
 
       case Failed(names, error) =>
-        m"could not obtain a certificate for ${names.join(t", ")}: ${error.message}"
+        m"could not obtain a certificate for ${names.join(", ")}: ${error.message}"
 
-      case Ordered(names)          => m"ordered a certificate for ${names.join(t", ")}"
-      case Validated(name)         => m"showed control of $name"
-      case Issued(names)           => m"was issued a certificate for ${names.join(t", ")}"
-      case Renewed(names)          => m"renewed the certificate for ${names.join(t", ")}"
+      case Ordered(names)  => m"ordered a certificate for ${names.join(", ")}"
+      case Validated(name) => m"showed control of $name"
+      case Issued(names)   => m"was issued a certificate for ${names.join(", ")}"
+      case Renewed(names)  => m"renewed the certificate for ${names.join(", ")}"
 
   enum Event:
     case Registered(account: Text, existing: Boolean) extends Event, Log.Network, Log.Security
@@ -194,15 +194,15 @@ object Acme:
 
   object Status:
     def apply(name: Text)(using Tactic[Acme.Error], Diagnostics): Status = name match
-      case t"pending"     => Pending
-      case t"ready"       => Ready
-      case t"processing"  => Processing
-      case t"valid"       => Valid
-      case t"invalid"     => Invalid
-      case t"deactivated" => Deactivated
-      case t"expired"     => Expired
-      case t"revoked"     => Revoked
-      case other          => abort(Error(Error.Reason.Malformed(t"the status $other is unknown")))
+      case "pending"     => Pending
+      case "ready"       => Ready
+      case "processing"  => Processing
+      case "valid"       => Valid
+      case "invalid"     => Invalid
+      case "deactivated" => Deactivated
+      case "expired"     => Expired
+      case "revoked"     => Revoked
+      case other         => abort(Error(Error.Reason.Malformed(t"the status $other is unknown")))
 
   // The states of an order, an authorization and a challenge (RFC 8555 §7.1.6).
   enum Status derives Discernible:
@@ -211,9 +211,9 @@ object Acme:
   // The ways of showing control of a name. `authorization.challenge[Acme.Http01]` chooses one;
   // what must then be published is the challenge's, and how it is published is the caller's.
   object Method:
-    given http01: Http01 is Method = () => t"http-01"
-    given dns01: Dns01 is Method = () => t"dns-01"
-    given tlsAlpn01: TlsAlpn01 is Method = () => t"tls-alpn-01"
+    given http01: Http01 is Method = () => "http-01"
+    given dns01: Dns01 is Method = () => "dns-01"
+    given tlsAlpn01: TlsAlpn01 is Method = () => "tls-alpn-01"
 
   trait Method extends Typeclass:
     def name(): Text
@@ -245,13 +245,13 @@ object Acme:
       private val holdings: Registry.Shared[Text, Holding] = Registry.Shared()
 
       def enrolment(authority: Text): Optional[Enrolment] = enrolments(_.at(authority))
-      def holding(names: List[Text]): Optional[Holding] = holdings(_.at(names.join(t",")))
+      def holding(names: List[Text]): Optional[Holding] = holdings(_.at(names.join(",")))
 
       def enrol(authority: Text, enrolment: Enrolment)(using Tactic[Acme.Error]): Unit =
         enrolments(_(authority) = enrolment)
 
       def hold(names: List[Text], holding: Holding)(using Tactic[Acme.Error]): Unit =
-        holdings(_(names.join(t",")) = holding)
+        holdings(_(names.join(",")) = holding)
 
   trait Store:
     // The account with the authority whose directory is at the given URL. Reading gives
@@ -340,8 +340,8 @@ object Acme:
     def publish(holding: Store.Holding)(using Tactic[Acme.Error]): Unit =
       val identity =
         mitigate:
-          case PrivateKey.Error(_)       => unusable(t"the stored key could not be read")
-          case Certificate.Path.Error(_) => unusable(t"the stored chain could not be read")
+          case PrivateKey.Error(_)       => unusable("the stored key could not be read")
+          case Certificate.Path.Error(_) => unusable("the stored chain could not be read")
 
         . protect:
             val key = PrivateKey.pemDecodable[Ecdsa[256]].decoded(holding.key)
@@ -363,7 +363,7 @@ object Acme:
 
         val key =
           mitigate:
-            case PrivateKey.Error(_) => unusable(t"the stored account key could not be read")
+            case PrivateKey.Error(_) => unusable("the stored account key could not be read")
 
           . protect(PrivateKey.pemDecodable[Ecdsa[256]].decoded(enrolment.key))
 
@@ -388,8 +388,8 @@ object Acme:
 
       val request =
         mitigate:
-          case Certificate.Error(_) => unusable(t"the new key cannot sign a request")
-          case Asn1.Error(_)        => unusable(t"the new key is not well-formed")
+          case Certificate.Error(_) => unusable("the new key cannot sign a request")
+          case Asn1.Error(_)        => unusable("the new key is not well-formed")
 
         . protect(Certificate.Request(key, names))
 
@@ -465,11 +465,11 @@ object Acme:
   // The members of the authority's JSON, as it sends them.
   private[chaparral] object Wire:
     case class Problem
-      ( @name[Json](t"type") kind: Optional[Text] = Unset,
+      ( @name[Json]("type") kind: Optional[Text] = Unset,
         detail:                    Optional[Text] = Unset,
         instance:                  Optional[Text] = Unset )
 
-    case class Identifier(@name[Json](t"type") kind: Text, value: Text)
+    case class Identifier(@name[Json]("type") kind: Text, value: Text)
 
     case class Registration
       ( termsOfServiceAgreed:   Optional[Boolean]    = Unset,
@@ -483,13 +483,13 @@ object Acme:
       ( status:         Text,
         identifiers:    List[Identifier],
         authorizations: List[Text],
-        @name[Json](t"finalize") conclusion: Text,
+        @name[Json]("finalize") conclusion: Text,
         certificate:    Optional[Text]    = Unset,
         expires:        Optional[Text]    = Unset,
         error:          Optional[Problem] = Unset )
 
     case class Challenge
-      ( @name[Json](t"type") kind: Text,
+      ( @name[Json]("type") kind: Text,
         url:                       Text,
         status:                    Text,
         token:                     Optional[Text]    = Unset,
@@ -512,12 +512,13 @@ object Acme:
     def header(name: Text): Optional[Text] = headers.seek(_.key.lower == name).let(_.value)
 
     // `Retry-After` as a number of seconds. Its other form, a date, is passed over.
-    def retry: Optional[Long] = header(t"retry-after").let: value =>
-      safely(value.trim.s.toLong).let: seconds => if seconds < 0L then 0L else seconds
+    def retry: Optional[Long] = header("retry-after").let: value =>
+      safely(java.lang.Long.parseLong(value.trim)).let: seconds =>
+        if seconds < 0L then 0L else seconds
 
     def json(using Tactic[Acme.Error], Diagnostics): Json =
       mitigate:
-        case Parse.Error(_, _, _) => Error(Error.Reason.Malformed(t"the body was not JSON"))
+        case Parse.Error(_, _, _) => Error(Error.Reason.Malformed("the body was not JSON"))
 
       . protect(body.read[Json])
 
@@ -527,13 +528,13 @@ object Acme:
 
   private[chaparral] def directory(json: Json)(using Tactic[Acme.Error], Diagnostics): Directory =
     mitigate:
-      case Json.Error(_) => unreadable(t"a directory")
+      case Json.Error(_) => unreadable("a directory")
 
     . protect(json.as[Directory])
 
   private[chaparral] def order(json: Json)(using Tactic[Acme.Error], Diagnostics): Wire.Order =
     mitigate:
-      case Json.Error(_) => unreadable(t"an order")
+      case Json.Error(_) => unreadable("an order")
 
     . protect(json.as[Wire.Order])
 
@@ -541,7 +542,7 @@ object Acme:
   :   Wire.Authorization =
 
     mitigate:
-      case Json.Error(_) => unreadable(t"an authorization")
+      case Json.Error(_) => unreadable("an authorization")
 
     . protect(json.as[Wire.Authorization])
 
@@ -552,21 +553,21 @@ object Acme:
 
   // The reason an authority's problem document stands for.
   private def reason(problem: Wire.Problem, reply: Reply): Error.Reason =
-    val detail = problem.detail.or(t"no detail was given")
-    val kind = problem.kind.or(t"")
-    val prefix = t"urn:ietf:params:acme:error:"
+    val detail = problem.detail.or("no detail was given")
+    val kind = problem.kind.or("")
+    val prefix = "urn:ietf:params:acme:error:"
 
     if !kind.starts(prefix) then Error.Reason.Problem(kind, detail)
     else kind.skip(prefix.length) match
-      case t"rateLimited"             => Error.Reason.RateLimited(reply.retry, detail)
-      case t"unauthorized"            => Error.Reason.Unauthorized(detail)
-      case t"rejectedIdentifier"      => Error.Reason.RejectedIdentifier(detail)
-      case t"badCSR"                  => Error.Reason.BadCsr(detail)
-      case t"orderNotReady"           => Error.Reason.OrderNotReady(detail)
-      case t"userActionRequired"      => Error.Reason.UserActionRequired(detail)
-      case t"externalAccountRequired" => Error.Reason.ExternalAccountRequired
-      case t"accountDoesNotExist"     => Error.Reason.AccountDoesNotExist
-      case other                      => Error.Reason.Problem(other, detail)
+      case "rateLimited"             => Error.Reason.RateLimited(reply.retry, detail)
+      case "unauthorized"            => Error.Reason.Unauthorized(detail)
+      case "rejectedIdentifier"      => Error.Reason.RejectedIdentifier(detail)
+      case "badCSR"                  => Error.Reason.BadCsr(detail)
+      case "orderNotReady"           => Error.Reason.OrderNotReady(detail)
+      case "userActionRequired"      => Error.Reason.UserActionRequired(detail)
+      case "externalAccountRequired" => Error.Reason.ExternalAccountRequired
+      case "accountDoesNotExist"     => Error.Reason.AccountDoesNotExist
+      case other                     => Error.Reason.Problem(other, detail)
 
   // An account with an authority (RFC 8555 §7.1.2): the key every later request is signed
   // with, known to the authority by the URL it gave the account. The URL is what to keep, with
@@ -602,11 +603,11 @@ object Acme:
       val plain = names.map(_.show)
       val starred = wildcards.map: name => t"*.${name.show}"
       val all = plain + starred
-      val request = Wire.Request(all.map(Wire.Identifier(t"dns", _)), profile)
+      val request = Wire.Request(all.map(Wire.Identifier("dns", _)), profile)
       val reply = post(authority.directory.newOrder, request.in[Json].show)
 
-      val location = reply.header(t"location").or:
-        abort(Error(Error.Reason.Malformed(t"the new order has no URL")))
+      val location = reply.header("location").or:
+        abort(Error(Error.Reason.Malformed("the new order has no URL")))
 
       Log.info(Event.Ordered(all))
       Order(location, Acme.order(reply.json))
@@ -617,7 +618,7 @@ object Acme:
       ( using Tactic[Acme.Error], Diagnostics )
     :   Order =
 
-      Order(url, Acme.order(post(url, t"").json))
+      Order(url, Acme.order(post(url, "").json))
 
     def refresh(order: Order)
       ( using Online, (Http.Event is Loggable)^, Http.Client onto Origin["http" | "https"] )
@@ -642,7 +643,7 @@ object Acme:
       ( using Tactic[Acme.Error], Diagnostics )
     :   Authorization =
 
-      val reply = post(url, t"")
+      val reply = post(url, "")
       Authorization(url, Acme.authorization(reply.json), reply.retry, thumbprint)
 
     def refresh(authorization: Authorization)
@@ -659,7 +660,7 @@ object Acme:
       ( using Tactic[Acme.Error], Diagnostics )
     :   Unit =
 
-      post(challenge.url, t"{}")
+      post(challenge.url, "{}")
       ()
 
     // Waits for the authority to decide (RFC 8555 §7.5.1), asking again as often as it says
@@ -696,13 +697,13 @@ object Acme:
       def recur(current: Order, remaining: Int, wait: Optional[Long]): Order =
         if wanted.has(current.status) then current
         else if current.status == Status.Invalid then
-          val detail = current.wire.error.let(_.detail).or(t"the authority gave no reason")
-          abort(Error(Error.Reason.Invalid(current.names.join(t", "), detail)))
+          val detail = current.wire.error.let(_.detail).or("the authority gave no reason")
+          abort(Error(Error.Reason.Invalid(current.names.join(", "), detail)))
         else if remaining <= 0 then
           abort(Error(Error.Reason.Timeout(what)))
         else
           authority.pause(wait)
-          val reply = post(order.url, t"")
+          val reply = post(order.url, "")
           recur(Order(order.url, Acme.order(reply.json)), remaining - 1, reply.retry)
 
       recur(order, authority.polling.attempts, Unset)
@@ -720,8 +721,8 @@ object Acme:
 
       val request =
         mitigate:
-          case Certificate.Error(_) => Error(Error.Reason.Key(t"it cannot sign a request"))
-          case Asn1.Error(_)        => Error(Error.Reason.Key(t"it is not well-formed"))
+          case Certificate.Error(_) => Error(Error.Reason.Key("it cannot sign a request"))
+          case Asn1.Error(_)        => Error(Error.Reason.Key("it is not well-formed"))
 
         . protect(Certificate.Request(key, order.names))
 
@@ -734,19 +735,19 @@ object Acme:
       ( using (Acme.Event is Loggable)^, Tactic[Acme.Error], Diagnostics )
     :   List[Certificate] =
 
-      val ready = settle(order, List(Status.Ready, Status.Processing, Status.Valid), t"validating")
+      val ready = settle(order, List(Status.Ready, Status.Processing, Status.Valid), "validating")
 
       val issuing =
         if ready.status != Status.Ready then ready else
           val payload = Wire.Finalization(encode(request.in[Der].data)).in[Json].show
           Order(order.url, Acme.order(post(ready.wire.conclusion, payload).json))
 
-      val issued = settle(issuing, List(Status.Valid), t"issuing")
+      val issued = settle(issuing, List(Status.Valid), "issuing")
 
       val location = issued.wire.certificate.or:
-        abort(Error(Error.Reason.Malformed(t"the valid order has no certificate")))
+        abort(Error(Error.Reason.Malformed("the valid order has no certificate")))
 
-      val chain = Acme.chain(post(location, t"").body)
+      val chain = Acme.chain(post(location, "").body)
       Log.info(Event.Issued(order.names))
       chain
 
@@ -771,13 +772,13 @@ object Acme:
 
     val chain =
       mitigate:
-        case Pem.Error(_)  => Error(Error.Reason.Malformed(t"the certificate chain was not PEM"))
-        case Asn1.Error(_) => Error(Error.Reason.Malformed(t"a certificate was not DER"))
+        case Pem.Error(_)  => Error(Error.Reason.Malformed("the certificate chain was not PEM"))
+        case Asn1.Error(_) => Error(Error.Reason.Malformed("a certificate was not DER"))
 
       . protect:
           text.read[Chain[Pem]].to[List].map: pem => Certificate(Der(pem.data).as[Asn1])
 
-    if chain.nil then abort(Error(Error.Reason.Malformed(t"the certificate chain was empty")))
+    if chain.nil then abort(Error(Error.Reason.Malformed("the certificate chain was empty")))
     chain
 
   object Authorization:
@@ -790,7 +791,7 @@ object Acme:
         (challenge.kind, challenge.url, challenge.token, Status(challenge.status))
 
       val fault =
-        wire.challenges.map(_.error.let(_.detail)).compact.head.or(t"the authority gave no reason")
+        wire.challenges.map(_.error.let(_.detail)).compact.head.or("the authority gave no reason")
 
       new Authorization
         ( url, wire.identifier.value, wire.wildcard.or(false), Status(wire.status), challenges,
@@ -879,11 +880,11 @@ final class Acme private (val url: HttpUrl, val polling: Acme.Polling):
     . protect(target.as[HttpUrl])
 
   private def harvest(response: Http.Response^): Unit =
-    response.textHeaders.seek(_.key.lower == t"replay-nonce").let: header =>
+    response.textHeaders.seek(_.key.lower == "replay-nonce").let: header =>
       nonces.add(header.value)
 
   private def read(response: Http.Response^)(using Diagnostics): Reply =
-    val body = safely(response.body.stream.memoize.read[Text]).or(t"")
+    val body = safely(response.body.stream.memoize.read[Text]).or("")
     Reply(response.status.code, response.textHeaders, body)
 
   // The directory, which is asked for once.
@@ -938,12 +939,12 @@ final class Acme private (val url: HttpUrl, val polling: Acme.Polling):
             val span =
               mitigate:
                 case Json.Error(_) =>
-                  Error(Error.Reason.Malformed(t"the body was not renewal information"))
+                  Error(Error.Reason.Malformed("the body was not renewal information"))
 
               . protect(reply.json.as[Wire.Renewal].suggestedWindow)
 
             def moment(text: Text): Instant over Unix =
-              try Instant.of[Unix](java.time.Instant.parse(text.s).nn.toEpochMilli)
+              try Instant.of[Unix](java.time.Instant.parse(text).nn.toEpochMilli)
               catch case _: java.time.format.DateTimeParseException =>
                 abort(Error(Error.Reason.Malformed(t"$text is not a time")))
 
@@ -963,7 +964,7 @@ final class Acme private (val url: HttpUrl, val polling: Acme.Polling):
       val target = directory.newNonce
       reach(target)(harvest(locate(target).fetch(Http.Head)))
       val fresh: Optional[Text] = Optional(nonces.poll())
-      fresh.or(abort(Error(Error.Reason.Malformed(t"the authority issued no nonce"))))
+      fresh.or(abort(Error(Error.Reason.Malformed("the authority issued no nonce"))))
 
   private[chaparral] def pause(seconds: Optional[Long]): Unit =
     val wait = seconds.lay(polling.interval)(_*1000L)
@@ -992,7 +993,7 @@ final class Acme private (val url: HttpUrl, val polling: Acme.Polling):
           safely(reply.body.read[Json]).let: json => safely(json.as[Wire.Problem])
           . or(Wire.Problem())
 
-        if problem.kind.or(t"").ends(t":badNonce") && remaining > 0 then attempt(remaining - 1)
+        if problem.kind.or("").ends(":badNonce") && remaining > 0 then attempt(remaining - 1)
         else if problem.kind.absent then
           val detail = t"$target answered with the status ${reply.status}"
           abort(Error(Error.Reason.Connection(detail)))
@@ -1007,7 +1008,7 @@ final class Acme private (val url: HttpUrl, val polling: Acme.Polling):
   :   Text =
 
     mitigate:
-      case Jose.Error(_) => Error(Error.Reason.Key(t"it has no JWK thumbprint"))
+      case Jose.Error(_) => Error(Error.Reason.Key("it has no JWK thumbprint"))
 
     . protect(Jwk(key.public).thumbprint[Sha2[256]])
 
@@ -1072,8 +1073,8 @@ final class Acme private (val url: HttpUrl, val polling: Acme.Polling):
     val jwk = Jwk(key.public)
     val reply = send(target): header => Jws(payload.in[Data], key, header.copy(key = jwk))
 
-    val location = reply.header(t"location").or:
-      abort(Error(Error.Reason.Malformed(t"the account has no URL")))
+    val location = reply.header("location").or:
+      abort(Error(Error.Reason.Malformed("the account has no URL")))
 
     val existing = reply.status == 200
     Log.info(Acme.Event.Registered(location, existing))

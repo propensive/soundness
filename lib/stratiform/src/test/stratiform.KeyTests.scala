@@ -101,9 +101,9 @@ object KeyTests extends Suite("tel-keys", m"Stratiform key field tests"):
   def run(): Unit =
     suite(m"TELS axiom ordering"):
       test(m"Field record members put key at index 6, before default"):
-        val field = Tels.Axiom.tels.records.seek(_.name == t"Field").or(panic(m"the suite expects a match"))
+        val field = Tels.Axiom.tels.records.seek(_.name == "Field").or(panic(m"the suite expects a match"))
         field.members.to[List].map:
-          case f: Tels.Field => f.keyword.s
+          case f: Tels.Field => f.keyword
           case _             => "?"
       . assert(_ == List
           ( "keyword", "type", "optional", "required", "repeatable", "irrepeatable", "key",
@@ -113,9 +113,9 @@ object KeyTests extends Suite("tel-keys", m"Stratiform key field tests"):
       // `SemanticReconstructor` reads these positions by index, so this order
       // is load-bearing, not decorative.
       test(m"Scalar record members put pattern at index 2, before encoding"):
-        val scalar = Tels.Axiom.tels.records.seek(_.name == t"Scalar").or(panic(m"the suite expects a match"))
+        val scalar = Tels.Axiom.tels.records.seek(_.name == "Scalar").or(panic(m"the suite expects a match"))
         scalar.members.to[List].map:
-          case f: Tels.Field => f.keyword.s
+          case f: Tels.Field => f.keyword
           case _             => "?"
       . assert(_ == List
           ( "name", "validate", "pattern", "encoding", "description", "width", "intern" ))
@@ -124,7 +124,7 @@ object KeyTests extends Suite("tel-keys", m"Stratiform key field tests"):
       // `Index` directly after `Field`; appending is what keeps every earlier keyword index,
       // and so every earlier schema's encoding.
       test(m"the Index record is declared directly after Field"):
-        Tels.Axiom.tels.records.to[List].map(_.name.s).keep(2)
+        Tels.Axiom.tels.records.to[List].map(_.name).keep(2)
       . assert(_ == List("Field", "Index"))
 
     suite(m"Field declaration atom phase (§20.5)"):
@@ -136,7 +136,7 @@ object KeyTests extends Suite("tel-keys", m"Stratiform key field tests"):
                                   |document
                                   |  field user User
                                   |""".stripMargin))
-        val field = schema.records.seek(_.name == t"User").let(_.members.head).or(panic(m"the schema defines User with a member"))
+        val field = schema.records.seek(_.name == "User").let(_.members.head).or(panic(m"the schema defines User with a member"))
         field.absolve match
           case f: Tels.Field => (f.key, f.default.absent)
       . assert(_ == (true, true))
@@ -149,7 +149,7 @@ object KeyTests extends Suite("tel-keys", m"Stratiform key field tests"):
                                   |""".stripMargin))
         schema.document.members.head.absolve match
           case f: Tels.Field => (f.key, f.default)
-      . assert(_ == (false, t"England"))
+      . assert(_ == (false, "England"))
 
       test(m"key then default: both are read, in flags-before-default order"):
         val schema = schemaOf(Text("""|tel 1.0
@@ -159,7 +159,7 @@ object KeyTests extends Suite("tel-keys", m"Stratiform key field tests"):
                                   |""".stripMargin))
         schema.document.members.head.absolve match
           case f: Tels.Field => (f.key, f.default)
-      . assert(_ == (true, t"fallback"))
+      . assert(_ == (true, "fallback"))
 
       test(m"key as a compound child also sets the flag"):
         val schema = schemaOf(Text("""|tel 1.0
@@ -185,7 +185,7 @@ object KeyTests extends Suite("tel-keys", m"Stratiform key field tests"):
                        |  record User
                        |    field username Identifier key
                        |""".stripMargin))
-        composed.records.seek(_.name == t"User").or(panic(m"the suite expects a match")).members.head.absolve match
+        composed.records.seek(_.name == "User").or(panic(m"the suite expects a match")).members.head.absolve match
           case f: Tels.Field => f.key
       . assert(_ == true)
 

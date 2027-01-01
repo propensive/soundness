@@ -345,9 +345,11 @@ def handed(line, at, java):
 
 # The arguments of the `Array.unsafeFrozen` calls on a line which end in `.nn`: under explicit
 # nulls that is the result of a Java method, so the array is the fresh one the method returned
-# (`digest.digest().nn`, `text.getBytes(charset).nn`), which nothing else holds. A call whose
+# (`digest.digest().nn`), which nothing else holds. So is the array which one of a string's own
+# methods returns (`Primitive.getBytes(text, charset)`), whose result is never null. A call whose
 # argument runs on to another line is not read.
 FROZEN = re.compile(r'\bArray\.unsafeFrozen\s*\(')
+OWN = re.compile(r'(?:scala\.)?Primitive\.(?:getBytes|toCharArray|split)\(')
 
 
 def returned(line):
@@ -362,7 +364,9 @@ def returned(line):
       elif line[end] == ')': depth -= 1
       end += 1
 
-    if not depth and line[match.end():end - 1].rstrip().endswith('.nn'): found += 1
+    argument = line[match.end():end - 1].strip()
+
+    if not depth and (argument.endswith('.nn') or OWN.match(argument)): found += 1
 
   return found
 

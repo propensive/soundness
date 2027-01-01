@@ -43,7 +43,7 @@ object TextEscapes:
   def standardEscape(text: Text, cur: Int, esc: Boolean)
   :   (Int, Int, Boolean) throws TextEscapes.Error =
 
-    text.s.charAt(cur) match
+    Primitive.charAt(text, cur) match
       case '\\' if !esc => (-1, cur + 1, true)
       case '\\'         => ('\\', cur + 1, false)
       case 'n' if esc   => ('\n', cur + 1, false)
@@ -51,7 +51,7 @@ object TextEscapes:
       case 'f' if esc   => ('\f', cur + 1, false)
       case 'b' if esc   => ('\b', cur + 1, false)
       case 't' if esc   => ('\t', cur + 1, false)
-      case 'u' if esc   => (parseUnicode(text.s.slice(cur + 1, cur + 5)), cur + 5, false)
+      case 'u' if esc   => (parseUnicode(text.stdlib.slice(cur + 1, cur + 5)), cur + 5, false)
       case 'e' if esc   => ('\u001b', cur + 1, false)
       case '"' if esc   => ('"', cur + 1, false)
       case '\'' if esc  => ('\'', cur + 1, false)
@@ -59,7 +59,7 @@ object TextEscapes:
       case ch if esc =>
         throw TextEscapes.Error
           ( Message
-              ( List("the character ".tt, " should not be escaped".tt),
+              ( List("the character ", " should not be escaped"),
                 List(Message(ch.tt)) ) )
 
       case ch =>
@@ -67,8 +67,8 @@ object TextEscapes:
 
 
   private def parseUnicode(chars: String): Char throws TextEscapes.Error =
-    if chars.length < 4
-    then throw TextEscapes.Error(Message("the unicode escape is incomplete".tt))
+    if Primitive.length(chars) < 4
+    then throw TextEscapes.Error(Message("the unicode escape is incomplete"))
     else Integer.parseInt(chars, 16).toChar
 
   def escape(text: Text): Text throws TextEscapes.Error =
@@ -76,13 +76,13 @@ object TextEscapes:
 
     @tailrec
     def recur(cur: Int = 0, esc: Boolean): Unit =
-      if cur < text.s.length then
+      if cur < Primitive.length(text) then
         val (char, index, escape) = standardEscape(text, cur, esc)
         if char >= 0 then buffer.append(char.toChar)
         recur(index, escape)
       else if esc
       then
-        throw TextEscapes.Error(Message("the final character cannot be an escape".tt))
+        throw TextEscapes.Error(Message("the final character cannot be an escape"))
 
     recur(0, false)
 

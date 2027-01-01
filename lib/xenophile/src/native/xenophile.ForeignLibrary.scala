@@ -55,22 +55,22 @@ object ForeignLibrary:
   // same-width FFM value layout. Opaque/unknown named types are assumed to be
   // passed by pointer (the `extern "C"` convention for handles like `EVP_PKEY*`).
   def layout(tpe: Foreign.Type): MemoryLayout = tpe match
-    case Foreign.Type.Named(t"int")    => ValueLayout.JAVA_INT.nn
-    case Foreign.Type.Named(t"long")   => ValueLayout.JAVA_LONG.nn
-    case Foreign.Type.Named(t"short")  => ValueLayout.JAVA_SHORT.nn
-    case Foreign.Type.Named(t"char")   => ValueLayout.JAVA_BYTE.nn
-    case Foreign.Type.Named(t"double") => ValueLayout.JAVA_DOUBLE.nn
-    case Foreign.Type.Named(t"float")  => ValueLayout.JAVA_FLOAT.nn
-    case Foreign.Type.Named(t"bool")   => ValueLayout.JAVA_BOOLEAN.nn
-    case _                             => ValueLayout.ADDRESS.nn
+    case Foreign.Type.Named("int")    => ValueLayout.JAVA_INT.nn
+    case Foreign.Type.Named("long")   => ValueLayout.JAVA_LONG.nn
+    case Foreign.Type.Named("short")  => ValueLayout.JAVA_SHORT.nn
+    case Foreign.Type.Named("char")   => ValueLayout.JAVA_BYTE.nn
+    case Foreign.Type.Named("double") => ValueLayout.JAVA_DOUBLE.nn
+    case Foreign.Type.Named("float")  => ValueLayout.JAVA_FLOAT.nn
+    case Foreign.Type.Named("bool")   => ValueLayout.JAVA_BOOLEAN.nn
+    case _                            => ValueLayout.ADDRESS.nn
 
   def descriptor(signature: Prototype): FunctionDescriptor =
     // One `appendArgumentLayouts` per parameter, rather than a single varargs splice: the
     // capture checker rejects any array value at a Java varargs formal (which it types as a
     // pure array), while per-element calls let the compiler build the tiny array itself.
     val base = signature.result match
-      case Foreign.Type.Named(t"void") => FunctionDescriptor.ofVoid().nn
-      case result                      => FunctionDescriptor.of(layout(result)).nn
+      case Foreign.Type.Named("void") => FunctionDescriptor.ofVoid().nn
+      case result                     => FunctionDescriptor.of(layout(result)).nn
 
     signature.parameters.or(Nil).fold(base): (acc, parameter) =>
       acc.appendArgumentLayouts(layout(parameter)).nn
@@ -80,11 +80,11 @@ object ForeignLibrary:
   def apply(header: Text, paths: List[Text])(using arena: Arena): ForeignLibrary =
     def attempt(remaining: List[Text]): SymbolLookup = remaining match
       case path :: rest =>
-        try SymbolLookup.libraryLookup(path.s, arena).nn
+        try SymbolLookup.libraryLookup(path, arena).nn
         catch case _: IllegalArgumentException => attempt(rest)
 
       case Nil =>
-        throw IllegalArgumentException(t"no native library could be loaded from $paths".s)
+        throw IllegalArgumentException(t"no native library could be loaded from $paths")
 
     val signatures =
       CHeader.Dialect.parse(header)(CHeader.Dialect.library).or(Map[Text, Prototype]())
@@ -129,7 +129,7 @@ object ForeignLibrary:
   def register(paths: Text*): Unit =
     def attempt(remaining: List[Text]): SymbolLookup = remaining match
       case path :: rest =>
-        try SymbolLookup.libraryLookup(path.s, Arena.global().nn).nn
+        try SymbolLookup.libraryLookup(path, Arena.global().nn).nn
         catch case _: IllegalArgumentException => attempt(rest)
 
       case Nil =>
@@ -146,7 +146,7 @@ object ForeignLibrary:
   private def bind(symbol: Text, descriptor: FunctionDescriptor): MethodHandle =
     def search(lookups: List[SymbolLookup]): MemorySegment = lookups match
       case lookup :: rest =>
-        val found = lookup.find(symbol.s).nn
+        val found = lookup.find(symbol).nn
         if found.isPresent then found.get.nn else search(rest)
 
       case Nil =>
@@ -160,7 +160,7 @@ object ForeignLibrary:
   // Reads a NUL-terminated C string result back as `Text` (a downcall's `ADDRESS` result is a
   // zero-length segment, so it must be reinterpreted before reading).
   def text(segment: MemorySegment): Text =
-    segment.reinterpret(java.lang.Long.MAX_VALUE).nn.getString(0L).nn.tt
+    segment.reinterpret(java.lang.Long.MAX_VALUE).nn.getString(0L).nn
 
 class ForeignLibrary(lookup: SymbolLookup, signatures: Map[Text, Prototype]):
   // A bound `MethodHandle` for the named function, built from its parsed C
@@ -168,5 +168,5 @@ class ForeignLibrary(lookup: SymbolLookup, signatures: Map[Text, Prototype]):
   // pointer parameters and boxed primitives for the rest.
   def handle(function: Text): MethodHandle =
     val signature = signatures(function).or(panic(m"no such foreign function: $function"))
-    val symbol = lookup.find(function.s).nn.orElseThrow().nn
+    val symbol = lookup.find(function).nn.orElseThrow().nn
     ForeignLibrary.linker.downcallHandle(symbol, ForeignLibrary.descriptor(signature)).nn

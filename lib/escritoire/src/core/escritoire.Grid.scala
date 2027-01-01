@@ -51,7 +51,7 @@ object Grid:
   =>  ( Text is Measurable )
   =>  Grid[text] is Printable =
 
-    (layout, termcap) => layout.render.map(printable.print(_, termcap)).join(t"\n")
+    (layout, termcap) => layout.render.map(printable.print(_, termcap)).join("\n")
 
   // One row's visual lines against the widths its columns settled on: `row.height` of them,
   // each cell padded to its width and decorated, joined by the rules' edge glyphs.
@@ -64,7 +64,7 @@ object Grid:
     ( using metrics: Text is Measurable, textual: text is Textual { type Result = Char } )
   :   IndexedSeq[text] =
 
-    val pad = t" "*style.padding
+    val pad = " "*style.padding
     val leftEdge = Textual(t"${style.charset(top = style.sideLines, bottom = style.sideLines)}")
     val rightEdge = leftEdge
     val midEdge = Textual(t"${style.charset(top = style.innerLines, bottom = style.innerLines)}")
@@ -87,7 +87,7 @@ object Grid:
               ( cell(line), widths.readUnchecked(index), line == cell.minHeight - 1 )
 
           else
-            Textual((t" "*widths.readUnchecked(index)))
+            Textual((" "*widths.readUnchecked(index)))
 
         val padded: text = textual.concat(textual.concat(Textual(pad), body), Textual(pad))
         cell.decorate.lay(padded): decoration => decoration(padded)

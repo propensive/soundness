@@ -143,7 +143,7 @@ object TypedAcceptanceTests extends Suite("tel-typed-acceptance", m"Stratiform t
     struct.members.to[List].map:
       case field: Tels.Field      => field.keyword
       case select: Tels.SelectRef => select.reference
-      case _: Tels.Exclude        => t""
+      case _: Tels.Exclude        => ""
 
   private def retractions(schema: Tels): List[(Text, Text, List[Text])] =
     schema.layers.to[List].bind: layer =>
@@ -163,20 +163,20 @@ object TypedAcceptanceTests extends Suite("tel-typed-acceptance", m"Stratiform t
     . map(_.layer.name)
 
   private def hex(data: Data): String =
-    data.map { byte => f"${byte & 0xff}%02x".tt }.join.s
+    data.map { byte => f"${byte & 0xff}%02x" }.join
 
   def run(): Unit =
     suite(m"Derived schema shape"):
-      lazy val schema = Tels.tels[ContactV2](t"contact")
+      lazy val schema = Tels.tels[ContactV2]("contact")
 
       test(m"a nested product is a named record referenced by the field"):
         (schema.records.to[List].map(_.name), keywords(schema.document))
-      . assert(_ == (List(t"Address"), List(t"name", t"email", t"address")))
+      . assert(_ == (List("Address"), List("name", "email", "address")))
 
       test(m"a layered field forms a layer of that name, refining the root"):
         schema.layers.to[List].map: layer =>
           (layer.name, keywords(layer.overlay))
-      . assert(_ == List((t"with-phone", List(t"phone"))))
+      . assert(_ == List(("with-phone", List("phone"))))
 
       test(m"a required field has implicit polarity"):
         schema.document.members.to[List].map:
@@ -185,8 +185,8 @@ object TypedAcceptanceTests extends Suite("tel-typed-acceptance", m"Stratiform t
       . assert(_ == List(Tels.Polarity.Implicit, Tels.Polarity.Loose, Tels.Polarity.Loose))
 
       test(m"a recursive type registers its own record"):
-        Tels.tels[Node](t"node").records.to[List].map(_.name)
-      . assert(_ == List(t"Node"))
+        Tels.tels[Node]("node").records.to[List].map(_.name)
+      . assert(_ == List("Node"))
 
       test(m"a derived schema renders and hashes as its hand-written equivalent"):
         val source = Text("""|tel 1.0
@@ -214,47 +214,47 @@ object TypedAcceptanceTests extends Suite("tel-typed-acceptance", m"Stratiform t
       . assert(identity)
 
     suite(m"Definition names of derived schemas"):
-      lazy val sheet = Tels.tels[Sheet](t"sheet")
+      lazy val sheet = Tels.tels[Sheet]("sheet")
 
       test(m"two types sharing a simple name are both kept, qualified by their enclosing types"):
-        sheet.records.to[List].map(_.name).filter(!_.s.endsWith("Value"))
-      . assert(_ == List(t"ElementCode", t"Para", t"PhraseCode", t"Plain"))
+        sheet.records.to[List].map(_.name).filter(!Primitive.endsWith(_, "Value"))
+      . assert(_ == List("ElementCode", "Para", "PhraseCode", "Plain"))
 
       test(m"each sum a field holds has a value record"):
         val names = sheet.records.to[List].map(_.name)
-        (names.has(t"ElementValue"), names.has(t"PhraseValue"), names.count(_.s.endsWith("Value")))
+        (names.has("ElementValue"), names.has("PhraseValue"), names.count(Primitive.endsWith(_, "Value")))
       . assert(_ == (true, true, 2))
 
       test(m"a variant of a qualified record references it by its qualified name"):
         sheet.selects.to[List].bind(_.variants.to[List]).map(_.variantType)
-      . assert(_ == List(Tels.Reference(t"ElementCode"), Tels.Reference(t"Para"),
-                               Tels.Reference(t"PhraseCode"), Tels.Reference(t"Plain")))
+      . assert(_ == List(Tels.Reference("ElementCode"), Tels.Reference("Para"),
+                               Tels.Reference("PhraseCode"), Tels.Reference("Plain")))
 
       test(m"two products sharing a simple name are qualified by their enclosing objects"):
-        Tels.tels[Both](t"both").records.to[List].map(_.name)
-      . assert(_ == List(t"AlphaItem", t"BetaItem"))
+        Tels.tels[Both]("both").records.to[List].map(_.name)
+      . assert(_ == List("AlphaItem", "BetaItem"))
 
       test(m"a value of clashing types round-trips through BinTEL"):
-        Bintel.read[Both](Both(Alpha.Item(t"one"), Beta.Item(2)).bintel)
-      . assert(_ == Both(Alpha.Item(t"one"), Beta.Item(2)))
+        Bintel.read[Both](Both(Alpha.Item("one"), Beta.Item(2)).bintel)
+      . assert(_ == Both(Alpha.Item("one"), Beta.Item(2)))
 
       test(m"a type reached by several paths yields one definition"):
-        Tels.tels[Pair](t"pair").records.to[List].map(_.name)
-      . assert(_ == List(t"Address"))
+        Tels.tels[Pair]("pair").records.to[List].map(_.name)
+      . assert(_ == List("Address"))
 
       test(m"a type with no clashes is named as before"):
-        val schema = Tels.tels[Envelope](t"envelope")
+        val schema = Tels.tels[Envelope]("envelope")
         val records = schema.records.to[List].map(_.name)
         val selects = schema.selects.to[List].map(_.name)
-        (records.filter(!_.s.endsWith("Value")), records.filter(_.s.endsWith("Value")), selects)
-      . assert(_ == (List(t"Ping", t"Data", t"Stop"), List(t"MessageValue"), List(t"Message")))
+        (records.filter(!Primitive.endsWith(_, "Value")), records.filter(Primitive.endsWith(_, "Value")), selects)
+      . assert(_ == (List("Ping", "Data", "Stop"), List("MessageValue"), List("Message")))
 
       test(m"a clash the qualification cannot resolve is E210"):
-        capture[Tel.Error](Tels.tels[Clash](t"clash")).reason
+        capture[Tel.Error](Tels.tels[Clash]("clash")).reason
       . assert(_ == Tel.Error.Reason.DuplicateDefinition)
 
     suite(m"Sums at member positions"):
-      lazy val drawing = Tels.tels[Drawing](t"drawing")
+      lazy val drawing = Tels.tels[Drawing]("drawing")
 
       val value =
         Drawing
@@ -264,20 +264,20 @@ object TypedAcceptanceTests extends Suite("tel-typed-acceptance", m"Stratiform t
             Set(Figurine.Circle(5)) )
 
       test(m"a sum-typed field references the sum's value record"):
-        List(t"shape", t"shapes", t"spare", t"palette").map(fieldType(drawing.document, _))
-      . assert(_ == List.fill(4)(Tels.Reference(t"FigurineValue")))
+        List("shape", "shapes", "spare", "palette").map(fieldType(drawing.document, _))
+      . assert(_ == List.fill(4)(Tels.Reference("FigurineValue")))
 
       test(m"a sum's value record holds one SelectRef to its select"):
-        recordMembers(drawing, t"FigurineValue").let(selectsOnly(t"Figurine")).or(false)
+        recordMembers(drawing, "FigurineValue").let(selectsOnly("Figurine")).or(false)
       . assert(identity)
 
       test(m"a sum's select keeps the sum's name"):
-        variants(drawing, t"Figurine")
-      . assert(_ == List(t"circle", t"square"))
+        variants(drawing, "Figurine")
+      . assert(_ == List("circle", "square"))
 
       test(m"a schema with sum-typed fields passes the composed checks"):
         Tels.Validation.checkComposed(Tels.Layers.compose(drawing)).name
-      . assert(_ == t"drawing")
+      . assert(_ == "drawing")
 
       test(m"a record with sum-typed fields round-trips through BinTEL"):
         Bintel.read[Drawing](value.bintel)
@@ -294,30 +294,30 @@ object TypedAcceptanceTests extends Suite("tel-typed-acceptance", m"Stratiform t
       . assert(_ == Plan(Outline.Branch(List(Outline.Leaf(1), Outline.Branch(List(Outline.Leaf(2)))))))
 
       test(m"a recursive sum's own list of itself references the sum's value record"):
-        recordMembers(Tels.tels[Plan](t"plan"), t"Branch").let(fieldType(_, t"children"))
-      . assert(_ == Tels.Reference(t"OutlineValue"))
+        recordMembers(Tels.tels[Plan]("plan"), "Branch").let(fieldType(_, "children"))
+      . assert(_ == Tels.Reference("OutlineValue"))
 
       test(m"a sum at the root is a SelectRef to its select, with no value record"):
-        val schema = Tels.tels[Figurine](t"figurine")
-        (keywords(schema.document), recordMembers(schema, t"FigurineValue"))
-      . assert(_ == (List(t"Figurine"), Unset))
+        val schema = Tels.tels[Figurine]("figurine")
+        (keywords(schema.document), recordMembers(schema, "FigurineValue"))
+      . assert(_ == (List("Figurine"), Unset))
 
       test(m"a value of sums whose cases share a name round-trips through BinTEL"):
-        val sheet = Sheet(List(Element.Para(List(Phrase.Code(t"scala", List(t"x")))),
-                               Element.Code(t"scala", List(t"val x = 1"), 3)))
+        val sheet = Sheet(List(Element.Para(List(Phrase.Code("scala", List("x")))),
+                               Element.Code("scala", List("val x = 1"), 3)))
 
         Bintel.read[Sheet](sheet.bintel)
-      . assert(_ == Sheet(List(Element.Para(List(Phrase.Code(t"scala", List(t"x")))),
-                               Element.Code(t"scala", List(t"val x = 1"), 3))))
+      . assert(_ == Sheet(List(Element.Para(List(Phrase.Code("scala", List("x")))),
+                               Element.Code("scala", List("val x = 1"), 3))))
 
       test(m"a hand-written Reference to a select is still E217"):
-        val field = Tels.Field(Tels.Polarity.Implicit, Tels.Polarity.Implicit, t"shape",
-                               Tels.Reference(t"FigurineValue"), Unset)
+        val field = Tels.Field(Tels.Polarity.Implicit, Tels.Polarity.Implicit, "shape",
+                               Tels.Reference("FigurineValue"), Unset)
 
         val schema =
           Tels.Layers.compose(drawing).copy(document = Tels.Struct(Array(field), Array.empty))
 
-        val field2 = field.copy(fieldType = Tels.Reference(t"Figurine"))
+        val field2 = field.copy(fieldType = Tels.Reference("Figurine"))
         val schema2 = schema.copy(document = Tels.Struct(Array(field2), Array.empty))
 
         capture[Tel.Error](Tels.Validation.checkComposed(schema2)).reason
@@ -329,26 +329,26 @@ object TypedAcceptanceTests extends Suite("tel-typed-acceptance", m"Stratiform t
       . assert(_ == "with-phone")
 
       test(m"retracted enum cases form layers which exclude them"):
-        retractions(Tels.tels[Message](t"messages"))
-      . assert(_ == List((t"lean", t"Message", List(t"ping", t"data")),
-                         (t"quiet", t"Message", List(t"data"))))
+        retractions(Tels.tels[Message]("messages"))
+      . assert(_ == List(("lean", "Message", List("ping", "data")),
+                         ("quiet", "Message", List("data"))))
 
       test(m"retracted cases stay variants of the base select"):
-        variants(Tels.tels[Message](t"messages"), t"Message")
-      . assert(_ == List(t"ping", t"data", t"stop"))
+        variants(Tels.tels[Message]("messages"), "Message")
+      . assert(_ == List("ping", "data", "stop"))
 
       test(m"case classes and case objects of a sealed trait can be retracted"):
-        retractions(Tels.tels[Shape](t"shapes"))
-      . assert(_ == List((t"lean", t"Shape", List(t"square", t"dot"))))
+        retractions(Tels.tels[Shape]("shapes"))
+      . assert(_ == List(("lean", "Shape", List("square", "dot"))))
 
       test(m"a nested sum's retractions are layers of the enclosing schema"):
-        retractions(Tels.tels[Envelope](t"envelope"))
-      . assert(_ == List((t"lean", t"Message", List(t"ping", t"data")),
-                         (t"quiet", t"Message", List(t"data"))))
+        retractions(Tels.tels[Envelope]("envelope"))
+      . assert(_ == List(("lean", "Message", List("ping", "data")),
+                         ("quiet", "Message", List("data"))))
 
       test(m"composing a retracting layer removes its cases"):
-        variants(Tels.Layers.compose(Tels.tels[Envelope](t"envelope"), List(t"lean")), t"Message")
-      . assert(_ == List(t"stop"))
+        variants(Tels.Layers.compose(Tels.tels[Envelope]("envelope"), List("lean")), "Message")
+      . assert(_ == List("stop"))
 
       test(m"a retracting layer hashes as its hand-written equivalent"):
         val source = Text("""|tel 1.0
@@ -381,7 +381,7 @@ object TypedAcceptanceTests extends Suite("tel-typed-acceptance", m"Stratiform t
         val (base, layers) = SchemaSignature.componentHashes(source.read[Tel], Tels.Axiom.tels)
 
         val (base2, layers2) =
-          SchemaSignature.componentHashes(Tels.tels[Shape](t"shapes"), Tels.Axiom.tels)
+          SchemaSignature.componentHashes(Tels.tels[Shape]("shapes"), Tels.Axiom.tels)
 
         (hex(base) == hex(base2), layers.map(hex) == layers2.map(hex))
       . assert(_ == (true, true))
@@ -390,7 +390,7 @@ object TypedAcceptanceTests extends Suite("tel-typed-acceptance", m"Stratiform t
         demilitarize:
           val alias: withPhone.type = withPhone
           case class Contact(@assign(alias) phone: Text)
-          Tels.tels[Contact](t"contact")
+          Tels.tels[Contact]("contact")
         . map(_.message)
       . assert(_.exists(_.contains("singleton object")))
 
@@ -399,7 +399,7 @@ object TypedAcceptanceTests extends Suite("tel-typed-acceptance", m"Stratiform t
           val label: String = "unnamed"
           object unnamed extends Tel.Layer(label)
           case class Contact(@assign(unnamed) phone: Text)
-          Tels.tels[Contact](t"contact")
+          Tels.tels[Contact]("contact")
         . map(_.message)
       . assert(_.exists(_.contains("string literal")))
 
@@ -409,17 +409,17 @@ object TypedAcceptanceTests extends Suite("tel-typed-acceptance", m"Stratiform t
             @retract(lean) case First
             @retract(lean) case Second
 
-          Tels.tels[Gone](t"gone")
+          Tels.tels[Gone]("gone")
         . map(_.message)
       . assert(_.exists(_.contains("retracts every case")))
 
     suite(m"Lineages of derived schemas"):
-      lazy val v2 = Tel.Acceptance.lineage[ContactV2](t"contact-v2")
-      lazy val v1 = Tel.Acceptance.lineage[ContactV1](t"contact-v1")
+      lazy val v2 = Tel.Acceptance.lineage[ContactV2]("contact-v2")
+      lazy val v1 = Tel.Acceptance.lineage[ContactV1]("contact-v1")
 
       test(m"the base is the required members alone"):
         keywords(v2.schema.document)
-      . assert(_ == List(t"name"))
+      . assert(_ == List("name"))
 
       test(m"optional members and the records only they reach are the extra atoms"):
         // the two fields of `Address`, then `email` and `address`
@@ -432,15 +432,15 @@ object TypedAcceptanceTests extends Suite("tel-typed-acceptance", m"Stratiform t
 
       test(m"the layer is a component"):
         v2.layers.map(_.name)
-      . assert(_ == List(t"with-phone"))
+      . assert(_ == List("with-phone"))
 
       test(m"the base carries the schema name, so differently named lineages differ"):
         hex(v1.base) == hex(v2.base)
       . assert(_ == false)
 
       test(m"the same types under the same schema name share a base"):
-        hex(Tel.Acceptance.lineage[ContactV1](t"contact").base)
-        == hex(Tel.Acceptance.lineage[ContactV2](t"contact").base)
+        hex(Tel.Acceptance.lineage[ContactV1]("contact").base)
+        == hex(Tel.Acceptance.lineage[ContactV2]("contact").base)
       . assert(identity)
 
     suite(m"Typed acceptances"):
@@ -464,7 +464,7 @@ object TypedAcceptanceTests extends Suite("tel-typed-acceptance", m"Stratiform t
 
     suite(m"Serving and reading typed values"):
       lazy val acceptance = Tel.Acceptance[(ContactV2, Invoice)]()
-      lazy val nym = ContactV2(t"Nym", t"nym@example.com", Address(t"High", t"Town"), t"123")
+      lazy val nym = ContactV2("Nym", "nym@example.com", Address("High", "Town"), "123")
 
       test(m"a value of the first format is served with every component"):
         nym.fulfil(acceptance.acceptance).let { served => (served.alternative.schema.count, served.hashes.size) }
@@ -478,14 +478,14 @@ object TypedAcceptanceTests extends Suite("tel-typed-acceptance", m"Stratiform t
       . assert(_ == true)
 
       test(m"a value of the second format is read as the second format"):
-        Invoice(t"42", 7).fulfil(acceptance.acceptance).let: served =>
+        Invoice("42", 7).fulfil(acceptance.acceptance).let: served =>
           acceptance.read(served.document) match
             case invoice: Invoice => invoice.number
-            case _: ContactV2     => t""
-      . assert(_ == t"42")
+            case _: ContactV2     => ""
+      . assert(_ == "42")
 
       test(m"a value with members unset is served and read without them"):
-        val plain = ContactV2(t"Nym", Unset, Unset, Unset)
+        val plain = ContactV2("Nym", Unset, Unset, Unset)
         plain.fulfil(acceptance.acceptance).let: served =>
           acceptance.read(served.document) match
             case contact: ContactV2 => contact == plain
@@ -498,22 +498,22 @@ object TypedAcceptanceTests extends Suite("tel-typed-acceptance", m"Stratiform t
       test(m"a writer of an older format is read as the most preferred compatible format"):
         val versions = Tel.Acceptance[(ContactV2, ContactV1)]()
 
-        ContactV1(t"Nym", t"nym@example.com").fulfil(versions.acceptance).let: served =>
+        ContactV1("Nym", "nym@example.com").fulfil(versions.acceptance).let: served =>
           (served.hashes.size, versions.read(served.document) match
             case contact: ContactV2 => contact.email
             case _: ContactV1       => Unset)
-      . assert(_ == (2, t"nym@example.com"))
+      . assert(_ == (2, "nym@example.com"))
 
       test(m"retracting layers are components of a sum's lineage"):
-        Tel.Acceptance.lineage[Envelope](t"envelope").layers.map(_.name)
-      . assert(_ == List(t"lean", t"quiet"))
+        Tel.Acceptance.lineage[Envelope]("envelope").layers.map(_.name)
+      . assert(_ == List("lean", "quiet"))
 
       test(m"a case no layer retracts is served under the retracting layer"):
         val shapes = Tel.Acceptance[Tuple1[Shape]]()
         val circle: Shape = Circle(3)
         circle.fulfil(shapes.acceptance).let: served =>
           (shapes.lineages.head.lay(Nil)(servedLayers(_, served)), shapes.read(served.document) == circle)
-      . assert(_ == (List(t"lean"), true))
+      . assert(_ == (List("lean"), true))
 
       test(m"a retracted case is served without the layer retracting it"):
         val shapes = Tel.Acceptance[Tuple1[Shape]]()
@@ -527,24 +527,24 @@ object TypedAcceptanceTests extends Suite("tel-typed-acceptance", m"Stratiform t
         val ping: Message = Message.Ping
         ping.fulfil(messages.acceptance).let: served =>
           (messages.lineages.head.lay(Nil)(servedLayers(_, served)), messages.read(served.document) == ping)
-      . assert(_ == (List(t"quiet"), true))
+      . assert(_ == (List("quiet"), true))
 
       test(m"two layers retracting the same case are served together"):
         val messages = Tel.Acceptance[Tuple1[Message]]()
         val stop: Message = Message.Stop
         stop.fulfil(messages.acceptance).let: served =>
           (messages.lineages.head.lay(Nil)(servedLayers(_, served)), messages.read(served.document) == stop)
-      . assert(_ == (List(t"lean", t"quiet"), true))
+      . assert(_ == (List("lean", "quiet"), true))
 
       test(m"a case retracted from both layers is served under neither"):
         val messages = Tel.Acceptance[Tuple1[Message]]()
-        val data: Message = Message.Data(t"payload")
+        val data: Message = Message.Data("payload")
         data.fulfil(messages.acceptance).let: served =>
           (messages.lineages.head.lay(Nil)(servedLayers(_, served)), messages.read(served.document) == data)
       . assert(_ == (Nil, true))
 
       test(m"a document of no accepted format is unread"):
         val other = Tel.Acceptance[Tuple1[Node]]()
-        Node(t"root", Unset).fulfil(other.acceptance).let: served =>
+        Node("root", Unset).fulfil(other.acceptance).let: served =>
           capture[Tel.Acceptance.Error](acceptance.read(served.document)).reason
       . assert(_ == Tel.Acceptance.Error.Reason.Unread)

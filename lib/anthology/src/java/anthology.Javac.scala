@@ -57,7 +57,7 @@ object Javac:
   def compiler(): jt.JavaCompiler = Javac
 
   // The system compiler is the running JDK's, so its version is the runtime's: `25.0.4`.
-  def version: Text = Universal.toString(Runtime.version().nn).tt
+  def version: Text = Universal.toString(Runtime.version().nn)
 
   // JavacOption → Javac.Option
   case class Option(flags: Text*)
@@ -67,8 +67,8 @@ case class Javac(options: List[Javac.Option]):
 
   case class JavaSource(name: Text, code: Text)
   extends jt.SimpleJavaFileObject
-    ( jn.URI.create(t"string:///$name".s), jt.JavaFileObject.Kind.SOURCE ):
-    override def getCharContent(ignoreEncodingErrors: Boolean): CharSequence = code.s
+    ( jn.URI.create(t"string:///$name"), jt.JavaFileObject.Kind.SOURCE ):
+    override def getCharContent(ignoreEncodingErrors: Boolean): CharSequence = code
 
   def apply(classpath: LocalClasspath)[path: Abstractable across Paths to Text]
     ( sources: Map[Text, Text], out: path )
@@ -97,24 +97,24 @@ case class Javac(options: List[Javac.Option]):
           process.put:
             Compiler.Notice
               ( importance,
-                "name".tt,
-                diagnostic.getMessage(ju.Locale.getDefault()).nn.tt,
+                "name",
+                diagnostic.getMessage(ju.Locale.getDefault()).nn,
                 span )
 
-    val options = List(t"-classpath", classpath(), t"-d", out.generic)
+    val options = List("-classpath", classpath(), "-d", out.generic)
     val javaSources = sources.to[List].map(JavaSource(_, _)).to[java.util.List]
-    Log.info(Compiler.Event.Running(List(t"javac", options.join(t" "))))
+    Log.info(Compiler.Event.Running(List("javac", options.join(" "))))
 
     async:
       try
         val success: Boolean =
-          process.put(Compiler.Progress(0.1, t"javac"))
+          process.put(Compiler.Progress(0.1, "javac"))
 
           Javac.compiler()
-          . getTask(null, null, diagnostics, options.map(_.s).to[java.util.List], null, javaSources)
+          . getTask(null, null, diagnostics, options.to[java.util.List], null, javaSources)
           . nn.call().nn.booleanValue()
 
-        if success then process.put(Compiler.Progress(1.0, t"javac"))
+        if success then process.put(Compiler.Progress(1.0, "javac"))
 
         process.put(if success then Compiler.Result.Success else Compiler.Result.Failure)
 

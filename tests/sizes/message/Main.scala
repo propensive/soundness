@@ -9,4 +9,4 @@ object Main:
   def main(args: scala.Array[String]): Unit =
     val count = args.length
     val message = m"the letter to Romeo was read by $count of its recipients"
-    java.lang.System.out.nn.println(message.text.s)
+    java.lang.System.out.nn.println(message.text)

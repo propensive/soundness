@@ -43,6 +43,13 @@ import prepositional.*
 // `Map[key, value]`, `chars.to[Text]` a `Text`. `Form` is declared `<: AnyKind` so one method
 // serves both kinds, uniformly, unlike the stdlib's `Factory`-taking `to`.
 object Convertible:
+  given string: [self] => (traversable: self is Traversable by Char)
+  =>  self is Convertible in String to String =
+    self =>
+      val builder = java.lang.StringBuilder()
+      traversable.traverse(self).each(builder.append(_))
+      String(builder)
+
   given list: [self] => (traversable: self is Traversable)
   =>  self is Convertible in List to List[traversable.Operand] =
     self => List.build[traversable.Operand]: list => traversable.traverse(self).each(list.add(_))

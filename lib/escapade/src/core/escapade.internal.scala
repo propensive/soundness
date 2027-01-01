@@ -86,11 +86,11 @@ object internal:
     // the trailing `\\` is consumed and the markup is treated as a no-op.
     def escapesMarkup(partIdx: Int): Boolean =
       partIdx < insertionTerms.length &&
-        parts(partIdx).endsWith("\\\\") &&
+        Primitive.endsWith(parts(partIdx), "\\\\") &&
         insertionLabel(insertionTerms(partIdx)).lay(false)(_ == "esc")
 
     def adjustedPart(partIdx: Int): String =
-      if escapesMarkup(partIdx) then parts(partIdx).dropRight(2) else parts(partIdx)
+      if escapesMarkup(partIdx) then parts(partIdx).stdlib.dropRight(2) else parts(partIdx)
 
     val checkState: Ansi.State^ = Ansi.Runtime.initial
 
@@ -98,10 +98,10 @@ object internal:
       try block catch case error: Ansi.Error => halt(error.detail)
 
     val firstPart = adjustedPart(0)
-    rethrow(Ansi.Runtime.advance(checkState, firstPart.tt))
+    rethrow(Ansi.Runtime.advance(checkState, firstPart))
 
     var runtime: Term of Ansi.State =
-      '{Ansi.Runtime.parse(Ansi.Runtime.initial, ${Term(firstPart)}.tt)}
+      '{Ansi.Runtime.parse(Ansi.Runtime.initial, ${Term(firstPart)})}
 
     var i = 0
 
@@ -118,7 +118,7 @@ object internal:
 
           if cancelled then
             rethrow(Ansi.Runtime.admit(checkState, Ansi.Input.TextInput(Teletype.empty)))
-            rethrow(Ansi.Runtime.advance(checkState, nextPart.tt))
+            rethrow(Ansi.Runtime.advance(checkState, nextPart))
 
             val current = runtime
 
@@ -126,7 +126,7 @@ object internal:
               ' {
                   Ansi.Runtime.parse
                     ( Ansi.Runtime.skip($current),
-                      ${Term(nextPart)}.tt )
+                      ${Term(nextPart)} )
                 }
           else
             typeclass match
@@ -148,7 +148,7 @@ object internal:
               case _ =>
                 rethrow(Ansi.Runtime.admit(checkState, Ansi.Input.TextInput(Teletype.empty)))
 
-            rethrow(Ansi.Runtime.advance(checkState, nextPart.tt))
+            rethrow(Ansi.Runtime.advance(checkState, nextPart))
 
             val current = runtime
 
@@ -156,7 +156,7 @@ object internal:
               ' {
                   Ansi.Runtime.parse
                     ( Ansi.Runtime.insert($current, $typeclass.embed($value)),
-                      ${Term(nextPart)}.tt )
+                      ${Term(nextPart)} )
                 }
 
       i += 1

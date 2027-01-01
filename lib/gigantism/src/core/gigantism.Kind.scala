@@ -59,7 +59,7 @@ object Kind:
     // `[+A] =>> *` for `List`, `[stage[_]] =>> *` for a type which takes a type constructor,
     // `[line <: Text] =>> *` where an argument is bounded, and `?` for a kind which is not
     // known.
-    def show(using Quotes): Text = kindText(kind.rawKind).tt
+    def show(using Quotes): Text = kindText(kind.rawKind)
 
     // Whether a type is of this kind: whether it takes arguments of the same kinds, varies
     // with them in a way this kind allows, and lies within its bounds.
@@ -153,7 +153,7 @@ object Kind:
       // The name the parameter was declared with; a parameter written `_` has a name the
       // compiler made for it.
       def name(using Quotes): Text =
-        scala.Universal.toString(rawParameter(parameter).paramName(using context)).tt
+        scala.Universal.toString(rawParameter(parameter).paramName(using context))
 
       def variance(using Quotes): Variance =
         val flags = rawParameter(parameter).paramVariance(using context)
@@ -250,7 +250,7 @@ private def kindText(bounds: Types.TypeBounds)(using quotes: Quotes): String =
       case upper if upper.isAnyKind     => " <: AnyKind"
       case _                            => interval(parameter.paramInfo.bounds)
 
-    sign+(if name.startsWith("_$") then "_" else name)+suffix
+    sign+(if Primitive.startsWith(name, "_$") then "_" else name)+suffix
 
   bounds.hi match
     case lambda: Types.HKTypeLambda =>

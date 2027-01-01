@@ -68,19 +68,19 @@ private[punctuation] final class DocumentBuilder extends ContainerBuilder:
 // `> ` blockquote container.
 private[punctuation] final class BlockQuoteBuilder(val line: Ordinal) extends ContainerBuilder:
   def tryContinue(line: Text): Optional[Text] =
-    val s = line.s
+    val s = line
     val n = s.length
     var i = 0
     var indent = 0
-    while i < n && s.charAt(i) == ' ' && indent < 4 do { i += 1; indent += 1 }
-    if indent >= 4 || i >= n || s.charAt(i) != '>' then return Unset
+    while i < n && Primitive.charAt(s, i) == ' ' && indent < 4 do { i += 1; indent += 1 }
+    if indent >= 4 || i >= n || Primitive.charAt(s, i) != '>' then return Unset
     i += 1
     val colAfterMarker = indent + 1
     var leftover = 0
     var startCol = colAfterMarker
 
     if i < n then
-      s.charAt(i) match
+      Primitive.charAt(s, i) match
         case ' ' =>
           i += 1
           startCol = colAfterMarker + 1
@@ -95,8 +95,8 @@ private[punctuation] final class BlockQuoteBuilder(val line: Ordinal) extends Co
 
         case _ => ()
 
-    val rest = if i >= n then "" else s.substring(i, n).nn
-    ParserSupport.buildResidual(rest, startCol, leftover).tt
+    val rest = if i >= n then "" else Primitive.substring(s, i, n)
+    ParserSupport.buildResidual(rest, startCol, leftover)
 
   def finish(refs: LinkRefs): Optional[Layout] =
     Layout.BlockQuote(line, children.toSeq*)
@@ -116,7 +116,7 @@ extends ContainerBuilder:
       // a blank line continues the item; pass through empty. The dispatcher
       // sets `hadBlank` after determining the blank wasn't absorbed by a
       // nested code block.
-      return t""
+      return ""
     // CommonMark §5.2: an empty list item that has seen a blank line cannot
     // accept further content. Returning Unset causes the dispatcher to close
     // the item; the residual then becomes content outside the list.
@@ -125,20 +125,22 @@ extends ContainerBuilder:
     // consumption of a tab. Use buildResidual so the returned text starts
     // with leftover-tab expansion + further leading-tab expansion (with
     // absolute column positions preserved).
-    val s = line.s
+    val s = line
     val n = s.length
     var i = 0
     var col = 0
 
-    while i < n && col < indent && (s.charAt(i) == ' ' || s.charAt(i) == '\t') do
-      if s.charAt(i) == ' ' then col += 1 else col += 4 - (col & 3)
+    while i < n && col < indent &&
+      (Primitive.charAt(s, i) == ' ' || Primitive.charAt(s, i) == '\t')
+    do
+      if Primitive.charAt(s, i) == ' ' then col += 1 else col += 4 - (col & 3)
 
       i += 1
 
     if col < indent then return Unset
     val leftover = col - indent
-    val tail = if i >= n then "" else s.substring(i, n).nn
-    ParserSupport.buildResidual(tail, col, leftover).tt
+    val tail = if i >= n then "" else Primitive.substring(s, i, n)
+    ParserSupport.buildResidual(tail, col, leftover)
 
   def finish(refs: LinkRefs): Optional[Layout] =
     Layout.Paragraph(line)  // placeholder; lists assemble items, not Paragraph
@@ -195,11 +197,11 @@ private[punctuation] final class ParagraphBuilder(val line: Ordinal) extends Lea
     // stripped before forming the paragraph's raw content. Trailing
     // whitespace is preserved per-line so the inline parser can detect
     // hard line breaks (two-trailing-spaces rule).
-    val s = text.s
+    val s = text
     val n = s.length
     var i = 0
-    while i < n && (s.charAt(i) == ' ' || s.charAt(i) == '\t') do i += 1
-    val stripped = if i == 0 then text else s.substring(i, n).nn.tt
+    while i < n && (Primitive.charAt(s, i) == ' ' || Primitive.charAt(s, i) == '\t') do i += 1
+    val stripped = if i == 0 then text else Primitive.substring(s, i, n)
     lines += stripped
 
   def isEmpty: Boolean = lines.nil
@@ -214,7 +216,7 @@ private[punctuation] final class ParagraphBuilder(val line: Ordinal) extends Lea
   private var joinedText: String = ""
 
   private def joined: Text =
-    if linkRefEnd >= joinedText.length then t"" else joinedText.substring(linkRefEnd).nn.tt
+    if linkRefEnd >= joinedText.length then "" else Primitive.substring(joinedText, linkRefEnd)
 
   // Try to consume leading link reference definitions from the joined
   // paragraph text. CommonMark allows LRDs to span multiple lines, so the
@@ -227,7 +229,7 @@ private[punctuation] final class ParagraphBuilder(val line: Ordinal) extends Lea
       if first then first = false else builder.append('\n')
       builder.append(line)
 
-    joinedText = builder().s
+    joinedText = builder()
 
     val n = joinedText.length
     var pos = 0
@@ -238,7 +240,7 @@ private[punctuation] final class ParagraphBuilder(val line: Ordinal) extends Lea
         case lr: InlineSupport.LinkRefDefMatch =>
           refs.add(lr.ref)
           pos = lr.end
-          if pos < n && joinedText.charAt(pos) == '\n' then pos += 1
+          if pos < n && Primitive.charAt(joinedText, pos) == '\n' then pos += 1
 
         case _ =>
           keepGoing = false

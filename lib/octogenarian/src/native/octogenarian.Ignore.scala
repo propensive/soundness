@@ -66,7 +66,7 @@ private[octogenarian] object Ignore:
     // names a directory.
     def ignored(path: Text, directory: Boolean): Boolean =
       def parentIgnored: Boolean =
-        val slash = path.s.lastIndexOf('/')
+        val slash = Primitive.lastIndexOf(path, '/')
         slash > 0 && ignored(path.keep(slash), true)
 
       def decide
@@ -88,50 +88,53 @@ private[octogenarian] object Ignore:
 
   private def matches(rule: Rule, path: Text): Boolean =
     val relative = if rule.base.length == 0 then path else path.skip(rule.base.length + 1)
-    val subject = if rule.anchored then relative else relative.skip(relative.s.lastIndexOf('/') + 1)
-    rule.regex.matcher(subject.s).nn.matches
+
+    val subject =
+      if rule.anchored then relative else relative.skip(Primitive.lastIndexOf(relative, '/') + 1)
+
+    rule.regex.matcher(subject).nn.matches
 
   // Translates a gitignore glob to a regular expression over a slash-separated path.
   def regex(glob: Text): java.util.regex.Pattern =
-    val string = glob.s
+    val string = glob
     val builder = TextBuilder()
 
     def recur(index: Int): Unit = if index < string.length then
-      val char = string.charAt(index)
+      val char = Primitive.charAt(string, index)
 
-      if string.startsWith("**/", index) then
-        builder.append(t"(?:.*/)?")
+      if Primitive.startsWith(string, "**/", index) then
+        builder.append("(?:.*/)?")
         recur(index + 3)
-      else if string.startsWith("/**", index) && index + 3 == string.length then
-        builder.append(t"/.*")
+      else if Primitive.startsWith(string, "/**", index) && index + 3 == string.length then
+        builder.append("/.*")
         recur(index + 3)
-      else if string.startsWith("**", index) then
-        builder.append(t".*")
+      else if Primitive.startsWith(string, "**", index) then
+        builder.append(".*")
         recur(index + 2)
       else
         char match
-          case '*' => builder.append(t"[^/]*")
-          case '?' => builder.append(t"[^/]")
+          case '*' => builder.append("[^/]*")
+          case '?' => builder.append("[^/]")
 
           case '[' =>
-            val close = string.indexOf(']', index + 1)
+            val close = Primitive.indexOf(string, ']', index + 1)
 
-            if close < 0 then builder.append(t"\\[") else
-              val body = string.substring(index + 1, close).nn
-              val negated = body.startsWith("!")
+            if close < 0 then builder.append("\\[") else
+              val body = Primitive.substring(string, index + 1, close)
+              val negated = Primitive.startsWith(body, "!")
               builder.append('[')
               if negated then builder.append('^')
-              val members = if negated then body.substring(1).nn else body
-              builder.append(members.replace("\\", "\\\\").nn.tt)
+              val members = if negated then Primitive.substring(body, 1) else body
+              builder.append(Primitive.replace(members, "\\", "\\\\"))
               builder.append(']')
               return recur(close + 1)
 
           case '\\' if index + 1 < string.length =>
-            val literal = string.charAt(index + 1).tt.s
-            builder.append(java.util.regex.Pattern.quote(literal).nn.tt)
+            val literal = Primitive.charAt(string, index + 1).tt
+            builder.append(java.util.regex.Pattern.quote(literal).nn)
             return recur(index + 2)
 
-          case other if "\\.^$+{}()|".indexOf(other) >= 0 =>
+          case other if Primitive.indexOf("\\.^$+{}()|", other) >= 0 =>
             builder.append('\\')
             builder.append(other)
 
@@ -141,20 +144,20 @@ private[octogenarian] object Ignore:
         recur(index + 1)
 
     recur(0)
-    java.util.regex.Pattern.compile(builder().s).nn
+    java.util.regex.Pattern.compile(builder()).nn
 
   def parse(text: Text, base: Text): List[Rule] =
-    text.cut(t"\n").bind: line =>
-      val trimmed = if line.ends(t"\\ ") then line else line.s.stripTrailing.nn.tt
+    text.cut("\n").bind: line =>
+      val trimmed = if line.ends("\\ ") then line else Primitive.stripTrailing(line)
 
-      if trimmed.length == 0 || trimmed.starts(t"#") then Nil else
-        val negated = trimmed.starts(t"!")
+      if trimmed.length == 0 || trimmed.starts("#") then Nil else
+        val negated = trimmed.starts("!")
         val body0 = if negated then trimmed.skip(1) else trimmed
-        val body1 = if body0.starts(t"\\!") || body0.starts(t"\\#") then body0.skip(1) else body0
-        val directoryOnly = body1.ends(t"/")
+        val body1 = if body0.starts("\\!") || body0.starts("\\#") then body0.skip(1) else body0
+        val directoryOnly = body1.ends("/")
         val body2 = if directoryOnly then body1.skip(1, Rtl) else body1
-        val anchored = body2.contains(t"/")
-        val body = if body2.starts(t"/") then body2.skip(1) else body2
+        val anchored = body2.contains("/")
+        val body = if body2.starts("/") then body2.skip(1) else body2
         List(Rule(regex(body), negated, directoryOnly, anchored, base))
 
   // Every rule in force for a worktree: `info/exclude`, then each `.gitignore` found, deeper
@@ -164,15 +167,15 @@ private[octogenarian] object Ignore:
   :   Rules =
 
     val exclude = gitDir / "info" / "exclude"
-    val global = if exclude.existent() then parse(Objects.text(exclude.read[Data]), t"") else Nil
+    val global = if exclude.existent() then parse(Objects.text(exclude.read[Data]), "") else Nil
 
     def recur(directory: Path on Local, base: Text)(using Tactic[Git.Error]): List[Rule] =
-      val file: Path on Local = Refstore.descend(directory, List(t".gitignore"))
+      val file: Path on Local = Refstore.descend(directory, List(".gitignore"))
       val own = if file.existent() then parse(Objects.text(file.read[Data]), base) else Nil
 
       def visit(children: List[Path on Local], acc: List[Rule]): List[Rule] = children match
         case child :: rest =>
-          if child.name == t".git" then visit(rest, acc)
+          if child.name == ".git" then visit(rest, acc)
           else if child.entry() == Directory then
             val childBase = if base.length == 0 then child.name else t"$base/${child.name}"
             visit(rest, acc + recur(child, childBase))
@@ -183,4 +186,4 @@ private[octogenarian] object Ignore:
 
       visit(directory.children.to[List], own)
 
-    Rules(global + recur(worktree, t""))
+    Rules(global + recur(worktree, ""))

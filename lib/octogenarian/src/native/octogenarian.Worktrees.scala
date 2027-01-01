@@ -144,7 +144,7 @@ private[octogenarian] object Worktrees:
     val worktreeGitDir = Refstore.descend(registry(commonDir), List(name))
     Refstore.ensureDirectory(worktreeGitDir)
     writeText(worktreeGitDir / "gitdir", t"${target.encode}/.git\n")
-    writeText(worktreeGitDir / "commondir", t"../..\n")
+    writeText(worktreeGitDir / "commondir", "../..\n")
     writeText(worktreeGitDir / "HEAD", branchRef.lay(t"${commit.text}\n") { ref => t"ref: $ref\n" })
 
     Refstore.ensureDirectory(target)
@@ -181,7 +181,7 @@ private[octogenarian] object Worktrees:
 
     val registered = entry(commonDir, path)
     if lockReason(registered).present then abort(Git.Error(Reason.Locked(path.encode)))
-    writeText(registered / "locked", reason.or(t""))
+    writeText(registered / "locked", reason.or(""))
 
   def unlock(commonDir: Path on Local, path: Path on Local)
     ( using Tactic[Git.Error], Tactic[Io.Error] )

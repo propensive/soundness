@@ -39,7 +39,6 @@ import java.util as ju
 import scala.caps
 
 import anticipation.*
-import gossamer.*
 import prepositional.*
 import rudiments.*
 import serpentine.*
@@ -60,9 +59,9 @@ extension (classloader: Classloader)
 
 extension (entry: Classpath.Entry)
   def javaUrl: jn.URL = entry match
-    case Classpath.Entry.Directory(path) => ji.File(path.s).toURI.nn.toURL.nn
-    case Classpath.Entry.Jar(path)       => ji.File(path.s).toURI.nn.toURL.nn
-    case Classpath.Entry.Url(url)        => jn.URI(url.s).toURL().nn
+    case Classpath.Entry.Directory(path) => ji.File(path).toURI.nn.toURL.nn
+    case Classpath.Entry.Jar(path)       => ji.File(path).toURI.nn.toURL.nn
+    case Classpath.Entry.Url(url)        => jn.URI(url).toURL().nn
     case Classpath.Entry.JavaRuntime     => jn.URI("jrt:/").toURL().nn
 
 extension (classRef: hellenism.internal.ClassRef)
@@ -83,8 +82,8 @@ extension (classloader: Classloader)
   def transplant(packages: List[Text], parent: Classloader, resources: List[Text] = Nil)
   :   Classloader =
 
-    val prefixes: List[String] = packages.map(_.s+".")
-    val named: List[String] = resources.map(_.s)
+    val prefixes: List[String] = packages.map(_+".")
+    val named: List[String] = resources
 
     new Classloader
       ( Loaders.transplantClassloader(classloader.java, prefixes, named, parent.java) )
@@ -113,19 +112,19 @@ extension [path <: Path on Classpath](entries: Map[path, Data])
   def classloader(delegation: Classloader.Delegation, parent: Classloader): Classloader =
 
     val bytes: Map[String, Data] = Map.build[String, Data]: map =>
-      entries.each: (path, data) => map.put(path.encode.s, data)
+      entries.each: (path, data) => map.put(path.encode, data)
 
     new Classloader(Loaders.memoryClassloader(bytes, parent.java, delegation))
 
 private[hellenism] object Loaders:
   // The entry a `URLClassLoader` URL denotes, or `Unset` for a protocol the model has no case for.
-  def entry(url: jn.URL): Optional[Classpath.Entry] = url.getProtocol.nn.tt match
-    case t"jrt"             => Classpath.Entry.JavaRuntime
-    case t"http" | t"https" => Classpath.Entry.Url(url.toExternalForm.nn.tt)
+  def entry(url: jn.URL): Optional[Classpath.Entry] = url.getProtocol.nn match
+    case "jrt"            => Classpath.Entry.JavaRuntime
+    case "http" | "https" => Classpath.Entry.Url(url.toExternalForm.nn)
 
-    case t"file" =>
-      val path: Text = url.getPath.nn.tt
-      if path.ends(t"/") then Classpath.Entry.Directory(path) else Classpath.Entry.Jar(path)
+    case "file" =>
+      val path: Text = url.getPath.nn
+      if path.ends("/") then Classpath.Entry.Directory(path) else Classpath.Entry.Jar(path)
 
     case _ =>
       Unset
@@ -214,11 +213,11 @@ private[hellenism] object Loaders:
 
     new ClassLoader(parent):
       private def transplanted(name: String): Boolean =
-        prefixes.exists(name.startsWith(_))
+        prefixes.exists(Primitive.startsWith(name, _))
 
       // A resource is one of the packages' if its path, read as a name, is.
       private def served(name: String): Boolean =
-        named.has(name) || transplanted(name.replace('/', '.').nn)
+        named.has(name) || transplanted(Primitive.replace(name, '/', '.'))
 
       override def loadClass(name: String | Null, resolve: Boolean): Class[?] | Null =
         if !transplanted(name.nn) then super.loadClass(name, resolve)
@@ -234,7 +233,7 @@ private[hellenism] object Loaders:
 
         val stream =
           if !transplanted(name.nn) then null
-          else source.getResourceAsStream(name.nn.replace('.', '/').nn+".class")
+          else source.getResourceAsStream(Primitive.replace(name.nn, '.', '/')+".class")
 
         if stream == null then throw ClassNotFoundException(name) else
           // Copied through a buffer, so that the `try` yields a count and no array.
@@ -288,7 +287,8 @@ private[hellenism] object Loaders:
       override protected def findClass(name: String | Null): Class[?] | Null =
         import scala.unsafeExceptions.canThrowAny
         val content: Data =
-          entries.at(name.nn.replace('.', '/').nn+".class").or(throw ClassNotFoundException(name))
+          entries.at
+            (Primitive.replace(name.nn, '.', '/')+".class").or(throw ClassNotFoundException(name))
 
         // [java-boundary] frozen bytes read, never written, by defineClass
         defineClass(name, Array.unsafeJvm(content), 0, content.length)

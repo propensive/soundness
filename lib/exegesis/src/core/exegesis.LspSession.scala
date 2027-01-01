@@ -178,7 +178,7 @@ extends Lsp, caps.ExclusiveCapability:
     val envelope = Lsp.envelope(json)
 
     envelope.id.present && envelope.method.let: method =>
-      method != t"initialize" && method != t"shutdown"
+      method != "initialize" && method != "shutdown"
 
     . or(false)
 
@@ -213,7 +213,7 @@ extends Lsp, caps.ExclusiveCapability:
   // other message.
   private[exegesis] def cancellation(json: Json): Optional[Json] =
     Lsp.envelope(json).method.let: method =>
-      if method != t"$$/cancelRequest" then Unset
+      if method != "$/cancelRequest" then Unset
       else safely(Lsp.params(json).as[LspSession.Cancellation]).let(_.id)
 
   // Runs the block as the service of a request, on the thread which serves it.
@@ -256,17 +256,17 @@ extends Lsp, caps.ExclusiveCapability:
       false
 
     envelope.method.lay(true): method =>
-      if method == t"exit" then true else phase() match
+      if method == "exit" then true else phase() match
         case LspSession.Phase.Fresh =>
-          method == t"initialize"
-          || refuse(Lsp.Error.Reason.ServerNotInitialized, t"the server has not been initialized")
+          method == "initialize"
+          || refuse(Lsp.Error.Reason.ServerNotInitialized, "the server has not been initialized")
 
         case LspSession.Phase.Serving =>
-          method != t"initialize"
-          || refuse(Lsp.Error.Reason.InvalidRequest, t"the server has already been initialized")
+          method != "initialize"
+          || refuse(Lsp.Error.Reason.InvalidRequest, "the server has already been initialized")
 
         case _ =>
-          refuse(Lsp.Error.Reason.InvalidRequest, t"the server has been shut down")
+          refuse(Lsp.Error.Reason.InvalidRequest, "the server has been shut down")
 
   private[exegesis] def fault(): Optional[Lsp.Error] =
     val slot = cell
@@ -310,7 +310,7 @@ extends Lsp, caps.ExclusiveCapability:
   // asks all the same is told so, and not given an empty answer it could mistake for a result.
   private def unhandled[result](default: result): result =
     cell.fault =
-      Lsp.Error(Lsp.Error.Reason.MethodNotFound, t"the server does not handle this method")
+      Lsp.Error(Lsp.Error.Reason.MethodNotFound, "the server does not handle this method")
 
     default
 

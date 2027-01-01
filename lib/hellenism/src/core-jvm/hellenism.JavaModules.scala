@@ -40,6 +40,7 @@ import anticipation.*
 import gossamer.*
 import murmuration.to
 import rudiments.*
+import gossamer.collationComparable, gossamer.collations.codepointCollation
 import rudiments.sortingAlgorithms.timsort
 
 // What the running Java runtime is made of: its modules, the packages each exports to every
@@ -54,12 +55,12 @@ private[hellenism] trait JavaModules:
     val names: Buffer[String]^ = Buffer()
     ModuleLayer.boot().nn.modules().nn.forEach: module => names.add(module.nn.getName.nn)
     names.sort()
-    Sequence.freeze(names).map(_.tt).to[List]
+    Sequence.freeze(names).to[List]
 
   // The packages `module` exports to every module, in alphabetical order: a qualified export,
   // which names the modules it is for, is not among them. Empty if there is no such module.
   def exports(module: Text): List[Text] =
-    val found = ModuleLayer.boot().nn.findModule(module.s).nn
+    val found = ModuleLayer.boot().nn.findModule(module).nn
 
     if !found.isPresent then Nil else
       val names: Buffer[String]^ = Buffer()
@@ -69,14 +70,14 @@ private[hellenism] trait JavaModules:
         if !exported0.isQualified then names.add(exported0.source.nn)
 
       names.sort()
-      Sequence.freeze(names).map(_.tt).to[List]
+      Sequence.freeze(names).to[List]
 
   // The fully-qualified names of the classes of `package` in `module`, in alphabetical order,
   // a nested class as the runtime names it (`java.util.Map$Entry`). Empty if the module has no
   // such package.
   def classes(module: Text, `package`: Text): List[Text] =
     val image = jnf.FileSystems.getFileSystem(jn.URI.create("jrt:/")).nn
-    val directory = image.getPath("/modules", module.s, `package`.s.replace('.', '/').nn).nn
+    val directory = image.getPath("/modules", module, Primitive.replace(`package`, '.', '/')).nn
 
     if !jnf.Files.isDirectory(directory) then Nil else
       val names: Buffer[String]^ = Buffer()
@@ -84,9 +85,9 @@ private[hellenism] trait JavaModules:
 
       try
         stream.forEach: file =>
-          val name = Universal.toString(file.nn.getFileName.nn).dropRight(6)
+          val name = Universal.toString(file.nn.getFileName.nn).stdlib.dropRight(6)
           if name != "module-info" && name != "package-info" then names.add(name)
       finally stream.close()
 
       names.sort()
-      Sequence.freeze(names).map { name => t"${`package`}.${name.tt}" }.to[List]
+      Sequence.freeze(names).map { name => t"${`package`}.${name}" }.to[List]

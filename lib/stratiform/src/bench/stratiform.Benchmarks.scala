@@ -150,7 +150,7 @@ object Benchmarks extends Suite("tel-bench", m"Stratiform parser benchmarks"):
         taxed       = (order + item) % 2 == 0 )
 
   def order(index: Int): BOrder =
-    val regions = List(t"north", t"south", t"east", t"west")
+    val regions = List("north", "south", "east", "west")
 
     BOrder
       ( reference = t"ORD-2026-${1000 + index}",
@@ -184,8 +184,8 @@ object Benchmarks extends Suite("tel-bench", m"Stratiform parser benchmarks"):
 
     def log(index: Int): BLog =
       BLog
-        ( 1700000000L + index, levels(index & 3).tt, services(index%5).tt,
-          ("req-"+index).tt, 1000 + index%50, ("event "+index+" processed").tt )
+        ( 1700000000L + index, levels(index & 3), services(index%5),
+          ("req-"+index), 1000 + index%50, ("event "+index+" processed") )
 
     BLogs(List.tabulate(500)(log(_))).encode
 
@@ -228,8 +228,8 @@ object Benchmarks extends Suite("tel-bench", m"Stratiform parser benchmarks"):
     var column = 0
     var index = 0
 
-    while index < words.length do
-      val char = words.charAt(index)
+    while index < Primitive.length(words) do
+      val char = Primitive.charAt(words, index)
       if char == ' ' && column >= 40 then { sb.append('\n'); column = 0 }
       else { sb.append(char); column += 1 }
       index += 1
@@ -243,7 +243,7 @@ object Benchmarks extends Suite("tel-bench", m"Stratiform parser benchmarks"):
       val (speaker, play, act, scene, words) = speeches(index%speeches.length)
       val next = speeches((index + 1)%speeches.length)(4)
       val lines = if index%3 == 2 then words+" "+next else words
-      BSpeech(speaker.tt, play.tt, act, scene, rewrite(lines).tt)
+      BSpeech(speaker, play, act, scene, rewrite(lines))
 
     BSpeeches(List.tabulate(count)(speech(_))).encode.show.in[Data]
 
@@ -269,13 +269,13 @@ object Benchmarks extends Suite("tel-bench", m"Stratiform parser benchmarks"):
         '{ stratiform.Benchmarks.decodeBintelAst() }
 
     suite(m"Write 500 log entries, parsed from example5.tel, to an output stream"):
-      val size = stratiform.Benchmarks.logsParsed.show.s.getBytes("UTF-8").nn.length*Byte
+      val size = Primitive.getBytes(stratiform.Benchmarks.logsParsed.show, "UTF-8").length*Byte
 
       bench(m"show, then write the whole text")(target = 1*Second, operationSize = size):
         '{
             val utf8 = java.nio.charset.StandardCharsets.UTF_8.nn
-            val text = stratiform.Benchmarks.logsParsed.show.s
-            java.io.OutputStream.nullOutputStream().nn.write(text.getBytes(utf8).nn)
+            val text = stratiform.Benchmarks.logsParsed.show
+            java.io.OutputStream.nullOutputStream().nn.write(Primitive.getBytes(text, utf8))
         }
 
       bench(m"emit, streamed chunk by chunk")(target = 1*Second, operationSize = size):
@@ -285,7 +285,7 @@ object Benchmarks extends Suite("tel-bench", m"Stratiform parser benchmarks"):
 
             supervise:
               Tel.emit(stratiform.Benchmarks.logsParsed).each: chunk =>
-                out.write(chunk.s.getBytes(utf8).nn)
+                out.write(Primitive.getBytes(chunk, utf8))
         }
 
       bench(m"emit, pushed synchronously")(target = 1*Second, operationSize = size):
@@ -293,7 +293,7 @@ object Benchmarks extends Suite("tel-bench", m"Stratiform parser benchmarks"):
             val out = java.io.OutputStream.nullOutputStream().nn
             val utf8 = java.nio.charset.StandardCharsets.UTF_8.nn
             val tel = stratiform.Benchmarks.logsParsed
-            Tel.emit[Text](tel, chunk => out.write(chunk.s.getBytes(utf8).nn))
+            Tel.emit[Text](tel, chunk => out.write(Primitive.getBytes(chunk, utf8)))
         }
 
       bench(m"emit, pushed as UTF-8 bytes")(target = 1*Second, operationSize = size):
@@ -315,13 +315,13 @@ object Benchmarks extends Suite("tel-bench", m"Stratiform parser benchmarks"):
         }
 
     suite(m"Write 500 log entries, encoded from case classes, to an output stream"):
-      val size = stratiform.Benchmarks.logsEncoded.show.s.getBytes("UTF-8").nn.length*Byte
+      val size = Primitive.getBytes(stratiform.Benchmarks.logsEncoded.show, "UTF-8").length*Byte
 
       bench(m"show, then write the whole text")(target = 1*Second, operationSize = size):
         '{
             val utf8 = java.nio.charset.StandardCharsets.UTF_8.nn
-            val text = stratiform.Benchmarks.logsEncoded.show.s
-            java.io.OutputStream.nullOutputStream().nn.write(text.getBytes(utf8).nn)
+            val text = stratiform.Benchmarks.logsEncoded.show
+            java.io.OutputStream.nullOutputStream().nn.write(Primitive.getBytes(text, utf8))
         }
 
       bench(m"emit, streamed chunk by chunk")(target = 1*Second, operationSize = size):
@@ -331,7 +331,7 @@ object Benchmarks extends Suite("tel-bench", m"Stratiform parser benchmarks"):
 
             supervise:
               Tel.emit(stratiform.Benchmarks.logsEncoded).each: chunk =>
-                out.write(chunk.s.getBytes(utf8).nn)
+                out.write(Primitive.getBytes(chunk, utf8))
         }
 
       bench(m"emit, pushed synchronously")(target = 1*Second, operationSize = size):
@@ -339,7 +339,7 @@ object Benchmarks extends Suite("tel-bench", m"Stratiform parser benchmarks"):
             val out = java.io.OutputStream.nullOutputStream().nn
             val utf8 = java.nio.charset.StandardCharsets.UTF_8.nn
             val tel = stratiform.Benchmarks.logsEncoded
-            Tel.emit[Text](tel, chunk => out.write(chunk.s.getBytes(utf8).nn))
+            Tel.emit[Text](tel, chunk => out.write(Primitive.getBytes(chunk, utf8)))
         }
 
       bench(m"emit, pushed as UTF-8 bytes")(target = 1*Second, operationSize = size):

@@ -72,7 +72,7 @@ object Dictionary:
         var i = 0
 
         while i < chars.length do
-          val c = chars.charAt(i).toInt
+          val c = Primitive.charAt(chars, i).toInt
           if c < 128 then table(c) = i
           i += 1
 
@@ -94,7 +94,7 @@ object Dictionary:
     val empty: Alphabet = new Alphabet:
       def size = 0
       def slot(char: Char): Int = -1
-      def char(slot: Int): Char = throw IndexOutOfBoundsException(slot.tt.s)
+      def char(slot: Int): Char = throw IndexOutOfBoundsException(slot.tt)
 
   // A small alphabet for `Dictionary`: a fixed mapping from char to a
   // dense slot index in `[0, size)`. Chars not in the alphabet return
@@ -151,11 +151,11 @@ object Dictionary:
     val chars = new java.lang.StringBuilder()
 
     List.iterator(pairs).foreach: (key, _) =>
-      val s = key.s
+      val s = key
       var i = 0
 
       while i < s.length do
-        if seen.admit(s.charAt(i)) then chars.append(s.charAt(i))
+        if seen.admit(Primitive.charAt(s, i)) then chars.append(Primitive.charAt(s, i))
         i += 1
 
     Alphabet.of(Universal.toString(chars))
@@ -185,12 +185,12 @@ object Dictionary:
 
     List.iterator(pairs).foreach: (key, v) =>
       var node = root
-      val s = key.s
+      val s = key
       var i = 0
       var live = true
 
       while live && i < s.length do
-        val c = s.charAt(i)
+        val c = Primitive.charAt(s, i)
 
         if alphabet.slot(c) < 0 then live = false
         else
@@ -340,13 +340,13 @@ final class Dictionary[+meaning]
 
   // Exact lookup of a full key. `Unset` if the key is not in the trie.
   def apply(key: Text): Optional[meaning] =
-    val s = key.s
+    val s = key
     val n = s.length
     var node = 0
     var i = 0
 
     while i < n && node >= 0 do
-      node = step(node, s.charAt(i))
+      node = step(node, Primitive.charAt(s, i))
       i += 1
 
     if node < 0 then Unset else

@@ -86,7 +86,7 @@ object internal:
 
     // Whether the plane both paths are on says it has one root, so that they share it.
     def uniqueRoot: Boolean =
-      val member = leftPlane.let(_.typeMember("UniqueRoot".tt)).let:
+      val member = leftPlane.let(_.typeMember("UniqueRoot")).let:
         case Symbol.Alias(member) => member.tpe.dealias
         case _                    => Unset
 
@@ -161,7 +161,7 @@ object internal:
 
   // The elements of a path, as the repeated argument of a `Relative`.
   private def elements(descent: List[String]): Macro[Variadic[Text]] =
-    Term.variadic(descent.map { element => Term(element.tt): Term of Text })
+    Term.variadic(descent.map { element => Term(element): Term of Text })
 
   private def tuple(elements: List[String])(using Quotes): Type =
     elements.fold(Type[EmptyTuple]: Type): (tuple, string) =>

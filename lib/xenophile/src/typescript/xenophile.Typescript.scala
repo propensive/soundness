@@ -66,7 +66,7 @@ object Typescript:
       safely(project(Typescript.Parser.parse(source))).or(Map())
 
     // The length of an `Array` is a `number`.
-    override def length: Optional[Foreign.Type] = Foreign.Type.Named(t"number")
+    override def length: Optional[Foreign.Type] = Foreign.Type.Named("number")
 
     private def project(declarations: List[Typescript.Declaration])
     :   Map[Text, Map[Text, Prototype]] =
@@ -148,7 +148,7 @@ object Typescript:
             signature match
               case Typescript.Type.Function(parameters, result, _, _) =>
                 val arguments = parameters.map: parameter =>
-                  val typed = parameter.typed.lay(Foreign.Type.Named(t"any"))(foreign(_))
+                  val typed = parameter.typed.lay(Foreign.Type.Named("any"))(foreign(_))
                   if parameter.optional then optional(typed) else typed
 
                 Prototype(arguments, foreign(result))
@@ -156,20 +156,20 @@ object Typescript:
               case other => Prototype(Unset, foreign(other))
 
     private def optional(foreign: Foreign.Type): Foreign.Type =
-      Foreign.Type.Union(List(foreign, Foreign.Type.Named(t"undefined")))
+      Foreign.Type.Union(List(foreign, Foreign.Type.Named("undefined")))
 
     // The projection onto `Foreign.Type`. Constructs the foreign model cannot express are rendered
     // to a named type carrying their source shape, so they remain distinguishable from one another
     // and from anything that *is* expressible — they simply will not marshal.
     private def foreign(typed: Typescript.Type): Foreign.Type = typed match
-      case Typescript.Type.Named(t"null" | t"undefined", _) => Foreign.Type.Named(t"undefined")
-      case Typescript.Type.Named(name, Nil)                 => Foreign.Type.Named(name)
+      case Typescript.Type.Named("null" | "undefined", _) => Foreign.Type.Named("undefined")
+      case Typescript.Type.Named(name, Nil)               => Foreign.Type.Named(name)
 
       case Typescript.Type.Named(name, arguments) =>
         Foreign.Type.Applied(name, arguments.map(foreign(_)))
 
       case Typescript.Type.Array(element) =>
-        Foreign.Type.Applied(t"Array", List(foreign(element)))
+        Foreign.Type.Applied("Array", List(foreign(element)))
 
       case Typescript.Type.Union(members)     => Foreign.Type.Union(members.map(foreign(_)))
       case Typescript.Type.Literal(value, _)  => Foreign.Type.Named(value)
@@ -218,7 +218,7 @@ object Typescript:
 
     extension (scope: Scope)
       def qualify(name: Text): Text =
-        if scope.nil then name else t"${scope.join(t".")}.$name"
+        if scope.nil then name else t"${scope.join(".")}.$name"
 
   // What every declaration has in common. Declared abstractly here rather than as methods on the
   // enum, so that each case's own parameters implement them: an enum whose cases redeclare a
@@ -349,9 +349,9 @@ object Typescript:
       case Typescript.Member.Kind.Method    => name
       case Typescript.Member.Kind.Getter    => t"get $name"
       case Typescript.Member.Kind.Setter    => t"set $name"
-      case Typescript.Member.Kind.Call      => t"()"
-      case Typescript.Member.Kind.Construct => t"new()"
-      case Typescript.Member.Kind.Index     => t"[]"
+      case Typescript.Member.Kind.Call      => "()"
+      case Typescript.Member.Kind.Construct => "new()"
+      case Typescript.Member.Kind.Index     => "[]"
 
     // A `private` member is not part of any consumer's contract, and a TypeScript consumer cannot
     // name it. `protected` is, since a subclass may.
@@ -413,31 +413,31 @@ object Typescript:
     // generic collection reaches it reliably.
     def text: Text =
       def render(types: List[Typescript.Type], separator: String): String =
-        types.map(_.text).join(separator.tt).s
+        types.map(_.text).join(separator)
 
       val rendered: String = this match
-        case Named(name, Nil)        => name.s
-        case Literal(value, _)       => value.s
+        case Named(name, Nil)        => name
+        case Literal(value, _)       => value
         case Union(members)          => render(members, " | ")
         case Intersection(members)   => render(members, " & ")
-        case Array(element)          => element.text.s+"[]"
-        case Keyof(target)           => "keyof "+target.text.s
-        case Typeof(target)          => "typeof "+target.s
-        case Named(name, arguments)  => name.s+"<"+render(arguments, ", ")+">"
+        case Array(element)          => element.text+"[]"
+        case Keyof(target)           => "keyof "+target.text
+        case Typeof(target)          => "typeof "+target
+        case Named(name, arguments)  => name+"<"+render(arguments, ", ")+">"
         case Tuple(members, _)       => "["+render(members, ", ")+"]"
-        case Indexed(target, index)  => target.text.s+"["+index.text.s+"]"
-        case Predicate(name, target) => name.s+" is "+target.text.s
+        case Indexed(target, index)  => target.text+"["+index.text+"]"
+        case Predicate(name, target) => name+" is "+target.text
 
         case Object(members) =>
-          "{ "+members.map(_.name).join(t"; ").s+" }"
+          "{ "+members.map(_.name).join("; ")+" }"
 
         case Function(parameters, result, _, construct) =>
           val arguments = parameters.map: parameter =>
-            (parameter.name.s+": "+parameter.typed.lay("any") { value => value.text.s }).tt
+            (parameter.name+": "+parameter.typed.lay("any") { value => value.text })
 
-          (if construct then "new " else "")+"("+arguments.join(t", ").s+") => "+result.text.s
+          (if construct then "new " else "")+"("+arguments.join(", ")+") => "+result.text
 
-      rendered.tt
+      rendered
 
   // TypescriptParser → Typescript.Parser
   // A parser for TypeScript declaration files.
@@ -474,28 +474,32 @@ object Typescript:
     private val singles: String = "{}()[]<>:;,.?|&=+-*/!#@"
 
     def lex(source: Text): List[Token] raises Typescript.Error =
-      val text = source.s
+      val text = source
       val tokens: Buffer[Token]^ = Buffer()
       var index = 0
 
       def word(start: Int, tokens: Buffer[Token]^): Int =
         var end = start
-        while end < text.length && (text.charAt(end).isLetterOrDigit || text.charAt(end) == '_' ||
-          text.charAt(end) == '$')
+
+        while end < text.length &&
+          (Primitive.charAt(text, end).isLetterOrDigit || Primitive.charAt(text, end) == '_' ||
+            Primitive.charAt(text, end) == '$')
         do end += 1
 
-        tokens.add(Token.Word(text.substring(start, end).nn.tt))
+        tokens.add(Token.Word(Primitive.substring(text, start, end)))
         end
 
       def number(start: Int, tokens: Buffer[Token]^): Int =
         var end = start
-        while end < text.length && (text.charAt(end).isDigit || text.charAt(end) == '.' ||
-          text.charAt(end) == 'x' || text.charAt(end) == 'e' ||
-          (text.charAt(end) >= 'a' && text.charAt(end) <= 'f') ||
-          (text.charAt(end) >= 'A' && text.charAt(end) <= 'F'))
+
+        while end < text.length &&
+          (Primitive.charAt(text, end).isDigit || Primitive.charAt(text, end) == '.' ||
+            Primitive.charAt(text, end) == 'x' || Primitive.charAt(text, end) == 'e' ||
+            (Primitive.charAt(text, end) >= 'a' && Primitive.charAt(text, end) <= 'f') ||
+            (Primitive.charAt(text, end) >= 'A' && Primitive.charAt(text, end) <= 'F'))
         do end += 1
 
-        tokens.add(Token.Num(text.substring(start, end).nn.tt))
+        tokens.add(Token.Num(Primitive.substring(text, start, end)))
         end
 
       // A string literal's *value* is the token, so `"a"` and `'a'` — the same literal type written
@@ -508,37 +512,37 @@ object Typescript:
         val builder = TextBuilder()
         var end = start + 1
 
-        while end < text.length && text.charAt(end) != quote do
-          if text.charAt(end) == '\\' && end + 1 < text.length then
-            builder.append(text.charAt(end + 1))
+        while end < text.length && Primitive.charAt(text, end) != quote do
+          if Primitive.charAt(text, end) == '\\' && end + 1 < text.length then
+            builder.append(Primitive.charAt(text, end + 1))
             end += 2
           else
-            builder.append(text.charAt(end))
+            builder.append(Primitive.charAt(text, end))
             end += 1
 
         if end >= text.length
         then abort:
-          Typescript.Error(Reason.Syntax(t"the string literal is unterminated", t"$quote"))
+          Typescript.Error(Reason.Syntax("the string literal is unterminated", t"$quote"))
 
         tokens.add(Token.Str(builder()))
         end + 1
 
       while index < text.length do
-        val char = text.charAt(index)
+        val char = Primitive.charAt(text, index)
 
         if char.isWhitespace then index += 1
-        else if char == '/' && index + 1 < text.length && text.charAt(index + 1) == '/' then
-          while index < text.length && text.charAt(index) != '\n' do index += 1
-        else if char == '/' && index + 1 < text.length && text.charAt(index + 1) == '*' then
+        else if char == '/' && Primitive.startsWith(text, "/", index + 1) then
+          while index < text.length && Primitive.charAt(text, index) != '\n' do index += 1
+        else if char == '/' && Primitive.startsWith(text, "*", index + 1) then
           index += 2
 
           while index + 1 < text.length &&
-            !(text.charAt(index) == '*' && text.charAt(index + 1) == '/')
+            !(Primitive.charAt(text, index) == '*' && Primitive.charAt(text, index + 1) == '/')
           do index += 1
 
           index = (index + 2).min(text.length)
         else if char == '`' then
-          abort(Typescript.Error(Reason.Unsupported(t"a template literal type")))
+          abort(Typescript.Error(Reason.Unsupported("a template literal type")))
         else if char == '"' || char == '\'' then
           index = string(index, char, tokens)
         else if char.isDigit then
@@ -547,20 +551,20 @@ object Typescript:
           index = word(index, tokens)
         else
           val operator = operators.find: operator =>
-            text.regionMatches(index, operator, 0, operator.length)
+            Primitive.regionMatches(text, index, operator, 0, operator.length)
 
           operator match
             case scala.Some(operator) =>
-              tokens.add(Token.Punct(operator.tt))
+              tokens.add(Token.Punct(operator))
               index += operator.length
 
             case scala.None =>
-              if singles.indexOf(char.toInt) >= 0 then
+              if Primitive.indexOf(singles, char.toInt) >= 0 then
                 tokens.add(Token.Punct(char.tt))
                 index += 1
               else
                 val unexpected = char.tt
-                abort(Typescript.Error(Reason.Syntax(t"unexpected character", unexpected)))
+                abort(Typescript.Error(Reason.Syntax("unexpected character", unexpected)))
 
       Sequence.freeze(tokens).to[List]
 
@@ -586,7 +590,7 @@ object Typescript:
         position += 1
         token
 
-      def here: Text = peek().lay(t"the end of the file")(_.show)
+      def here: Text = peek().lay("the end of the file")(_.show)
 
       def word: Optional[Text] = peek() match
         case Token.Word(text) => text
@@ -614,13 +618,13 @@ object Typescript:
         case Token.Word(text) => text
         case Token.Str(text)  => text
         case Token.Num(text)  => text
-        case _                => abort(Typescript.Error(Reason.Syntax(t"expected a name", here)))
+        case _                => abort(Typescript.Error(Reason.Syntax("expected a name", here)))
 
       // Consumes a `;` or `,` separator where the grammar permits either, and tolerates its
       // absence: a newline terminates a member in TypeScript, and the lexer has discarded newlines.
       update def separator(): Unit =
-        skip(t";")
-        skip(t",")
+        skip(";")
+        skip(",")
         ()
 
       // --- declarations ------------------------------------------------------------------------
@@ -636,7 +640,7 @@ object Typescript:
 
         while !found && index < items.size do
           items.at(index.z) match
-            case Token.Word(text) => found = text == t"export" || text == t"import"
+            case Token.Word(text) => found = text == "export" || text == "import"
             case _                => ()
 
           index += 1
@@ -677,8 +681,8 @@ object Typescript:
         ( using Tactic[Typescript.Error] )
       :   Unit =
 
-        while peek().present && !at(t"}") do
-          if at(t"}") then () else declaration(scope, module, into, ambient)
+        while peek().present && !at("}") do
+          if at("}") then () else declaration(scope, module, into, ambient)
 
         ()
 
@@ -690,17 +694,17 @@ object Typescript:
         ( using Tactic[Typescript.Error] )
       :   Unit =
 
-        if skip(t";") then ()
-        else if at(t"import") then skipStatement()
-        else if at(t"@") then abort(Typescript.Error(Reason.Unsupported(t"a decorator")))
+        if skip(";") then ()
+        else if at("import") then skipStatement()
+        else if at("@") then abort(Typescript.Error(Reason.Unsupported("a decorator")))
         else
-          val exported = skip(t"export")
+          val exported = skip("export")
 
           // `export default …`, `export = …` and `export { … }` re-export existing names; they
           // change nothing about the declarations themselves, which are parsed where they stand.
-          if exported && (at(t"default") || at(t"=") || at(t"{") || at(t"*")) then skipStatement()
+          if exported && (at("default") || at("=") || at("{") || at("*")) then skipStatement()
           else
-            skip(t"declare")
+            skip("declare")
             declared(scope, module, into, ambient, exported || ambient || !module)
 
       private update def declared
@@ -712,25 +716,25 @@ object Typescript:
         ( using Tactic[Typescript.Error] )
       :   Unit =
 
-        if at(t"namespace") || at(t"module") || at(t"global") then
+        if at("namespace") || at("module") || at("global") then
           val keyword = identifier()
-          val name = if keyword == t"global" then t"global" else identifier()
-          expect(t"{")
+          val name = if keyword == "global" then "global" else identifier()
+          expect("{")
           // The namespace's own visibility becomes its contents': an unexported namespace exports
           // nothing, however its members are written.
           block(scope + List(name), module, into, ambient = visible)
-          expect(t"}")
-        else if at(t"interface") then
+          expect("}")
+        else if at("interface") then
           into.add(interfaceDeclaration(scope, visible))
-        else if at(t"class") || at(t"abstract") then
+        else if at("class") || at("abstract") then
           into.add(classDeclaration(scope, visible))
-        else if at(t"type") then
+        else if at("type") then
           into.add(aliasDeclaration(scope, visible))
-        else if at(t"enum") || at(t"const") && ahead(1, t"enum") then
+        else if at("enum") || at("const") && ahead(1, "enum") then
           into.add(enumDeclaration(scope, visible))
-        else if at(t"function") then
+        else if at("function") then
           into.add(functionDeclaration(scope, visible))
-        else if at(t"const") || at(t"let") || at(t"var") then
+        else if at("const") || at("let") || at("var") then
           into.add(variableDeclaration(scope, visible))
         else
           abort(Typescript.Error(Reason.Unsupported(t"a top-level ${here} declaration")))
@@ -740,12 +744,12 @@ object Typescript:
       private update def skipStatement(): Unit =
         var depth = 0
 
-        while peek().present && !(depth == 0 && (at(t";") || at(t"}"))) do
-          if at(t"{") then depth += 1
-          if at(t"}") then depth -= 1
+        while peek().present && !(depth == 0 && (at(";") || at("}"))) do
+          if at("{") then depth += 1
+          if at("}") then depth -= 1
           next()
 
-        skip(t";")
+        skip(";")
         ()
 
       private update def interfaceDeclaration
@@ -753,13 +757,13 @@ object Typescript:
         ( using Tactic[Typescript.Error] )
       :   Typescript.Declaration =
 
-        expect(t"interface")
+        expect("interface")
         val name = identifier()
         val typed = typeParameters()
-        val extending = if skip(t"extends") then typeList() else Nil
-        expect(t"{")
+        val extending = if skip("extends") then typeList() else Nil
+        expect("{")
         val members = memberList()
-        expect(t"}")
+        expect("}")
 
         Typescript.Declaration.Interface(name, scope, typed, extending, members, exported)
 
@@ -767,18 +771,18 @@ object Typescript:
         ( using Tactic[Typescript.Error] )
       :   Typescript.Declaration =
 
-        val isAbstract = skip(t"abstract")
-        expect(t"class")
+        val isAbstract = skip("abstract")
+        expect("class")
         val name = identifier()
         val typed = typeParameters()
 
         val extending: Optional[Typescript.Type] =
-          if skip(t"extends") then typeExpression() else Unset
+          if skip("extends") then typeExpression() else Unset
 
-        val implements = if skip(t"implements") then typeList() else Nil
-        expect(t"{")
+        val implements = if skip("implements") then typeList() else Nil
+        expect("{")
         val members = memberList()
-        expect(t"}")
+        expect("}")
 
         Typescript.Declaration.Class
           ( name, scope, typed, extending, implements, members, isAbstract, exported )
@@ -787,10 +791,10 @@ object Typescript:
         ( using Tactic[Typescript.Error] )
       :   Typescript.Declaration =
 
-        expect(t"type")
+        expect("type")
         val name = identifier()
         val typed = typeParameters()
-        expect(t"=")
+        expect("=")
         val target = typeExpression()
         separator()
 
@@ -800,19 +804,19 @@ object Typescript:
         ( using Tactic[Typescript.Error] )
       :   Typescript.Declaration =
 
-        val constant = skip(t"const")
-        expect(t"enum")
+        val constant = skip("const")
+        expect("enum")
         val name = identifier()
-        expect(t"{")
+        expect("{")
 
         val members: List[(Text, Optional[Text])] = List.build[(Text, Optional[Text])]: members =>
-          while !at(t"}") && peek().present do
+          while !at("}") && peek().present do
             val member = identifier()
-            val value: Optional[Text] = if skip(t"=") then identifier() else Unset
+            val value: Optional[Text] = if skip("=") then identifier() else Unset
             members.add((member, value))
             separator()
 
-        expect(t"}")
+        expect("}")
 
         Typescript.Declaration.Enumeration(name, scope, members, constant, exported)
 
@@ -820,11 +824,11 @@ object Typescript:
         ( using Tactic[Typescript.Error] )
       :   Typescript.Declaration =
 
-        expect(t"function")
+        expect("function")
         val name = identifier()
         val typed = typeParameters()
         val parameters = parameterList()
-        val result = if skip(t":") then typeExpression() else Typescript.Type.Named(t"void")
+        val result = if skip(":") then typeExpression() else Typescript.Type.Named("void")
         separator()
 
         Typescript.Declaration.Function
@@ -834,10 +838,10 @@ object Typescript:
         ( using Tactic[Typescript.Error] )
       :   Typescript.Declaration =
 
-        val constant = at(t"const")
+        val constant = at("const")
         next()
         val name = identifier()
-        val typed: Optional[Typescript.Type] = if skip(t":") then typeExpression() else Unset
+        val typed: Optional[Typescript.Type] = if skip(":") then typeExpression() else Unset
         separator()
 
         Typescript.Declaration.Variable(name, scope, typed, constant, exported)
@@ -846,7 +850,7 @@ object Typescript:
 
       private update def memberList()(using Tactic[Typescript.Error]): List[Typescript.Member] =
         val members: List[Typescript.Member] = List.build[Typescript.Member]: members =>
-          while !at(t"}") && peek().present do
+          while !at("}") && peek().present do
             member().let: value => members.add(value)
             separator()
 
@@ -870,8 +874,8 @@ object Typescript:
         merged.values
 
       private update def member()(using Tactic[Typescript.Error]): Optional[Typescript.Member] =
-        if skip(t";") then Unset
-        else if at(t"@") then abort(Typescript.Error(Reason.Unsupported(t"a decorator")))
+        if skip(";") then Unset
+        else if at("@") then abort(Typescript.Error(Reason.Unsupported("a decorator")))
         else declaredMember()
 
       private update def declaredMember()(using Tactic[Typescript.Error]): Typescript.Member =
@@ -883,61 +887,61 @@ object Typescript:
         var scanning = true
 
         while scanning do
-          if at(t"public") then
+          if at("public") then
             next()
             visibility = Typescript.Member.Visibility.Public
-          else if at(t"protected") then
+          else if at("protected") then
             next()
             visibility = Typescript.Member.Visibility.Protected
-          else if at(t"private") then
+          else if at("private") then
             next()
             visibility = Typescript.Member.Visibility.Private
-          else if at(t"static") then
+          else if at("static") then
             next()
             static = true
-          else if at(t"abstract") then
+          else if at("abstract") then
             next()
             isAbstract = true
           // `readonly` is only a modifier when something follows it that can be named; `readonly`
           // as a member name is legal TypeScript.
-          else if at(t"readonly") && !(ahead(1, t":") || ahead(1, t"?") || ahead(1, t"(")) then
+          else if at("readonly") && !(ahead(1, ":") || ahead(1, "?") || ahead(1, "(")) then
             next()
             readonly = true
           else
             scanning = false
 
         // A call signature `(…): T`, or a generic one `<T>(…): U`.
-        if at(t"(") || at(t"<") then
+        if at("(") || at("<") then
           val typed = typeParameters()
           val parameters = parameterList()
-          val result = if skip(t":") then typeExpression() else Typescript.Type.Named(t"any")
+          val result = if skip(":") then typeExpression() else Typescript.Type.Named("any")
 
           Typescript.Member
-            ( t"", Typescript.Member.Kind.Call,
+            ( "", Typescript.Member.Kind.Call,
               List(Typescript.Type.Function(parameters, result, typed)),
               visibility, static, readonly )
 
         // A construct signature `new (…): T`.
-        else if at(t"new") && (ahead(1, t"(") || peek(1) == Optional(Token.Punct(t"<"))) then
+        else if at("new") && (ahead(1, "(") || peek(1) == Optional(Token.Punct("<"))) then
           next()
           val typed = typeParameters()
           val parameters = parameterList()
-          val result = if skip(t":") then typeExpression() else Typescript.Type.Named(t"any")
+          val result = if skip(":") then typeExpression() else Typescript.Type.Named("any")
 
           Typescript.Member
-            ( t"", Typescript.Member.Kind.Construct,
+            ( "", Typescript.Member.Kind.Construct,
               List(Typescript.Type.Function(parameters, result, typed, construct = true)),
               visibility, static, readonly )
 
         // An index signature `[key: string]: T`. Distinguished from a computed property name
         // (`[Symbol.iterator]()`) by the `:` after the key.
-        else if at(t"[") && ahead(2, t":") then
-          expect(t"[")
+        else if at("[") && ahead(2, ":") then
+          expect("[")
           val key = identifier()
-          expect(t":")
+          expect(":")
           val keyType = typeExpression()
-          expect(t"]")
-          expect(t":")
+          expect("]")
+          expect(":")
           val value = typeExpression()
 
           Typescript.Member
@@ -948,24 +952,24 @@ object Typescript:
         // A mapped type (`[K in T]: U`) is refused under its own name: it fails the index-signature
         // test above because `in` follows the binder where `:` would, but calling it a computed
         // property name would misdirect whoever reads the diagnostic.
-        else if at(t"[") && ahead(2, t"in") then
-          abort(Typescript.Error(Reason.Unsupported(t"a mapped type")))
-        else if at(t"[") then
-          abort(Typescript.Error(Reason.Unsupported(t"a computed property name")))
+        else if at("[") && ahead(2, "in") then
+          abort(Typescript.Error(Reason.Unsupported("a mapped type")))
+        else if at("[") then
+          abort(Typescript.Error(Reason.Unsupported("a computed property name")))
         else
-          val getter = at(t"get") && !(ahead(1, t":") || ahead(1, t"("))
+          val getter = at("get") && !(ahead(1, ":") || ahead(1, "("))
 
-          val setter = at(t"set") && !(ahead(1, t":") || ahead(1, t"("))
+          val setter = at("set") && !(ahead(1, ":") || ahead(1, "("))
 
           if getter || setter then next()
 
           val name = identifier()
-          val optional = skip(t"?")
+          val optional = skip("?")
 
-          if at(t"(") || at(t"<") then
+          if at("(") || at("<") then
             val typed = typeParameters()
             val parameters = parameterList()
-            val result = if skip(t":") then typeExpression() else Typescript.Type.Named(t"any")
+            val result = if skip(":") then typeExpression() else Typescript.Type.Named("any")
 
             val kind =
               if getter then Typescript.Member.Kind.Getter
@@ -976,7 +980,7 @@ object Typescript:
               ( name, kind, List(Typescript.Type.Function(parameters, result, typed)), visibility,
                 static, readonly, optional, isAbstract )
           else
-            val typed = if skip(t":") then typeExpression() else Typescript.Type.Named(t"any")
+            val typed = if skip(":") then typeExpression() else Typescript.Type.Named("any")
 
             Typescript.Member
               ( name, Typescript.Member.Kind.Property, List(typed), visibility, static, readonly,
@@ -987,126 +991,126 @@ object Typescript:
       private update def typeParameters()(using Tactic[Typescript.Error])
       :   List[Typescript.Type.Parameter] =
 
-        if !skip(t"<") then Nil else
+        if !skip("<") then Nil else
           val parameters: List[Typescript.Type.Parameter] =
             List.build[Typescript.Type.Parameter]: parameters =>
-              while !at(t">") && peek().present do
-                if at(t"infer")
-                then abort(Typescript.Error(Reason.Unsupported(t"an `infer` binder")))
+              while !at(">") && peek().present do
+                if at("infer")
+                then abort(Typescript.Error(Reason.Unsupported("an `infer` binder")))
 
                 val name = identifier()
 
                 val bound: Optional[Typescript.Type] =
-                  if skip(t"extends") then typeExpression() else Unset
+                  if skip("extends") then typeExpression() else Unset
 
                 val default: Optional[Typescript.Type] =
-                  if skip(t"=") then typeExpression() else Unset
+                  if skip("=") then typeExpression() else Unset
 
                 parameters.add(Typescript.Type.Parameter(name, bound, default))
-                skip(t",")
+                skip(",")
 
-          expect(t">")
+          expect(">")
           parameters
 
       private update def typeArguments()(using Tactic[Typescript.Error]): List[Typescript.Type] =
-        if !skip(t"<") then Nil else
+        if !skip("<") then Nil else
           val arguments: List[Typescript.Type] = List.build[Typescript.Type]: arguments =>
-            while !at(t">") && peek().present do
+            while !at(">") && peek().present do
               arguments.add(typeExpression())
-              skip(t",")
+              skip(",")
 
-          expect(t">")
+          expect(">")
           arguments
 
       private update def typeList()(using Tactic[Typescript.Error]): List[Typescript.Type] =
         List.build[Typescript.Type]: types =>
           types.add(typeExpression())
-          while skip(t",") do types.add(typeExpression())
+          while skip(",") do types.add(typeExpression())
 
       private update def parameterList()(using Tactic[Typescript.Error])
       :   List[Typescript.Type.Argument] =
 
-        expect(t"(")
+        expect("(")
         val parameters: List[Typescript.Type.Argument] =
           List.build[Typescript.Type.Argument]: parameters =>
-            while !at(t")") && peek().present do
-              val rest = skip(t"...")
+            while !at(")") && peek().present do
+              val rest = skip("...")
               // Parameter modifiers (`public readonly x: T`) appear in constructor parameter
               // properties; they declare a member, but the parameter's own contract is its type.
-              skip(t"public")
-              skip(t"protected")
-              skip(t"private")
-              skip(t"readonly")
+              skip("public")
+              skip("protected")
+              skip("private")
+              skip("readonly")
               val name = identifier()
-              val optional = skip(t"?")
-              val typed: Optional[Typescript.Type] = if skip(t":") then typeExpression() else Unset
+              val optional = skip("?")
+              val typed: Optional[Typescript.Type] = if skip(":") then typeExpression() else Unset
               // A default value makes a parameter optional; the value itself is behaviour, not
               // contract, so it is consumed and discarded.
-              if skip(t"=") then skipDefault()
+              if skip("=") then skipDefault()
               parameters.add(Typescript.Type.Argument(name, typed, optional, rest))
-              skip(t",")
+              skip(",")
 
-        expect(t")")
+        expect(")")
         parameters
 
       private update def skipDefault(): Unit =
         var depth = 0
 
-        while peek().present && !(depth == 0 && (at(t",") || at(t")"))) do
-          if at(t"(") || at(t"[") || at(t"{") then depth += 1
-          if at(t")") || at(t"]") || at(t"}") then depth -= 1
+        while peek().present && !(depth == 0 && (at(",") || at(")"))) do
+          if at("(") || at("[") || at("{") then depth += 1
+          if at(")") || at("]") || at("}") then depth -= 1
           next()
 
         ()
 
       update def typeExpression()(using Tactic[Typescript.Error]): Typescript.Type =
         // A leading `|` or `&` is legal and purely cosmetic.
-        skip(t"|")
-        skip(t"&")
+        skip("|")
+        skip("&")
 
         val first = intersection()
 
-        if !at(t"|") then first else
+        if !at("|") then first else
           Typescript.Type.Union:
             List.build[Typescript.Type]: members =>
               members.add(first)
-              while skip(t"|") do members.add(intersection())
+              while skip("|") do members.add(intersection())
 
       private update def intersection()(using Tactic[Typescript.Error]): Typescript.Type =
         val first = suffixed()
 
-        if !at(t"&") then first else
+        if !at("&") then first else
           Typescript.Type.Intersection:
             List.build[Typescript.Type]: members =>
               members.add(first)
-              while skip(t"&") do members.add(suffixed())
+              while skip("&") do members.add(suffixed())
 
       // `T[]`, `T[][]` and `T[K]` all suffix a primary type, and they chain.
       private update def suffixed()(using Tactic[Typescript.Error]): Typescript.Type =
         var result = primary()
 
-        while at(t"[") do
-          expect(t"[")
+        while at("[") do
+          expect("[")
 
-          if skip(t"]") then result = Typescript.Type.Array(result)
+          if skip("]") then result = Typescript.Type.Array(result)
           else
             val index = typeExpression()
-            expect(t"]")
+            expect("]")
             result = Typescript.Type.Indexed(result, index)
 
-        if skip(t"is") then
+        if skip("is") then
           result match
             case Typescript.Type.Named(name, Nil) =>
               Typescript.Type.Predicate(name, typeExpression())
 
             case _ =>
               abort:
-                Typescript.Error(Reason.Syntax(t"a type predicate needs a parameter name", here))
+                Typescript.Error(Reason.Syntax("a type predicate needs a parameter name", here))
         else
           result
 
       private update def primary()(using Tactic[Typescript.Error]): Typescript.Type =
-        if at(t"(") then
+        if at("(") then
           // Either a parenthesised type or a function type. They are distinguished only by what
           // follows the closing parenthesis, and `(a: T)` is not a valid type on its own, so the
           // parser reads the parenthesised form as a parameter list first and rewinds if no `=>`
@@ -1116,7 +1120,7 @@ object Typescript:
           val function: Optional[Typescript.Type] =
             try
               val parameters = parameterList()
-              if skip(t"=>") then Typescript.Type.Function(parameters, typeExpression()) else Unset
+              if skip("=>") then Typescript.Type.Function(parameters, typeExpression()) else Unset
             catch case _: Exception => Unset
 
           function match
@@ -1124,74 +1128,74 @@ object Typescript:
 
             case _ =>
               position = mark
-              expect(t"(")
+              expect("(")
               val inner = typeExpression()
-              expect(t")")
+              expect(")")
               inner
 
-        else if at(t"<") then
+        else if at("<") then
           val typed = typeParameters()
           val parameters = parameterList()
-          expect(t"=>")
+          expect("=>")
 
           Typescript.Type.Function(parameters, typeExpression(), typed)
 
-        else if at(t"new") then
+        else if at("new") then
           next()
           val typed = typeParameters()
           val parameters = parameterList()
-          expect(t"=>")
+          expect("=>")
 
           Typescript.Type.Function(parameters, typeExpression(), typed, construct = true)
 
-        else if at(t"{") then
-          expect(t"{")
+        else if at("{") then
+          expect("{")
           val members = memberList()
-          expect(t"}")
+          expect("}")
 
           Typescript.Type.Object(members)
 
-        else if at(t"[") then
-          expect(t"[")
+        else if at("[") then
+          expect("[")
           // Each element with its label, which is read before it.
           val elements: List[(Typescript.Type, Optional[Text])] =
             List.build[(Typescript.Type, Optional[Text])]: elements =>
-              while !at(t"]") && peek().present do
-                skip(t"...")
-                skip(t"readonly")
+              while !at("]") && peek().present do
+                skip("...")
+                skip("readonly")
 
                 // A labelled tuple element (`[first: A, second: B]`) names a position; the name is
                 // documentation to TypeScript, so it is kept but never distinguishes a type.
                 val label: Optional[Text] =
-                  if ahead(1, t":") then
+                  if ahead(1, ":") then
                     val name = identifier()
-                    expect(t":")
+                    expect(":")
                     name
                   else
                     Unset
 
                 elements.add((typeExpression(), label))
-                skip(t"?")
-                skip(t",")
+                skip("?")
+                skip(",")
 
-          expect(t"]")
+          expect("]")
 
           Typescript.Type.Tuple(elements.map(_(0)), elements.map(_(1)))
 
-        else if at(t"keyof") then
+        else if at("keyof") then
           next()
           Typescript.Type.Keyof(primary())
 
-        else if at(t"typeof") then
+        else if at("typeof") then
           next()
           Typescript.Type.Typeof(qualifiedName())
 
-        else if at(t"infer") then
-          abort(Typescript.Error(Reason.Unsupported(t"an `infer` binder")))
-        else if at(t"asserts") then
-          abort(Typescript.Error(Reason.Unsupported(t"an assertion signature")))
-        else if at(t"unique") then
-          abort(Typescript.Error(Reason.Unsupported(t"a `unique symbol`")))
+        else if at("infer") then
+          abort(Typescript.Error(Reason.Unsupported("an `infer` binder")))
+        else if at("asserts") then
+          abort(Typescript.Error(Reason.Unsupported("an assertion signature")))
+        else if at("unique") then
+          abort(Typescript.Error(Reason.Unsupported("a `unique symbol`")))
         else
           peek() match
             case Token.Str(value) => { next(); Typescript.Type.Literal(value,
@@ -1200,7 +1204,7 @@ object Typescript:
             case Token.Num(value) => { next(); Typescript.Type.Literal(value,
                 Typescript.Type.LiteralKind.Number) }
 
-            case Token.Punct(t"-") =>
+            case Token.Punct("-") =>
               next()
 
               peek() match
@@ -1208,9 +1212,9 @@ object Typescript:
                   next()
                   Typescript.Type.Literal(t"-$value", Typescript.Type.LiteralKind.Number)
 
-                case _ => abort(Typescript.Error(Reason.Syntax(t"expected a number", here)))
+                case _ => abort(Typescript.Error(Reason.Syntax("expected a number", here)))
 
-            case Token.Word(word) if word == t"true" || word == t"false" =>
+            case Token.Word(word) if word == "true" || word == "false" =>
               next()
               Typescript.Type.Literal(word, Typescript.Type.LiteralKind.Boolean)
 
@@ -1221,18 +1225,18 @@ object Typescript:
 
               // A conditional type is recognised here, where its `extends` follows a type rather
               // than a declaration name, and rejected rather than approximated.
-              if at(t"extends")
-              then abort(Typescript.Error(Reason.Unsupported(t"a conditional type")))
+              if at("extends")
+              then abort(Typescript.Error(Reason.Unsupported("a conditional type")))
               else named
 
-            case _ => abort(Typescript.Error(Reason.Syntax(t"expected a type", here)))
+            case _ => abort(Typescript.Error(Reason.Syntax("expected a type", here)))
 
       private update def qualifiedName()(using Tactic[Typescript.Error]): Text =
         val parts: List[Text] = List.build[Text]: parts =>
           parts.add(identifier())
-          while skip(t".") do parts.add(identifier())
+          while skip(".") do parts.add(identifier())
 
-        parts.join(t".")
+        parts.join(".")
 
 trait Typescript extends Ecosystem:
   type Grammar = Typescript.Dialect.type

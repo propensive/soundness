@@ -34,7 +34,6 @@ package hellenism
 
 import anticipation.*
 import contingency.*
-import gossamer.*
 import prepositional.*
 import rudiments.*
 import serpentine.*
@@ -61,6 +60,6 @@ object Resource:
       classloader.inputStream(resource.path.encode)
 
   given nominable: [resource <: Resource] => resource is Nominable =
-    _.path.descent.to(List).head.or(t"/")
+    _.path.descent.to(List).head.or("/")
 
 case class Resource private[hellenism](path: Path on Classpath) extends Locative

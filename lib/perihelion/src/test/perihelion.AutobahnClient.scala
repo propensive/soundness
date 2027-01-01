@@ -53,10 +53,10 @@ import perihelion.Websocket.{Channel, Reader}
 // `react`/`exchange`, which flatten each message to bytes — losing the Text/Binary frame type an
 // echo must preserve — and offer no hook to send an RFC close code on a protocol violation.
 object AutobahnClient:
-  private val agent: Text = t"soundness-perihelion"
+  private val agent: Text = "soundness-perihelion"
 
   def main(args: scala.Array[String]): Unit =
-    val host: Text = (if args.length > 0 then args(0) else "localhost").tt
+    val host: Text = if args.length > 0 then args(0) else "localhost"
     val port: Int = if args.length > 1 then Integer.parseInt(args(1)) else 9001
 
     supervise:
@@ -91,8 +91,8 @@ object AutobahnClient:
       var count: Int = 0
 
       // How many cases does the fuzzingserver have? It sends the count as one Text message.
-      session(t"/getCaseCount"): channel =>
-        case perihelion.Websocket.Message.Text(text) => count = safely(Integer.parseInt(text.s.trim)).or(count)
+      session("/getCaseCount"): channel =>
+        case perihelion.Websocket.Message.Text(text) => count = safely(Integer.parseInt(Primitive.trim(text))).or(count)
         case _                             => ()
 
       // Echo each case verbatim, preserving the Text/Binary frame type.

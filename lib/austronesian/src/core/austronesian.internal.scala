@@ -65,12 +65,7 @@ object internal:
     given text: Text is Encodable:
       type Form = Pojo
 
-      inline def encoded(text: Text): Pojo = text.s
-
-    given string: String is Encodable:
-      type Form = Pojo
-
-      inline def encoded(value: String): Pojo = value
+      inline def encoded(text: Text): Pojo = text
 
     given int: Int is Encodable:
       type Form = Pojo
@@ -170,11 +165,6 @@ object internal:
       type Form = Pojo
 
       inline def decoded(value: Pojo): Text = Universal.cast[Text](value)
-
-    given string2: String is Decodable:
-      type Form = Pojo
-
-      inline def decoded(value: Pojo): String = Universal.cast[String](value)
 
     given int2: Int is Decodable:
       type Form = Pojo

@@ -77,10 +77,10 @@ object internal:
       val about: Optional[Term of synesthesia.about] =
         annotations(method).seek(_.tpe <:< Type[synesthesia.about]).let(_.narrow[synesthesia.about])
 
-      val description: Term of Text = about.lay[Term of Text]('{t""}): about => '{$about.text}
+      val description: Term of Text = about.lay[Term of Text]('{""}): about => '{$about.text}
 
       val paramNames: List[Term of Text] = explicit(method).map: param =>
-        '{${Term(param.name.s)}.tt}
+        Term(param.name)
 
       val params: List[Term of (Text, JsonSchema)] = explicit(method).map: param =>
         param.info.absolve match
@@ -89,13 +89,13 @@ object internal:
               halt:
                 m"there was no JSON schema for the parameter ${param.name} of ${method.name}"
 
-            '{(${Term(param.name.s)}.tt, $schematic.schema())}
+            '{(${Term(param.name)}, $schematic.schema())}
 
       ' {
           val required: List[Text] = ${Term.list(paramNames)}
 
           Llm.Tool
-            ( ${Term(method.name.s)}.tt,
+            ( ${Term(method.name)},
               $description,
               JsonSchema.Object
                 ( properties = ${Term.list(params)}.to[Map],
@@ -128,13 +128,13 @@ object internal:
                   given paramDecodable: (param is Json.Decodable) = $decodable
 
                   val value: param =
-                    $request.at(${Term(param.name.s)}.tt)
+                    $request.at(${Term(param.name)})
                     . let: json => internal.argument[param](json)
                     . or:
                         abort
                           ( Llm.Error
                               ( Llm.Error.Reason.Invalid,
-                                t"the argument ${${Term(param.name.s)}.tt} was malformed" ) )
+                                t"the argument ${${Term(param.name)}} was malformed" ) )
                           ( using $tactic )
 
                   value
@@ -180,7 +180,7 @@ object internal:
 
       def recur(methods: List[Symbol.Method]): Term of Json = methods match
         case method :: more =>
-          '{if $name.s == ${Term(method.name.s)} then ${invoke(method)} else ${recur(more)}}
+          '{if $name == ${Term(method.name)} then ${invoke(method)} else ${recur(more)}}
 
         case _ =>
           ' {

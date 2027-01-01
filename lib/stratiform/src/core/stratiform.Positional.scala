@@ -74,7 +74,7 @@ private[stratiform] object Positional:
         Tel.Mutation.Member.Child(child.copy(keyword = keyword))
     else
       val texts: List[Text] = List.build[Text]: texts =>
-        children.each: child => texts.add(child.atoms.at(Prim).lay("".tt)(text(_)))
+        children.each: child => texts.add(child.atoms.at(Prim).lay("")(text(_)))
 
       Tel.Mutation.Member.Value(keyword, texts)
 

@@ -97,7 +97,7 @@ def tableOf(collection: Any): AnyRef = scala.Universal.cast[Matchable](collectio
   case view: proscenium.SetView[?]       => view.table
   case other                             => scala.Universal.cast[AnyRef](other)
 
-def layout(collection: Any): Text = runtimeClass(tableOf(collection)).getSimpleName.nn.tt
+def layout(collection: Any): Text = runtimeClass(tableOf(collection)).getSimpleName.nn
 
 // A perfect map whose hash is interpreted rather than generated, which is enough to test how it
 // is read: the hash was found over the digests of its keys, and is run over one word at a time.
@@ -118,16 +118,16 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
       . assert(_ == scala.collection.immutable.Set(1, 2))
 
       test(m"a map crosses to the stdlib"):
-        Map(t"a" -> 1).stdlib
-      . assert(_ == scala.collection.immutable.Map(t"a" -> 1))
+        Map("a" -> 1).stdlib
+      . assert(_ == scala.collection.immutable.Map("a" -> 1))
 
       test(m"a sequence crosses to the stdlib"):
         Sequence(1, 2, 3).stdlib
       . assert(_ == scala.collection.immutable.Vector(1, 2, 3))
 
       test(m"a ledger crosses to the stdlib keeping its order"):
-        Ledger(t"b" -> 2, t"a" -> 1).keys.to[List]
-      . assert(_ == List(t"b", t"a"))
+        Ledger("b" -> 2, "a" -> 1).keys.to[List]
+      . assert(_ == List("b", "a"))
 
       test(m"a frozen array crosses to the stdlib as an ArraySeq"):
         Array(1, 2, 3).to[List]
@@ -160,7 +160,7 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
 
       test(m"a stdlib collection builds a ledger in insertion order"):
         val ledger: Ledger[Int, Text] =
-          scala.collection.immutable.List((2, t"b"), (1, t"a")).to(Ledger)
+          scala.collection.immutable.List((2, "b"), (1, "a")).to(Ledger)
 
         ledger.keys.to[List]
       . assert(_ == List(2, 1))
@@ -285,17 +285,17 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
     // fewer the standard library's small maps, and the two must be indistinguishable.
     suite(m"Building a map in place"):
       def cast: Map[Text, Int] = Map.build[Text, Int]: map =>
-        map(t"Hamlet") = 30
-        map(t"Ophelia") = 18
-        map(t"Laertes") = 25
-        map(t"Gertrude") = 50
-        map(t"Claudius") = 55
-        map(t"Horatio") = 30
+        map("Hamlet") = 30
+        map("Ophelia") = 18
+        map("Laertes") = 25
+        map("Gertrude") = 50
+        map("Claudius") = 55
+        map("Horatio") = 30
 
       val literal: Map[Text, Int] =
         Map
-          ( t"Hamlet" -> 30, t"Ophelia" -> 18, t"Laertes" -> 25, t"Gertrude" -> 50,
-            t"Claudius" -> 55, t"Horatio" -> 30 )
+          ( "Hamlet" -> 30, "Ophelia" -> 18, "Laertes" -> 25, "Gertrude" -> 50,
+            "Claudius" -> 55, "Horatio" -> 30 )
 
       test(m"a built map equals the literal with the same entries"):
         cast == literal
@@ -310,11 +310,11 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
       . assert(_ == Universal.hashCode(literal))
 
       test(m"a built map reads a key that was written"):
-        cast.at(t"Laertes")
+        cast.at("Laertes")
       . assert(_ == 25)
 
       test(m"a built map has no value for a key that was not written"):
-        cast.at(t"Yorick")
+        cast.at("Yorick")
       . assert(_ == Unset)
 
       test(m"a built map counts its entries"):
@@ -327,21 +327,21 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
 
       test(m"a later write to the same key replaces the earlier one"):
         Map.build[Text, Int]: map =>
-          map(t"Hamlet") = 29
-          map(t"Ophelia") = 18
-          map(t"Laertes") = 25
-          map(t"Gertrude") = 50
-          map(t"Claudius") = 55
-          map(t"Hamlet") = 30
-      . assert(_ == Map(t"Hamlet" -> 30, t"Ophelia" -> 18, t"Laertes" -> 25, t"Gertrude" -> 50,
-          t"Claudius" -> 55))
+          map("Hamlet") = 29
+          map("Ophelia") = 18
+          map("Laertes") = 25
+          map("Gertrude") = 50
+          map("Claudius") = 55
+          map("Hamlet") = 30
+      . assert(_ == Map("Hamlet" -> 30, "Ophelia" -> 18, "Laertes" -> 25, "Gertrude" -> 50,
+          "Claudius" -> 55))
 
       test(m"the builder answers what it holds while it is being filled"):
         var seen: (Boolean, Boolean, Int) = (false, false, 0)
 
         Map.build[Text, Int]: map =>
-          map(t"Hamlet") = 30
-          seen = (map.defines(t"Hamlet"), map.defines(t"Ophelia"), map.size)
+          map("Hamlet") = 30
+          seen = (map.defines("Hamlet"), map.defines("Ophelia"), map.size)
 
         seen
       . assert(_ == (true, false, 1))
@@ -351,8 +351,8 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
       . assert(_ == Map.empty[Text, Int])
 
       test(m"a build of one entry equals the literal"):
-        Map.build[Text, Int] { map => map(t"Hamlet") = 30 }
-      . assert(_ == Map(t"Hamlet" -> 30))
+        Map.build[Text, Int] { map => map("Hamlet") = 30 }
+      . assert(_ == Map("Hamlet" -> 30))
 
       test(m"a build of four entries equals the literal"):
         Map.build[Int, Int] { map => List(1, 2, 3, 4).each { index => map(index) = index*index } }
@@ -384,26 +384,26 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
       test(m"defining a key on a built map leaves the original as it was"):
         val original = cast
         import dysasymptotics.linearEdit
-        val extended = original.define(t"Yorick", 7)
-        (original.size, original.at(t"Yorick"), extended.size, extended.at(t"Yorick"))
+        val extended = original.define("Yorick", 7)
+        (original.size, original.at("Yorick"), extended.size, extended.at("Yorick"))
       . assert(_ == (6, Unset, 7, 7))
 
       test(m"a built map that has been defined on still equals the literal"):
         val original = cast
         import dysasymptotics.linearEdit
-        original.define(t"Yorick", 7)
+        original.define("Yorick", 7)
         original == literal
       . assert(_ == true)
 
       test(m"omitting a key from a built map removes only that key"):
         import dysasymptotics.linearEdit
-        cast.omit(t"Claudius")
-      . assert(_ == Map(t"Hamlet" -> 30, t"Ophelia" -> 18, t"Laertes" -> 25, t"Gertrude" -> 50,
-          t"Horatio" -> 30))
+        cast.omit("Claudius")
+      . assert(_ == Map("Hamlet" -> 30, "Ophelia" -> 18, "Laertes" -> 25, "Gertrude" -> 50,
+          "Horatio" -> 30))
 
       test(m"omitting a key that is not there gives an equal map"):
         import dysasymptotics.linearEdit
-        cast.omit(t"Yorick")
+        cast.omit("Yorick")
       . assert(_ == literal)
 
       // A test of the primitive beneath `.to(Map)` and the companion's `Factory`, not a way to
@@ -420,27 +420,27 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
         given keys: (Any is Discernible) = Universal.cast[Any is Discernible](Equatable.Universal)
 
         val numbers = Map.build[Any, Text]: map =>
-          map(1) = t"one"
-          map(2) = t"two"
-          map(3) = t"three"
-          map(4) = t"four"
-          map(5) = t"five"
-          map(1L) = t"uno"
+          map(1) = "one"
+          map(2) = "two"
+          map(3) = "three"
+          map(4) = "four"
+          map(5) = "five"
+          map(1L) = "uno"
 
         import dysasymptotics.linearEdit
-        (numbers.size, numbers.at(1), numbers.at(2.0), numbers.define(6, t"six").at(1L))
-      . assert(_ == (5, t"uno", t"two", t"uno"))
+        (numbers.size, numbers.at(1), numbers.at(2.0), numbers.define(6, "six").at(1L))
+      . assert(_ == (5, "uno", "two", "uno"))
 
       test(m"a map may be keyed by null"):
         val keyed = Map.build[Text | Null, Int]: map =>
           map(null) = 0
-          map(t"Hamlet") = 30
-          map(t"Ophelia") = 18
-          map(t"Laertes") = 25
-          map(t"Gertrude") = 50
+          map("Hamlet") = 30
+          map("Ophelia") = 18
+          map("Laertes") = 25
+          map("Gertrude") = 50
 
         import dysasymptotics.linearEdit
-        (keyed.size, keyed.at(null), keyed.defines(null), keyed.define(t"Horatio", 30).at(null))
+        (keyed.size, keyed.at(null), keyed.defines(null), keyed.define("Horatio", 30).at(null))
       . assert(_ == (5, 0, true, 0))
 
       test(m"a block that only writes to its builder compiles"):
@@ -547,13 +547,13 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
       . assert(_ == (true, true, true, false))
 
       test(m"ledgers are the same only if their entries are in the same order"):
-        val first = Ledger(1 -> t"one", 2 -> t"two")
-        val second = Ledger(2 -> t"two", 1 -> t"one")
+        val first = Ledger(1 -> "one", 2 -> "two")
+        val second = Ledger(2 -> "two", 1 -> "one")
         val discernible = summon[Ledger[Int, Text] is Discernible]
 
-        ( first == Ledger(1 -> t"one", 2 -> t"two"), first == second,
-          discernible.hash(first) == discernible.hash(Ledger(1 -> t"one", 2 -> t"two")),
-          first == Ledger(1 -> t"one") )
+        ( first == Ledger(1 -> "one", 2 -> "two"), first == second,
+          discernible.hash(first) == discernible.hash(Ledger(1 -> "one", 2 -> "two")),
+          first == Ledger(1 -> "one") )
       . assert(_ == (true, false, true, false))
 
       test(m"maps are the same if each key has the same value"):
@@ -609,7 +609,7 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
 
         ( pairs.at((3, "a")), lists.at(List(4, Unset)),
           layout(pairs), layout(lists) )
-      . assert(_ == (3, 4, t"FlatMap", t"FlatMap"))
+      . assert(_ == (3, 4, "FlatMap", "FlatMap"))
 
       test(m"a structure of keys with an instance of their own is kept by it"):
         val weights = Map.build[List[Weight], Int]: map =>
@@ -617,7 +617,7 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
 
         ( weights.at(List(Weight(3.0), Weight(Double.NaN))),
           layout(weights) )
-      . assert(_ == (3, t"DiscernedMap"))
+      . assert(_ == (3, "DiscernedMap"))
 
       test(m"a product of one exact field is exact"):
         summon[Act is Discernible].isInstanceOf[Discernible.Exact[?]]
@@ -723,7 +723,7 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
       . assert(_ == (true, true, false))
 
       test(m"a projection may compute what it gives"):
-        val discernible = Discernible.by[Role](_.name.toLowerCase.nn, _.act)
+        val discernible = Discernible.by[Role](value => Primitive.toLowerCase(value.name), _.act)
 
         ( discernible.equal(Role("Viola", 1), Role("VIOLA", 1)),
           discernible.equal(Role("Viola", 1), Role("VIOLA", 2)),
@@ -746,12 +746,12 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
 
       test(m"a map keeps its keys by a derived instance"):
         val map = Map.build[Weight, Text]: map =>
-          map(Weight(Double.NaN)) = t"none"
-          map(Weight(0.0)) = t"nothing"
-          map(Weight(-0.0)) = t"less than nothing"
+          map(Weight(Double.NaN)) = "none"
+          map(Weight(0.0)) = "nothing"
+          map(Weight(-0.0)) = "less than nothing"
 
         (map.size, map.at(Weight(Double.NaN)), map.at(Weight(-0.0)))
-      . assert(_ == (3, t"none", t"less than nothing"))
+      . assert(_ == (3, "none", "less than nothing"))
 
       test(m"an instance cannot be written by hand"):
         demilitarize:
@@ -866,19 +866,19 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
 
       test(m"an element added twice to a built set is one element"):
         val set = Set.build[Text]: set =>
-          set.add(t"Hamlet")
-          set.add(t"Ophelia")
-          set.add(t"Hamlet")
+          set.add("Hamlet")
+          set.add("Ophelia")
+          set.add("Hamlet")
 
-        (Set.size(set), Set.has(set, t"Hamlet"), Set.has(set, t"Laertes"))
+        (Set.size(set), Set.has(set, "Hamlet"), Set.has(set, "Laertes"))
       . assert(_ == (2, true, false))
 
       test(m"the builder answers what it holds while it is being filled"):
         var seen: (Boolean, Boolean, Int) = (false, false, 0)
 
         Set.build[Text]: set =>
-          set.add(t"Hamlet")
-          seen = (set.has(t"Hamlet"), set.has(t"Ophelia"), set.size)
+          set.add("Hamlet")
+          seen = (set.has("Hamlet"), set.has("Ophelia"), set.size)
 
         seen
       . assert(_ == (true, false, 1))
@@ -944,10 +944,10 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
     suite(m"Building the ordered shapes in place"):
       test(m"a built list holds what was added, in order"):
         List.build[Text]: list =>
-          list.add(t"Hamlet")
-          list.add(t"Ophelia")
-          list.add(t"Hamlet")
-      . assert(_ == List(t"Hamlet", t"Ophelia", t"Hamlet"))
+          list.add("Hamlet")
+          list.add("Ophelia")
+          list.add("Hamlet")
+      . assert(_ == List("Hamlet", "Ophelia", "Hamlet"))
 
       test(m"an empty build is the empty list"):
         List.build[Text] { list => () }
@@ -965,10 +965,10 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
 
       test(m"a built ledger keeps its keys in the order they were written"):
         Ledger.build[Text, Int]: ledger =>
-          ledger(t"Lear") = 80
-          ledger(t"Kent") = 48
-          ledger(t"Lear") = 81
-      . assert(_ == Ledger(t"Lear" -> 81, t"Kent" -> 48))
+          ledger("Lear") = 80
+          ledger("Kent") = 48
+          ledger("Lear") = 81
+      . assert(_ == Ledger("Lear" -> 81, "Kent" -> 48))
 
       test(m"a gathered array is exactly as long as what was added"):
         val array = Array.gather[Int]: array =>
@@ -1055,7 +1055,7 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
 
       test(m"a map from integers to integers is a table of them"):
         unboxed(squares)
-      . assert(_ == t"IntInt")
+      . assert(_ == "IntInt")
 
       test(m"an unboxed map finds every key, zero and the negatives among them"):
         (-500 until 500).forall { index => squares.at(index*7919) == index*index }
@@ -1121,25 +1121,25 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
 
         (unboxed(map), map.at(0L), map.at(Long.MaxValue), map.at(Long.MinValue), map.at(1L << 40),
             map.at(1L))
-      . assert(_ == (t"LongDouble", 0.5, 1.5, -1.5, 2.5, Unset))
+      . assert(_ == ("LongDouble", 0.5, 1.5, -1.5, 2.5, Unset))
 
       test(m"a map from integers to texts keeps its keys unboxed"):
         val map = Map.build[Int, Text]: map =>
-          map(0) = t"Lear"
-          map(-1) = t"Kent"
-          map(80) = t"Fool"
+          map(0) = "Lear"
+          map(-1) = "Kent"
+          map(80) = "Fool"
 
         (unboxed(map), map.at(0), map.at(-1), map.at(80), map.at(1))
-      . assert(_ == (t"IntRef", t"Lear", t"Kent", t"Fool", Unset))
+      . assert(_ == ("IntRef", "Lear", "Kent", "Fool", Unset))
 
       test(m"a map from longs to integers is a table of them"):
         val map = Map.build[Long, Int] { map => for n <- 0 to 99 do map(n.toLong << 33) = n }
         (unboxed(map), map.size, map.at(5L << 33), map.at(5L))
-      . assert(_ == (t"LongInt", 100, 5, Unset))
+      . assert(_ == ("LongInt", 100, 5, Unset))
 
       test(m"a build which knows its key type only as a parameter is generic"):
         val map = generic(List(1 -> 1, 2 -> 4, 3 -> 9, 4 -> 16, 5 -> 25))
-        (unboxed(map) == t"IntInt", map.at(3), map == Map(1 -> 1, 2 -> 4, 3 -> 9, 4 -> 16, 5 -> 25))
+        (unboxed(map) == "IntInt", map.at(3), map == Map(1 -> 1, 2 -> 4, 3 -> 9, 4 -> 16, 5 -> 25))
       . assert(_ == (false, 9, true))
 
       test(m"integer keys kept by another instance are not unboxed"):
@@ -1149,7 +1149,7 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
           map(3) = 1
           map(13) = 2
 
-        (unboxed(map) == t"IntInt", map.size, map.at(23))
+        (unboxed(map) == "IntInt", map.size, map.at(23))
       . assert(_ == (false, 1, 2))
 
       test(m"an unboxed map is traversed over every entry"):
@@ -1222,37 +1222,37 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
 
       test(m"a set of integers is a table of them, with no values"):
         held(Set.build[Int] { set => List(3, 0, -3).each(set.add(_)) })
-      . assert(_ == t"IntRoster")
+      . assert(_ == "IntRoster")
 
       test(m"a map from characters keeps its keys unboxed"):
         val map = Map.build[Char, Text]: map =>
-          map('a') = t"Antony"
-          map('c') = t"Cleopatra"
-          map(0.toChar) = t"nobody"
-          map('a') = t"Agrippa"
+          map('a') = "Antony"
+          map('c') = "Cleopatra"
+          map(0.toChar) = "nobody"
+          map('a') = "Agrippa"
 
         (keyed(map), map.size, map.at('a'), map.at('c'), map.at(0.toChar), map.at('b'))
-      . assert(_ == (t"CharRef", 3, t"Agrippa", t"Cleopatra", t"nobody", Unset))
+      . assert(_ == ("CharRef", 3, "Agrippa", "Cleopatra", "nobody", Unset))
 
       test(m"a map from bytes finds every byte"):
         val map = Map.build[Byte, Int] { map => for n <- -128 to 127 do map(n.toByte) = n }
         (keyed(map), map.size, (-128 to 127).forall { n => map.at(n.toByte) == n })
-      . assert(_ == (t"ByteRef", 256, true))
+      . assert(_ == ("ByteRef", 256, true))
 
       test(m"a map from shorts finds the extremes and zero"):
         val map = Map.build[Short, Text]: map =>
-          map(Short.MinValue) = t"least"
-          map(0.toShort) = t"none"
-          map(Short.MaxValue) = t"most"
+          map(Short.MinValue) = "least"
+          map(0.toShort) = "none"
+          map(Short.MaxValue) = "most"
 
         (keyed(map), map.at(Short.MinValue), map.at(0.toShort), map.at(Short.MaxValue),
             map.at(1.toShort))
-      . assert(_ == (t"ShortRef", t"least", t"none", t"most", Unset))
+      . assert(_ == ("ShortRef", "least", "none", "most", Unset))
 
       test(m"a set of characters holds each once"):
-        val set = Set.build[Char] { set => t"mississippi".s.foreach(set.add(_)) }
+        val set = Set.build[Char] { set => "mississippi".foreach(set.add(_)) }
         (held(set), Set.size(set), Set.has(set, 's'), Set.has(set, 'x'))
-      . assert(_ == (t"CharRoster", 4, true, false))
+      . assert(_ == ("CharRoster", 4, true, false))
 
       test(m"an unboxed set equals a literal and is traversed whole"):
         val set = Set.build[Long] { set => List(0L, 5L, -5L, 5L).each(set.add(_)) }
@@ -1307,26 +1307,26 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
 
       test(m"an unboxed map of integers agrees with a reference through churn"):
         churned[Int](200000, 300)(_ - 150)
-      . assert(_ == (true, t"IntInt"))
+      . assert(_ == (true, "IntInt"))
 
       test(m"an unboxed map of integers agrees while it grows"):
         churned[Int](200000, 50000)(_*7919)
-      . assert(_ == (true, t"IntInt"))
+      . assert(_ == (true, "IntInt"))
 
       test(m"an unboxed map of longs agrees with a reference through churn"):
         churned[Long](200000, 400)(_.toLong << 31)
-      . assert(_ == (true, t"LongInt"))
+      . assert(_ == (true, "LongInt"))
 
       test(m"an unboxed map of characters agrees with a reference through churn"):
         churned[Char](100000, 120)(_.toChar)
-      . assert(_ == (true, t"CharRef"))
+      . assert(_ == (true, "CharRef"))
 
       test(m"a boxed map of texts agrees with a reference through churn"):
-        churned[Text](200000, 300) { number => ("key-"+number).tt }
+        churned[Text](200000, 300) { number => ("key-"+number) }
       . assert(_(0) == true)
 
       test(m"a boxed map of a few texts agrees while it stays small"):
-        churned[Text](50000, 4) { number => ("key-"+number).tt }
+        churned[Text](50000, 4) { number => ("key-"+number) }
       . assert(_(0) == true)
 
       test(m"a map kept by a derived instance agrees with a reference"):
@@ -1345,8 +1345,8 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
 
       test(m"a map emptied key by key freezes to the empty map"):
         val table = Registry[Text, Int]()
-        for number <- 0 until 100 do table(("key-"+number).tt) = number
-        for number <- 0 until 100 do table.remove(("key-"+number).tt)
+        for number <- 0 until 100 do table(("key-"+number)) = number
+        for number <- 0 until 100 do table.remove(("key-"+number))
         val frozen = Map.freeze(table)
         (frozen.size, frozen.nil, frozen == Map.empty[Text, Int])
       . assert(_ == (0, true, true))
@@ -1380,11 +1380,11 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
 
       test(m"a set of texts filled and emptied in place agrees too"):
         val set = Pool[Text]()
-        for number <- 0 until 100 do set.add(("key-"+number).tt)
-        for number <- 0 until 100 by 2 do set.remove(("key-"+number).tt)
-        val held = (set.size, set.has(t"key-1"), set.has(t"key-2"))
+        for number <- 0 until 100 do set.add(("key-"+number))
+        for number <- 0 until 100 by 2 do set.remove(("key-"+number))
+        val held = (set.size, set.has("key-1"), set.has("key-2"))
         set.clear()
-        (held, set.size, set.has(t"key-1"))
+        (held, set.size, set.has("key-1"))
       . assert(_ == ((50, true, false), 0, false))
 
       test(m"each visits every entry of a registry once, whatever its table"):
@@ -1404,8 +1404,8 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
           (entries, total)
 
         ( visited[Int](3)(identity), visited[Int](1000)(identity),
-          visited[Text](3)(number => ("key-"+number).tt),
-          visited[Text](1000)(number => ("key-"+number).tt),
+          visited[Text](3)(number => ("key-"+number)),
+          visited[Text](1000)(number => ("key-"+number)),
           visited[Role](3)(number => Role("role-"+number, number)),
           visited[Role](1000)(number => Role("role-"+number, number)) )
       . assert(_ == ((3, 3L), (1000, 499500L), (3, 3L), (1000, 499500L), (3, 3L), (1000, 499500L)))
@@ -1416,9 +1416,9 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
 
         def length(text: Text): Int = table.establish(text):
           made += 1
-          text.s.length
+          text.length
 
-        (length(t"Hamlet"), length(t"Hamlet"), length(t"Lear"), made, table.size)
+        (length("Hamlet"), length("Hamlet"), length("Lear"), made, table.size)
       . assert(_ == (6, 6, 4, 2, 2))
 
       test(m"establish in an unboxed registry"):
@@ -1439,8 +1439,8 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
           (Map.size(snapshot), table.size, Map.at(snapshot, make(count - 1)) == count - 1)
 
         ( snapped[Int](3)(identity), snapped[Int](1000)(identity),
-          snapped[Text](3)(number => ("key-"+number).tt),
-          snapped[Text](1000)(number => ("key-"+number).tt),
+          snapped[Text](3)(number => ("key-"+number)),
+          snapped[Text](1000)(number => ("key-"+number)),
           snapped[Role](3)(number => Role("role-"+number, number)),
           snapped[Role](1000)(number => Role("role-"+number, number)) )
       . assert(_ == ((3, 4, true), (1000, 1001, true), (3, 4, true), (1000, 1001, true), (3, 4, true), (1000, 1001, true)))
@@ -1449,7 +1449,7 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
         val numbers = Pool[Int]()
         val texts = Pool[Text]()
         for number <- 0 until 100 do numbers.add(number)
-        for number <- 0 until 100 do texts.add(("key-"+number).tt)
+        for number <- 0 until 100 do texts.add(("key-"+number))
         var total = 0
         var count = 0
         numbers.each(total += _)
@@ -1457,47 +1457,47 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
         val frozen = (numbers.snapshot(), texts.snapshot())
         numbers.clear()
         texts.clear()
-        (total, count, Set.size(frozen(0)), Set.size(frozen(1)), Set.has(frozen(1), t"key-7"))
+        (total, count, Set.size(frozen(0)), Set.size(frozen(1)), Set.has(frozen(1), "key-7"))
       . assert(_ == (4950, 100, 100, 100, true))
 
       test(m"admit says whether an element was new to a pool"):
         val numbers = Pool[Int]()
         val texts = Pool[Text]()
         ( numbers.admit(0), numbers.admit(0), numbers.admit(7), numbers.size,
-          texts.admit(t"Lear"), texts.admit(t"Lear"), texts.size )
+          texts.admit("Lear"), texts.admit("Lear"), texts.size )
       . assert(_ == (true, false, true, 2, true, false, 1))
 
       test(m"probe gives the value kept for a key, or what it was given"):
         val numbers = Registry[Int, Int]()
         val texts = Registry[Text, Int]()
         numbers(0) = 7
-        texts(t"Lear") = 80
-        ( numbers.probe(0, t"none"), numbers.probe(1, t"none"), texts.probe(t"Lear", t"none"),
-          texts.probe(t"Kent", t"none") )
-      . assert(_ == (7, t"none", 80, t"none"))
+        texts("Lear") = 80
+        ( numbers.probe(0, "none"), numbers.probe(1, "none"), texts.probe("Lear", "none"),
+          texts.probe("Kent", "none") )
+      . assert(_ == (7, "none", 80, "none"))
 
       test(m"keys and values of a registry are copies of what it holds"):
         val numbers = Registry[Int, Int]()
         val texts = Registry[Text, Int]()
         numbers(1) = 10
         numbers(2) = 20
-        texts(t"Lear") = 80
-        texts(t"Kent") = 48
+        texts("Lear") = 80
+        texts("Kent") = 48
         val keys = (numbers.keys, texts.keys)
         val values = (numbers.values, texts.values)
         numbers(3) = 30
-        texts(t"Fool") = 20
+        texts("Fool") = 20
 
         ( keys, values(0) == List(10, 20) || values(0) == List(20, 10),
           values(1) == List(80, 48) || values(1) == List(48, 80) )
-      . assert(_ == ((Set(1, 2), Set(t"Lear", t"Kent")), true, true))
+      . assert(_ == ((Set(1, 2), Set("Lear", "Kent")), true, true))
 
       test(m"a shared registry is lent to a block and read from another"):
         val ages = Registry.Shared[Text, Int]()
-        ages(_(t"Lear") = 80)
-        ages(_(t"Kent") = 48)
-        (ages(_.size), ages(_.fetch(t"Lear", 0)), ages(_.snapshot()))
-      . assert(_ == (2, 80, Map(t"Lear" -> 80, t"Kent" -> 48)))
+        ages(_("Lear") = 80)
+        ages(_("Kent") = 48)
+        (ages(_.size), ages(_.fetch("Lear", 0)), ages(_.snapshot()))
+      . assert(_ == (2, 80, Map("Lear" -> 80, "Kent" -> 48)))
 
       test(m"a shared registry is written by many threads without loss"):
         val counts = Registry.Shared[Int, Int]()
@@ -1534,17 +1534,17 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
 
       test(m"a shared pool admits each element once"):
         val seen = Pool.Shared[Text]()
-        (seen(_.admit(t"Lear")), seen(_.admit(t"Lear")), seen(_.snapshot()))
-      . assert(_ == (true, false, Set(t"Lear")))
+        (seen(_.admit("Lear")), seen(_.admit("Lear")), seen(_.snapshot()))
+      . assert(_ == (true, false, Set("Lear")))
 
       test(m"a register keeps its keys in the order each was first written"):
         val ages = Register[Text, Int]()
-        ages(t"Lear") = 80
-        ages(t"Kent") = 48
-        ages(t"Fool") = 20
-        ages(t"Lear") = 81
-        (ages.keys, ages.values, ages.size, ages.fetch(t"Kent", 0), ages.defines(t"Edgar"))
-      . assert(_ == (List(t"Lear", t"Kent", t"Fool"), List(81, 48, 20), 3, 48, false))
+        ages("Lear") = 80
+        ages("Kent") = 48
+        ages("Fool") = 20
+        ages("Lear") = 81
+        (ages.keys, ages.values, ages.size, ages.fetch("Kent", 0), ages.defines("Edgar"))
+      . assert(_ == (List("Lear", "Kent", "Fool"), List(81, 48, 20), 3, 48, false))
 
       test(m"a register closes the gaps its removals leave"):
         val squares = Register[Int, Int]()
@@ -1570,40 +1570,40 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
 
       test(m"a register's snapshot is a ledger in its order, and a copy"):
         val ages = Register[Text, Int]()
-        ages(t"Lear") = 80
-        ages(t"Kent") = 48
+        ages("Lear") = 80
+        ages("Kent") = 48
         val ledger = ages.snapshot()
-        ages(t"Fool") = 20
+        ages("Fool") = 20
         ages.clear()
-        (ledger == Ledger(t"Lear" -> 80, t"Kent" -> 48), ages.size, ages.establish(t"Fool")(20))
+        (ledger == Ledger("Lear" -> 80, "Kent" -> 48), ages.size, ages.establish("Fool")(20))
       . assert(_ == (true, 0, 20))
 
       test(m"each visits a register in order"):
         val ages = Register[Text, Int]()
-        ages(t"Lear") = 80
-        ages(t"Kent") = 48
-        ages.remove(t"Lear")
-        ages(t"Lear") = 81
+        ages("Lear") = 80
+        ages("Kent") = 48
+        ages.remove("Lear")
+        ages("Lear") = 81
         var seen: scala.List[Text] = scala.Nil
         ages.each { (name, age) => seen = name :: seen }
         seen
-      . assert(_ == scala.List(t"Lear", t"Kent"))
+      . assert(_ == scala.List("Lear", "Kent"))
 
       test(m"a shared register is lent to a block"):
         val ages = Register.Shared[Text, Int]()
-        ages(_(t"Lear") = 80)
-        ages(_(t"Kent") = 48)
+        ages(_("Lear") = 80)
+        ages(_("Kent") = 48)
         ages(_.keys)
-      . assert(_ == List(t"Lear", t"Kent"))
+      . assert(_ == List("Lear", "Kent"))
 
       test(m"pull removes an entry and gives its value, and claim writes once"):
         val ages = Registry[Text, Int]()
         val order = Register[Int, Int]()
-        ages(t"Lear") = 80
+        ages("Lear") = 80
         order(1) = 10
 
-        ( ages.pull(t"Lear", -1), ages.pull(t"Lear", -1), ages.size, ages.claim(t"Kent", 48),
-          ages.claim(t"Kent", 49), ages.fetch(t"Kent", 0), order.pull(1, -1), order.pull(1, -1),
+        ( ages.pull("Lear", -1), ages.pull("Lear", -1), ages.size, ages.claim("Kent", 48),
+          ages.claim("Kent", 49), ages.fetch("Kent", 0), order.pull(1, -1), order.pull(1, -1),
           order.claim(2, 20), order.claim(2, 21), order.keys )
       . assert(_ == (80, -1, 0, true, false, 48, 10, -1, true, false, List(2)))
 
@@ -1735,7 +1735,7 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
         Equatable.Universal.equal(left, right)
         && Equatable.Universal.hash(left) == Equatable.Universal.hash(right)
 
-      def numeral(index: Int): Text = java.lang.String.valueOf(index).nn.tt
+      def numeral(index: Int): Text = java.lang.String.valueOf(index).nn
 
       def filled[key: Discernible](from: Int, until: Int)(key: Int => key): Map[key, Int] =
         Map.build[key, Int]: map =>
@@ -1863,20 +1863,20 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
       def views[key, value](map: Map[key, value]): scala.collection.immutable.Map[key, value] =
         map.stdlib
 
-      checked[Int](t"an unboxed map", _*7919 - 3)(unboxed)
-      checked[Text](t"a flat map", numeral)(filled(_, _)(numeral))
-      checked[Role](t"a map kept by an instance", index => Role("Lear", index)): (from, until) =>
+      checked[Int]("an unboxed map", _*7919 - 3)(unboxed)
+      checked[Text]("a flat map", numeral)(filled(_, _)(numeral))
+      checked[Role]("a map kept by an instance", index => Role("Lear", index)): (from, until) =>
         filled(from, until) { index => Role("Lear", index) }
-      checked[Text](t"a perfect map", numeral)(perfect)
-      checked[Role](t"a perfect map kept by an instance", index => Role("Lear", index))(digested)
+      checked[Text]("a perfect map", numeral)(perfect)
+      checked[Role]("a perfect map kept by an instance", index => Role("Lear", index))(digested)
 
       test(m"each layout is the one it is meant to be"):
         ( layout(unboxed(0, 64)), layout(filled(0, 4)(numeral)), layout(filled(0, 64)(numeral)),
           layout(filled(0, 64) { index => Role("Lear", index) }), layout(perfect(0, 64)),
           layout(digested(0, 64)), layout(Ledger(1 -> 2)) )
       . assert:
-          _ == ( t"IntInt", t"FlatMap", t"FlatMap", t"DiscernedMap", t"Interpreted", t"Interpreted",
-                 t"OrderedTable" )
+          _ == ( "IntInt", "FlatMap", "FlatMap", "DiscernedMap", "Interpreted", "Interpreted",
+                 "OrderedTable" )
 
       def ordered(from: Int, until: Int): Ledger[Text, Int] = Ledger.build[Text, Int]: ledger =>
         var index = until - 1
@@ -1914,7 +1914,7 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
         test(m"a ledger of $count: omitting a key keeps the others in their order"):
           val shrunk = Ledger.omit(ledger, numeral(count/2))
           val again = Ledger.define(shrunk, numeral(count/2), 1)
-          val rest = descending(0, count).filter(_.s != numeral(count/2).s)
+          val rest = descending(0, count).filter(_ != numeral(count/2))
 
           ( keys(shrunk) == rest, Ledger.size(ledger), keys(ledger) == descending(0, count),
             keys(again) == rest :+ numeral(count/2) )
@@ -2003,48 +2003,48 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
           set.add(index*7919 - 3)
           index += 1
 
-      gatherings[Int](t"an unboxed set", _*7919 - 3)(roster)
-      gatherings[Text](t"a set", numeral)(gathered(_, _)(numeral))
+      gatherings[Int]("an unboxed set", _*7919 - 3)(roster)
+      gatherings[Text]("a set", numeral)(gathered(_, _)(numeral))
 
-      gatherings[Role](t"a set kept by an instance", index => Role("Lear", index)): (from, until) =>
+      gatherings[Role]("a set kept by an instance", index => Role("Lear", index)): (from, until) =>
         gathered(from, until) { index => Role("Lear", index) }
 
       test(m"each layout of a set is the one it is meant to be"):
         ( layout(roster(0, 64)), layout(gathered(0, 64)(numeral)),
           layout(gathered(0, 64) { index => Role("Lear", index) }) )
-      . assert(_ == (t"IntRoster", t"KeyedSet", t"KeyedSet"))
+      . assert(_ == ("IntRoster", "KeyedSet", "KeyedSet"))
 
       test(m"a frozen registry cannot be written to again"):
         demilitarize:
           val registry = Registry[Text, Int]()
           val frozen = Map.freeze(registry)
-          registry(t"Lear") = 80
+          registry("Lear") = 80
       . assert(!_.nil)
 
       test(m"a frozen pool cannot be added to again"):
         demilitarize:
           val pool = Pool[Text]()
           val frozen = Set.freeze(pool)
-          pool.add(t"Lear")
+          pool.add("Lear")
       . assert(!_.nil)
 
       test(m"a frozen register cannot be written to again"):
         demilitarize:
           val register = Register[Text, Int]()
           val frozen = Ledger.freeze(register)
-          register(t"Lear") = 80
+          register("Lear") = 80
       . assert(!_.nil)
 
       test(m"a frozen buffer cannot be added to again"):
         demilitarize:
           val buffer = Buffer[Text]()
           val frozen = Sequence.freeze(buffer)
-          buffer.add(t"Lear")
+          buffer.add("Lear")
       . assert(!_.nil)
 
       test(m"a buffer cannot be written through a reference which is not exclusive"):
         demilitarize:
-          def crown(buffer: Buffer[Text]): Unit = buffer.add(t"Lear")
+          def crown(buffer: Buffer[Text]): Unit = buffer.add("Lear")
       . assert(!_.nil)
 
       test(m"the buffer lent to a block cannot leave it"):
@@ -2055,16 +2055,16 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
 
       test(m"a buffer is written in place and frozen without a copy"):
         val buffer = Buffer[Text]()
-        buffer.add(t"Kent")
-        buffer.add(t"Edgar")
-        buffer.prepend(t"Lear")
-        buffer(1) = t"Cordelia"
-        buffer.insert(2, t"Regan")
+        buffer.add("Kent")
+        buffer.add("Edgar")
+        buffer.prepend("Lear")
+        buffer(1) = "Cordelia"
+        buffer.insert(2, "Regan")
         val size = buffer.size
         val third = buffer.read(2)
         val frozen = Sequence.freeze(buffer)
-        (size, third, frozen == Sequence(t"Lear", t"Cordelia", t"Regan", t"Edgar"))
-      . assert(_ == (4, t"Regan", true))
+        (size, third, frozen == Sequence("Lear", "Cordelia", "Regan", "Edgar"))
+      . assert(_ == (4, "Regan", true))
 
       test(m"a buffer of any small size holds what it was given, in order"):
         (0 to 70).forall: size =>
@@ -2102,12 +2102,12 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
 
           val early = numbers.snapshot()
           numbers.add(-1)
-          words.add(t"Lear")
-          val last = if size + 2 > 0 then words.pull() else t""
+          words.add("Lear")
+          val last = if size + 2 > 0 then words.pull() else ""
           val frozen = Sequence.freeze(words)
           val counted = Sequence.freeze(numbers)
 
-          last == t"Lear" && Sequence.size(frozen) == size + 2 && Sequence.size(early) == size + 2
+          last == "Lear" && Sequence.size(frozen) == size + 2 && Sequence.size(early) == size + 2
           && Sequence.size(counted) == size + 3 && Sequence.at(counted, size + 2) == -1
           && (0 until size + 2).forall: index =>
             Sequence.at(frozen, index) == numeral(index + 2) && Sequence.at(early, index) == index + 2
@@ -2117,9 +2117,9 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
       test(m"a buffer is read past either end as an absence"):
         val buffer = Buffer[Int]()
         for number <- 1 to 40 do buffer.add(number)
-        (buffer.probe(-1, t"none"), buffer.probe(0, t"none"), buffer.probe(39, t"none"),
-            buffer.probe(40, t"none"))
-      . assert(_ == (t"none", 1, 40, t"none"))
+        (buffer.probe(-1, "none"), buffer.probe(0, "none"), buffer.probe(39, "none"),
+            buffer.probe(40, "none"))
+      . assert(_ == ("none", 1, 40, "none"))
 
       test(m"a snapshot of a buffer is not reached by later writes"):
         val buffer = Buffer[Int]()
@@ -2145,37 +2145,37 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
 
       test(m"a sequence of integers is kept unboxed, and one of text is not"):
         val numbers = Sequence.from(1 to 100)
-        val words = Sequence(t"Lear", t"Kent")
+        val words = Sequence("Lear", "Kent")
         (Sequence.unboxed(numbers), Sequence.unboxed(words), Sequence.unboxed(Sequence.map(numbers, _.toLong)))
       . assert(_ == (true, false, true))
 
       test(m"a sequence of integers widened and given text reads as it should"):
         val numbers: Sequence[Int] = Sequence.from(1 to 40)
-        val mixed: Sequence[Int | Text] = Sequence.append[Int | Text](numbers, t"Lear")
+        val mixed: Sequence[Int | Text] = Sequence.append[Int | Text](numbers, "Lear")
         (Sequence.size(mixed), Sequence.at(mixed, 39), Sequence.at(mixed, 40), Sequence.unboxed(numbers))
-      . assert(_ == (41, 40, t"Lear", true))
+      . assert(_ == (41, 40, "Lear", true))
 
       test(m"a snapshot is a copy, which later writes do not reach"):
         val registry = Registry[Text, Int]()
-        registry(t"Lear") = 80
+        registry("Lear") = 80
         val before = registry.snapshot()
-        registry(t"Kent") = 48
-        registry(t"Lear") = 81
+        registry("Kent") = 48
+        registry("Lear") = 81
         val after = Map.freeze(registry)
-        (Map.size(before), Map.probe(before, t"Lear", -1), Map.size(after), Map.probe(after, t"Lear", -1))
+        (Map.size(before), Map.probe(before, "Lear", -1), Map.size(after), Map.probe(after, "Lear", -1))
       . assert(_ == (1, 80, 2, 81))
 
     suite(m"Single edits and thawing"):
       test(m"defining one key of a map is refused without its gate"):
         demilitarize:
-          val map: Map[Text, Int] = Map(t"Lear" -> 80).define(t"Kent", 48)
+          val map: Map[Text, Int] = Map("Lear" -> 80).define("Kent", 48)
         . map(_.message)
       . assert(!_.nil)
 
       test(m"defining one key of a map compiles once the gate is imported"):
         demilitarize:
           import dysasymptotics.linearEdit
-          val map: Map[Text, Int] = Map(t"Lear" -> 80).define(t"Kent", 48)
+          val map: Map[Text, Int] = Map("Lear" -> 80).define("Kent", 48)
         . map(_.message)
       . assert(_.nil)
 
@@ -2193,14 +2193,14 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
       . assert(!_.nil)
 
       test(m"a thawed map is edited in place, and the original is unchanged"):
-        val court = Map(t"Lear" -> 80, t"Kent" -> 48)
+        val court = Map("Lear" -> 80, "Kent" -> 48)
         val registry = Map.thaw(court)
-        registry(t"Edgar") = 29
-        registry(t"Lear") = 81
+        registry("Edgar") = 29
+        registry("Lear") = 81
         val later = Map.freeze(registry)
 
-        ( Map.size(court), Map.probe(court, t"Lear", -1), Map.size(later),
-          Map.probe(later, t"Lear", -1), Map.probe(later, t"Kent", -1) )
+        ( Map.size(court), Map.probe(court, "Lear", -1), Map.size(later),
+          Map.probe(later, "Lear", -1), Map.probe(later, "Kent", -1) )
       . assert(_ == (2, 80, 3, 81, 48))
 
       test(m"a thawed set is edited in place, and the original is unchanged"):
@@ -2212,9 +2212,9 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
       . assert(_ == (3, false, 4, true, true))
 
       test(m"a thawed ledger keeps its order, and the original is unchanged"):
-        val court = Ledger(t"Lear" -> 80, t"Kent" -> 48)
+        val court = Ledger("Lear" -> 80, "Kent" -> 48)
         val register = Ledger.thaw(court)
-        register(t"Edgar") = 29
+        register("Edgar") = 29
         val later = Ledger.freeze(register)
-        (Ledger.defines(court, t"Edgar"), later.to[List].map(_(0)))
-      . assert(_ == (false, List(t"Lear", t"Kent", t"Edgar")))
+        (Ledger.defines(court, "Edgar"), later.to[List].map(_(0)))
+      . assert(_ == (false, List("Lear", "Kent", "Edgar")))

@@ -48,13 +48,13 @@ object Face:
 
   object Slant:
     given showable: Slant is Showable =
-      case Upright        => t"upright"
-      case Italic         => t"italic"
+      case Upright        => "upright"
+      case Italic         => "italic"
       case Oblique(angle) => t"oblique ${Text(angle)}°"
 
     given inspectable: Slant is Inspectable =
-      case Upright        => t"Face.Slant.Upright"
-      case Italic         => t"Face.Slant.Italic"
+      case Upright        => "Face.Slant.Upright"
+      case Italic         => "Face.Slant.Italic"
       case Oblique(angle) => t"Face.Slant.Oblique(${Text(angle)})"
 
   // Whether a face leans: upright, a true italic (drawn separately), or an oblique (slanted
@@ -71,11 +71,11 @@ object Face:
       // a font's own axes are made from their tags.
       def apply(tag: Text): Axis = tag
 
-      val Weight: Axis = t"wght"
-      val Width: Axis = t"wdth"
-      val Italic: Axis = t"ital"
-      val Slant: Axis = t"slnt"
-      val OpticalSize: Axis = t"opsz"
+      val Weight: Axis = "wght"
+      val Width: Axis = "wdth"
+      val Italic: Axis = "ital"
+      val Slant: Axis = "slnt"
+      val OpticalSize: Axis = "opsz"
 
       extension (axis: Axis) def tag: Text = axis
 
@@ -118,7 +118,7 @@ object Face:
     // variants are numbered, and any other tag is admitted as it is, known only at runtime.
     def apply(tag: Text): Feature of Runtime = new Feature(tag) { type Topic = Runtime }
 
-    private inline def feature[tag <: Label]: Feature of tag = tagged[tag](constValue[tag].tt)
+    private inline def feature[tag <: Label]: Feature of tag = tagged[tag](constValue[tag])
 
     private def tagged[tag <: Label](tag: Text): Feature of tag =
       new Feature(tag) { type Topic = tag }
@@ -179,7 +179,7 @@ object Face:
       type Enabled = Runtime
 
   given showable: [face <: Face] => face is Showable = face =>
-    val slant = if face.slant.upright then t"" else t" ${face.slant}"
+    val slant = if face.slant.upright then "" else t" ${face.slant}"
     t"${face.typeface.name} ${face.weight}$slant"
 
   given inspectable: [face <: Face] => face is Inspectable = face =>

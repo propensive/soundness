@@ -69,7 +69,7 @@ object Environment extends Dynamic:
     :   Variable[name, List[path]] =
 
       // [quote-wall]
-      caps.unsafe.unsafeAssumePure(_.cut(system(t"path.separator").or(t":")).map(instantiable(_)))
+      caps.unsafe.unsafeAssumePure(_.cut(system("path.separator").or(":")).map(instantiable(_)))
 
     given path: [path]
     =>  ( instantiable: (path is Instantiable across Paths from Text)^, system: System )
@@ -188,7 +188,7 @@ object Environment extends Dynamic:
     given term: Variable["term", Text] = identity(_)
 
   trait Variable[alias <: Label, +variable]:
-    inline def defaultName: Text = name.or(valueOf[alias].tt.uncamel.snake.upper)
+    inline def defaultName: Text = name.or((valueOf[alias]: Text).uncamel.snake.upper)
     def name: Optional[Text] = Unset
     def read(value: Text): variable
 

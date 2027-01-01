@@ -134,18 +134,18 @@ object Browser extends Dynamic:
   // see which global it begins from.
   transparent inline def document: Foreign of "Document" from Browser =
     Universal.cast[Foreign of "Document" from Browser]:
-      Foreign.make(Foreign.Expression.Reference("document".tt))
+      Foreign.make(Foreign.Expression.Reference("document"))
 
   transparent inline def window: Foreign of "Window" from Browser =
     Universal.cast[Foreign of "Window" from Browser]:
-      Foreign.make(Foreign.Expression.Reference("window".tt))
+      Foreign.make(Foreign.Expression.Reference("window"))
 
   // The global of a service worker, which JavaScript names `self`. It is found only in a
   // script compiled for one, with `Javascript.worker`, as `document` and `window` are found
   // only in a script for a page.
   transparent inline def worker: Foreign of "ServiceWorkerGlobalScope" from Browser =
     Universal.cast[Foreign of "ServiceWorkerGlobalScope" from Browser]:
-      Foreign.make(Foreign.Expression.Reference("self".tt))
+      Foreign.make(Foreign.Expression.Reference("self"))
 
   // A promise of the value of a block, which is run at once, as far as the first promise it
   // waits for. Within the block, and not within a function written in it, a promise may be

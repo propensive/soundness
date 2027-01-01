@@ -51,13 +51,13 @@ private[polysyllabic] object TexPatterns:
   // `.` as a sentinel letter in the key (the algorithm pads its input the same
   // way).
   def parsePattern(raw: Text): (Text, Array[Byte]^{}) =
-    val s = raw.s
-    val n = s.length
+    val s = raw
+    val n = Primitive.length(s)
     var letterCount = 0
     var i = 0
 
     while i < n do
-      if !s.charAt(i).digit then letterCount += 1
+      if !Primitive.charAt(s, i).digit then letterCount += 1
       i += 1
 
     val scores = Array.allocate[Byte](letterCount + 1)
@@ -66,7 +66,7 @@ private[polysyllabic] object TexPatterns:
     i = 0
 
     while i < n do
-      val c = s.charAt(i)
+      val c = Primitive.charAt(s, i)
 
       if c.digit then scores(letterIndex) = (c - '0').toByte
       else
@@ -80,15 +80,15 @@ private[polysyllabic] object TexPatterns:
   // Decode one TeX exception entry. `as-so-ciate` ↦ (`associate`, [2, 4]).
   // The break offsets count letter positions in the dehyphenated word.
   def parseException(raw: Text): (Text, Array[Int]^{}) =
-    val s = raw.s
-    val n = s.length
+    val s = raw
+    val n = Primitive.length(s)
     val letters = TextBuilder(n)
     val breaks = Array.allocate[Int](n)
     var count = 0
     var i = 0
 
     while i < n do
-      val c = s.charAt(i)
+      val c = Primitive.charAt(s, i)
 
       if c == '-' then
         breaks(count) = letters.length
@@ -106,49 +106,53 @@ private[polysyllabic] object TexPatterns:
   // percents are not used in hyphenation pattern files, so a naive scan
   // suffices.
   private def stripComments(text: Text): String =
-    val s = text.s
-    val out = TextBuilder(s.length)
+    val s = text
+    val out = TextBuilder(Primitive.length(s))
     var i = 0
 
-    while i < s.length do
-      val c = s.charAt(i)
+    while i < Primitive.length(s) do
+      val c = Primitive.charAt(s, i)
 
       if c == '%' then
-        while i < s.length && s.charAt(i) != '\n' do i += 1
+        while i < Primitive.length(s) && Primitive.charAt(s, i) != '\n' do i += 1
       else
         out.append(c)
         i += 1
 
-    out().s
+    out()
 
   // Find `\directive{ … }` and return the whitespace-separated tokens of its
   // body. Returns an empty array if the directive is absent.
   private def block(content: String, directive: String): Array[Text]^{} =
     val marker = directive + "{"
-    val start = content.indexOf(marker)
+    val start = Primitive.indexOf(content, marker)
 
     if start < 0 then Array.empty[Text] else
-      val bodyStart = start + marker.length
-      val bodyEnd = content.indexOf('}', bodyStart)
+      val bodyStart = start + Primitive.length(marker)
+      val bodyEnd = Primitive.indexOf(content, '}', bodyStart)
 
       if bodyEnd < 0 then Array.empty[Text] else
-        val body = content.substring(bodyStart, bodyEnd).nn
-        val tokens = body.split("\\s+").nn.iterator.map(_.nn).filter(_.length > 0).map(_.tt)
+        val body = Primitive.substring(content, bodyStart, bodyEnd)
+
+        val tokens =
+          Primitive.split(body, "\\s+").iterator.map(_.nn).filter(Primitive.length(_) > 0)
         // `Array.from`, not `Array.from()`: the conversion route mints a fresh `any.rd` which
         // cannot meet the expected `^{}`; `from` is the capture-precise constructor.
         Array.from(tokens)
 
   // Look for `\directive=N` or `\directive N`, returning N if found.
   private def intValue(content: String, directive: String): Optional[Int] =
-    val idx = content.indexOf(directive)
+    val idx = Primitive.indexOf(content, directive)
 
     if idx < 0 then Unset else
-      var i = idx + directive.length
-      while i < content.length && (content.charAt(i) == ' ' || content.charAt(i) == '=') do i += 1
+      var i = idx + Primitive.length(directive)
+      while i < Primitive.length(content) &&
+        (Primitive.charAt(content, i) == ' ' || Primitive.charAt(content, i) == '=')
+      do i += 1
       val start = i
-      while i < content.length && content.charAt(i).digit do i += 1
+      while i < Primitive.length(content) && Primitive.charAt(content, i).digit do i += 1
 
-      Numerals.int(content.substring(start, i).nn.tt)(Unset)
+      Numerals.int(Primitive.substring(content, start, i))(Unset)
 
   // Parse a hyphenation pattern file in the TeX wire format. Recognises
   // `\patterns{…}`, `\hyphenation{…}`, and optional `\lefthyphenmin`/

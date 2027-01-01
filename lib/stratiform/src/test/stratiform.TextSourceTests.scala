@@ -48,70 +48,70 @@ object TextSourceTests extends Suite("tel-text", m"Stratiform text-source tests"
   def run(): Unit =
     suite(m"Reading text without a codepage"):
       test(m"a document is read from text"):
-        t"greeting hello\n".read[Tel].show
-      . assert(_ == t"greeting hello\n")
+        "greeting hello\n".read[Tel].show
+      . assert(_ == "greeting hello\n")
 
       test(m"characters outside ASCII survive the reading"):
-        t"greeting «salut, Cléopâtre» 🎭\n".read[Tel].show
-      . assert(_ == t"greeting «salut, Cléopâtre» 🎭\n")
+        "greeting «salut, Cléopâtre» 🎭\n".read[Tel].show
+      . assert(_ == "greeting «salut, Cléopâtre» 🎭\n")
 
       test(m"a derived value is read from text"):
-        t"name Portia\npart heiress\n".read[Player in Tel]
-      . assert(_ == Player(t"Portia", t"heiress"))
+        "name Portia\npart heiress\n".read[Player in Tel]
+      . assert(_ == Player("Portia", "heiress"))
 
       test(m"every document of a source is read from text"):
-        t"greeting hello\n##\ngreeting adieu\n".read[List[Tel]].map(_.show)
-      . assert(_ == List(t"greeting hello", t"greeting adieu\n"))
+        "greeting hello\n##\ngreeting adieu\n".read[List[Tel]].map(_.show)
+      . assert(_ == List("greeting hello", "greeting adieu\n"))
 
       test(m"the documents of a source are read lazily from text"):
-        t"greeting hello\n##\ngreeting adieu\n".read[Chain[Tel]].to[List].map(_.show)
-      . assert(_ == List(t"greeting hello", t"greeting adieu\n"))
+        "greeting hello\n##\ngreeting adieu\n".read[Chain[Tel]].to[List].map(_.show)
+      . assert(_ == List("greeting hello", "greeting adieu\n"))
 
       test(m"a chain of text is read as one document"):
-        Chain(t"greeting ", t"hello\n").read[Tel].show
-      . assert(_ == t"greeting hello\n")
+        Chain("greeting ", "hello\n").read[Tel].show
+      . assert(_ == "greeting hello\n")
 
     suite(m"Tabulation positions are code points"):
       test(m"an ASCII row aligned to its markers is read"):
-        t"# word      # gender\nnoun cafe   m\nnoun the    m\n".read[Tel].show
-      . assert(_ == t"# word      # gender\nnoun cafe   m\nnoun the    m\n")
+        "# word      # gender\nnoun cafe   m\nnoun the    m\n".read[Tel].show
+      . assert(_ == "# word      # gender\nnoun cafe   m\nnoun the    m\n")
 
       test(m"a row aligned by code point is read"):
-        t"# word      # gender\nnoun café   m\nnoun thé    m\n".read[Tel].show
-      . assert(_ == t"# word      # gender\nnoun café   m\nnoun thé    m\n")
+        "# word      # gender\nnoun café   m\nnoun thé    m\n".read[Tel].show
+      . assert(_ == "# word      # gender\nnoun café   m\nnoun thé    m\n")
 
       test(m"a row aligned by byte is rejected"):
-        reason(t"# word      # gender\nnoun café  m\nnoun thé   m\n")
+        reason("# word      # gender\nnoun café  m\nnoun thé   m\n")
       . assert(_ == Tel.Error.Reason.HardSpaceWrongPosition)
 
       test(m"the rejected run is reported in code-point columns"):
-        span(t"# word      # gender\nnoun café  m\n")
+        span("# word      # gender\nnoun café  m\n")
       . assert(_ == Tel.Error.spanAt(2, 10, 2))
 
       test(m"a row is aligned by code point past a character outside the basic plane"):
-        t"# word      # gender\nmask 🎭      m\n".read[Tel].show
-      . assert(_ == t"# word      # gender\nmask 🎭      m\n")
+        "# word      # gender\nmask 🎭      m\n".read[Tel].show
+      . assert(_ == "# word      # gender\nmask 🎭      m\n")
 
       test(m"a heading outside ASCII is one position for each character"):
-        t"# rôle      # âge\nPortia      26\n".read[Tel].show
-      . assert(_ == t"# rôle      # âge\nPortia      26\n")
+        "# rôle      # âge\nPortia      26\n".read[Tel].show
+      . assert(_ == "# rôle      # âge\nPortia      26\n")
 
       test(m"a row aligned to the bytes of its headings is rejected"):
-        reason(t"# rôle      # âge\nPortia       26\n")
+        reason("# rôle      # âge\nPortia       26\n")
       . assert(_ == Tel.Error.Reason.HardSpaceWrongPosition)
 
       test(m"a value which fills its column in code points is not too wide"):
-        t"# a     # b     # c\nx       éééééé  z\n".read[Tel].show
-      . assert(_ == t"# a     # b     # c\nx       éééééé  z\n")
+        "# a     # b     # c\nx       éééééé  z\n".read[Tel].show
+      . assert(_ == "# a     # b     # c\nx       éééééé  z\n")
 
       test(m"a value reaching the separator in code points is too wide"):
-        reason(t"# a     # b     # c\nx       ééééééé z\n")
+        reason("# a     # b     # c\nx       ééééééé z\n")
       . assert(_ == Tel.Error.Reason.ColumnValueTooWide)
 
       test(m"a heading outside the basic plane keeps the next marker's offset when written"):
-        t"# 🎭 mask    # part\nPortia      heiress\n".read[Tel].show
-      . assert(_ == t"# 🎭 mask    # part\nPortia      heiress\n")
+        "# 🎭 mask    # part\nPortia      heiress\n".read[Tel].show
+      . assert(_ == "# 🎭 mask    # part\nPortia      heiress\n")
 
       test(m"an error after characters outside ASCII is at its code-point column"):
-        span(t"rôle Cléopâtre \n")
+        span("rôle Cléopâtre \n")
       . assert(_ == Tel.Error.spanAt(1, 15, 1))

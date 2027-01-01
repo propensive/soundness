@@ -70,8 +70,8 @@ object Reifier:
     val byId: Map[Int, Placeholder] = pairs.to[Map]
 
     def replace(text: Text): Optional[Syntax] =
-      if text.s.length >= 2 && text.s.startsWith("\"") && text.s.endsWith("\"") then
-        val body = text.s.substring(1, text.s.length - 1).nn.tt
+      if text.length >= 2 && Primitive.startsWith(text, "\"") && Primitive.endsWith(text, "\"") then
+        val body = Primitive.substring(text, 1, text.length - 1)
 
         Placeholder.reference(body).let: id =>
           byId(id).let: p => Syntax.Symbolic(p.printed)
@@ -128,7 +128,7 @@ class Reifier(classpath: LocalClasspath):
         case Classpath.Entry.Jar(jar)             => List(jar)
         case _                                    => Nil
 
-      . join(java.io.File.pathSeparator.nn.tt)
+      . join(java.io.File.pathSeparator.nn)
 
     object driver extends dtd.Driver:
       def context: Contexts.Context =
@@ -136,7 +136,7 @@ class Reifier(classpath: LocalClasspath):
         // argument list with no source files as a request to print usage.
         // As in `Scalac`: the argument array crosses in through a Java-side copy.
         val args = java.util.ArrayList[String]()
-        args.add("-classpath"); args.add(entries.s); args.add("")
+        args.add("-classpath"); args.add(entries); args.add("")
 
         setup
           ( Universal.cast[scala.Array[String]](args.toArray(new scala.Array[String | Null](0)).nn),
@@ -177,7 +177,7 @@ class Reifier(classpath: LocalClasspath):
         // spelled out through the section unpicklers, whose surface both streams share.
         val unpickler =
           TastyUnpickler
-            ( ju.Base64.getDecoder.nn.decode(tasty.s).nn,
+            ( ju.Base64.getDecoder.nn.decode(tasty).nn,
               false )
 
         // `TreeUnpickler`'s constructor reads `compilationUnitInfo.tastyInfo.get.attributes`
@@ -206,7 +206,7 @@ class Reifier(classpath: LocalClasspath):
           Shim.compilationUnitInfo
             ( VirtualFile
                 ( "<delicious>",
-                  ju.Base64.getDecoder.nn.decode(tasty.s).nn ),
+                  ju.Base64.getDecoder.nn.decode(tasty).nn ),
               dtd.core.TastyInfo(version, attributes) )
 
           . nn

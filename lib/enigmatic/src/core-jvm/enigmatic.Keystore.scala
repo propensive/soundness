@@ -52,12 +52,12 @@ object Keystore:
     def aliases: List[Text] =
       val enumeration = keystore.aliases.nn
       val builder = scala.collection.immutable.List.newBuilder[Text]
-      while enumeration.hasMoreElements do builder += enumeration.nextElement.nn.tt
+      while enumeration.hasMoreElements do builder += enumeration.nextElement.nn
       builder.result().to(List)
 
     // The DER-encoded (X.509) certificate stored under `alias`, if any.
     def certificate(alias: Text): Optional[Data] =
-      keystore.getCertificate(alias.s) match
+      keystore.getCertificate(alias) match
         case null        => Unset
         case certificate => Array.unsafeFrozen(certificate.getEncoded.nn)
 
@@ -79,7 +79,7 @@ object Keystore:
 
       if mode.atoms.has(Write) then abort(Keystore.Error(Keystore.Error.Reason.WriteUnsupported))
 
-      val in = ji.BufferedInputStream(ji.FileInputStream(value.generic.s))
+      val in = ji.BufferedInputStream(ji.FileInputStream(value.generic))
 
       try
         val keystore = js.KeyStore.getInstance("PKCS12").nn

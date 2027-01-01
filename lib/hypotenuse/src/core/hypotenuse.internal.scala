@@ -50,7 +50,7 @@ object internal:
   // `java.util.regex` and `java.math` into a Scala.js program (#2815).
   @tailrec
   private[hypotenuse] def padded(digits: String, width: Int): Text =
-    if digits.length >= width then digits.tt else padded("0"+digits, width)
+    if Primitive.length(digits) >= width then digits else padded("0"+digits, width)
 
   type Bits[bits <: 8 | 16 | 32 | 64] <: B8 | B16 | B32 | B64 = bits match
     case 8  => B8
@@ -611,7 +611,7 @@ object internal:
     given fromDigits: FromDigits[U64]:
       inline def fromDigits(digits: String): U64 = ${hypotenuse.protointernal.parseU64('digits)}
 
-    given textualizable: U64 is Textualizable = JLong.toUnsignedString(_).nn.tt
+    given textualizable: U64 is Textualizable = JLong.toUnsignedString(_).nn
 
     inline def apply(inline bits: B64): U64 = bits
 
@@ -696,7 +696,7 @@ object internal:
     given fromDigits: FromDigits[U32]:
       inline def fromDigits(digits: String): U32 = ${hypotenuse.protointernal.parseU32('digits)}
 
-    given textualizable: U32 is Textualizable = JInt.toUnsignedString(_).nn.tt
+    given textualizable: U32 is Textualizable = JInt.toUnsignedString(_).nn
 
     inline def apply(inline bits: B32): U32 = bits
 
@@ -1035,16 +1035,16 @@ object internal:
     inline def long: Long = s64
 
     @targetName("octalS64")
-    inline def octal: Text = JLong.toOctalString(s64).nn.tt
+    inline def octal: Text = JLong.toOctalString(s64).nn
 
     @targetName("hexS64")
-    inline def hex: Text = JLong.toHexString(s64).nn.tt
+    inline def hex: Text = JLong.toHexString(s64).nn
 
     @targetName("base32S64")
-    inline def base32: Text = JLong.toString(s64, 32).tt
+    inline def base32: Text = JLong.toString(s64, 32)
 
     @targetName("binaryS64")
-    inline def binary: Text = JLong.toBinaryString(s64).nn.tt
+    inline def binary: Text = JLong.toBinaryString(s64).nn
 
     @targetName("floorModS64")
     inline infix def %% (right: Conversion.into[S64]): S64 = math.floorMod(s64, right)
@@ -1083,16 +1083,16 @@ object internal:
     inline infix def ** (exponent: Double): Double = math.pow(s32.toDouble, exponent)
 
     @targetName("octalS32")
-    inline def octal: Text = JInt.toOctalString(s32).nn.tt
+    inline def octal: Text = JInt.toOctalString(s32).nn
 
     @targetName("hexS32")
-    inline def hex: Text = JInt.toHexString(s32).nn.tt
+    inline def hex: Text = JInt.toHexString(s32).nn
 
     @targetName("base32S32")
-    inline def base32: Text = JInt.toString(s32, 32).tt
+    inline def base32: Text = JInt.toString(s32, 32)
 
     @targetName("binaryS32")
-    inline def binary: Text = JInt.toBinaryString(s32).nn.tt
+    inline def binary: Text = JInt.toBinaryString(s32).nn
 
     @targetName("floorModS32")
     inline infix def %% (right: Conversion.into[S32]): S32 = math.floorMod(s32, right)
@@ -1131,16 +1131,16 @@ object internal:
     inline infix def ** (exponent: Double): Double = math.pow(s16.toDouble, exponent)
 
     @targetName("octalS16")
-    inline def octal: Text = JInt.toOctalString(s16).nn.tt
+    inline def octal: Text = JInt.toOctalString(s16).nn
 
     @targetName("hexS16")
-    inline def hex: Text = JInt.toHexString(s16).nn.tt
+    inline def hex: Text = JInt.toHexString(s16).nn
 
     @targetName("base32S16")
-    inline def base32: Text = JInt.toString(s16, 32).tt
+    inline def base32: Text = JInt.toString(s16, 32)
 
     @targetName("binaryS16")
-    inline def binary: Text = JInt.toBinaryString(s16).nn.tt
+    inline def binary: Text = JInt.toBinaryString(s16).nn
 
     @targetName("floorModS16")
     inline infix def %% (right: Conversion.into[S16]): S16 = math.floorMod(s16, right).toShort
@@ -1182,16 +1182,16 @@ object internal:
     inline infix def ** (exponent: Double): Double = math.pow(s8.toDouble, exponent)
 
     @targetName("octalS8")
-    inline def octal: Text = JInt.toOctalString(s8).nn.tt
+    inline def octal: Text = JInt.toOctalString(s8).nn
 
     @targetName("hexS8")
-    inline def hex: Text = JInt.toHexString(s8).nn.tt
+    inline def hex: Text = JInt.toHexString(s8).nn
 
     @targetName("base32S8")
-    inline def base32: Text = JInt.toString(s8, 32).tt
+    inline def base32: Text = JInt.toString(s8, 32)
 
     @targetName("binaryS8")
-    inline def binary: Text = JInt.toBinaryString(s8).nn.tt
+    inline def binary: Text = JInt.toBinaryString(s8).nn
 
     @targetName("floorModS8")
     inline infix def %% (right: Conversion.into[S8]): S8 = math.floorMod(s8, right).toByte
@@ -1301,7 +1301,7 @@ object internal:
         n <<= 1
         index += 1
 
-      new String(chars.raw).tt
+      new String(chars.raw)
 
     def s8: S8 = bitmap
     def u8: U8 = bitmap
@@ -1395,7 +1395,7 @@ object internal:
         n <<= 1
         index += 1
 
-      new String(chars.raw).tt
+      new String(chars.raw)
 
     inline def apply(inline bit: Int): Boolean = ((bitmap >> bit) & 1) == 1
 
@@ -1491,7 +1491,7 @@ object internal:
         n <<= 1
         index += 1
 
-      new String(chars.raw).tt
+      new String(chars.raw)
 
     inline def apply(inline bit: Int): Boolean = ((bitmap >> bit) & 1) == 1
 
@@ -1594,7 +1594,7 @@ object internal:
         n <<= 1
         index += 1
 
-      new String(chars.raw).tt
+      new String(chars.raw)
 
     inline def apply(inline bit: Int): Boolean = ((bitmap >> bit) & 1) == 1
 
@@ -1813,19 +1813,19 @@ object internal:
     inline def bits: B64 = u64
 
     @targetName("textU64")
-    inline def text: Text = JLong.toUnsignedString(u64).nn.tt
+    inline def text: Text = JLong.toUnsignedString(u64).nn
 
     @targetName("base32U64")
-    inline def base32: Text = JLong.toUnsignedString(u64, 32).nn.tt
+    inline def base32: Text = JLong.toUnsignedString(u64, 32).nn
 
     @targetName("hexU64")
-    inline def hex: Text = JLong.toUnsignedString(u64, 16).nn.tt
+    inline def hex: Text = JLong.toUnsignedString(u64, 16).nn
 
     @targetName("octalU64")
-    inline def octal: Text = JLong.toUnsignedString(u64, 8).nn.tt
+    inline def octal: Text = JLong.toUnsignedString(u64, 8).nn
 
     @targetName("binaryU64")
-    inline def binary: Text = JLong.toUnsignedString(u64, 2).nn.tt
+    inline def binary: Text = JLong.toUnsignedString(u64, 2).nn
 
     @targetName("modU64")
     inline infix def % (right: Conversion.into[U64]): U64 = JLong.remainderUnsigned(u64, right)
@@ -1842,19 +1842,19 @@ object internal:
     inline def bits: B32 = u32
 
     @targetName("textU32")
-    inline def text: Text = JInt.toUnsignedString(u32).nn.tt
+    inline def text: Text = JInt.toUnsignedString(u32).nn
 
     @targetName("base32U32")
-    inline def base32: Text = JInt.toUnsignedString(u32, 32).nn.tt
+    inline def base32: Text = JInt.toUnsignedString(u32, 32).nn
 
     @targetName("hexU32")
-    inline def hex: Text = JInt.toUnsignedString(u32, 16).nn.tt
+    inline def hex: Text = JInt.toUnsignedString(u32, 16).nn
 
     @targetName("octalU32")
-    inline def octal: Text = JInt.toUnsignedString(u32, 8).nn.tt
+    inline def octal: Text = JInt.toUnsignedString(u32, 8).nn
 
     @targetName("binaryU32")
-    inline def binary: Text = JInt.toUnsignedString(u32, 2).nn.tt
+    inline def binary: Text = JInt.toUnsignedString(u32, 2).nn
 
     @targetName("longU32")
     inline def long: Long = JInt.toUnsignedLong(u32)
@@ -1880,19 +1880,19 @@ object internal:
     inline def bits: B16 = u16
 
     @targetName("textU16")
-    inline def text: Text = JInt.toUnsignedString(JShort.toUnsignedInt(u16)).nn.tt
+    inline def text: Text = JInt.toUnsignedString(JShort.toUnsignedInt(u16)).nn
 
     @targetName("base32U16")
-    inline def base32: Text = JInt.toUnsignedString(JShort.toUnsignedInt(u16), 32).nn.tt
+    inline def base32: Text = JInt.toUnsignedString(JShort.toUnsignedInt(u16), 32).nn
 
     @targetName("hexU16")
-    inline def hex: Text = JInt.toUnsignedString(JShort.toUnsignedInt(u16), 16).nn.tt
+    inline def hex: Text = JInt.toUnsignedString(JShort.toUnsignedInt(u16), 16).nn
 
     @targetName("octalU16")
-    inline def octal: Text = JInt.toUnsignedString(JShort.toUnsignedInt(u16), 8).nn.tt
+    inline def octal: Text = JInt.toUnsignedString(JShort.toUnsignedInt(u16), 8).nn
 
     @targetName("binaryU16")
-    inline def binary: Text = JInt.toUnsignedString(JShort.toUnsignedInt(u16), 2).nn.tt
+    inline def binary: Text = JInt.toUnsignedString(JShort.toUnsignedInt(u16), 2).nn
 
     @targetName("longU16")
     inline def long: Long = JShort.toUnsignedLong(u16)
@@ -1929,19 +1929,19 @@ object internal:
     inline def bits: B8 = u8
 
     @targetName("textU8")
-    inline def text: Text = JInt.toUnsignedString(JByte.toUnsignedInt(u8)).nn.tt
+    inline def text: Text = JInt.toUnsignedString(JByte.toUnsignedInt(u8)).nn
 
     @targetName("base32U8")
-    inline def base32: Text = JInt.toUnsignedString(JByte.toUnsignedInt(u8), 32).nn.tt
+    inline def base32: Text = JInt.toUnsignedString(JByte.toUnsignedInt(u8), 32).nn
 
     @targetName("hexU8")
-    inline def hex: Text = JInt.toUnsignedString(JByte.toUnsignedInt(u8), 16).nn.tt
+    inline def hex: Text = JInt.toUnsignedString(JByte.toUnsignedInt(u8), 16).nn
 
     @targetName("octalU8")
-    inline def octal: Text = JInt.toUnsignedString(JByte.toUnsignedInt(u8), 8).nn.tt
+    inline def octal: Text = JInt.toUnsignedString(JByte.toUnsignedInt(u8), 8).nn
 
     @targetName("binaryU8")
-    inline def binary: Text = JInt.toUnsignedString(JByte.toUnsignedInt(u8), 2).nn.tt
+    inline def binary: Text = JInt.toUnsignedString(JByte.toUnsignedInt(u8), 2).nn
 
     @targetName("longU8")
     inline def long: Long = JByte.toUnsignedLong(u8)

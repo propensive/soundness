@@ -56,7 +56,7 @@ object Watch:
   :   Watch^ =
 
     val pathGroups =
-      traversable.traverse(paths).map(_.generic.s).map(jnf.Paths.get(_).nn).to[List].stdlib
+      traversable.traverse(paths).map(_.generic).map(jnf.Paths.get(_).nn).to[List].stdlib
       . map: javaPath =>
         if javaPath.toFile.nn.isDirectory then (javaPath, (_: Text) => true)
         else
@@ -122,7 +122,7 @@ object Watch:
         case Modify(_, file)       => file
         case Delete(_, path)       => path
 
-        instantiable(pathText(jnf.Paths.get(dir.s, relPath.show.s).nn.normalize.nn))
+        instantiable(pathText(jnf.Paths.get(dir, relPath.show).nn.normalize.nn))
 
   // One quiet period's worth of events, oldest first: what `batches` yields once the watched
   // tree has stopped changing for the requested interval.

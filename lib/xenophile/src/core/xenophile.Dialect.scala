@@ -66,7 +66,7 @@ case class Prototype
 object Dialect:
   // The name the prototype of indexing a value of a foreign type is defined under, for a
   // type whose values are indexed as an array is, and which is not one.
-  val Index: Text = "[]".tt
+  val Index: Text = "[]"
 
 trait Dialect:
   def parse(source: Text): Map[Text, Map[Text, Prototype]]

@@ -48,8 +48,8 @@ import vacuous.*
 private[aviation] object TzdbResources:
   // A file of the database, by its name there, if there is one.
   def read(name: Text): Optional[Text] =
-    Optional(runtimeClass(this).getResourceAsStream("/aviation/tzdb/"+name.s)).let: stream =>
-      try scala.io.Source.fromInputStream(stream)(using scala.io.Codec.UTF8).mkString.tt
+    Optional(runtimeClass(this).getResourceAsStream("/aviation/tzdb/"+name)).let: stream =>
+      try scala.io.Source.fromInputStream(stream)(using scala.io.Codec.UTF8).mkString
       finally stream.close()
 
   // The name of the zone the platform is set to, read each time, since a program can change it:
@@ -59,14 +59,16 @@ private[aviation] object TzdbResources:
 
   // `TZ` may begin with a colon, and names UTC when it is empty
   private def named(variable: String): Text =
-    val name: String = if variable.startsWith(":") then variable.substring(1).nn else variable
-    if name.isEmpty then "UTC".tt else name.tt
+    val name: String =
+      if Primitive.startsWith(variable, ":") then Primitive.substring(variable, 1) else variable
+
+    if Primitive.isEmpty(name) then "UTC" else name
 
   private def linked(): Optional[Text] =
     try
       val path: String = ji.File("/etc/localtime").getCanonicalPath.nn
-      val index: Int = path.indexOf("/zoneinfo/")
-      if index < 0 then Unset else path.substring(index + 10).nn.tt
+      val index: Int = Primitive.indexOf(path, "/zoneinfo/")
+      if index < 0 then Unset else Primitive.substring(path, index + 10)
     catch case _: ji.IOException => Unset
 
   // How far the machine's clocks are ahead of UT now, in seconds: the difference between the

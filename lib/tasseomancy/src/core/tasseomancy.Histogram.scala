@@ -36,7 +36,6 @@ import Framing.*
 import anticipation.*
 import cartouche.*
 import denominative.*
-import gossamer.*
 import hypotenuse.*
 import murmuration.Traversable
 import prepositional.*
@@ -132,7 +131,7 @@ object Histogram:
         val abscissa = Scale(first, edge, Scale.Transform.Linear, continuous.notation)
         val provisional = Histogram.Fit(edges.reverse.to[Sequence], abscissa, abscissa)
         val most = mostCounted(provisional, all)
-        val counting = Scale.Notation(name = t"count")
+        val counting = Scale.Notation(name = "count")
 
         val ordinate =
           form.ordinate.or(Calibration[Int](Calibration.Policy.Linear))

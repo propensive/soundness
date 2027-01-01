@@ -34,7 +34,6 @@ package facsimile
 
 import anticipation.*
 import contingency.*
-import gossamer.*
 import rudiments.*
 import vacuous.*
 
@@ -51,7 +50,7 @@ private[facsimile] object ObjectStream:
           offsets(number.toInt) = offset.toInt
 
         case _ =>
-          abort(Pdf.Error(Pdf.Error.Reason.CorruptStream(t"ObjStm")))
+          abort(Pdf.Error(Pdf.Error.Reason.CorruptStream("ObjStm")))
 
     new ObjectStream(data, first, offsets)
 

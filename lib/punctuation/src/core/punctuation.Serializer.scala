@@ -85,8 +85,8 @@ private[punctuation] object Serializer:
 
       refs.each: (ref: Markdown.LinkRef) =>
         writer.emit('[')
-        writer.escaped(ref.label, 0, ref.label.s.length)(labelSpecial(_))
-        writer.emit(t"]: ")
+        writer.escaped(ref.label, 0, ref.label.length)(labelSpecial(_))
+        writer.emit("]: ")
         destination(writer, ref.destination)
         title(writer, ref.title)
         writer.newline()
@@ -117,28 +117,28 @@ private[punctuation] object Serializer:
 
   // The heading markers and the indents of list items, which are few and always the same.
   private def hashes(level: Int): Text = level match
-    case 1 => t"# "
-    case 2 => t"## "
-    case 3 => t"### "
-    case 4 => t"#### "
-    case 5 => t"##### "
-    case _ => t"###### "
+    case 1 => "# "
+    case 2 => "## "
+    case 3 => "### "
+    case 4 => "#### "
+    case 5 => "##### "
+    case _ => "###### "
 
   private def indent(size: Int): Text = size match
-    case 3 => t"   "
-    case 4 => t"    "
-    case _ => t" "*size
+    case 3 => "   "
+    case 4 => "    "
+    case _ => " "*size
 
   // A destination is written bare unless it contains characters that would break the bare
   // form; then it is written between angle brackets, inside which only `<`, `>` and the
   // backslash need escaping, and a newline cannot appear at all.
   private def destination(writer: Writer^, destination: Text): Unit =
-    val s = destination.s
-    var bare = !s.isEmpty
+    val s = destination
+    var bare = !Primitive.isEmpty(s)
     var i = 0
 
     while bare && i < s.length do
-      val c = s.charAt(i)
+      val c = Primitive.charAt(s, i)
       if c <= 0x20 || c == '(' || c == ')' || c == '<' || c == '>' then bare = false
       i += 1
 
@@ -148,7 +148,7 @@ private[punctuation] object Serializer:
       i = 0
 
       while i < s.length do
-        val c = s.charAt(i)
+        val c = Primitive.charAt(s, i)
 
         if c == '\n' then
           writer.span(destination, run, i)
@@ -164,20 +164,20 @@ private[punctuation] object Serializer:
       writer.emit('>')
 
   private def title(writer: Writer^, title: Optional[Text]): Unit = title.let: title =>
-    writer.emit(t" \"")
-    writer.escaped(title, 0, title.s.length)(titleSpecial(_))
+    writer.emit(" \"")
+    writer.escaped(title, 0, title.length)(titleSpecial(_))
     writer.emit('"')
 
   // The longest run of backticks in `code`, which a delimiter around it must be longer than
   // (CommonMark §6.1).
   private def backticks(code: Text): Int =
-    val s = code.s
+    val s = code
     var longest = 0
     var current = 0
     var i = 0
 
     while i < s.length do
-      if s.charAt(i) == '`' then
+      if Primitive.charAt(s, i) == '`' then
         current += 1
         if current > longest then longest = current
       else
@@ -190,16 +190,16 @@ private[punctuation] object Serializer:
   // The needed extra-space padding for code spans whose content begins or
   // ends with a backtick or is wholly whitespace.
   private def codeSpanNeedsPadding(code: Text): Boolean =
-    val s = code.s
+    val s = code
 
-    if s.isEmpty then false
-    else if s.startsWith("`") || s.endsWith("`") then true
+    if Primitive.isEmpty(s) then false
+    else if Primitive.startsWith(s, "`") || Primitive.endsWith(s, "`") then true
     else
       var blank = true
       var i = 0
 
       while i < s.length && blank do
-        val c = s.charAt(i)
+        val c = Primitive.charAt(s, i)
         if c != ' ' && c != '\n' then blank = false
         i += 1
 
@@ -209,7 +209,7 @@ private[punctuation] object Serializer:
   // wrapping, to the unbreakable run the word-wrapper is gathering.
   private def prose(writer: Writer^, node: Prose): Unit = node match
     case Prose.Textual(text) =>
-      writer.escaped(text, 0, text.s.length)(inlineSpecial(_))
+      writer.escaped(text, 0, text.length)(inlineSpecial(_))
 
     case Prose.Softbreak =>
       writer.emit('\n')
@@ -233,22 +233,22 @@ private[punctuation] object Serializer:
       writer.emit('*')
 
     case Prose.Strong(children*) =>
-      writer.emit(t"**")
+      writer.emit("**")
       children.each(prose(writer, _))
-      writer.emit(t"**")
+      writer.emit("**")
 
     case Prose.Link(target, caption, children*) =>
       writer.emit('[')
       children.each(prose(writer, _))
-      writer.emit(t"](")
+      writer.emit("](")
       destination(writer, target)
       title(writer, caption)
       writer.emit(')')
 
     case Prose.Image(target, caption, children*) =>
-      writer.emit(t"![")
+      writer.emit("![")
       children.each(prose(writer, _))
-      writer.emit(t"](")
+      writer.emit("](")
       destination(writer, target)
       title(writer, caption)
       writer.emit(')')
@@ -264,9 +264,9 @@ private[punctuation] object Serializer:
     children.each: child =>
       if leading then child match
         case Prose.Textual(text) =>
-          if text.s.length > 0 then
+          if text.length > 0 then
             leading = false
-            if guarded(text.s.charAt(0)) then writer.emit('\\')
+            if guarded(Primitive.charAt(text, 0)) then writer.emit('\\')
 
         case _ =>
           leading = false
@@ -301,27 +301,27 @@ private[punctuation] object Serializer:
       writer.newline()
 
     case Layout.ThematicBreak(_) =>
-      writer.emit(t"---")
+      writer.emit("---")
       writer.newline()
 
     case Layout.CodeBlock(_, info, code) =>
       val fence = backticks(code).max(2) + 1
       writer.fill('`', fence)
-      if !info.nil then writer.emit(info.join(t" "))
+      if !info.nil then writer.emit(info.join(" "))
       writer.newline()
       writer.emit(code)
-      if !code.ends(t"\n") then writer.newline()
+      if !code.ends("\n") then writer.newline()
       writer.fill('`', fence)
       writer.newline()
 
     case Layout.BlockQuote(_, children*) =>
-      writer.open(t"> ", t"> ", quote = true)
+      writer.open("> ", "> ", quote = true)
       blocks(writer, children)
       writer.close()
 
     case Layout.HtmlBlock(_, html) =>
       writer.emit(html)
-      if !html.ends(t"\n") then writer.newline()
+      if !html.ends("\n") then writer.newline()
 
     case Layout.BulletList(_, tight, items*) =>
       var first = true
@@ -329,7 +329,7 @@ private[punctuation] object Serializer:
       items.each: item =>
         if !first && !tight then writer.blankLine()
         first = false
-        listItem(writer, item, t"- ", t"  ")
+        listItem(writer, item, "- ", "  ")
 
     case Layout.OrderedList(_, start, tight, delimiter, items*) =>
       var n = start
@@ -357,7 +357,7 @@ private[punctuation] object Serializer:
 
     def outer: Frame = enclosing.nn
 
-  private val Outermost: Frame = Frame(t"", t"", false, 0, null)
+  private val Outermost: Frame = Frame("", "", false, 0, null)
 
   // A streaming sink for Markdown source. Block separation, indentation and the first-character
   // block-start escape are carried as state (no looking back at emitted output), and paragraph text
@@ -433,15 +433,15 @@ private[punctuation] object Serializer:
     // Emit text verbatim (it may contain newlines), a line at a time, so that each line begins
     // with its prefixes and the trailing-newline count and column follow from the lines written.
     update def raw(text: Text): Unit =
-      val s = text.s
+      val s = text
       var from = 0
-      var next = s.indexOf('\n')
+      var next = Primitive.indexOf(s, '\n')
 
       while next >= 0 do
         direct(text, from, next)
         newline()
         from = next + 1
-        next = s.indexOf('\n', from)
+        next = Primitive.indexOf(s, '\n', from)
 
       direct(text, from, s.length)
 
@@ -485,12 +485,12 @@ private[punctuation] object Serializer:
     inline update def escaped(text: Text, from: Int, to: Int)(inline special: Char => Boolean)
     :   Unit =
 
-      val s = text.s
+      val s = text
       var run = from
       var i = from
 
       while i < to do
-        val c = s.charAt(i)
+        val c = Primitive.charAt(s, i)
 
         if c == '\n' then
           span(text, run, i)
@@ -516,7 +516,7 @@ private[punctuation] object Serializer:
     // The text of a paragraph, which breaks at its spaces if the paragraph is wrapped. Spaces
     // are held back until something follows them on the line, so that none ends a line.
     update def text(content: Text): Unit =
-      val s = content.s
+      val s = content
 
       if wraps then
         // A word which this text both begins and ends is measured where it lies and never
@@ -525,14 +525,14 @@ private[punctuation] object Serializer:
         // the last, or which has a newline in it, is gathered in `seg` as an inline construct
         // is. `ahead` is the width of the run not yet written.
         val size = s.length
-        val plain = s.indexOf('\n') < 0
+        val plain = Primitive.indexOf(s, '\n') < 0
         var i = 0
         var from = -1
         var to = 0
         var ahead = 0
 
         while i < size do
-          var char = s.charAt(i)
+          var char = Primitive.charAt(s, i)
 
           if char == ' ' then
             // A space ends whatever word an earlier node left unfinished.
@@ -547,7 +547,7 @@ private[punctuation] object Serializer:
             while i < size && char != ' ' do
               if inlineSpecial(char) then escapes += 1
               i += 1
-              if i < size then char = s.charAt(i)
+              if i < size then char = Primitive.charAt(s, i)
 
             if i == size || seg.length > 0 || !plain then
               if from >= 0 then
@@ -584,14 +584,14 @@ private[punctuation] object Serializer:
         if from >= 0 then escaped(content, from, to)(inlineSpecial(_))
       else
         var end = s.length
-        while end > 0 && s.charAt(end - 1) == ' ' do end -= 1
+        while end > 0 && Primitive.charAt(s, end - 1) == ' ' do end -= 1
 
         if end == 0 then pendingSpaces += s.length else
           var start = 0
-          while s.charAt(start) == ' ' do start += 1
+          while Primitive.charAt(s, start) == ' ' do start += 1
           fill(' ', pendingSpaces + start)
 
-          guard(s.charAt(start))
+          guard(Primitive.charAt(s, start))
           escaped(content, start, end)(inlineSpecial(_))
           pendingSpaces = s.length - end
 
@@ -637,6 +637,6 @@ private[punctuation] object Serializer:
 
         if protect then
           protect = false
-          if blockStart(word.s.charAt(0)) then direct('\\')
+          if blockStart(Primitive.charAt(word, 0)) then direct('\\')
 
         raw(word)

@@ -41,7 +41,7 @@ import vacuous.*
 // so `true`/`false`, from this companion, is always accepted, and `import truths.yesNoTruth`
 // accepts `yes`/`no` beside it rather than instead of it.
 object Truth:
-  given trueFalse: Truth = Truth("true".tt, "false".tt)
+  given trueFalse: Truth = Truth("true", "false")
 
   case class Error(text: Text)(using Diagnostics)
   extends fulminate.Error(25, 2, 0)(m"$text is not a recognized Boolean") derives Discernible
@@ -52,6 +52,6 @@ case class Truth(affirmative: Text, negative: Text):
 
 // Further spellings of a `Boolean`, each accepted beside `true`/`false` when imported.
 package truths:
-  given yesNoTruth: Truth = Truth("yes".tt, "no".tt)
-  given onOffTruth: Truth = Truth("on".tt, "off".tt)
-  given oneZeroTruth: Truth = Truth("1".tt, "0".tt)
+  given yesNoTruth: Truth = Truth("yes", "no")
+  given onOffTruth: Truth = Truth("on", "off")
+  given oneZeroTruth: Truth = Truth("1", "0")

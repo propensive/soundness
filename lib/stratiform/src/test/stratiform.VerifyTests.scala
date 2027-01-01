@@ -63,7 +63,7 @@ enum Tint derives Discernible:
   case Pale, Deep
 
 object Tint:
-  given encodable: Tint is Encodable in Text = tint => Universal.toString(tint).tt.lower
+  given encodable: Tint is Encodable in Text = tint => Universal.toString(tint).lower
 
 object VerifyTests extends Suite("tel-verify", m"Stratiform verify tests"):
   def keywords(struct: Tels.Struct): List[Text] =
@@ -74,69 +74,69 @@ object VerifyTests extends Suite("tel-verify", m"Stratiform verify tests"):
   def run(): Unit =
     suite(m"Runtime verification"):
       test(m"A conformant value verifies and still decodes"):
-        Person(t"Percy", 30).encode.verify[Person].as[Person]
-      . assert(_ == Person(t"Percy", 30))
+        Person("Percy", 30).encode.verify[Person].as[Person]
+      . assert(_ == Person("Percy", 30))
 
       test(m"A conformant value verifies successfully"):
-        safely(Person(t"Hal", 4).encode.verify[Person]).present
+        safely(Person("Hal", 4).encode.verify[Person]).present
       . assert(_ == true)
 
       test(m"A wrong-typed field fails to verify"):
-        safely(TextAge(t"Hal", t"old").encode.verify[Person]).absent
+        safely(TextAge("Hal", "old").encode.verify[Person]).absent
       . assert(_ == true)
 
     suite(m"Typed navigation (no enabler import)"):
       test(m"Access a verified field"):
-        Person(t"Percy", 30).encode.verify[Person].name.as[Text]
-      . assert(_ == t"Percy")
+        Person("Percy", 30).encode.verify[Person].name.as[Text]
+      . assert(_ == "Percy")
 
       test(m"Access a verified Int field"):
-        Person(t"Percy", 30).encode.verify[Person].age.as[Int]
+        Person("Percy", 30).encode.verify[Person].age.as[Int]
       . assert(_ == 30)
 
       test(m"Access a nested verified field"):
-        Duel(Person(t"Hamlet", 30), Person(t"Laertes", 25))
+        Duel(Person("Hamlet", 30), Person("Laertes", 25))
           .encode.verify[Duel].opponent.name.as[Text]
-      . assert(_ == t"Laertes")
+      . assert(_ == "Laertes")
 
       test(m"Index into a verified collection field"):
-        Troupe(t"Athens", List(Person(t"Quince", 1), Person(t"Bottom", 2)))
+        Troupe("Athens", List(Person("Quince", 1), Person("Bottom", 2)))
           .encode.verify[Troupe].players(1).name.as[Text]
-      . assert(_ == t"Bottom")
+      . assert(_ == "Bottom")
 
     suite(m"Collection round-trip"):
       test(m"A list field round-trips through TEL"):
-        Troupe(t"Athens", List(Person(t"Quince", 1), Person(t"Bottom", 2))).encode.as[Troupe]
-      . assert(_ == Troupe(t"Athens", List(Person(t"Quince", 1), Person(t"Bottom", 2))))
+        Troupe("Athens", List(Person("Quince", 1), Person("Bottom", 2))).encode.as[Troupe]
+      . assert(_ == Troupe("Athens", List(Person("Quince", 1), Person("Bottom", 2))))
 
       test(m"A map field round-trips through TEL"):
-        Config(t"c", Map(t"a" -> 1, t"b" -> 2)).encode.as[Config]
-      . assert(_ == Config(t"c", Map(t"a" -> 1, t"b" -> 2)))
+        Config("c", Map("a" -> 1, "b" -> 2)).encode.as[Config]
+      . assert(_ == Config("c", Map("a" -> 1, "b" -> 2)))
 
     suite(m"Schema derivation"):
       test(m"A product derives a Struct with kebab-cased field keywords"):
-        keywords(Tels.tels[Person](t"person").document)
-      . assert(_ == List(t"name", t"age"))
+        keywords(Tels.tels[Person]("person").document)
+      . assert(_ == List("name", "age"))
 
       test(m"A required field has implicit polarity, as a hand-written field does"):
 
-          Tels.tels[Person](t"person").document.members.to[List].sweep:
-            case field: Tels.Field if field.keyword == t"name" => field.required
+          Tels.tels[Person]("person").document.members.to[List].sweep:
+            case field: Tels.Field if field.keyword == "name" => field.required
           . to[List]
       . assert(_ == List(Tels.Polarity.Implicit))
 
       test(m"An Optional field loosens to Loose polarity"):
 
-          Tels.tels[Nicked](t"nicked").document.members.to[List].sweep:
-            case field: Tels.Field if field.keyword == t"nick" => field.required
+          Tels.tels[Nicked]("nicked").document.members.to[List].sweep:
+            case field: Tels.Field if field.keyword == "nick" => field.required
           . to[List]
       . assert(_ == List(Tels.Polarity.Loose))
 
       test(m"A collection field is repeatable, referencing the element's record"):
-          val schema = Tels.tels[Troupe](t"troupe")
+          val schema = Tels.tels[Troupe]("troupe")
 
           schema.document.members.to[List].sweep:
-            case field: Tels.Field if field.keyword == t"players" =>
+            case field: Tels.Field if field.keyword == "players" =>
               field.repeatable -> field.fieldType
           . sweep:
               case (repeatable, Tels.Reference(name)) =>
@@ -144,19 +144,19 @@ object VerifyTests extends Suite("tel-verify", m"Stratiform verify tests"):
                   keywords(Tels.Struct(record.members, record.validators))
                 . or(List())
           . to[List]
-      . assert(_ == List(Tels.Polarity.Loose -> List(t"name", t"age")))
+      . assert(_ == List(Tels.Polarity.Loose -> List("name", "age")))
 
       test(m"A map field's type is a Struct of repeatable `entries` of key/value"):
 
-          Tels.tels[Config](t"config").document.members.to[List].sweep:
-            case field: Tels.Field if field.keyword == t"prefs" => field.fieldType
+          Tels.tels[Config]("config").document.members.to[List].sweep:
+            case field: Tels.Field if field.keyword == "prefs" => field.fieldType
           . sweep:
               case struct: Tels.Struct => struct.members.to[List].sweep:
-                case field: Tels.Field if field.keyword == t"entries" => field.fieldType
+                case field: Tels.Field if field.keyword == "entries" => field.fieldType
           . flat.sweep:
               case struct: Tels.Struct => keywords(struct)
           . to[List]
-      . assert(_ == List(List(t"key", t"value")))
+      . assert(_ == List(List("key", "value")))
 
     suite(m"Schema coherence (the carried shape tracks the codec)"):
       test(m"A Text-branch encoder's fused TEL schema is a Scalar, matching the codec"):
@@ -166,7 +166,7 @@ object VerifyTests extends Suite("tel-verify", m"Stratiform verify tests"):
           case _              => false
 
     suite(m"Encodable & Schematic fusion"):
-      val person = Person(t"Percy", 30)
+      val person = Person("Percy", 30)
 
       test(m"A fused encoder encodes (and round-trips) as Tel"):
         telSchematics.encodable[Person].encoded(person).as[Person]
@@ -191,24 +191,24 @@ object VerifyTests extends Suite("tel-verify", m"Stratiform verify tests"):
     suite(m"Compile-time schema checks"):
       test(m"An unknown field is rejected"):
         demilitarize:
-          Person(t"Percy", 30).encode.verify[Person].nope
+          Person("Percy", 30).encode.verify[Person].nope
         . head.let(_.message)
       . assert(_.lay(false)(_.contains("has no field")))
 
       test(m"Indexing a non-collection field is rejected"):
         demilitarize:
-          Person(t"Percy", 30).encode.verify[Person].name(0)
+          Person("Percy", 30).encode.verify[Person].name(0)
         . head.let(_.message)
       . assert(_.lay(false)(_.contains("not an indexable collection")))
 
       test(m"Field access on a scalar position is rejected"):
         demilitarize:
-          Person(t"Percy", 30).encode.verify[Person].name.deeper
+          Person("Percy", 30).encode.verify[Person].name.deeper
         . head.let(_.message)
       . assert(_.lay(false)(_.contains("has no field")))
 
       test(m"Plain (unverified) field access requires the enabler"):
         demilitarize:
-          Person(t"Percy", 30).encode.name
+          Person("Percy", 30).encode.name
         . head.let(_.message)
       . assert(_.lay(false)(_.contains("dynamicAccess.dynamicTel")))

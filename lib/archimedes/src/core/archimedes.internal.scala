@@ -105,11 +105,11 @@ object internal:
               Interpolation.sourcePosition
                 ( parts, Interpolation.decodeOrigins[origins], 1, offset ) )
 
-      Ergo.interpolate(parts.stdlib.map(_.tt), List.fill(atoms.size)(Mi(t"?")).stdlib)
+      Ergo.interpolate(parts.stdlib, List.fill(atoms.size)(Mi("?")).stdlib)
 
     // Hoisted from the `map` below: a quote inside a combinator lambda in a macro risks the
     // `wildApprox` crash.
-    def liftText(part: String): Term of Text = '{${Term(part)}.tt}
+    def liftText(part: String): Term of Text = Term(part)
 
     val partTerms: Term of Variadic[Text] = Term.variadic(parts.map(liftText))
 

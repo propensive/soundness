@@ -371,16 +371,16 @@ private[cataclysm] object SelectorParser:
 
     private def pseudoArgument(name: Text): PseudoArgument =
       name.lower match
-        case t"is" | t"where" | t"not" | t"matches" =>
+        case "is" | "where" | "not" | "matches" =>
           PseudoArgument.Selectors(selectorList(relative = false))
 
-        case t"has" =>
+        case "has" =>
           PseudoArgument.Selectors(selectorList(relative = true))
 
-        case t"nth-child" | t"nth-last-child" | t"nth-of-type" =>
+        case "nth-child" | "nth-last-child" | "nth-of-type" =>
           nth()
 
-        case t"nth-last-of-type" | t"nth-col" | t"nth-last-col" =>
+        case "nth-last-of-type" | "nth-col" | "nth-last-col" =>
           nth()
 
         case _ =>
@@ -390,7 +390,7 @@ private[cataclysm] object SelectorParser:
       ws()
       val (a, b) = anPlusB()
       ws()
-      val of = if keyword(t"of") then nthOf() else Unset
+      val of = if keyword("of") then nthOf() else Unset
       PseudoArgument.Nth(a, b, of)
 
     private def nthOf(): SelectorList =
@@ -398,9 +398,9 @@ private[cataclysm] object SelectorParser:
       selectorList(relative = false)
 
     private def anPlusB(): (Int, Int) =
-      if keyword(t"odd") then
+      if keyword("odd") then
         (2, 1)
-      else if keyword(t"even") then
+      else if keyword("even") then
         (2, 0)
       else
         val sign = signOpt()
@@ -441,7 +441,7 @@ private[cataclysm] object SelectorParser:
         buf.append(cursor.peek.asInt.toChar)
         cursor.advance()
 
-      if buf.length == 0 then Unset else buf().s.toInt
+      if buf.length == 0 then Unset else Integer.parseInt(buf())
 
     private def digitsRequired(): Int = digitsOpt().lay(unexpected())(identity)
 
@@ -450,7 +450,7 @@ private[cataclysm] object SelectorParser:
     // Match `word` case-insensitively at the cursor (with an identifier
     // boundary after it) and consume it on success.
     private def keyword(word: Text): Boolean =
-      val text = word.s
+      val text = word
       val matched = cursor.lookahead(matchesKeyword(text))
 
       if matched then consume(text.length)
@@ -465,7 +465,7 @@ private[cataclysm] object SelectorParser:
 
         if datum.isEnd then
           ok = false
-        else if datum.asInt.toChar.toLower != text.charAt(index).toLower then
+        else if datum.asInt.toChar.toLower != Primitive.charAt(text, index).toLower then
           ok = false
         else
           cursor.next()

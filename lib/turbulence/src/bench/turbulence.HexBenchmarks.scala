@@ -79,7 +79,7 @@ object HexBenchmarks extends Suite("hex-bench", m"Hex encoding: Soundness vs the
     suite(m"Hex encode and decode by size"):
       bench(m"Soundness  serialize[Hex]  32 B")
         ( target = 1*Second, operationSize = turbulence.HexBenchmarks.hexDigest.length*Byte ):
-        '{ turbulence.HexBenchmarks.hexDigest.serialize[Hex].s.length }
+        '{ turbulence.HexBenchmarks.hexDigest.serialize[Hex].length }
 
       bench(m"JDK  HexFormat.formatHex  32 B")
         ( target = 1*Second, operationSize = turbulence.HexBenchmarks.hexDigest.length*Byte ):
@@ -91,11 +91,11 @@ object HexBenchmarks extends Suite("hex-bench", m"Hex encoding: Soundness vs the
 
       bench(m"JDK  HexFormat.parseHex  32 B")
         ( target = 1*Second, operationSize = turbulence.HexBenchmarks.hexDigest.length*Byte ):
-        '{ java.util.HexFormat.of.nn.parseHex(turbulence.HexBenchmarks.hexDigestText.s).nn.length }
+        '{ java.util.HexFormat.of.nn.parseHex(turbulence.HexBenchmarks.hexDigestText).nn.length }
 
       bench(m"Soundness  serialize[Hex]  256 B")
         ( target = 1*Second, operationSize = turbulence.HexBenchmarks.hexLine.length*Byte ):
-        '{ turbulence.HexBenchmarks.hexLine.serialize[Hex].s.length }
+        '{ turbulence.HexBenchmarks.hexLine.serialize[Hex].length }
 
       bench(m"JDK  HexFormat.formatHex  256 B")
         ( target = 1*Second, operationSize = turbulence.HexBenchmarks.hexLine.length*Byte ):
@@ -107,17 +107,17 @@ object HexBenchmarks extends Suite("hex-bench", m"Hex encoding: Soundness vs the
 
       bench(m"JDK  HexFormat.parseHex  256 B")
         ( target = 1*Second, operationSize = turbulence.HexBenchmarks.hexLine.length*Byte ):
-        '{ java.util.HexFormat.of.nn.parseHex(turbulence.HexBenchmarks.hexLineText.s).nn.length }
+        '{ java.util.HexFormat.of.nn.parseHex(turbulence.HexBenchmarks.hexLineText).nn.length }
 
       bench(m"Soundness  serialize[Hex]  4 KiB")
         ( target = 1*Second, operationSize = turbulence.HexBenchmarks.hexPage.length*Byte ):
-        '{ turbulence.HexBenchmarks.hexPage.serialize[Hex].s.length }
+        '{ turbulence.HexBenchmarks.hexPage.serialize[Hex].length }
 
       bench(m"Soundness  serialize[Hex], tuned for vectors  4 KiB")
         ( target = 1*Second, operationSize = turbulence.HexBenchmarks.hexPage.length*Byte ):
         '{
             import performanceTuning.simdHexEncoding
-            turbulence.HexBenchmarks.hexPage.serialize[Hex].s.length
+            turbulence.HexBenchmarks.hexPage.serialize[Hex].length
         }
 
       bench(m"JDK  HexFormat.formatHex  4 KiB")
@@ -130,17 +130,17 @@ object HexBenchmarks extends Suite("hex-bench", m"Hex encoding: Soundness vs the
 
       bench(m"JDK  HexFormat.parseHex  4 KiB")
         ( target = 1*Second, operationSize = turbulence.HexBenchmarks.hexPage.length*Byte ):
-        '{ java.util.HexFormat.of.nn.parseHex(turbulence.HexBenchmarks.hexPageText.s).nn.length }
+        '{ java.util.HexFormat.of.nn.parseHex(turbulence.HexBenchmarks.hexPageText).nn.length }
 
       bench(m"Soundness  serialize[Hex]  4 MiB")
         ( target = 1*Second, operationSize = turbulence.HexBenchmarks.hexCorpus.length*Byte ):
-        '{ turbulence.HexBenchmarks.hexCorpus.serialize[Hex].s.length }
+        '{ turbulence.HexBenchmarks.hexCorpus.serialize[Hex].length }
 
       bench(m"Soundness  serialize[Hex], tuned for vectors  4 MiB")
         ( target = 1*Second, operationSize = turbulence.HexBenchmarks.hexCorpus.length*Byte ):
         '{
             import performanceTuning.simdHexEncoding
-            turbulence.HexBenchmarks.hexCorpus.serialize[Hex].s.length
+            turbulence.HexBenchmarks.hexCorpus.serialize[Hex].length
         }
 
       bench(m"JDK  HexFormat.formatHex  4 MiB")
@@ -153,4 +153,4 @@ object HexBenchmarks extends Suite("hex-bench", m"Hex encoding: Soundness vs the
 
       bench(m"JDK  HexFormat.parseHex  4 MiB")
         ( target = 1*Second, operationSize = turbulence.HexBenchmarks.hexCorpus.length*Byte ):
-        '{ java.util.HexFormat.of.nn.parseHex(turbulence.HexBenchmarks.hexCorpusText.s).nn.length }
+        '{ java.util.HexFormat.of.nn.parseHex(turbulence.HexBenchmarks.hexCorpusText).nn.length }

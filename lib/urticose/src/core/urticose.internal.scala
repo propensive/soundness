@@ -78,15 +78,15 @@ object internal:
           panic(m"could not read /urticose/service-names-port-numbers.csv from classpath")
 
     val lines: Iterator[List[Text]]^ =
-      Iterator.from(scala.io.Source.fromInputStream(stream).getLines()).map(_.tt).map(_.cut(t","))
+      Iterator.from(scala.io.Source.fromInputStream(stream).getLines()).map(_.cut(","))
 
     // Each CSV row is `name,port,protocol,…`; rows which are too short, name a transport other
     // than TCP or UDP, or carry an unparseable port number, contribute nothing.
     def entries(row: List[Text]): List[((Boolean, Text), Int)] = row match
       case name :: port :: protocol :: _ =>
         safely:
-          if protocol == t"tcp" then List((true, name) -> port.as[Int])
-          else if protocol == t"udp" then List((false, name) -> port.as[Int])
+          if protocol == "tcp" then List((true, name) -> port.as[Int])
+          else if protocol == "udp" then List((false, name) -> port.as[Int])
           else Nil
 
         . or(Nil)
@@ -116,7 +116,7 @@ object internal:
         // The prefix is shown as a number by name: here, inside `Ipv4`'s companion, an `Int` is
         // an `Ipv4`, and `Ipv4.showable` would show it as an address.
         given showable: Ipv4.Subnet is Showable = subnet =>
-          t"${subnet.ipv4}/${java.lang.Integer.toString(subnet.size).nn.tt}"
+          t"${subnet.ipv4}/${java.lang.Integer.toString(subnet.size).nn}"
 
         given inspectable: [subnet <: Ipv4.Subnet] => subnet is Inspectable = showable.text(_)
         given encodable: Ipv4.Subnet is Encodable in Text = _.show
@@ -125,7 +125,7 @@ object internal:
           parse(_)
 
         def parse(text: Text): Ipv4.Subnet raises IpAddress.Error =
-          text.cut(t"/") match
+          text.cut("/") match
             case List(address, prefixText) =>
               val size = subnetPrefix(prefixText, 32)(Ipv4SubnetPrefixOutOfRange(_))
               masked(Ipv4.parse(address), size)
@@ -187,7 +187,7 @@ object internal:
         else Int(data)
 
       def parse(text: Text): Ipv4 raises IpAddress.Error =
-        val bytes: List[Text] = text.cut(t".")
+        val bytes: List[Text] = text.cut(".")
 
         if bytes.size == 4 then
           mitigate:
@@ -225,7 +225,7 @@ object internal:
       def apply(value: Long): MacAddress = value
 
       def parse(text: Text): MacAddress raises MacAddress.Error =
-        val groups: List[Text] = text.cut(t"-")
+        val groups: List[Text] = text.cut("-")
         val count = groups.size
 
         if count != 6 then raise(MacAddress.Error(WrongGroupCount(count)))
@@ -345,7 +345,7 @@ object internal:
       def byte5: Int = macAddress.toInt & 255
 
       def text: Text =
-        List(byte0, byte1, byte2, byte3, byte4, byte5).map(_.hex.pad(2, Rtl, '0')).join(t"-")
+        List(byte0, byte1, byte2, byte3, byte4, byte5).map(_.hex.pad(2, Rtl, '0')).join("-")
 
       def long: Long = macAddress
 
@@ -407,7 +407,7 @@ object internal:
         parse(_)
 
       def parse(text: Text): Ipv6.Subnet raises IpAddress.Error =
-        text.cut(t"/") match
+        text.cut("/") match
           case List(address, prefixText) =>
             val size = subnetPrefix(prefixText, 128)(Ipv6SubnetPrefixOutOfRange(_))
             masked(Ipv6.parse(address), size)
@@ -471,7 +471,7 @@ object internal:
         if groups.size == 4 then groups else unpack(long >>> 16, (long & 65535).toInt :: groups)
 
       def hex(values: List[Int]): Text =
-        values.map(_.hex).join(t":")
+        values.map(_.hex).join(":")
 
       val groups = unpack(ip.highBits) + unpack(ip.lowBits)
       // `longestTrain` is defined on `Iterable`, which the opaque `List` is not.
@@ -494,28 +494,28 @@ object internal:
         if !('0' <= char <= '9' || 'a' <= char <= 'f')
         then raise(IpAddress.Error(Ipv6GroupNotHex(text)))
 
-      Integer.parseInt(text.s, 16)
+      Integer.parseInt(text, 16)
 
     def pack(groups: List[Int], accumulator: Long = 0L): Long = groups match
       case Nil          => accumulator
       case head :: tail => pack(tail, (accumulator << 16) + (head & 65535))
 
-    private val zeroes: List[Text] = List.fill(8)(t"0")
+    private val zeroes: List[Text] = List.fill(8)("0")
 
     def parse(text: Text): Ipv6 raises IpAddress.Error =
-      val groups: List[Text] = text.cut(t"::") match
+      val groups: List[Text] = text.cut("::") match
         case List(left, right) =>
-          val leftGroups = left.cut(t":").filter(_ != t"")
-          val rightGroups = right.cut(t":").filter(_ != t"")
+          val leftGroups = left.cut(":").filter(_ != "")
+          val rightGroups = right.cut(":").filter(_ != "")
 
           if leftGroups.size + rightGroups.size > 7
           then
             raise(IpAddress.Error(Ipv6TooManyNonzeroGroups(leftGroups.size + rightGroups.size)))
 
-          leftGroups + List.fill(8 - leftGroups.size - rightGroups.size)(t"0") + rightGroups
+          leftGroups + List.fill(8 - leftGroups.size - rightGroups.size)("0") + rightGroups
 
         case List(whole) =>
-          val groups = whole.cut(t":")
+          val groups = whole.cut(":")
 
           if groups.size != 8
           then abort(IpAddress.Error(Ipv6WrongNumberOfGroups(groups.size)))
@@ -553,7 +553,7 @@ object internal:
 
   // The text of a literal which has no substitutions.
   private def literal(context: Term of StringContext)(using Quotes): Text =
-    context.value.or(halt(m"the interpolated string is not a literal")).parts.head.tt
+    context.value.or(halt(m"the interpolated string is not a literal")).parts.head
 
   def emailAddress(context: Term of StringContext): Macro[EmailAddress] = abortive:
     val address = EmailAddress.parse(literal(context))
@@ -572,7 +572,7 @@ object internal:
 
   def portService(context: Term of StringContext, tcp: Boolean): Macro[Port] =
     val id = literal(context)
-    val portType = if tcp then t"TCP" else t"UDP"
+    val portType = if tcp then "TCP" else "UDP"
 
     def port(number: Int): Term of (? <: Port) = Type.Constant(number).absolve match
       case '[type number <: Int; number] =>
@@ -590,7 +590,7 @@ object internal:
     val text = literal(context)
 
     abortive:
-      if text.contains(t".") then
+      if text.contains(".") then
         val ipv4 = text.as[Ipv4]
         '{Ipv4(${Term(ipv4.byte0)}, ${Term(ipv4.byte1)}, ${Term(ipv4.byte2)}, ${Term(ipv4.byte3)})}
 
@@ -602,8 +602,8 @@ object internal:
     val text = literal(context)
 
     abortive:
-      val dotted = text.cut(t"/").absolve match
-        case head :: _ => head.contains(t".")
+      val dotted = text.cut("/").absolve match
+        case head :: _ => head.contains(".")
 
       if dotted then
         val subnet = Ipv4.Subnet.parse(text)

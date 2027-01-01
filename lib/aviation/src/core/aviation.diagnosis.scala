@@ -48,7 +48,7 @@ import vacuous.*
 @unexported
 object diagnosis:
   def refuse[result: Lucid](account: Term of String): Macro[result] =
-    halt(m"${account.value.or(halt(m"the account of what is missing is not a literal")).tt}")
+    halt(m"${account.value.or(halt(m"the account of what is missing is not a literal"))}")
 
   // Why one instant is not subtracted from another: they count on different timelines, or on
   // one whose resolution is not known.

@@ -56,11 +56,11 @@ object Tests extends Suite("atoms", m"Degustation Tests") uses soundness.threads
   // by name sorts `3.9.1` after `3.10.0`).
   def proscalaLibrary(): Optional[java.nio.file.Path] =
     val home = java.lang.System.getProperty("user.home").nn
-    val lib = Paths.get(home, ".cache", "soundness", "proscala", Scalac.version.s, "lib").nn
+    val lib = Paths.get(home, ".cache", "soundness", "proscala", Scalac.version, "lib").nn
     if Files.exists(lib.resolve("scala3-library.jar")) then lib else Unset
 
   val fixture: Text =
-    t"""|package fixture
+    """|package fixture
         |
         |trait Openish:
         |  def abstractOne: Int
@@ -79,12 +79,12 @@ object Tests extends Suite("atoms", m"Degustation Tests") uses soundness.threads
         |  val value: Int = 3
         |
         |inline def double(n: Int): Int = n * 2
-        |""".s.stripMargin.tt
+        |""".stripMargin
 
   def run(): Unit = proscalaLibrary().let: lib =>
     val jars = scala.List("scala-library.jar", "scala3-library.jar").map(lib.resolve(_).nn)
     val classpath =
-      LocalClasspath(jars.map { jar => Classpath.Entry.Jar(Universal.toString(jar).tt) }*)
+      LocalClasspath(jars.map { jar => Classpath.Entry.Jar(Universal.toString(jar)) }*)
     val libraryPaths = jars.map { jar => Text(Universal.toString(jar)) }
 
     // The fixture is compiled into a scratch directory that lives only as long as the loan, so
@@ -101,23 +101,23 @@ object Tests extends Suite("atoms", m"Degustation Tests") uses soundness.threads
           val process =
             if sjs then
               Scalac[3.9](List()).targeting[Toolchain.Universe.Sjsir]
-                (deps)(Map(t"fixture.scala" -> source), out)
-            else Scalac[3.9](List())(deps)(Map(t"fixture.scala" -> source), out)
+                (deps)(Map("fixture.scala" -> source), out)
+            else Scalac[3.9](List())(deps)(Map("fixture.scala" -> source), out)
 
           process.complete()
 
-          val tastyFiles = Files.walk(Paths.get(out.encode.s)).nn.iterator.nn.asScala
+          val tastyFiles = Files.walk(Paths.get(out.encode)).nn.iterator.nn.asScala
             . to(scala.List)
-            . filter { path => Universal.toString(path).endsWith(".tasty") }
+            . filter { path => Primitive.endsWith(Universal.toString(path), ".tasty") }
             . map { path => Text(Universal.toString(path)) }
 
-          use(List.from(tastyFiles), List.from((Text(out.encode.s) :: libs)))
+          use(List.from(tastyFiles), List.from((Text(out.encode) :: libs)))
 
     // A value whose type is a type parameter bounded by an intersection: its members are those
     // of the intersection's parts, and a selection on an application of one — `!(a == b)`,
     // `!x.isInstanceOf[T]` — needs the type the application has.
     val intersectionFixture: Text =
-      t"""|package verona
+      """|package verona
           |
           |trait Montague:
           |  type Heir
@@ -130,22 +130,22 @@ object Tests extends Suite("atoms", m"Degustation Tests") uses soundness.threads
           |  inline def kin: Boolean = !romeo.isInstanceOf[Capulet]
           |  inline def twin: Boolean = !(romeo == romeo)
           |  def heir(juliet: romeo.Heir): romeo.Heir = juliet
-          |""".s.stripMargin.tt
+          |""".stripMargin
 
     // `Matches` is abstract and higher-kinded, bounded by `[S, R] =>> Boolean`: its application
     // is a `Boolean`, which is where `unary_!` is found.
     val higherKindedFixture: Text =
-      t"""|package navarre
+      """|package navarre
           |
           |import scala.compiletime.constValue
           |import scala.compiletime.ops.string.Matches
           |
           |inline def oath[vow <: String]: Boolean = !constValue[Matches[vow, "[a-z]+"]]
-          |""".s.stripMargin.tt
+          |""".stripMargin
 
     // A type member which only an opaque type's refinement declares, selected on a value of it.
     val opaqueFixture: Text =
-      t"""|package elsinore
+      """|package elsinore
           |
           |opaque type Ghost <: AnyRef & Matchable = AnyRef & Matchable
           |opaque type Hamlet <: Ghost { type Crown } = Ghost { type Crown }
@@ -153,28 +153,28 @@ object Tests extends Suite("atoms", m"Degustation Tests") uses soundness.threads
           |def avenge(prince: Hamlet)(crown: prince.Crown): prince.Crown = crown
           |inline def haunt(prince: Hamlet)(crown: prince.Crown): prince.Crown =
           |  avenge(prince)(crown)
-          |""".s.stripMargin.tt
+          |""".stripMargin
 
     // A Java method's `Object` parameters have the compiler's own `<FromJavaObject>` as their
     // type, which is in no file.
     val javaObjectFixture: Text =
-      t"""|package illyria
+      """|package illyria
           |
           |inline def herald(viola: Int, orsino: String): String =
           |  java.lang.String.format("%d %s", viola, orsino)
-          |""".s.stripMargin.tt
+          |""".stripMargin
 
     val throwFixture: Text =
-      t"""|package dunsinane
+      """|package dunsinane
           |
           |inline def defy(macbeth: Int): Int =
           |  if macbeth > 0 then macbeth else throw new IllegalStateException("Birnam")
-          |""".s.stripMargin.tt
+          |""".stripMargin
 
     // An anonymous class with a type member, a value and a method, and a named local class with
     // a type parameter and a constructor parameter.
     val localClassFixture: Text =
-      t"""|package arden
+      """|package arden
           |
           |trait Forester:
           |  type Glade
@@ -190,28 +190,28 @@ object Tests extends Suite("atoms", m"Degustation Tests") uses soundness.threads
           |    def quip: fool = jest
           |
           |  new Motley[Int](wit).quip
-          |""".s.stripMargin.tt
+          |""".stripMargin
 
     // `portia(1)` is a `Tuple.Elem[portia.type, 1]`, a match type which reduces to `Int`, and
     // only there is `unary_-` found.
     val matchTypeFixture: Text =
-      t"""|package belmont
+      """|package belmont
           |
           |inline def casket(portia: (String, Int)): Int = -portia(1)
           |inline def suitor(bassanio: (String, Int, Long)): Long = -bassanio(2)
-          |""".s.stripMargin.tt
+          |""".stripMargin
 
     // `Redirect.Type` is selected on the statics of `Redirect`, itself among `ProcessBuilder`'s.
     val nestedJavaFixture: Text =
-      t"""|package athens
+      """|package athens
           |
           |def puck(oberon: java.lang.ProcessBuilder.Redirect.Type): Int = 1
           |inline def titania(oberon: java.lang.ProcessBuilder.Redirect.Type): Int = puck(oberon)
-          |""".s.stripMargin.tt
+          |""".stripMargin
 
     // Two overloads which erase alike, as `@targetName` allows, and a reference to each.
     val targetNameFixture: Text =
-      t"""|package agincourt
+      """|package agincourt
           |
           |import scala.annotation.targetName
           |
@@ -226,7 +226,7 @@ object Tests extends Suite("atoms", m"Degustation Tests") uses soundness.threads
           |
           |inline def onceMore(harry: Harry): Int = harry.rally(List(1, 2))
           |inline def untoTheBreach(harry: Harry): Int = harry.rally(List("York"))
-          |""".s.stripMargin.tt
+          |""".stripMargin
 
     // The fixtures below are compiled under capture checking, each for one way in which the
     // reader once disagreed with the compiler over real modules.
@@ -235,7 +235,7 @@ object Tests extends Suite("atoms", m"Degustation Tests") uses soundness.threads
     // part), and the whole has a capture set; and a result which is an opaque type applied to
     // `Unit`, whose signature names `BoxedUnit`.
     val matchResultFixture: Text =
-      t"""|package verona
+      """|package verona
           |
           |import language.experimental.captureChecking
           |
@@ -260,12 +260,12 @@ object Tests extends Suite("atoms", m"Degustation Tests") uses soundness.threads
           |  def woo(juliet: Int): (Task[value] & Cancellable) emits Hazard = ???
           |  def wed(juliet: Int): Int emits Hazard = ???
           |  def flee(): Relenting[Unit] = ???
-          |""".s.stripMargin.tt
+          |""".stripMargin
 
     // A result named through a type member of a parameter: an alias inherited from a class with
     // type parameters is seen from the parameter's class.
     val seenFromFixture: Text =
-      t"""|package agincourt
+      """|package agincourt
           |
           |import language.experimental.captureChecking
           |
@@ -286,13 +286,13 @@ object Tests extends Suite("atoms", m"Degustation Tests") uses soundness.threads
           |def usurp(york: York[Int])(years: york.Result): york.Heirs = Nil
           |def claim(using realm: Realm)(years: Int): realm.Result = ???
           |inline def crowned(lancaster: Lancaster): lancaster.Result = reign(lancaster)(1)
-          |""".s.stripMargin.tt
+          |""".stripMargin
 
     // `MethodType.resultType` dealiases false dependencies — a type which depends on a parameter
     // only as the prefix of an alias — but only a mapped method type has had it read: one nested
     // in another clause, or in a member checked for private leaks.
     val falseDependencyFixture: Text =
-      t"""|package verona
+      """|package verona
           |
           |trait Almanac:
           |  type Annual = Int
@@ -328,11 +328,11 @@ object Tests extends Suite("atoms", m"Degustation Tests") uses soundness.threads
           |
           |def wild(folio: Folio[?])(act: Int): Option[folio.Leaf] = None
           |def bound(folio: Folio[Int])(act: Int): Option[folio.Leaf] = None
-          |""".s.stripMargin.tt
+          |""".stripMargin
 
     // Polymorphic functions whose `apply` takes term parameters, which erase by arity.
     val polymorphicFunctionFixture: Text =
-      t"""|package padua
+      """|package padua
           |
           |import language.experimental.captureChecking
           |
@@ -343,13 +343,13 @@ object Tests extends Suite("atoms", m"Degustation Tests") uses soundness.threads
           |  1
           |def dowry(baptista: [suitor] => (lucentio: suitor, hortensio: Int) -> suitor): Int = 1
           |def court(gremio: [suitor] => () -> suitor): Int = 1
-          |""".s.stripMargin.tt
+          |""".stripMargin
 
     // Constructor proxies, the companions of type aliases and of exported classes, and the
     // companions of context-bound type members are made by the compiler as it reads, and which of
     // them exist depends on what it has read; no atom is made for any.
     val phantomFixture: Text =
-      t"""|package illyria
+      """|package illyria
           |
           |import language.experimental.captureChecking
           |import language.experimental.modularity
@@ -378,13 +378,13 @@ object Tests extends Suite("atoms", m"Degustation Tests") uses soundness.threads
           |inline def arrive(): Viola = Viola("Cesario")
           |inline def mourn(): Shore.Olivia = Shore.Olivia(true)
           |inline def serve(): Cesario = new Cesario("Cesario")
-          |""".s.stripMargin.tt
+          |""".stripMargin
 
     // Java as the compiler spells it: a generic class's constructor counts its type parameters, a
     // nested class is named through its outer class's statics, and a class constant is encoded
     // by its type.
     val javaSpellingFixture: Text =
-      t"""|package athens
+      """|package athens
           |
           |import language.experimental.captureChecking
           |
@@ -399,12 +399,12 @@ object Tests extends Suite("atoms", m"Degustation Tests") uses soundness.threads
           |inline def entry(): Class[?] = classOf[java.util.Map.Entry[?, ?]]
           |inline def bower(): Class[?] = classOf[Wood#Bower]
           |inline def changeling(): Class[?] = classOf[Array[String]]
-          |""".s.stripMargin.tt
+          |""".stripMargin
 
     // Arrays of unions and intersections: generic, and so `Object`, unless every part is a
     // reference type.
     val unionArrayFixture: Text =
-      t"""|package elsinore
+      """|package elsinore
           |
           |import language.experimental.captureChecking
           |
@@ -421,11 +421,11 @@ object Tests extends Suite("atoms", m"Degustation Tests") uses soundness.threads
           |def soldiers[rank]: Array[rank | Null] = ???
           |def sentries[rank <: AnyRef]: Array[rank | String] = ???
           |def watch[rank <: String]: Array[rank & Comparable[String]] = ???
-          |""".s.stripMargin.tt
+          |""".stripMargin
 
     // Capture sets on parameters, results, values and functions, and a capture-set parameter.
     val captureFixture: Text =
-      t"""|package inverness
+      """|package inverness
           |
           |import language.experimental.captureChecking
           |
@@ -442,11 +442,11 @@ object Tests extends Suite("atoms", m"Degustation Tests") uses soundness.threads
           |  val omen: Scroll^{dagger} = Scroll()
           |  def reign[cap^](fleance: Scroll^{cap}): Scroll^{cap} = fleance
           |  inline def haunt(ghost: Scroll^): Scroll^{ghost} = strike(ghost)
-          |""".s.stripMargin.tt
+          |""".stripMargin
 
     // The same definitions with every capture set removed.
     val uncapturedFixture: Text =
-      t"""|package inverness
+      """|package inverness
           |
           |import language.experimental.captureChecking
           |
@@ -463,14 +463,14 @@ object Tests extends Suite("atoms", m"Degustation Tests") uses soundness.threads
           |  val omen: Scroll = Scroll()
           |  def reign[cap^](fleance: Scroll): Scroll = fleance
           |  inline def haunt(ghost: Scroll): Scroll = strike(ghost)
-          |""".s.stripMargin.tt
+          |""".stripMargin
 
     // A member selected on an application which is no path — the instance an inline accessor
     // takes from the context, a constructor call, a method's result — has its type as seen from
     // the application's type: the alias a refinement gives a type member, a subclass's alias of
     // it, or the bound a subtrait narrows it to.
     val applicationPrefixFixture: Text =
-      t"""|package messina
+      """|package messina
           |
           |import language.experimental.captureChecking
           |
@@ -513,13 +513,13 @@ object Tests extends Suite("atoms", m"Degustation Tests") uses soundness.threads
           |inline def constable(news: String): List[String] = Dogberry().repeat(news).lines
           |inline def nightly(news: String): List[String] = watch().proclaim(news).lines
           |inline def headborough(news: String): List[String] = partner().proclaim(news).lines
-          |""".s.stripMargin.tt
+          |""".stripMargin
 
     // What a context function yields when it is applied is its last type argument: a plain
     // `Truce ?=> Herald` is an application of `ContextFunction1`, a class the compiler makes up,
     // and a dependent one refines its `apply`.
     val contextFunctionFixture: Text =
-      t"""|package agincourt
+      """|package agincourt
           |
           |import language.experimental.captureChecking
           |import scala.compiletime.summonInline
@@ -536,12 +536,12 @@ object Tests extends Suite("atoms", m"Degustation Tests") uses soundness.threads
           |
           |inline def embassy[envoy](using truce: Truce): String =
           |  summonInline[(truce: Truce) ?=> (Herald { type Self = envoy })^{truce}].title
-          |""".s.stripMargin.tt
+          |""".stripMargin
 
     // An exported class is an alias, `[linen] =>> Basket[linen]`, and constructing one through
     // it — with `new` or without — makes an instance of the class it applies.
     val exportedConstructorFixture: Text =
-      t"""|import language.experimental.captureChecking
+      """|import language.experimental.captureChecking
           |
           |package windsor:
           |  class Basket[linen](val load: linen):
@@ -555,14 +555,14 @@ object Tests extends Suite("atoms", m"Degustation Tests") uses soundness.threads
           |
           |  inline def carried: Boolean = Basket[Int](1).heavy
           |  inline def ducked: Boolean = new Basket[Int](1).heavy
-          |""".s.stripMargin.tt
+          |""".stripMargin
 
     // The top-level definitions of `fixture.scala` in `philippi` are carried by
     // `philippi.fixture$package$`, whose classfile has the name a `package$` nested in a class
     // `philippi.fixture` would have; there is a package of that name, with no package object,
     // and the type exported from it is not the export.
     val carrierFixture: Text =
-      t"""|import language.experimental.captureChecking
+      """|import language.experimental.captureChecking
           |
           |package philippi.fixture:
           |  opaque infix type against[+host, -foe] = host
@@ -572,12 +572,12 @@ object Tests extends Suite("atoms", m"Degustation Tests") uses soundness.threads
           |
           |  def brutus: Int against String = ???
           |  inline def cassius: Int against String = brutus
-          |""".s.stripMargin.tt
+          |""".stripMargin
 
     // An `abstract override` member is not abstract, and the accessor an inline method needs for
     // a private member is named after the member.
     val accessorFixture: Text =
-      t"""|package bohemia
+      """|package bohemia
           |
           |import language.experimental.captureChecking
           |
@@ -595,7 +595,7 @@ object Tests extends Suite("atoms", m"Degustation Tests") uses soundness.threads
           |  class Perdita:
           |    private def flowers: Int = 3
           |    inline def garland: Int = flowers
-          |""".s.stripMargin.tt
+          |""".stripMargin
 
     def atomize(source: Text): scala.List[ScalaAtom] =
       compileWith(source, classpath, libraryPaths, false): (tastyFiles, classpath0) =>
@@ -604,30 +604,30 @@ object Tests extends Suite("atoms", m"Degustation Tests") uses soundness.threads
     def listing(source: Text): scala.List[(Text, Text)] =
       atomize(source)
       . map { atom => (atom.key, atom.encoding.serialize[Hex]) }
-      . sortBy(_(0).s)
+      . sortBy(_(0))
 
     // The same source atomized by the compiler-driven oracle (`tasty/1`'s reference
     // implementation), for the differential tests: key, class, encoding and references.
     def oracleListing(source: Text): scala.List[(Text, Boolean, Text, List[Text])] =
       compileWith(source, classpath, libraryPaths, false): (tastyFiles, classpath0) =>
         degustation.Oracle.atomize(tastyFiles, classpath0).stdlib
-        . map { atom => (atom.key, atom.replaceable, atom.encoding.serialize[Hex], atom.references.map(Universal.toString(_).tt)) }
-        . sortBy(_(0).s)
+        . map { atom => (atom.key, atom.replaceable, atom.encoding.serialize[Hex], atom.references.map(Universal.toString(_))) }
+        . sortBy(_(0))
 
     def fullListing(source: Text): scala.List[(Text, Boolean, Text, List[Text])] =
       atomize(source)
-      . map { atom => (atom.key, atom.replaceable, atom.encoding.serialize[Hex], atom.references.map(Universal.toString(_).tt)) }
-      . sortBy(_(0).s)
+      . map { atom => (atom.key, atom.replaceable, atom.encoding.serialize[Hex], atom.references.map(Universal.toString(_))) }
+      . sortBy(_(0))
 
     lazy val baseline = listing(fixture)
-    lazy val keys = baseline.map(_(0).s).toSet
+    lazy val keys = baseline.map(_(0)).toSet
 
     test(m"the fixture yields a nonempty atom listing"):
       baseline.size
     . check(_ > 0)
 
     test(m"overloads yield distinct keys"):
-      keys.count(_.startsWith("fixture.Overloads.f("))
+      keys.count(Primitive.startsWith(_, "fixture.Overloads.f("))
     . check(_ == 2)
 
     test(m"private members are not API"):
@@ -635,44 +635,44 @@ object Tests extends Suite("atoms", m"Degustation Tests") uses soundness.threads
     . check(!_)
 
     test(m"qualified-private members are conservatively API"):
-      val qualified = listing(t"""|package fixture
+      val qualified = listing("""|package fixture
           |
           |class Scoped:
           |  private[fixture] def limited: Int = 0
           |  private def hidden: Int = 0
-          |""".s.stripMargin.tt)
+          |""".stripMargin)
 
-      (qualified.exists(_(0).s.contains("limited")), qualified.exists(_(0).s.contains("hidden")))
+      (qualified.exists(_(0).contains("limited")), qualified.exists(_(0).contains("hidden")))
     . check(_ == (true, false))
 
     test(m"an export forwarder atomizes as its hand-written equivalent"):
-      val exported = listing(t"""|package fixture
+      val exported = listing("""|package fixture
           |
           |object Impl:
           |  def value: Int = 3
           |
           |object Front:
           |  export Impl.value
-          |""".s.stripMargin.tt)
+          |""".stripMargin)
 
-      val written = listing(t"""|package fixture
+      val written = listing("""|package fixture
           |
           |object Impl:
           |  def value: Int = 3
           |
           |object Front:
           |  final def value: Int = Impl.value
-          |""".s.stripMargin.tt)
+          |""".stripMargin)
 
       exported == written
     . check(identity)
 
     test(m"an inline definition yields a replaceable atom"):
-      keys.exists { key => key.startsWith("fixture.double(") && key.endsWith("[inline]") }
+      keys.exists { key => Primitive.startsWith(key, "fixture.double(") && Primitive.endsWith(key, "[inline]") }
     . check(identity)
 
     test(m"top-level definitions are keyed by package, not carrier"):
-      keys.exists(_.startsWith("fixture.double("))
+      keys.exists(Primitive.startsWith(_, "fixture.double("))
     . check(identity)
 
     test(m"recompilation yields an identical listing"):
@@ -681,7 +681,7 @@ object Tests extends Suite("atoms", m"Degustation Tests") uses soundness.threads
 
     test(m"declaration order does not affect the listing"):
       val reordered: Text =
-        t"""|package fixture
+        """|package fixture
             |
             |inline def double(n: Int): Int = n * 2
             |
@@ -700,14 +700,13 @@ object Tests extends Suite("atoms", m"Degustation Tests") uses soundness.threads
             |trait Openish:
             |  def concrete: Int = 1
             |  def abstractOne: Int
-            |""".s.stripMargin.tt
+            |""".stripMargin
 
       listing(reordered) == baseline
     . check(identity)
 
     test(m"adding a concrete method leaves other atoms unchanged"):
-      val extended = Text(fixture.s.replace("def concrete: Int = 1",
-          "def concrete: Int = 1\n  def added: Int = 2").nn)
+      val extended = Text(Primitive.replace(fixture, "def concrete: Int = 1", "def concrete: Int = 1\n  def added: Int = 2"))
 
       val grown = listing(extended).toMap
       val before = baseline.toMap
@@ -719,20 +718,18 @@ object Tests extends Suite("atoms", m"Degustation Tests") uses soundness.threads
     . check(identity)
 
     test(m"adding an abstract member changes the open template's atom"):
-      val extended = Text(fixture.s.replace("def abstractOne: Int",
-          "def abstractOne: Int\n  def abstractTwo: Int").nn)
+      val extended = Text(Primitive.replace(fixture, "def abstractOne: Int", "def abstractOne: Int\n  def abstractTwo: Int"))
 
       val grown = listing(extended).toMap
-      grown(t"fixture.Openish") != baseline.toMap.apply(t"fixture.Openish")
+      grown("fixture.Openish") != baseline.toMap.apply("fixture.Openish")
     . check(identity)
 
     test(m"an inline body change is isolated to the replaceable atom"):
-      val changed = Text(fixture.s.replace("inline def double(n: Int): Int = n * 2",
-          "inline def double(n: Int): Int = n + n").nn)
+      val changed = Text(Primitive.replace(fixture, "inline def double(n: Int): Int = n * 2", "inline def double(n: Int): Int = n + n"))
 
       val grown = listing(changed).toMap
       val before = baseline.toMap
-      val inlineKey = before.keySet.find(_.s.endsWith("[inline]")).get
+      val inlineKey = before.keySet.find(Primitive.endsWith(_, "[inline]")).get
 
       before.keySet == grown.keySet
       && before(inlineKey) != grown(inlineKey)
@@ -741,39 +738,39 @@ object Tests extends Suite("atoms", m"Degustation Tests") uses soundness.threads
 
     test(m"an import inside an inline body is transparent"):
       val plain: Text =
-        t"""|package lexical
+        """|package lexical
             |
             |inline def compute(a: Int): Int =
             |  val b = a + 1
             |  b*2
-            |""".s.stripMargin.tt
+            |""".stripMargin
 
       val imported: Text =
-        t"""|package lexical
+        """|package lexical
             |
             |inline def compute(a: Int): Int =
             |  import scala.math.*
             |  val b = a + 1
             |  b*2
-            |""".s.stripMargin.tt
+            |""".stripMargin
 
       listing(plain).toMap == listing(imported).toMap
     . check(identity)
 
     test(m"an inline body references what it splices"):
       val source: Text =
-        t"""|package refs
+        """|package refs
             |
             |def helper(n: Int): Int = n + 1
             |inline def outer(n: Int): Int = helper(n) * 2
             |inline def nested(n: Int): Int = outer(n) + 1
-            |""".s.stripMargin.tt
+            |""".stripMargin
 
       val atoms = atomize(source)
 
       def refs(prefix: String): scala.collection.immutable.Set[String] =
         atoms
-        . find { atom => atom.key.s.startsWith(prefix) && atom.key.s.endsWith("[inline]") }
+        . find { atom => Primitive.startsWith(atom.key, prefix) && Primitive.endsWith(atom.key, "[inline]") }
         . map:
             _.references.map:
               case ScalaReference.Own(key)     => s"own:$key"
@@ -785,36 +782,36 @@ object Tests extends Suite("atoms", m"Degustation Tests") uses soundness.threads
       val outerRefs = refs("refs.outer(")
       val nestedRefs = refs("refs.nested(")
 
-      (outerRefs.exists(_.startsWith("own:refs.helper(")),
-       outerRefs.exists(_.startsWith("foreign:")),
-       nestedRefs.exists { ref => ref.startsWith("own:refs.outer(") && ref.endsWith("[inline]") })
+      (outerRefs.exists(Primitive.startsWith(_, "own:refs.helper(")),
+       outerRefs.exists(Primitive.startsWith(_, "foreign:")),
+       nestedRefs.exists { ref => Primitive.startsWith(ref, "own:refs.outer(") && Primitive.endsWith(ref, "[inline]") })
     . check(_ == (true, true, true))
 
     // The compiler-free atomizer must produce exactly what the compiler-driven oracle produces:
     // every key, class, encoding and reference list, over each fixture the suite uses.
     val differentialFixtures: scala.List[(String, Text)] = scala.List(
       "fixture" -> fixture,
-      "qualified-private" -> t"""|package fixture
+      "qualified-private" -> """|package fixture
           |
           |class Scoped:
           |  private[fixture] def limited: Int = 0
           |  private def hidden: Int = 0
-          |""".s.stripMargin.tt,
-      "export forwarder" -> t"""|package fixture
+          |""".stripMargin,
+      "export forwarder" -> """|package fixture
           |
           |object Impl:
           |  def value: Int = 3
           |
           |object Front:
           |  export Impl.value
-          |""".s.stripMargin.tt,
-      "inline references" -> t"""|package refs
+          |""".stripMargin,
+      "inline references" -> """|package refs
           |
           |def helper(n: Int): Int = n + 1
           |inline def outer(n: Int): Int = helper(n) * 2
           |inline def nested(n: Int): Int = outer(n) + 1
-          |""".s.stripMargin.tt,
-      "typeclasses and refinements" -> t"""|package shapes
+          |""".stripMargin,
+      "typeclasses and refinements" -> """|package shapes
           |
           |trait Show:
           |  type Self
@@ -835,7 +832,7 @@ object Tests extends Suite("atoms", m"Degustation Tests") uses soundness.threads
           |  show.show(value)
           |
           |def first(values: Array[Int] | Null): Int = 0
-          |""".s.stripMargin.tt,
+          |""".stripMargin,
       "members through an intersection bound" -> intersectionFixture,
       "an application of a bounded higher-kinded type" -> higherKindedFixture,
       "a refinement member of an opaque type" -> opaqueFixture,
@@ -863,27 +860,28 @@ object Tests extends Suite("atoms", m"Degustation Tests") uses soundness.threads
       test(m"the compiler-free atomizer agrees with the compiler oracle: $name"):
         val ours = fullListing(source)
         val theirs = oracleListing(source)
-        ours.zip(theirs).find(_ != _).map(Universal.toString(_).take(600)).getOrElse(s"${ours.length}/${theirs.length}")
+        ours.zip(theirs).find(_ != _).map { pair => Text(Universal.toString(pair)).keep(600) }
+          . getOrElse(s"${ours.length}/${theirs.length}")
       . check(_ == s"${oracleListing(source).length}/${oracleListing(source).length}")
 
     // The atom of the inline body of `name` in a fixture, in hexadecimal, and a name as it
     // would appear in one.
     def inlineBody(source: Text, name: String): String =
       atomize(source)
-      . find { atom => atom.key.s.contains(name) && atom.key.s.endsWith("[inline]") }
-      . map(_.encoding.serialize[Hex].s)
+      . find { atom => atom.key.contains(name) && Primitive.endsWith(atom.key, "[inline]") }
+      . map(_.encoding.serialize[Hex])
       . getOrElse("")
 
     def spelled(name: String): String =
-      java.util.HexFormat.of().nn.formatHex(name.getBytes("UTF-8")).nn
+      java.util.HexFormat.of().nn.formatHex(Primitive.getBytes(name, "UTF-8")).nn
 
     test(m"a throw is the application of the compiler's own method"):
       val atoms = atomize(throwFixture)
 
-      atoms.find(_.key.s.endsWith("[inline]")).exists: atom =>
+      atoms.find(value => Primitive.endsWith(value.key, "[inline]")).exists: atom =>
         atom.references.exists:
           case ScalaReference.Foreign(key) =>
-            key.s == "<special-ops>.throw(java.lang.Throwable)scala.Nothing"
+            key == "<special-ops>.throw(java.lang.Throwable)scala.Nothing"
 
           case _ => false
     . check(identity)
@@ -898,11 +896,11 @@ object Tests extends Suite("atoms", m"Degustation Tests") uses soundness.threads
     . check(_ == (true, true))
 
     test(m"a change inside a local class changes the inline body's atom"):
-      val changed = Text(localClassFixture.s.replace("deer + herd", "deer - herd").nn)
+      val changed = Text(Primitive.replace(localClassFixture, "deer + herd", "deer - herd"))
       val before = listing(localClassFixture).toMap
       val after = listing(changed).toMap
       val differing = before.keySet.filter { key => before(key) != after(key) }
-      val bodies = differing.forall(_.s.endsWith("[inline]"))
+      val bodies = differing.forall(Primitive.endsWith(_, "[inline]"))
       before.keySet == after.keySet && bodies && differing.size == 1
     . check(identity)
 
@@ -911,7 +909,7 @@ object Tests extends Suite("atoms", m"Degustation Tests") uses soundness.threads
     . check(identity)
 
     test(m"overloads which erase alike are keyed by their target names"):
-      listing(targetNameFixture).map(_(0).s).filter(_.startsWith("agincourt.Harry.")).filter: key =>
+      listing(targetNameFixture).map(_(0)).filter(Primitive.startsWith(_, "agincourt.Harry.")).filter: key =>
         key.contains("rally") || key.contains("breach")
     . check(_ == scala.List(
         "agincourt.Harry.breach(scala.Int)scala.Int",
@@ -924,10 +922,10 @@ object Tests extends Suite("atoms", m"Degustation Tests") uses soundness.threads
       val archers = "agincourt.Harry.rally[rallyArchers](scala.collection.immutable.List)scala.Int"
 
       def refers(name: String, key: String): Boolean =
-        atoms.find { atom => atom.key.s.startsWith(s"agincourt.$name(") && atom.replaceable }
+        atoms.find { atom => Primitive.startsWith(atom.key, s"agincourt.$name(") && atom.replaceable }
         . exists:
             _.references.exists:
-              case ScalaReference.Own(own) => own.s == key
+              case ScalaReference.Own(own) => own == key
               case _                       => false
 
       (refers("onceMore", plain), refers("onceMore", archers), refers("untoTheBreach", plain),
@@ -936,9 +934,9 @@ object Tests extends Suite("atoms", m"Degustation Tests") uses soundness.threads
 
     // Whether the inline body of `name` in a fixture refers to the member with the key `key`.
     def refersTo(source: Text, name: String, key: String): Boolean =
-      atomize(source).find { atom => atom.key.s.contains(name) && atom.replaceable }.exists:
+      atomize(source).find { atom => atom.key.contains(name) && atom.replaceable }.exists:
         _.references.exists:
-          case ScalaReference.Own(own) => own.s == key
+          case ScalaReference.Own(own) => own == key
           case _                       => false
 
     // `contextual.proclaim(news)` is a `Scroll` because the instance in context refines `Form`
@@ -963,11 +961,11 @@ object Tests extends Suite("atoms", m"Degustation Tests") uses soundness.threads
     // The export is an alias of the opaque type, which nothing reduces further; taken for the
     // type it exports, it would be an alias of itself.
     test(m"a type exported from a package named as a carrier is atomized"):
-      listing(carrierFixture).map(_(0).s).filter(_.startsWith("philippi.cassius"))
+      listing(carrierFixture).map(_(0)).filter(Primitive.startsWith(_, "philippi.cassius"))
     . check(_ == scala.List("philippi.cassius()", "philippi.cassius()[inline]"))
 
     test(m"a selection on a value of an opaque refinement has no symbol"):
-      listing(opaqueFixture).exists(_(0).s.startsWith("elsinore.avenge("))
+      listing(opaqueFixture).exists(value => Primitive.startsWith(value(0), "elsinore.avenge("))
     . check(identity)
 
     // Under capture checking, `[suitor] => suitor -> String` is pickled as a polymorphic function
@@ -975,16 +973,16 @@ object Tests extends Suite("atoms", m"Degustation Tests") uses soundness.threads
     // whole erases to.
     test(m"a polymorphic function of a pure function erases to the function"):
       val source: Text =
-        t"""|package padua
+        """|package padua
             |
             |import language.experimental.captureChecking
             |
             |def tame(katherina: [suitor] => suitor -> String): Int = 1
             |def woo(bianca: [suitor] => (lucentio: suitor) => String): Int = 1
-            |""".s.stripMargin.tt
+            |""".stripMargin
 
-      val keys = listing(source).map(_(0).s)
-      val oracle = oracleListing(source).map(_(0).s)
+      val keys = listing(source).map(_(0))
+      val oracle = oracleListing(source).map(_(0))
 
       (keys.filter(_.contains("padua.tame(")), keys.filter(_.contains("padua.woo(")), keys == oracle)
     . check(_ == (scala.List("padua.tame(scala.Function1)scala.Int"),
@@ -1001,11 +999,11 @@ object Tests extends Suite("atoms", m"Degustation Tests") uses soundness.threads
       val phantoms = scala.List("illyria.Viola$", "illyria.Cesario$", "illyria.Shore$.Olivia$",
           "illyria.Household$.Countess$", "illyria.Voyage.Twin$", "illyria.Viola(")
 
-      listing(phantomFixture).map(_(0).s).filter { key => phantoms.exists(key.startsWith(_)) }
+      listing(phantomFixture).map(_(0)).filter { key => phantoms.exists(Primitive.startsWith(key, _)) }
     . check(_ == scala.List())
 
     test(m"a false dependency is dealiased only in a mapped method type"):
-      val keys = listing(falseDependencyFixture).map(_(0).s)
+      val keys = listing(falseDependencyFixture).map(_(0))
 
       (keys.contains("verona.Chronicle$.curried(verona.Almanac,scala.Int)scala.Int"),
           keys.contains("verona.Chronicle$.mixed(verona.Almanac,java.lang.Object)scala.Int"))
@@ -1015,23 +1013,22 @@ object Tests extends Suite("atoms", m"Degustation Tests") uses soundness.threads
       val builder = "java.lang.Thread$.ofVirtual()java.lang.Thread$.Builder$.OfVirtual"
 
       fullListing(javaSpellingFixture)
-      . find { entry => entry(0).s.startsWith("athens.mechanicals()") && entry(1) }
-      . map(_(3).exists(_.s == s"Foreign($builder)"))
+      . find { entry => Primitive.startsWith(entry(0), "athens.mechanicals()") && entry(1) }
+      . map(_(3).exists(_ == s"Foreign($builder)"))
       . getOrElse(false)
     . check(identity)
 
     test(m"adding a sealed child changes the sealed template's atom"):
-      val extended = Text(fixture.s.replace("object Beta extends Choice",
-          "object Beta extends Choice\ncase class Gamma(y: Int) extends Choice").nn)
+      val extended = Text(Primitive.replace(fixture, "object Beta extends Choice", "object Beta extends Choice\ncase class Gamma(y: Int) extends Choice"))
 
       val grown = listing(extended).toMap
-      grown(t"fixture.Choice") != baseline.toMap.apply(t"fixture.Choice")
+      grown("fixture.Choice") != baseline.toMap.apply("fixture.Choice")
     . check(identity)
 
     // Every way a method's erased signature and its JVM descriptor are written, and every way
     // the two differ.
     val descriptorFixture: Text =
-      t"""|package verona
+      """|package verona
           |
           |import scala.annotation.targetName
           |
@@ -1089,13 +1086,13 @@ object Tests extends Suite("atoms", m"Degustation Tests") uses soundness.threads
           |enum Faction:
           |  case Montague, Capulet
           |  def allied(other: Faction): Boolean = this == other
-          |""".s.stripMargin.tt
+          |""".stripMargin
 
     // Every method of every class file under a directory: its class, its name, its descriptor.
     def emittedIn(root: java.nio.file.Path): List[(Text, Text, Text)] =
       val files = Files.walk(root).nn.iterator.nn.asScala.to(scala.List)
         . map { path => Text(Universal.toString(path)) }
-        . filter(_.s.endsWith(".class"))
+        . filter(Primitive.endsWith(_, ".class"))
 
       List.from(files).bind: file =>
         val classfile = Classfile(file.as[soundness.Path on Local].read[Data])
@@ -1107,7 +1104,7 @@ object Tests extends Suite("atoms", m"Degustation Tests") uses soundness.threads
       table.filter: method =>
         !emitted.exists: (owner, name, descriptor) =>
           owner == method.owner && descriptor == method.descriptor
-          && (name == method.name || name.s.endsWith("$$" + method.name.s))
+          && (name == method.name || Primitive.endsWith(name, "$$" + method.name))
       . map { method => t"${method.owner}.${method.name}${method.descriptor}" }
 
     // The table of the fixture's methods, and what the compiler made of the fixture.
@@ -1115,9 +1112,9 @@ object Tests extends Suite("atoms", m"Degustation Tests") uses soundness.threads
       compileWith(descriptorFixture, classpath, libraryPaths, false): (tastyFiles, classpath0) =>
         val root: Text = classpath0 match
           case first :: _ => first
-          case _          => t""
+          case _          => ""
 
-        (Inspection.methods(tastyFiles, classpath0), emittedIn(Paths.get(root.s).nn))
+        (Inspection.methods(tastyFiles, classpath0), emittedIn(Paths.get(root).nn))
 
     def row(owner: Text, name: Text): List[(Text, Text)] =
       table.filter { method => method.owner == owner && method.name == name }
@@ -1128,13 +1125,13 @@ object Tests extends Suite("atoms", m"Degustation Tests") uses soundness.threads
     . check(_ == List())
 
     test(m"the table has a row for a private method, and none for an inline one"):
-      (row(t"verona.Feud", t"secret").map(_(0)), row(t"verona.Feud", t"swift"))
-    . assert(_ == (List(t"(JD)C"), List()))
+      (row("verona.Feud", "secret").map(_(0)), row("verona.Feud", "swift"))
+    . assert(_ == (List("(JD)C"), List()))
 
     test(m"a method of the table has the key its atom has"):
       val keys = atomize(descriptorFixture).map(_.key)
       // The private methods, the programmer's and the compiler's, have keys and no atoms.
-      val hidden = List(t"secret", t"grudge", t"writeReplace", t"$$new")
+      val hidden = List("secret", "grudge", "writeReplace", "$new")
 
       table.filter { method => !hidden.has(method.name) && !keys.contains(method.key) }
       . map(_.key)
@@ -1142,113 +1139,113 @@ object Tests extends Suite("atoms", m"Degustation Tests") uses soundness.threads
 
     test(m"a method's atom has its erased signature as a field"):
       atomize(descriptorFixture)
-      . filter(_.key.s.startsWith("verona.Feud.rally"))
-      . map { atom => atom.signature.or(t"") }
-      . sortBy(_.s)
+      . filter(value => Primitive.startsWith(value.key, "verona.Feud.rally"))
+      . map { atom => atom.signature.or("") }
+      . sorted
     . check(_ == scala.List(
-        t"(scala.collection.immutable.List)scala.Int",
-        t"[rallyArchers](scala.collection.immutable.List)scala.Int"))
+        "(scala.collection.immutable.List)scala.Int",
+        "[rallyArchers](scala.collection.immutable.List)scala.Int"))
 
     test(m"an atom's signature is what follows the method's name in its key"):
       atomize(descriptorFixture).filter(_.signature.present).filter: atom =>
-        !atom.key.s.stripSuffix("[inline]").endsWith(atom.signature.or(t"").s)
-      . map(_.key.s)
+        !Primitive.endsWith(atom.key.stdlib.stripSuffix("[inline]"), atom.signature.or(""))
+      . map(_.key)
     . check(_ == scala.Nil)
 
     test(m"a value's atom and a class's have no signature"):
       atomize(descriptorFixture)
-      . filter { atom => atom.key.s == "verona.Feud" || atom.key.s == "verona.Feud.banner()" }
+      . filter { atom => atom.key == "verona.Feud" || atom.key == "verona.Feud.banner()" }
       . map(_.signature.present)
     . check(_ == scala.List(false, false))
 
     test(m"a type parameter is counted in a signature and absent from a descriptor"):
-      row(t"verona.Feud", t"first")
+      row("verona.Feud", "first")
     . assert(_ == List(
-        (t"(Ljava/lang/Object;)Ljava/lang/Object;", t"(1,java.lang.Object)java.lang.Object")))
+        ("(Ljava/lang/Object;)Ljava/lang/Object;", "(1,java.lang.Object)java.lang.Object")))
 
     test(m"a bounded type parameter erases to its bound"):
-      row(t"verona.Feud", t"bound")
-    . assert(_ == List((t"(Lverona/House;)Lverona/House;", t"(verona.House)verona.House")))
+      row("verona.Feud", "bound")
+    . assert(_ == List(("(Lverona/House;)Lverona/House;", "(verona.House)verona.House")))
 
     test(m"an array is written by its element"):
-      row(t"verona.Feud", t"ranks")
-    . assert(_ == List((t"([I)[Ljava/lang/String;", t"(scala.Int[])java.lang.String[]")))
+      row("verona.Feud", "ranks")
+    . assert(_ == List(("([I)[Ljava/lang/String;", "(scala.Int[])java.lang.String[]")))
 
     test(m"an array of a type parameter is an object"):
-      row(t"verona.Feud", t"muster")
+      row("verona.Feud", "muster")
     . assert(_ == List(
-        (t"(Ljava/lang/Object;)Ljava/lang/Object;", t"(1,java.lang.Object)java.lang.Object")))
+        ("(Ljava/lang/Object;)Ljava/lang/Object;", "(1,java.lang.Object)java.lang.Object")))
 
     test(m"a value class is the value it wraps"):
-      row(t"verona.Feud", t"draw")
-    . assert(_ == List((t"(I)I", t"(scala.Int)scala.Int")))
+      row("verona.Feud", "draw")
+    . assert(_ == List(("(I)I", "(scala.Int)scala.Int")))
 
     test(m"a context function's parameters join the method's in a descriptor alone"):
-      row(t"verona.Feud", t"twice")
-    . assert(_ == List((t"(ILverona/Oath;Lverona/House;)I", t"(scala.Int)scala.Function1")))
+      row("verona.Feud", "twice")
+    . assert(_ == List(("(ILverona/Oath;Lverona/House;)I", "(scala.Int)scala.Function1")))
 
     test(m"a context function is seen through an alias"):
-      row(t"verona.Feud", t"vow")
+      row("verona.Feud", "vow")
     . assert(_ == List(
-        (t"(Ljava/lang/String;Lverona/Oath;)I", t"(java.lang.String)scala.Function1")))
+        ("(Ljava/lang/String;Lverona/Oath;)I", "(java.lang.String)scala.Function1")))
 
     test(m"a method with no clause takes its context function's parameters"):
-      row(t"verona.Feud", t"sworn")
-    . assert(_ == List((t"(Lverona/Oath;)I", t"()")))
+      row("verona.Feud", "sworn")
+    . assert(_ == List(("(Lverona/Oath;)I", "()")))
 
     test(m"an abstract method returns the context function"):
-      row(t"verona.Prince", t"decree")
+      row("verona.Prince", "decree")
     . assert(_ == List(
-        (t"(Ljava/lang/String;)Lscala/Function1;", t"(java.lang.String)scala.Function1")))
+        ("(Ljava/lang/String;)Lscala/Function1;", "(java.lang.String)scala.Function1")))
 
     test(m"a method is compiled under its target name"):
-      row(t"verona.Feud", t"rallyArchers")
+      row("verona.Feud", "rallyArchers")
     . assert(_ == List(
-        ( t"(Lscala/collection/immutable/List;)I",
-          t"[rallyArchers](scala.collection.immutable.List)scala.Int" )))
+        ( "(Lscala/collection/immutable/List;)I",
+          "[rallyArchers](scala.collection.immutable.List)scala.Int" )))
 
     test(m"a constructor returns nothing, and its signature names its class"):
-      val constructors = row(t"verona.Feud", t"<init>")
+      val constructors = row("verona.Feud", "<init>")
 
       ( constructors.size,
-        constructors.has((t"(Lverona/House;)V", t"(1,verona.House)verona.Feud")),
-        constructors.has((t"(Lverona/House;I)V", t"(1,verona.House,scala.Int)verona.Feud")) )
+        constructors.has(("(Lverona/House;)V", "(1,verona.House)verona.Feud")),
+        constructors.has(("(Lverona/House;I)V", "(1,verona.House,scala.Int)verona.Feud")) )
     . assert(_ == (2, true, true))
 
     test(m"a unit is boxed as a parameter and void as a result"):
-      row(t"verona.Feud", t"silence")
-    . assert(_ == List((t"(Lscala/runtime/BoxedUnit;)V", t"(scala.runtime.BoxedUnit)scala.Unit")))
+      row("verona.Feud", "silence")
+    . assert(_ == List(("(Lscala/runtime/BoxedUnit;)V", "(scala.runtime.BoxedUnit)scala.Unit")))
 
     test(m"a method which returns nothing returns the class which stands for it"):
-      row(t"verona.Feud", t"banish")
-    . assert(_ == List((t"()Lscala/runtime/Nothing$$;", t"()scala.Nothing")))
+      row("verona.Feud", "banish")
+    . assert(_ == List(("()Lscala/runtime/Nothing$;", "()scala.Nothing")))
 
     test(m"a repeated parameter is a sequence, and a by-name one a function"):
-      (row(t"verona.Feud", t"brawl"), row(t"verona.Feud", t"tarry"))
+      (row("verona.Feud", "brawl"), row("verona.Feud", "tarry"))
     . assert(_ == (
-        List((t"(Lscala/collection/immutable/Seq;)I", t"(scala.collection.immutable.Seq)scala.Int")),
-        List((t"(Lscala/Function0;)I", t"(scala.Function0)scala.Int"))))
+        List(("(Lscala/collection/immutable/Seq;)I", "(scala.collection.immutable.Seq)scala.Int")),
+        List(("(Lscala/Function0;)I", "(scala.Function0)scala.Int"))))
 
     test(m"an operator is compiled under its encoded name"):
-      row(t"verona.Feud", t"$$plus").map(_(0))
-    . assert(_ == List(t"(I)I"))
+      row("verona.Feud", "$plus").map(_(0))
+    . assert(_ == List("(I)I"))
 
     test(m"a nested class is named by the class or the object it is in"):
-      (row(t"verona.Feud$$Duel", t"strike"), row(t"verona.Feud$$Truce", t"hold"),
-          row(t"verona.Feud$$Tomb$$", t"rest"))
+      (row("verona.Feud$Duel", "strike"), row("verona.Feud$Truce", "hold"),
+          row("verona.Feud$Tomb$", "rest"))
     . assert(_ == (
-        List((t"(I)Z", t"(scala.Int)scala.Boolean")),
-        List((t"(Lverona/Feud$$Truce;)Lverona/Feud$$Truce;", t"(verona.Feud$$.Truce)verona.Feud$$.Truce")),
-        List((t"()V", t"()"))))
+        List(("(I)Z", "(scala.Int)scala.Boolean")),
+        List(("(Lverona/Feud$Truce;)Lverona/Feud$Truce;", "(verona.Feud$.Truce)verona.Feud$.Truce")),
+        List(("()V", "()"))))
 
     test(m"a top-level method is in the class which carries its file's"):
-      table.filter(_.name == t"exile").map { method => (method.owner, method.key) }
+      table.filter(_.name == "exile").map { method => (method.owner, method.key) }
     . assert(_ == List(
-        (t"verona.fixture$$package$$", t"verona.exile(java.lang.String)verona.Feud$$.Truce")))
+        ("verona.fixture$package$", "verona.exile(java.lang.String)verona.Feud$.Truce")))
 
     test(m"the constructor of a class in a class takes the instance it is made in"):
-      (row(t"verona.Feud$$Duel", t"<init>").map(_(0)), row(t"verona.Feud$$Truce", t"<init>").map(_(0)))
-    . assert(_ == (List(t"(Lverona/Feud;)V"), List(t"(I)V")))
+      (row("verona.Feud$Duel", "<init>").map(_(0)), row("verona.Feud$Truce", "<init>").map(_(0)))
+    . assert(_ == (List("(Lverona/Feud;)V"), List("(I)V")))
 
     test(m"a value's getter returns a boxed unit"):
       import classloaders.threadContextClassloader
@@ -1262,17 +1259,17 @@ object Tests extends Suite("atoms", m"Degustation Tests") uses soundness.threads
         compileWith(descriptorFixture, classpath, libraryPaths, false): (tastyFiles, _) =>
           val universe = Universe(library)
 
-          tastyFiles.filter(_.s.endsWith("/Feud.tasty")).bind: file =>
+          tastyFiles.filter(Primitive.endsWith(_, "/Feud.tasty")).bind: file =>
             val data = file.as[soundness.Path on Local].read[Data]
-            val scope = universe.enter(t"verona/Feud.tasty", data)
+            val scope = universe.enter("verona/Feud.tasty", data)
 
             scope.file.definitions.values.sweep:
-              case value @ Pickled.Tree.ValDef(_, name, _, _, _) if name.text == t"banner" =>
+              case value @ Pickled.Tree.ValDef(_, name, _, _, _) if name.text == "banner" =>
                 universe.erasure.descriptor(value, scope)
 
       descriptors.map: descriptor =>
-        (descriptor, compiled.has((t"verona.Feud", t"banner", descriptor)))
-    . check(_ == List((t"()Lscala/runtime/BoxedUnit;", true)))
+        (descriptor, compiled.has(("verona.Feud", "banner", descriptor)))
+    . check(_ == List(("()Lscala/runtime/BoxedUnit;", true)))
 
     // A corpus soak: the build's own compiled output for a foundational module, atomized twice.
     // Skipped when the build output is not present (e.g. a partial checkout). Found in the
@@ -1282,7 +1279,7 @@ object Tests extends Suite("atoms", m"Degustation Tests") uses soundness.threads
 
     if Files.isDirectory(corpus) then
       val corpusTasty = Files.walk(corpus).nn.iterator.nn.asScala.to(scala.List)
-        . filter { path => Universal.toString(path).endsWith(".tasty") }
+        . filter { path => Primitive.endsWith(Universal.toString(path), ".tasty") }
         . map { path => Text(Universal.toString(path)) }
 
       // The module's dependencies are resolved from the build's own output, which carries every
@@ -1306,7 +1303,7 @@ object Tests extends Suite("atoms", m"Degustation Tests") uses soundness.threads
         def once(): scala.List[(Text, Text)] =
           Inspection.atomize(List.from(corpusTasty), corpusClasspath).stdlib
           . map { atom => (atom.key, atom.encoding.serialize[Hex]) }
-          . sortBy(_(0).s)
+          . sortBy(_(0))
 
         once() == once()
       . assert(identity)

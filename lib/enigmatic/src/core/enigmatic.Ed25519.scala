@@ -35,7 +35,6 @@ package enigmatic
 import scala.reflect.Selectable.reflectiveSelectable
 
 import anticipation.*
-import gossamer.*
 import vacuous.*
 import gastronomy.Signing
 
@@ -51,8 +50,8 @@ object Ed25519:
 
   given keyAlgorithm: Ed25519 is KeyAlgorithm = new KeyAlgorithm:
     type Self = Ed25519
-    def name: Text = t"Ed25519"
-    def sshName: Optional[Text] = t"ssh-ed25519"
+    def name: Text = "Ed25519"
+    def sshName: Optional[Text] = "ssh-ed25519"
     def algorithm: Optional[Asn1] = Asn1.Sequence(List(Asn1.ObjectId(KeyAlgorithm.Ed25519)))
 
     // RFC 8410 requires the parameters to be absent; a key is the curve's fixed 32 bytes.

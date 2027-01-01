@@ -32,9 +32,7 @@
                                                                                                   */
 package stratiform
 
-import anticipation.*
 import gesticulate.*
-import gossamer.*
 import hieroglyph.*
 import prepositional.*
 import spectacular.*
@@ -42,7 +40,7 @@ import telekinesis.*
 import zephyrine.*
 
 private val telMediaType: MediaType =
-  MediaType(Media.Group.Application, Media.Subtype.Vendor(t"tel"))
+  MediaType(Media.Group.Application, Media.Subtype.Vendor("tel"))
 
 package postables:
   given telPostable: (encoder: Codepage) => Tel is Postable =

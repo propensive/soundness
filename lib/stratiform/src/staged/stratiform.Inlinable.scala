@@ -38,7 +38,6 @@ import anticipation.*
 import contingency.*
 import distillate.*
 import gigantism.*
-import gossamer.*
 import prepositional.*
 import vacuous.*
 
@@ -131,7 +130,7 @@ object Inlinable:
     def parse(reader: Term of (? <: Tel.Reader), indent: Term of Int)(using Quotes, Lucid[Int])
     :   Term of Int =
 
-      '{$reader.int().lay(Tel.Parsable.scalarFault($reader, t"Int", 0)) { value => value}}
+      '{$reader.int().lay(Tel.Parsable.scalarFault($reader, "Int", 0)) { value => value}}
 
     override def absent(tactic: Term of (? <: Tactic[Tel.Error]))(using Quotes, Lucid[Int])
     :   Term of Int =
@@ -144,7 +143,7 @@ object Inlinable:
     def parse(reader: Term of (? <: Tel.Reader), indent: Term of Int)(using Quotes, Lucid[Long])
     :   Term of Long =
 
-      '{$reader.long().lay(Tel.Parsable.scalarFault($reader, t"Long", 0L)) { value => value}}
+      '{$reader.long().lay(Tel.Parsable.scalarFault($reader, "Long", 0L)) { value => value}}
 
     override def absent(tactic: Term of (? <: Tactic[Tel.Error]))(using Quotes, Lucid[Long])
     :   Term of Long =
@@ -158,7 +157,7 @@ object Inlinable:
     :   Term of Boolean =
 
       ' {
-          $reader.boolean().lay(Tel.Parsable.scalarFault($reader, t"Boolean", false)):
+          $reader.boolean().lay(Tel.Parsable.scalarFault($reader, "Boolean", false)):
             value => value
         }
 
@@ -176,7 +175,7 @@ object Inlinable:
       ' {
           $reader.atom().lay({ $reader.fault(Tel.Error.Reason.Absent); 0.0 }): atom =>
             Numerals.double(atom):
-              $reader.fault(Tel.Error.Reason.NotScalar(atom, t"Double"))
+              $reader.fault(Tel.Error.Reason.NotScalar(atom, "Double"))
               0.0
         }
 
@@ -191,25 +190,12 @@ object Inlinable:
     def parse(reader: Term of (? <: Tel.Reader), indent: Term of Int)(using Quotes, Lucid[Text])
     :   Term of Text =
 
-      '{$reader.atom().lay({ $reader.fault(Tel.Error.Reason.Absent); t"" }) { atom => atom}}
+      '{$reader.atom().lay({ $reader.fault(Tel.Error.Reason.Absent); "" }) { atom => atom}}
 
     override def absent(tactic: Term of (? <: Tactic[Tel.Error]))(using Quotes, Lucid[Text])
     :   Term of Text =
 
-      '{Tel.Parsable.missing[Text](t"")(using $tactic)}
-
-  given string: (String is Inlinable) = new Inlinable:
-    type Self = String
-
-    def parse(reader: Term of (? <: Tel.Reader), indent: Term of Int)(using Quotes, Lucid[String])
-    :   Term of String =
-
-      '{$reader.atom().lay({ $reader.fault(Tel.Error.Reason.Absent); "" }) { atom => atom.s}}
-
-    override def absent(tactic: Term of (? <: Tactic[Tel.Error]))(using Quotes, Lucid[String])
-    :   Term of String =
-
-      '{Tel.Parsable.missing[String]("")(using $tactic)}
+      '{Tel.Parsable.missing[Text]("")(using $tactic)}
 
   given iterable: [collection <: Iterable, element]
   =>  ( element0: element is Inlinable )

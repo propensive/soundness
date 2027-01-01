@@ -36,7 +36,6 @@ import anticipation.*
 import contingency.*
 import denominative.*
 import distillate.*
-import gossamer.*
 import prepositional.*
 import rudiments.*
 import vacuous.*
@@ -95,12 +94,12 @@ object Tels2:
       val entry =
         Tels.Struct
           ( Array
-              ( Tels.Field(Polarity.Tight, Polarity.Implicit, t"key", reify(key), Unset),
-                Tels.Field(Polarity.Tight, Polarity.Implicit, t"value", reify(value), Unset) ),
+              ( Tels.Field(Polarity.Tight, Polarity.Implicit, "key", reify(key), Unset),
+                Tels.Field(Polarity.Tight, Polarity.Implicit, "value", reify(value), Unset) ),
             Array.empty )
 
       Tels.Struct
-        ( Array(Tels.Field(Polarity.Implicit, Polarity.Loose, t"entries", entry, Unset)),
+        ( Array(Tels.Field(Polarity.Implicit, Polarity.Loose, "entries", entry, Unset)),
           Array.empty )
 
     case Morphology.Obj(fields, required) =>
@@ -116,7 +115,7 @@ object Tels2:
             if required.has(label) then Polarity.Tight else Polarity.Loose
 
         Tels.Field
-          ( polarity, repeatable, Tel.camelToKebab(label.s), reify(fieldShape), Unset )
+          ( polarity, repeatable, Tel.camelToKebab(label), reify(fieldShape), Unset )
 
       Tels.Struct(members.to[Array], Array.empty)
 
@@ -132,10 +131,9 @@ trait Tels2:
   =>  ( marker: value is Tel.Encoded[name] )
   =>  ( name0: ValueOf[name] )
   =>  value is Tels.Schematic over Tels.Type =
-    () => Tels.Scalar(Array.empty, name0.value.tt)
+    () => Tels.Scalar(Array.empty, name0.value)
 
   given text: Text is Tels.Schematic over Tels.Type = () => Tels.Scalar(Array.empty)
-  given string: String is Tels.Schematic over Tels.Type = () => Tels.Scalar(Array.empty)
   given int: Int is Tels.Schematic over Tels.Type = () => Tels.Scalar(Array.empty)
   given long: Long is Tels.Schematic over Tels.Type = () => Tels.Scalar(Array.empty)
   given double: Double is Tels.Schematic over Tels.Type = () => Tels.Scalar(Array.empty)
@@ -284,12 +282,12 @@ trait Tels2:
         val entry =
           Tels.Struct
             ( Array
-                ( Tels.Field(Polarity.Implicit, Polarity.Implicit, t"key", keyType, Unset),
-                  Tels.Field(Polarity.Implicit, Polarity.Implicit, t"value", valueType, Unset) ),
+                ( Tels.Field(Polarity.Implicit, Polarity.Implicit, "key", keyType, Unset),
+                  Tels.Field(Polarity.Implicit, Polarity.Implicit, "value", valueType, Unset) ),
               Array.empty )
 
         Tels.Struct
-          ( Array(Tels.Field(Polarity.Implicit, Polarity.Loose, t"entries", entry, Unset)),
+          ( Array(Tels.Field(Polarity.Implicit, Polarity.Loose, "entries", entry, Unset)),
             Array.empty )
 
       override def identities(seen: scala.collection.immutable.Set[Tels.Schematic.Identity]) =

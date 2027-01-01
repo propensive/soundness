@@ -37,7 +37,7 @@ import soundness.*
 // Keys generated once with `ssh-keygen -N ''` and `openssl genpkey`/`rsa`/`ecparam`/`pkey`, in
 // every format a key file is found in. None protects anything.
 object KeyFixtures:
-  val sshEd25519: Text = t"""
+  val sshEd25519: Text = """
     |-----BEGIN OPENSSH PRIVATE KEY-----
     |b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
     |QyNTUxOQAAACARh+kfLi/QMMO/o5yyEp0Lt5IoJSSmMjnCpbwie7/sUgAAAJB+g2KdfoNi
@@ -45,12 +45,12 @@ object KeyFixtures:
     |AAAEDTzzy05nIC9r9aKtXYNJMgY1F/g5ZiPNyksGUvj8yR6xGH6R8uL9Aww7+jnLISnQu3
     |kiglJKYyOcKlvCJ7v+xSAAAADHRlc3RAZXhhbXBsZQE=
     |-----END OPENSSH PRIVATE KEY-----
-    """.s.stripMargin.tt
+    """.stripMargin
 
   val sshEd25519Public: Text =
-    t"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBGH6R8uL9Aww7+jnLISnQu3kiglJKYyOcKlvCJ7v+xS test@example"
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBGH6R8uL9Aww7+jnLISnQu3kiglJKYyOcKlvCJ7v+xS test@example"
 
-  val sshEcdsa256: Text = t"""
+  val sshEcdsa256: Text = """
     |-----BEGIN OPENSSH PRIVATE KEY-----
     |b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAaAAAABNlY2RzYS
     |1zaGEyLW5pc3RwMjU2AAAACG5pc3RwMjU2AAAAQQRdOMFpco5p2jnlKq/NwqYMYoUzwzBg
@@ -60,12 +60,12 @@ object KeyFixtures:
     |AAAAAhAPFyK43r4tQUj2J34FUWk9h7IHn3mfZ6B74bJbeV+P5xAAAADHRlc3RAZXhhbXBs
     |ZQECAw==
     |-----END OPENSSH PRIVATE KEY-----
-    """.s.stripMargin.tt
+    """.stripMargin
 
   val sshEcdsa256Public: Text =
-    t"ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBF04wWlyjmnaOeUqr83CpgxihTPDMGCfCO4+0ESNU4/N55RNPuXBQP3k5/ANmOarowVZU7N3L64B6muXxMiqi+A= test@example"
+    "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBF04wWlyjmnaOeUqr83CpgxihTPDMGCfCO4+0ESNU4/N55RNPuXBQP3k5/ANmOarowVZU7N3L64B6muXxMiqi+A= test@example"
 
-  val sshEcdsa521: Text = t"""
+  val sshEcdsa521: Text = """
     |-----BEGIN OPENSSH PRIVATE KEY-----
     |b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAArAAAABNlY2RzYS
     |1zaGEyLW5pc3RwNTIxAAAACG5pc3RwNTIxAAAAhQQBY++klzV6dCbFzuKK1Q0pytfqBYvR
@@ -78,9 +78,9 @@ object KeyFixtures:
     |slFa06Q5nscAPfcq0WjJ4rEFEBpCSojHRuK38z7lA8/IkNIW/scSDvpU9em2raBmeQAAAA
     |x0ZXN0QGV4YW1wbGUBAgMEBQY=
     |-----END OPENSSH PRIVATE KEY-----
-    """.s.stripMargin.tt
+    """.stripMargin
 
-  val sshRsa2048: Text = t"""
+  val sshRsa2048: Text = """
     |-----BEGIN OPENSSH PRIVATE KEY-----
     |b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAABFwAAAAdzc2gtcn
     |NhAAAAAwEAAQAAAQEA3M9Dd1q1WXYAvZVzMYIC4LNTsTB0mY085Aj7CNuvLIglRi1Cuitm
@@ -108,13 +108,13 @@ object KeyFixtures:
     |N64hZ3a7Rbotsas9uJiwPh8GsdowKERgrw94BWD2lWvV/xNJ/1umqc3MMavWdyaL4IlTJb
     |n+GGdlMdsr6I6/kAAAAMdGVzdEBleGFtcGxlAQIDBAUGBw==
     |-----END OPENSSH PRIVATE KEY-----
-    """.s.stripMargin.tt
+    """.stripMargin
 
   val sshRsa2048Public: Text =
-    t"ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDcz0N3WrVZdgC9lXMxggLgs1OxMHSZjTzkCPsI268siCVGLUK6K2aSzdjr0RV03JXdsgWdiabWqlkMcW3oWn4R9JvoPMTowZ3cbUIZKQGXkPk9RESxRcAxHPgIayELROpJart9MzVvPIR3cVcG5CqQ10noIFWwqaCD/m5Idm+ZLcj1VlJ9NzHm1tHRyMaeLKxBSIsRGAPkir9hrbxD+S1qfStCaGY+uwrQCBb4KobM4cwivoTe6hIkivH4JHsHu1oZuozJzGhuJ5Db6l4LnXJD5L9wdq60+npNmIBVougLtQRzrvKVTr7s2WE46jpj/8LbUHw77oYI9rr/JdW+sCyH test@example"
+    "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDcz0N3WrVZdgC9lXMxggLgs1OxMHSZjTzkCPsI268siCVGLUK6K2aSzdjr0RV03JXdsgWdiabWqlkMcW3oWn4R9JvoPMTowZ3cbUIZKQGXkPk9RESxRcAxHPgIayELROpJart9MzVvPIR3cVcG5CqQ10noIFWwqaCD/m5Idm+ZLcj1VlJ9NzHm1tHRyMaeLKxBSIsRGAPkir9hrbxD+S1qfStCaGY+uwrQCBb4KobM4cwivoTe6hIkivH4JHsHu1oZuozJzGhuJ5Db6l4LnXJD5L9wdq60+npNmIBVougLtQRzrvKVTr7s2WE46jpj/8LbUHw77oYI9rr/JdW+sCyH test@example"
 
   // `ssh-keygen -N secret`: aes256-ctr under bcrypt.
-  val sshEd25519Encrypted: Text = t"""
+  val sshEd25519Encrypted: Text = """
     |-----BEGIN OPENSSH PRIVATE KEY-----
     |b3BlbnNzaC1rZXktdjEAAAAACmFlczI1Ni1jdHIAAAAGYmNyeXB0AAAAGAAAABB7M60jAx
     |3pApNMe7iSljWgAAAAGAAAAAEAAAAzAAAAC3NzaC1lZDI1NTE5AAAAIDHetHTASxBWMIbi
@@ -123,22 +123,22 @@ object KeyFixtures:
     |rQCh0uY5LZknBX2uY/Tv0aII0TJm32WVvm6T6zoomP2CQ5ibkhLHaG0EbrndAOVXmPA9R+
     |WZ7zYGT7RdCoXwVA==
     |-----END OPENSSH PRIVATE KEY-----
-    """.s.stripMargin.tt
+    """.stripMargin
 
   // `openssl genpkey -algorithm ed25519`: a version-1 PrivateKeyInfo, which carries no public key.
-  val pkcs8Ed25519: Text = t"""
+  val pkcs8Ed25519: Text = """
     |-----BEGIN PRIVATE KEY-----
     |MC4CAQAwBQYDK2VwBCIEIIbKsY12j+HLwwg0B5LNDBoHI57RAIUbOGAi8wueiz80
     |-----END PRIVATE KEY-----
-    """.s.stripMargin.tt
+    """.stripMargin
 
-  val spkiEd25519: Text = t"""
+  val spkiEd25519: Text = """
     |-----BEGIN PUBLIC KEY-----
     |MCowBQYDK2VwAyEAUpHmVwbrIn7PHWmc2hsBmIZmwqszygRlp09gjCt40io=
     |-----END PUBLIC KEY-----
-    """.s.stripMargin.tt
+    """.stripMargin
 
-  val pkcs8Rsa2048: Text = t"""
+  val pkcs8Rsa2048: Text = """
     |-----BEGIN PRIVATE KEY-----
     |MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQCbyR/syPHpt/pc
     |lJUuGi34A9FWyUo1zxpRLbR7EvmPsaEmkWc4uPU4VUM/28ZDetD6qbf+yLIqyQgZ
@@ -167,10 +167,10 @@ object KeyFixtures:
     |TphRDFhEQPWgyzGKThobFt3cY9WRrWiGwRbjz5x8sRPrBQO7OLMwQqQrLKOjZq9W
     |/r5sRtW7w1i1GE4lC2bjFQmY
     |-----END PRIVATE KEY-----
-    """.s.stripMargin.tt
+    """.stripMargin
 
   // `openssl rsa -traditional` of the key above.
-  val pkcs1Rsa2048: Text = t"""
+  val pkcs1Rsa2048: Text = """
     |-----BEGIN RSA PRIVATE KEY-----
     |MIIEpAIBAAKCAQEAm8kf7Mjx6bf6XJSVLhot+APRVslKNc8aUS20exL5j7GhJpFn
     |OLj1OFVDP9vGQ3rQ+qm3/siyKskIGcW7HFvrawWups9keKiNwKPrUU3NgbdHC7h/
@@ -198,9 +198,9 @@ object KeyFixtures:
     |w54LvMtj4SViVkeFMJZxs52tOtuIEU6YUQxYRED1oMsxik4aGxbd3GPVka1ohsEW
     |48+cfLET6wUDuzizMEKkKyyjo2avVv6+bEbVu8NYtRhOJQtm4xUJmA==
     |-----END RSA PRIVATE KEY-----
-    """.s.stripMargin.tt
+    """.stripMargin
 
-  val spkiRsa2048: Text = t"""
+  val spkiRsa2048: Text = """
     |-----BEGIN PUBLIC KEY-----
     |MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAm8kf7Mjx6bf6XJSVLhot
     |+APRVslKNc8aUS20exL5j7GhJpFnOLj1OFVDP9vGQ3rQ+qm3/siyKskIGcW7HFvr
@@ -210,39 +210,39 @@ object KeyFixtures:
     |hgyKd2h/rMjUxthsoh8pZFCqvGvj04ml+JsYw65GzbX+TzLCEyC8HdccjaDU6Ypo
     |PwIDAQAB
     |-----END PUBLIC KEY-----
-    """.s.stripMargin.tt
+    """.stripMargin
 
   // `openssl ecparam -genkey -name prime256v1`: SEC1, with the curve in its `[0]` field.
-  val sec1P256: Text = t"""
+  val sec1P256: Text = """
     |-----BEGIN EC PRIVATE KEY-----
     |MHcCAQEEIFbaNalDIdzV7OvDG3IgMPYSvmb+vpAyzgUJChDUoQN3oAoGCCqGSM49
     |AwEHoUQDQgAEMi3VjQn5vrKKJwpIcqk8+keD5+AJfHq230zgcb3PdFwPKLv40SG/
     |zSBSeDTkft5sVOYN5pxhOlXEMP+EnfEjCw==
     |-----END EC PRIVATE KEY-----
-    """.s.stripMargin.tt
+    """.stripMargin
 
-  val spkiP256: Text = t"""
+  val spkiP256: Text = """
     |-----BEGIN PUBLIC KEY-----
     |MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEMi3VjQn5vrKKJwpIcqk8+keD5+AJ
     |fHq230zgcb3PdFwPKLv40SG/zSBSeDTkft5sVOYN5pxhOlXEMP+EnfEjCw==
     |-----END PUBLIC KEY-----
-    """.s.stripMargin.tt
+    """.stripMargin
 
-  val pkcs8P384: Text = t"""
+  val pkcs8P384: Text = """
     |-----BEGIN PRIVATE KEY-----
     |MIG2AgEAMBAGByqGSM49AgEGBSuBBAAiBIGeMIGbAgEBBDDbR+xMFKGVsbgYoV6J
     |fx+fywCWIOO6OsFTLrciLxHfU8yn6mfqgX8EWbiXrBbbeWuhZANiAAQ61GbvDoS3
     |S0UBzszc3NbQdx8dJvZRUVMKjXcMNOEVOgb3zJPNA/Ex4hgo8fIfViDszrTIq/4Z
     |jksi5SXCAFYFvFrGfvBD5aVEssRCjdwQ29ejIbOP5jorszGIMaCL2xA=
     |-----END PRIVATE KEY-----
-    """.s.stripMargin.tt
+    """.stripMargin
 
   // `openssl genpkey -aes-256-cbc`: PBES2.
-  val pkcs8Rsa2048Encrypted: Text = t"""
+  val pkcs8Rsa2048Encrypted: Text = """
     |-----BEGIN ENCRYPTED PRIVATE KEY-----
     |MIIFNTBfBgkqhkiG9w0BBQ0wUjAxBgkqhkiG9w0BBQwwJAQQEvnLQYDAkAf3042X
     |DP+quwICCAAwDAYIKoZIhvcNAgkFADAdBglghkgBZQMEASoEEJj3OPedwfZ73hP1
     |Ku79+c4EggTQY3f/vypvFstV8UiCDOJietD2+qcczIe03mD1CUpwYAz0CR02XnGb
     |6dKL+X8247He09Pi51hEwj4/9YW3/iw7B9k3wjcKtANYXWB5aHa+fRrOl3G+B5OF
     |-----END ENCRYPTED PRIVATE KEY-----
-    """.s.stripMargin.tt
+    """.stripMargin

@@ -393,9 +393,9 @@ package socketBackends:
       val socket =
         try
           interface.let(interfaceFor(_)).let(bindAddress(_)).let: local =>
-            jn.Socket(jn.InetAddress.getByName(endpoint.remote.s), endpoint.port.number, local, 0)
+            jn.Socket(jn.InetAddress.getByName(endpoint.remote), endpoint.port.number, local, 0)
 
-          . or(jn.Socket(jn.InetAddress.getByName(endpoint.remote.s), endpoint.port.number))
+          . or(jn.Socket(jn.InetAddress.getByName(endpoint.remote), endpoint.port.number))
         catch case error: ji.IOException => abort(Socket.Error(connectReason(error)))
 
       configure(socket, options)
@@ -460,9 +460,9 @@ package socketBackends:
       val socket =
         try
           interface.let(interfaceFor(_)).let(bindAddress(_)).let: local =>
-            jn.Socket(jn.InetAddress.getByName(endpoint.remote.s), endpoint.port.number, local, 0)
+            jn.Socket(jn.InetAddress.getByName(endpoint.remote), endpoint.port.number, local, 0)
 
-          . or(jn.Socket(jn.InetAddress.getByName(endpoint.remote.s), endpoint.port.number))
+          . or(jn.Socket(jn.InetAddress.getByName(endpoint.remote), endpoint.port.number))
         catch case error: ji.IOException => abort(Socket.Error(connectReason(error)))
 
       configure(socket, options)
@@ -482,7 +482,7 @@ package socketBackends:
         options:   List[Socket.Option] )
     :   UdpCourier =
 
-      val address = jn.InetAddress.getByName(endpoint.remote.s).nn
+      val address = jn.InetAddress.getByName(endpoint.remote).nn
       val socket = jn.DatagramSocket()
       configure(socket, options)
 
@@ -790,8 +790,8 @@ private[coaxial] def bindReason(error: ji.IOException): Bind.Error.Reason =
     case null          => ""
     case text: String  => text
 
-  if message.contains("Permission denied") then Bind.Error.Reason.PermissionDenied
-  else if message.contains("in use") then Bind.Error.Reason.PortInUse
+  if Primitive.contains(message, "Permission denied") then Bind.Error.Reason.PermissionDenied
+  else if Primitive.contains(message, "in use") then Bind.Error.Reason.PortInUse
   else Bind.Error.Reason.AddressUnavailable
 
 // The `Socket.Error` for a failure to connect, classified by the JDK's exception and message.
@@ -804,8 +804,8 @@ private[coaxial] def connectReason(error: ji.IOException): Socket.Error.Reason =
       case null          => ""
       case text: String  => text
 
-    if message.contains("refused") then Socket.Error.Reason.Refused
-    else if message.contains("timed out") then Socket.Error.Reason.Timeout
+    if Primitive.contains(message, "refused") then Socket.Error.Reason.Refused
+    else if Primitive.contains(message, "timed out") then Socket.Error.Reason.Timeout
     else Socket.Error.Reason.Connect
 
   case _ =>

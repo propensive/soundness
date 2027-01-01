@@ -66,8 +66,8 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
     // The real path: git reports real paths, and the system temporary directory is a symlink on
     // macOS.
     val scratch: Path on Local =
-      val path = java.nio.file.Path.of(temporaryDirectory[Path on Local].encode.s).nn
-      Universal.toString(path.toRealPath().nn).tt.as[Path on Local]
+      val path = java.nio.file.Path.of(temporaryDirectory[Path on Local].encode).nn
+      Universal.toString(path.toRealPath().nn).as[Path on Local]
 
     def freshDir(): Path on Local =
       val name: Text = Uuid()(using capricious.Random.global).show
@@ -94,7 +94,7 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
 
     def freshRepo()(using Choice): Path on Local =
       val dir = freshDir()
-      Git.init(dir, initialBranch = Git.Branch(t"main"))
+      Git.init(dir, initialBranch = Git.Branch("main"))
       sh"git -C $dir config user.email octogenarian@test.local".exec[Exit]()
       sh"git -C $dir config user.name Octogenarian".exec[Exit]()
       sh"git -C $dir config commit.gpgsign false".exec[Exit]()
@@ -145,12 +145,12 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
       .assert(_ == Stale(2))
 
       test(m"two stale readings of the same value are equal"):
-        Stale(t"a") == Stale(t"a")
+        Stale("a") == Stale("a")
       .assert(_ == true)
 
       test(m"a stale value inspects with its content"):
-        Stale(Git.Hash.unsafe(t"5c1d2b7e3a4f60918273645566778899aabbccdd")).inspect
-      .assert(_ == t"Stale(value:Hash(5c1d2b7e3a4f60918273645566778899aabbccdd))")
+        Stale(Git.Hash.unsafe("5c1d2b7e3a4f60918273645566778899aabbccdd")).inspect
+      .assert(_ == "Stale(value:Hash(5c1d2b7e3a4f60918273645566778899aabbccdd))")
 
     // ----- Native rendering --------------------------------------------------
 
@@ -161,127 +161,127 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
 
       test(m"octogenarian's ref types inspect natively"):
         Inspectable.fallbacks
-         ( Git.Hash.unsafe(t"5c1d2b7e3a4f60918273645566778899aabbccdd").inspect,
-           Git.Branch.unsafe(t"main").inspect,
-           Git.Tag.unsafe(t"v1.0").inspect,
+         ( Git.Hash.unsafe("5c1d2b7e3a4f60918273645566778899aabbccdd").inspect,
+           Git.Branch.unsafe("main").inspect,
+           Git.Tag.unsafe("v1.0").inspect,
            Git.Revision.head(2).inspect )
       .assert(_ == Nil)
 
       test(m"a hash inspects with all forty digits"):
-        Git.Hash.unsafe(t"5c1d2b7e3a4f60918273645566778899aabbccdd").inspect
-      .assert(_ == t"Hash(5c1d2b7e3a4f60918273645566778899aabbccdd)")
+        Git.Hash.unsafe("5c1d2b7e3a4f60918273645566778899aabbccdd").inspect
+      .assert(_ == "Hash(5c1d2b7e3a4f60918273645566778899aabbccdd)")
 
       test(m"a branch, a tag and a revision each name their kind"):
         List
-         ( Git.Branch.unsafe(t"main").inspect,
-           Git.Tag.unsafe(t"v1.0").inspect,
+         ( Git.Branch.unsafe("main").inspect,
+           Git.Tag.unsafe("v1.0").inspect,
            Git.Revision.head(2).inspect )
-      .assert(_ == List(t"Branch(main)", t"Tag(v1.0)", t"Revision(HEAD~2)"))
+      .assert(_ == List("Branch(main)", "Tag(v1.0)", "Revision(HEAD~2)"))
 
     // ----- Reference validation (unit tests, no git) ------------------------
 
     suite(m"SSH addresses"):
       test(m"an SSH URL with a user is rendered in git's scp-like form"):
-        SshUrl(t"git", t"github.com".as[Hostname], t"propensive/soundness.git").text
-      . assert(_ == t"git@github.com:propensive/soundness.git")
+        SshUrl("git", "github.com".as[Hostname], "propensive/soundness.git").text
+      . assert(_ == "git@github.com:propensive/soundness.git")
 
       test(m"an SSH URL with no user has no stray separator"):
-        SshUrl(Unset, t"github.com".as[Hostname], t"propensive/soundness.git").text
-      . assert(_ == t"github.com:propensive/soundness.git")
+        SshUrl(Unset, "github.com".as[Hostname], "propensive/soundness.git").text
+      . assert(_ == "github.com:propensive/soundness.git")
 
     suite(m"Reference validation"):
 
       test(m"a valid branch name parses unchanged"):
-        Git.Revision.parse(t"feature/sonnets")
-      .assert(_ == t"feature/sonnets")
+        Git.Revision.parse("feature/sonnets")
+      .assert(_ == "feature/sonnets")
 
       test(m"a name with internal hyphens parses"):
-        Git.Revision.parse(t"long-running-feature")
-      .assert(_ == t"long-running-feature")
+        Git.Revision.parse("long-running-feature")
+      .assert(_ == "long-running-feature")
 
       test(m"a multi-segment ref parses"):
-        Git.Revision.parse(t"refs/heads/main")
-      .assert(_ == t"refs/heads/main")
+        Git.Revision.parse("refs/heads/main")
+      .assert(_ == "refs/heads/main")
 
       test(m"reject a ref with a leading dot"):
-        safely(Git.Revision.parse(t".secret"))
+        safely(Git.Revision.parse(".secret"))
       .assert(_.absent)
 
       test(m"reject a ref with a trailing dot"):
-        safely(Git.Revision.parse(t"trailing."))
+        safely(Git.Revision.parse("trailing."))
       .assert(_.absent)
 
       test(m"reject a ref ending in .lock"):
-        safely(Git.Revision.parse(t"feature.lock"))
+        safely(Git.Revision.parse("feature.lock"))
       .assert(_.absent)
 
       test(m"reject a ref containing @{"):
-        safely(Git.Revision.parse(t"name@{0}"))
+        safely(Git.Revision.parse("name@{0}"))
       .assert(_.absent)
 
       test(m"reject a ref containing .."):
-        safely(Git.Revision.parse(t"lear..kent"))
+        safely(Git.Revision.parse("lear..kent"))
       .assert(_.absent)
 
       test(m"reject a ref with an empty segment"):
-        safely(Git.Revision.parse(t"lear//kent"))
+        safely(Git.Revision.parse("lear//kent"))
       .assert(_.absent)
 
       test(m"reject a ref containing a space"):
-        safely(Git.Revision.parse(t"two words"))
+        safely(Git.Revision.parse("two words"))
       .assert(_.absent)
 
       test(m"reject a ref containing colon"):
-        safely(Git.Revision.parse(t"a:b"))
+        safely(Git.Revision.parse("a:b"))
       .assert(_.absent)
 
       test(m"reject a ref containing tilde"):
-        safely(Git.Revision.parse(t"a~1"))
+        safely(Git.Revision.parse("a~1"))
       .assert(_.absent)
 
       test(m"reject a ref containing caret"):
-        safely(Git.Revision.parse(t"a^1"))
+        safely(Git.Revision.parse("a^1"))
       .assert(_.absent)
 
       test(m"reject a ref containing question mark"):
-        safely(Git.Revision.parse(t"a?b"))
+        safely(Git.Revision.parse("a?b"))
       .assert(_.absent)
 
       test(m"reject a ref containing star"):
-        safely(Git.Revision.parse(t"a*b"))
+        safely(Git.Revision.parse("a*b"))
       .assert(_.absent)
 
       test(m"reject a ref containing left bracket"):
-        safely(Git.Revision.parse(t"a[b"))
+        safely(Git.Revision.parse("a[b"))
       .assert(_.absent)
 
       test(m"Git.Hash accepts a valid 40-char lowercase hex string"):
-        Git.Hash(t"0123456789abcdef0123456789abcdef01234567").show
-      .assert(_ == t"0123456789abcdef0123456789abcdef01234567")
+        Git.Hash("0123456789abcdef0123456789abcdef01234567").show
+      .assert(_ == "0123456789abcdef0123456789abcdef01234567")
 
       test(m"Git.Hash rejects a string that is too short"):
-        safely(Git.Hash(t"0123456789abcdef"))
+        safely(Git.Hash("0123456789abcdef"))
       .assert(_.absent)
 
       test(m"Git.Hash rejects uppercase hex"):
-        safely(Git.Hash(t"0123456789ABCDEF0123456789ABCDEF01234567"))
+        safely(Git.Hash("0123456789ABCDEF0123456789ABCDEF01234567"))
       .assert(_.absent)
 
       test(m"Git.Hash rejects non-hex characters"):
-        safely(Git.Hash(t"0123456789abcdef0123456789abcdef0123456g"))
+        safely(Git.Hash("0123456789abcdef0123456789abcdef0123456g"))
       .assert(_.absent)
 
       test(m"a fetch refspec parses into source, destination and force"):
-        Git.Refspec.parse(t"+refs/heads/*:refs/remotes/origin/*")
-      .assert(_ == Git.Refspec(t"refs/heads/*", t"refs/remotes/origin/*", true))
+        Git.Refspec.parse("+refs/heads/*:refs/remotes/origin/*")
+      .assert(_ == Git.Refspec("refs/heads/*", "refs/remotes/origin/*", true))
 
       test(m"a deletion refspec has no source"):
-        Git.Refspec.parse(t":refs/heads/gone")
-      .assert(_ == Git.Refspec(Unset, t"refs/heads/gone", false))
+        Git.Refspec.parse(":refs/heads/gone")
+      .assert(_ == Git.Refspec(Unset, "refs/heads/gone", false))
 
       test(m"a refspec renders back to its text"):
-        Git.Refspec.parse(t"+main:main").text
-      .assert(_ == t"+main:main")
+        Git.Refspec.parse("+main:main").text
+      .assert(_ == "+main:main")
 
     // ----- Timestamps and identities ----------------------------------------
 
@@ -289,19 +289,19 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
 
       test(m"a git timestamp renders its offset with four digits"):
         Git.Timestamp(1700000000L, 90).text
-      .assert(_ == t"1700000000 +0130")
+      .assert(_ == "1700000000 +0130")
 
       test(m"a negative offset renders with a minus sign"):
         Git.Timestamp(1700000000L, -300).text
-      .assert(_ == t"1700000000 -0500")
+      .assert(_ == "1700000000 -0500")
 
       test(m"a timestamp round-trips through parsing"):
-        Git.Timestamp.parse(t"1700000000", t"-0500")
+        Git.Timestamp.parse("1700000000", "-0500")
       .assert(_ == Git.Timestamp(1700000000L, -300))
 
       test(m"an author line parses into identity and timestamp"):
-        Git.Signature.parse(t"Prince Hal <hal@example.com> 1700000000 +0000")
-      .assert(_ == Git.Signature(Git.Identity(t"Prince Hal", t"hal@example.com"), Git.Timestamp(1700000000L, 0)))
+        Git.Signature.parse("Prince Hal <hal@example.com> 1700000000 +0000")
+      .assert(_ == Git.Signature(Git.Identity("Prince Hal", "hal@example.com"), Git.Timestamp(1700000000L, 0)))
 
     // ----- Git.Patch parser ----------------------------------------------------
 
@@ -313,199 +313,199 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
 
       test(m"a single Modified file yields one Delta"):
         patchFrom
-         ( t"diff --git a/sonnet.txt b/sonnet.txt",
-           t"index 1234567..89abcde 100644",
-           t"--- a/sonnet.txt",
-           t"+++ b/sonnet.txt",
-           t"@@ -1,3 +1,3 @@",
-           t" one",
-           t"-two",
-           t"+two-changed",
-           t" three" ).size
+         ( "diff --git a/sonnet.txt b/sonnet.txt",
+           "index 1234567..89abcde 100644",
+           "--- a/sonnet.txt",
+           "+++ b/sonnet.txt",
+           "@@ -1,3 +1,3 @@",
+           " one",
+           "-two",
+           "+two-changed",
+           " three" ).size
       .assert(_ == 1)
 
       test(m"a Modified file has Delta.Status.Modified"):
         patchFrom
-         ( t"diff --git a/sonnet.txt b/sonnet.txt",
-           t"--- a/sonnet.txt",
-           t"+++ b/sonnet.txt",
-           t"@@ -1 +1 @@",
-           t"-old",
-           t"+new" ).head.let(_.status)
+         ( "diff --git a/sonnet.txt b/sonnet.txt",
+           "--- a/sonnet.txt",
+           "+++ b/sonnet.txt",
+           "@@ -1 +1 @@",
+           "-old",
+           "+new" ).head.let(_.status)
       .assert(_ == Git.Delta.Status.Modified)
 
       test(m"a new file has Delta.Status.Added"):
         patchFrom
-         ( t"diff --git a/new.txt b/new.txt",
-           t"new file mode 100644",
-           t"index 0000000..89abcde",
-           t"--- /dev/null",
-           t"+++ b/new.txt",
-           t"@@ -0,0 +1 @@",
-           t"+content" ).head.let(_.status)
+         ( "diff --git a/new.txt b/new.txt",
+           "new file mode 100644",
+           "index 0000000..89abcde",
+           "--- /dev/null",
+           "+++ b/new.txt",
+           "@@ -0,0 +1 @@",
+           "+content" ).head.let(_.status)
       .assert(_ == Git.Delta.Status.Added)
 
       test(m"a deleted file has Delta.Status.Deleted"):
         patchFrom
-         ( t"diff --git a/old.txt b/old.txt",
-           t"deleted file mode 100644",
-           t"index 1234567..0000000",
-           t"--- a/old.txt",
-           t"+++ /dev/null",
-           t"@@ -1 +0,0 @@",
-           t"-content" ).head.let(_.status)
+         ( "diff --git a/old.txt b/old.txt",
+           "deleted file mode 100644",
+           "index 1234567..0000000",
+           "--- a/old.txt",
+           "+++ /dev/null",
+           "@@ -1 +0,0 @@",
+           "-content" ).head.let(_.status)
       .assert(_ == Git.Delta.Status.Deleted)
 
       test(m"a renamed file has Delta.Status.Renamed"):
         patchFrom
-         ( t"diff --git a/old.txt b/new.txt",
-           t"similarity index 100%",
-           t"rename from old.txt",
-           t"rename to new.txt" ).head.let(_.status)
+         ( "diff --git a/old.txt b/new.txt",
+           "similarity index 100%",
+           "rename from old.txt",
+           "rename to new.txt" ).head.let(_.status)
       .assert(_ == Git.Delta.Status.Renamed)
 
       test(m"a renamed file records both old and new paths"):
         patchFrom
-         ( t"diff --git a/old.txt b/new.txt",
-           t"similarity index 100%",
-           t"rename from old.txt",
-           t"rename to new.txt" ).head.let: file =>
+         ( "diff --git a/old.txt b/new.txt",
+           "similarity index 100%",
+           "rename from old.txt",
+           "rename to new.txt" ).head.let: file =>
           (file.oldPath, file.newPath)
-      .assert(_ == (t"old.txt", t"new.txt"))
+      .assert(_ == ("old.txt", "new.txt"))
 
       test(m"a copied file has Delta.Status.Copied"):
         patchFrom
-         ( t"diff --git a/source b/dest",
-           t"similarity index 80%",
-           t"copy from source",
-           t"copy to dest" ).head.let(_.status)
+         ( "diff --git a/source b/dest",
+           "similarity index 80%",
+           "copy from source",
+           "copy to dest" ).head.let(_.status)
       .assert(_ == Git.Delta.Status.Copied)
 
       test(m"multiple files yield multiple FileDiffs"):
         patchFrom
-         ( t"diff --git a/a b/a",
-           t"--- a/a",
-           t"+++ b/a",
-           t"@@ -1 +1 @@",
-           t"-1",
-           t"+1a",
-           t"diff --git a/b b/b",
-           t"--- a/b",
-           t"+++ b/b",
-           t"@@ -1 +1 @@",
-           t"-2",
-           t"+2b" ).size
+         ( "diff --git a/a b/a",
+           "--- a/a",
+           "+++ b/a",
+           "@@ -1 +1 @@",
+           "-1",
+           "+1a",
+           "diff --git a/b b/b",
+           "--- a/b",
+           "+++ b/b",
+           "@@ -1 +1 @@",
+           "-2",
+           "+2b" ).size
       .assert(_ == 2)
 
       test(m"multiple hunks in one file are kept separate"):
         patchFrom
-         ( t"diff --git a/sonnet b/sonnet",
-           t"--- a/sonnet",
-           t"+++ b/sonnet",
-           t"@@ -1 +1 @@",
-           t"-a",
-           t"+a1",
-           t"@@ -10 +10 @@",
-           t"-b",
-           t"+b1" ).head.let(_.hunks.size)
+         ( "diff --git a/sonnet b/sonnet",
+           "--- a/sonnet",
+           "+++ b/sonnet",
+           "@@ -1 +1 @@",
+           "-a",
+           "+a1",
+           "@@ -10 +10 @@",
+           "-b",
+           "+b1" ).head.let(_.hunks.size)
       .assert(_ == 2)
 
       test(m"hunk records line range from @@ header"):
         val hunk = patchFrom
-         ( t"diff --git a/sonnet b/sonnet",
-           t"--- a/sonnet",
-           t"+++ b/sonnet",
-           t"@@ -5,3 +7,4 @@",
-           t" ctx5",
-           t"-old6",
-           t"+new7",
-           t"+new8",
-           t" ctx9" ).head.let(_.hunks.head)
+         ( "diff --git a/sonnet b/sonnet",
+           "--- a/sonnet",
+           "+++ b/sonnet",
+           "@@ -5,3 +7,4 @@",
+           " ctx5",
+           "-old6",
+           "+new7",
+           "+new8",
+           " ctx9" ).head.let(_.hunks.head)
         hunk.lay((0, 0, 0, 0)) { h => (h.oldStart, h.oldLines, h.newStart, h.newLines) }
       .assert(_ == (5, 3, 7, 4))
 
       test(m"a single-line hunk omits the count field"):
         val hunk = patchFrom
-         ( t"diff --git a/sonnet b/sonnet",
-           t"--- a/sonnet",
-           t"+++ b/sonnet",
-           t"@@ -1 +1 @@",
-           t"-x",
-           t"+y" ).head.let(_.hunks.head)
+         ( "diff --git a/sonnet b/sonnet",
+           "--- a/sonnet",
+           "+++ b/sonnet",
+           "@@ -1 +1 @@",
+           "-x",
+           "+y" ).head.let(_.hunks.head)
         hunk.lay((0, 0, 0, 0)) { h => (h.oldStart, h.oldLines, h.newStart, h.newLines) }
       .assert(_ == (1, 1, 1, 1))
 
       test(m"hunk edits get accurate left/right line numbers"):
         val edits = patchFrom
-         ( t"diff --git a/sonnet b/sonnet",
-           t"--- a/sonnet",
-           t"+++ b/sonnet",
-           t"@@ -5,3 +7,4 @@",
-           t" ctx5",
-           t"-old6",
-           t"+new7",
-           t"+new8",
-           t" ctx9" ).head.let(_.hunks.head).let(_.edits).or(Nil)
+         ( "diff --git a/sonnet b/sonnet",
+           "--- a/sonnet",
+           "+++ b/sonnet",
+           "@@ -5,3 +7,4 @@",
+           " ctx5",
+           "-old6",
+           "+new7",
+           "+new8",
+           " ctx9" ).head.let(_.hunks.head).let(_.edits).or(Nil)
 
         edits == List
-         ( Par(5, 7, t"ctx5"),
-           Del(6, t"old6"),
-           Ins(8, t"new7"),
-           Ins(9, t"new8"),
-           Par(7, 10, t"ctx9") )
+         ( Par(5, 7, "ctx5"),
+           Del(6, "old6"),
+           Ins(8, "new7"),
+           Ins(9, "new8"),
+           Par(7, 10, "ctx9") )
       .assert(_ == true)
 
       test(m"section header after @@ is preserved"):
         patchFrom
-         ( t"diff --git a/sonnet b/sonnet",
-           t"--- a/sonnet",
-           t"+++ b/sonnet",
-           t"@@ -1 +1 @@ def someFunction()",
-           t"-old",
-           t"+new" ).head.let(_.hunks.head).let(_.section)
-      .assert(_ == t"def someFunction()")
+         ( "diff --git a/sonnet b/sonnet",
+           "--- a/sonnet",
+           "+++ b/sonnet",
+           "@@ -1 +1 @@ def someFunction()",
+           "-old",
+           "+new" ).head.let(_.hunks.head).let(_.section)
+      .assert(_ == "def someFunction()")
 
       test(m"`\\ No newline at end of file` is ignored"):
         patchFrom
-         ( t"diff --git a/sonnet b/sonnet",
-           t"--- a/sonnet",
-           t"+++ b/sonnet",
-           t"@@ -1 +1 @@",
-           t"-old",
-           t"\\ No newline at end of file",
-           t"+new",
-           t"\\ No newline at end of file" ).head.let(_.hunks.head).let(_.edits.size)
+         ( "diff --git a/sonnet b/sonnet",
+           "--- a/sonnet",
+           "+++ b/sonnet",
+           "@@ -1 +1 @@",
+           "-old",
+           "\\ No newline at end of file",
+           "+new",
+           "\\ No newline at end of file" ).head.let(_.hunks.head).let(_.edits.size)
       .assert(_ == 2)
 
       test(m"a binary diff yields a Delta with no hunks"):
         patchFrom
-         ( t"diff --git a/blob b/blob",
-           t"index 1234567..89abcde",
-           t"Binary files a/blob and b/blob differ" ).head.let: file =>
+         ( "diff --git a/blob b/blob",
+           "index 1234567..89abcde",
+           "Binary files a/blob and b/blob differ" ).head.let: file =>
           file.hunks.nil
       .assert(_ == true)
 
       test(m"asDiff flattens hunks into a Dissonance Diff"):
         patchFrom
-         ( t"diff --git a/sonnet b/sonnet",
-           t"--- a/sonnet",
-           t"+++ b/sonnet",
-           t"@@ -1 +1 @@",
-           t"-old",
-           t"+new",
-           t"@@ -10 +10 @@",
-           t"-other",
-           t"+also" ).head.let: file =>
+         ( "diff --git a/sonnet b/sonnet",
+           "--- a/sonnet",
+           "+++ b/sonnet",
+           "@@ -1 +1 @@",
+           "-old",
+           "+new",
+           "@@ -10 +10 @@",
+           "-other",
+           "+also" ).head.let: file =>
           Git.Patch.asDiff(file).edits.size
       .assert(_ == 4)
 
       test(m"a header with no --- / +++ block still records paths from `diff --git`"):
         patchFrom
-         ( t"diff --git a/sonnet b/sonnet",
-           t"old mode 100644",
-           t"new mode 100755" ).head.let: file =>
+         ( "diff --git a/sonnet b/sonnet",
+           "old mode 100644",
+           "new mode 100755" ).head.let: file =>
           (file.oldPath, file.newPath)
-      .assert(_ == (t"sonnet", t"sonnet"))
+      .assert(_ == ("sonnet", "sonnet"))
 
     // Compile-time checks on the handle types; the backend is immaterial, so they are not run per
     // backend (and `demilitarize` needs its given in the file's scope, not a parameter's).
@@ -515,7 +515,7 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
       test(m"a write operation without the Write grant does not compile"):
         demilitarize:
           val dir = freshRepo()
-          dir.open[Git.Worktree]() { worktree ?=> worktree.commit(t"nope", worktree.head()) }
+          dir.open[Git.Worktree]() { worktree ?=> worktree.commit("nope", worktree.head()) }
         . map(_.message)
       .assert(!_.nil)
 
@@ -524,7 +524,7 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
           val dir = freshRepo()
 
           dir.open[Git.Worktree](): worktree ?=>
-            worktree.switch(Git.Branch(t"feature"), worktree.head())
+            worktree.switch(Git.Branch("feature"), worktree.head())
         . map(_.message)
       .assert(!_.nil)
 
@@ -532,8 +532,8 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
         demilitarize:
           val dir = freshRepo()
           def attempt(): Git.Repo.Handle^ = dir.open[Git.Repo]() { repo ?=> repo }
-        . map(_.message.tt)
-      .assert(_.exists(_.contains(t"outlives its scope")))
+        . map(_.message)
+      .assert(_.exists(_.contains("outlives its scope")))
 
     // Every suite that touches a repository runs under both backends, on identical fixtures: the
     // native one must agree with the one that drives `git`.
@@ -588,10 +588,10 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
 
         test(m"a stale value leaves the block, since it is pure data"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"a\n", t"first")
+            commitFile("a", "a\n", "first")
             worktree.head()
           . value.current
-        .assert(_ == Git.Branch(t"main"))
+        .assert(_ == Git.Branch("main"))
 
       // ----- HEAD and the log ---------------------------------------------------
 
@@ -600,7 +600,7 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
         test(m"a fresh repository's HEAD is attached to an unborn main"):
           withWorktree: worktree ?=>
             worktree.head().value
-        .assert(_ == Git.Head.Attached(Git.Branch(t"main"), Unset))
+        .assert(_ == Git.Head.Attached(Git.Branch("main"), Unset))
 
         test(m"a fresh repo has an empty log"):
           withWorktree(messages)
@@ -608,81 +608,81 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
 
         test(m"the first commit gives HEAD a tip"):
           withWorktree: worktree ?=>
-            val hash = commitFile(t"a", t"a\n", t"first")
-            worktree.head().value == Git.Head.Attached(Git.Branch(t"main"), hash)
+            val hash = commitFile("a", "a\n", "first")
+            worktree.head().value == Git.Head.Attached(Git.Branch("main"), hash)
         .assert(_ == true)
 
         test(m"log returns commits newest-first"):
           withWorktree:
-            commitFile(t"a", t"a\n", t"first")
-            commitFile(t"b", t"b\n", t"second")
-            commitFile(t"c", t"c\n", t"third")
+            commitFile("a", "a\n", "first")
+            commitFile("b", "b\n", "second")
+            commitFile("c", "c\n", "third")
             messages
-        .assert(_ == List(t"third", t"second", t"first"))
+        .assert(_ == List("third", "second", "first"))
 
         test(m"each parsed Commit has the correct number of parents"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"a\n", t"root")
-            commitFile(t"b", t"b\n", t"second")
+            commitFile("a", "a\n", "root")
+            commitFile("b", "b\n", "second")
             worktree.log().value.map(_.parents.size)
         .assert(_ == List(1, 0))
 
         test(m"a parsed commit carries the configured author"):
           withWorktree: worktree ?=>
-            val hash = commitFile(t"a", t"a\n", t"first")
+            val hash = commitFile("a", "a\n", "first")
             worktree.commitAt(hash).author.identity
-        .assert(_ == Git.Identity(t"Octogenarian", t"octogenarian@test.local"))
+        .assert(_ == Git.Identity("Octogenarian", "octogenarian@test.local"))
 
         test(m"commit returns the hash HEAD resolves to"):
           withWorktree: worktree ?=>
-            val hash = commitFile(t"a", t"a\n", t"first")
+            val hash = commitFile("a", "a\n", "first")
             worktree.resolve(Git.Revision.head()).value == hash
         .assert(_ == true)
 
         test(m"HEAD~1 resolves to the previous commit"):
           withWorktree: worktree ?=>
-            val first  = commitFile(t"a", t"a\n", t"first")
-            val second = commitFile(t"b", t"b\n", t"second")
+            val first  = commitFile("a", "a\n", "first")
+            val second = commitFile("b", "b\n", "second")
             first != second && worktree.resolve(Git.Revision.head(1)).value == first
         .assert(_ == true)
 
         test(m"a tag resolves to the tagged commit"):
           withWorktree: worktree ?=>
-            val hash = commitFile(t"a", t"a\n", t"first")
-            worktree.makeTag(Git.Tag(t"v1"), hash)
-            worktree.resolve(Git.Tag(t"v1")).value == hash
+            val hash = commitFile("a", "a\n", "first")
+            worktree.makeTag(Git.Tag("v1"), hash)
+            worktree.resolve(Git.Tag("v1")).value == hash
         .assert(_ == true)
 
         test(m"a branch resolves to its tip"):
           withWorktree: worktree ?=>
-            val hash = commitFile(t"a", t"a\n", t"first")
-            worktree.resolve(Git.Branch(t"main")).value == hash
+            val hash = commitFile("a", "a\n", "first")
+            worktree.resolve(Git.Branch("main")).value == hash
         .assert(_ == true)
 
         test(m"an unknown revision resolves to nothing"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"a\n", t"first")
-            worktree.resolve(Git.Revision.unsafe(t"nonexistent")).value
+            commitFile("a", "a\n", "first")
+            worktree.resolve(Git.Revision.unsafe("nonexistent")).value
         .assert(_.absent)
 
         test(m"a commit object can be read back by hash"):
           withWorktree: worktree ?=>
-            val hash = commitFile(t"a", t"a\n", t"first")
+            val hash = commitFile("a", "a\n", "first")
             worktree.show(hash).kind
         .assert(_ == Git.Object.Kind.Commit)
 
         test(m"a tree lists its entries"):
           withWorktree: worktree ?=>
-            val hash = commitFile(t"a", t"a\n", t"first")
+            val hash = commitFile("a", "a\n", "first")
             worktree.treeAt(worktree.commitAt(hash).tree).map(_.name)
-        .assert(_ == List(t"a"))
+        .assert(_ == List("a"))
 
         test(m"a blob's content is read back"):
           withWorktree: worktree ?=>
-            val hash = commitFile(t"a", t"a\n", t"first")
+            val hash = commitFile("a", "a\n", "first")
             val entry = worktree.treeAt(worktree.commitAt(hash).tree).head.or(abort(Git.Error(Git.Error.Reason.Unexpected)))
-            String(Universal.cast[scala.Array[Byte]](worktree.blobAt(entry.hash)), "UTF-8").nn.tt
-        .assert(_ == t"a\n")
+            String(Universal.cast[scala.Array[Byte]](worktree.blobAt(entry.hash)), "UTF-8").nn
+        .assert(_ == "a\n")
 
       // ----- compare-and-swap ----------------------------------------------------
 
@@ -690,80 +690,80 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
 
         test(m"a commit against a stale HEAD fails with Moved"):
           withWorktree: worktree ?=>
-            val first = commitFile(t"a", t"a\n", t"first")
+            val first = commitFile("a", "a\n", "first")
             val head = worktree.head()
             sh"git -C ${worktree.stem} commit --allow-empty -q -m external".exec[Exit]()
             val external = worktree.resolve(Git.Revision.head()).value
-            write(t"b", t"b\n")
-            worktree.add(planePath(t"b"))
-            capture[Git.Error](worktree.commit(t"mine", head)).reason match
+            write("b", "b\n")
+            worktree.add(planePath("b"))
+            capture[Git.Error](worktree.commit("mine", head)).reason match
               case Git.Error.Reason.Moved(_, expected, actual) => (expected, actual) == ((first, external))
               case _                                           => false
         .assert(_ == true)
 
         test(m"a commit against the current HEAD succeeds despite a dirty tree"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"a\n", t"first")
-            write(t"untracked", t"x\n")
+            commitFile("a", "a\n", "first")
+            write("untracked", "x\n")
             val head = worktree.head()
-            write(t"b", t"b\n")
-            worktree.add(planePath(t"b"))
-            worktree.commit(t"second", head)
+            write("b", "b\n")
+            worktree.add(planePath("b"))
+            worktree.commit("second", head)
             messages
-        .assert(_ == List(t"second", t"first"))
+        .assert(_ == List("second", "first"))
 
         test(m"updateRef creates a ref expected to be absent"):
           withWorktree: worktree ?=>
-            val hash = commitFile(t"a", t"a\n", t"first")
-            val ref = Git.Refs.heads(t"other")
+            val hash = commitFile("a", "a\n", "first")
+            val ref = Git.Refs.heads("other")
             worktree.updateRef(ref, hash, worktree.ref(ref))
             worktree.ref(ref).value == hash
         .assert(_ == true)
 
         test(m"updateRef against a moved ref fails with Moved"):
           withWorktree: worktree ?=>
-            val first = commitFile(t"a", t"a\n", t"first")
-            val ref = Git.Refs.heads(t"other")
+            val first = commitFile("a", "a\n", "first")
+            val ref = Git.Refs.heads("other")
             worktree.updateRef(ref, first, worktree.ref(ref))
             val seen = worktree.ref(ref)
-            val second = commitFile(t"b", t"b\n", t"second")
+            val second = commitFile("b", "b\n", "second")
             sh"git -C ${worktree.stem} update-ref refs/heads/other ${second.text}".exec[Exit]()
             capture[Git.Error](worktree.updateRef(ref, Unset, seen)).reason
-            == Git.Error.Reason.Moved(t"refs/heads/other", first, second)
+            == Git.Error.Reason.Moved("refs/heads/other", first, second)
         .assert(_ == true)
 
         test(m"deleting a branch at a stale tip fails with Moved"):
           withWorktree: worktree ?=>
-            val first = commitFile(t"a", t"a\n", t"first")
-            worktree.makeBranch(Git.Branch(t"feature"), first)
+            val first = commitFile("a", "a\n", "first")
+            worktree.makeBranch(Git.Branch("feature"), first)
             val tips = worktree.branches()
             sh"git -C ${worktree.stem} update-ref refs/heads/feature ${first.text}".exec[Exit]()
-            val second = commitFile(t"b", t"b\n", t"second")
+            val second = commitFile("b", "b\n", "second")
             sh"git -C ${worktree.stem} update-ref refs/heads/feature ${second.text}".exec[Exit]()
-            val at = tips.let(_.at(Git.Branch(t"feature")).or(first))
-            capture[Git.Error](worktree.deleteBranch(Git.Branch(t"feature"), at, force = true)).reason match
+            val at = tips.let(_.at(Git.Branch("feature")).or(first))
+            capture[Git.Error](worktree.deleteBranch(Git.Branch("feature"), at, force = true)).reason match
               case Git.Error.Reason.Moved(_, _, _) => true
               case _                               => false
         .assert(_ == true)
 
         test(m"a note write against a stale notes ref fails with Moved"):
           withWorktree: worktree ?=>
-            val hash = commitFile(t"a", t"a\n", t"first")
+            val hash = commitFile("a", "a\n", "first")
             val seen = worktree.ref(Git.Refs.defaultNotes)
             sh"git -C ${worktree.stem} notes add -m external ${hash.text}".exec[Exit]()
-            capture[Git.Error](worktree.addNote(hash, t"mine", seen)).reason match
+            capture[Git.Error](worktree.addNote(hash, "mine", seen)).reason match
               case Git.Error.Reason.Moved(_, _, _) => true
               case _                               => false
         .assert(_ == true)
 
         test(m"a reset against a moved HEAD fails with Moved"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"a\n", t"first")
-            commitFile(t"b", t"b\n", t"second")
+            commitFile("a", "a\n", "first")
+            commitFile("b", "b\n", "second")
             val head = worktree.head()
             sh"git -C ${worktree.stem} commit --allow-empty -q -m external".exec[Exit]()
             capture[Git.Error](worktree.reset(Git.Reset.Mode.Soft, Git.Revision.head(1), head)).reason match
-              case Git.Error.Reason.Moved(t"HEAD", _, _) => true
+              case Git.Error.Reason.Moved("HEAD", _, _) => true
               case _                                     => false
         .assert(_ == true)
 
@@ -773,51 +773,51 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
 
         test(m"a clean repo has empty status"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"a\n", t"first")
+            commitFile("a", "a\n", "first")
             worktree.status().value
         .assert(_.nil)
 
         test(m"an untracked file shows as Untracked"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"a\n", t"first")
-            write(t"new.txt", t"new\n")
+            commitFile("a", "a\n", "first")
+            write("new.txt", "new\n")
             worktree.status().value.exists: e =>
-              e.path == planePath(t"new.txt") && e.index == Git.Status.Untracked
+              e.path == planePath("new.txt") && e.index == Git.Status.Untracked
         .assert(_ == true)
 
         test(m"an added file shows as Added"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"a\n", t"first")
-            write(t"new.txt", t"new\n")
-            worktree.add(planePath(t"new.txt"))
+            commitFile("a", "a\n", "first")
+            write("new.txt", "new\n")
+            worktree.add(planePath("new.txt"))
             worktree.status().value.exists: e =>
-              e.path == planePath(t"new.txt") && e.index == Git.Status.Added
+              e.path == planePath("new.txt") && e.index == Git.Status.Added
         .assert(_ == true)
 
         test(m"a modified-but-not-staged file shows as Updated in the worktree column"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"a\n", t"first")
-            write(t"a", t"a-changed\n")
+            commitFile("a", "a\n", "first")
+            write("a", "a-changed\n")
             worktree.status().value.exists: e =>
-              e.path == planePath(t"a") && e.worktree == Git.Status.Updated
+              e.path == planePath("a") && e.worktree == Git.Status.Updated
         .assert(_ == true)
 
         test(m"a deleted-but-not-staged file shows as Deleted"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"a\n", t"first")
+            commitFile("a", "a\n", "first")
             sh"rm ${worktree.stem}/a".exec[Exit]()
             worktree.status().value.exists: e =>
-              e.path == planePath(t"a") && e.worktree == Git.Status.Deleted
+              e.path == planePath("a") && e.worktree == Git.Status.Deleted
         .assert(_ == true)
 
         test(m"status with ignored = true shows ignored files"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"a\n", t"first")
-            commitFile(t".gitignore", t"ignored.txt\n", t"add gitignore")
-            write(t"ignored.txt", t"x\n")
+            commitFile("a", "a\n", "first")
+            commitFile(".gitignore", "ignored.txt\n", "add gitignore")
+            write("ignored.txt", "x\n")
 
             worktree.status(ignored = true).value.exists: e =>
-              e.path == planePath(t"ignored.txt") && e.index == Git.Status.Ignored
+              e.path == planePath("ignored.txt") && e.index == Git.Status.Ignored
         .assert(_ == true)
 
       // ----- add / commit / unstage / mv / rm / restore / clean ----------------
@@ -826,111 +826,111 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
 
         test(m"add + commit puts a file under version control"):
           withWorktree:
-            commitFile(t"hello.txt", t"hello\n", t"initial")
+            commitFile("hello.txt", "hello\n", "initial")
             messages.size
         .assert(_ == 1)
 
         test(m"committing nothing fails with NothingToCommit"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"a\n", t"first")
-            capture[Git.Error](worktree.commit(t"empty", worktree.head())).reason
+            commitFile("a", "a\n", "first")
+            capture[Git.Error](worktree.commit("empty", worktree.head())).reason
         .assert(_ == Git.Error.Reason.NothingToCommit)
 
         test(m"an empty commit is allowed when asked for"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"a\n", t"first")
-            worktree.commit(t"empty", worktree.head(), allowEmpty = true)
+            commitFile("a", "a\n", "first")
+            worktree.commit("empty", worktree.head(), allowEmpty = true)
             messages
-        .assert(_ == List(t"empty", t"first"))
+        .assert(_ == List("empty", "first"))
 
         test(m"amend rewrites the tip's message and keeps its tree"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"a\n", t"first")
-            val tip = commitFile(t"b", t"b\n", t"secnod")
-            val amended = worktree.amend(t"second", worktree.head())
+            commitFile("a", "a\n", "first")
+            val tip = commitFile("b", "b\n", "secnod")
+            val amended = worktree.amend("second", worktree.head())
             (messages, worktree.commitAt(amended).tree == worktree.commitAt(tip).tree, worktree.commitAt(amended).parents == worktree.commitAt(tip).parents)
-        .assert(_ == ((List(t"second", t"first"), true, true)))
+        .assert(_ == ((List("second", "first"), true, true)))
 
         test(m"unstage leaves the file on disk and removes it from the index"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"a\n", t"first")
-            write(t"new.txt", t"new\n")
-            worktree.add(planePath(t"new.txt"))
-            worktree.unstage(planePath(t"new.txt"))
+            commitFile("a", "a\n", "first")
+            write("new.txt", "new\n")
+            worktree.add(planePath("new.txt"))
+            worktree.unstage(planePath("new.txt"))
             worktree.status().value.exists: e =>
-              e.path == planePath(t"new.txt") && e.index == Git.Status.Untracked
+              e.path == planePath("new.txt") && e.index == Git.Status.Untracked
         .assert(_ == true)
 
         test(m"mv renames a tracked file"):
           withWorktree: worktree ?=>
-            commitFile(t"old.txt", t"hello\n", t"first")
-            worktree.mv(planePath(t"old.txt"), planePath(t"new.txt"))
+            commitFile("old.txt", "hello\n", "first")
+            worktree.mv(planePath("old.txt"), planePath("new.txt"))
             !(worktree.stem / "old.txt").existent() && (worktree.stem / "new.txt").existent()
         .assert(_ == true)
 
         test(m"mv stages the rename for the next commit"):
           withWorktree: worktree ?=>
-            commitFile(t"old.txt", t"hello\n", t"first")
-            worktree.mv(planePath(t"old.txt"), planePath(t"new.txt"))
-            worktree.commit(t"rename", worktree.head())
+            commitFile("old.txt", "hello\n", "first")
+            worktree.mv(planePath("old.txt"), planePath("new.txt"))
+            worktree.commit("rename", worktree.head())
             messages.size
         .assert(_ == 2)
 
         test(m"rm removes a tracked file from the index and the disk"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"a\n", t"first")
-            worktree.rm(planePath(t"a"))()
+            commitFile("a", "a\n", "first")
+            worktree.rm(planePath("a"))()
             !(worktree.stem / "a").existent() && worktree.status().value.exists: e =>
-              e.path == planePath(t"a") && e.index == Git.Status.Deleted
+              e.path == planePath("a") && e.index == Git.Status.Deleted
         .assert(_ == true)
 
         test(m"rm with cached keeps the file on disk"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"a\n", t"first")
-            worktree.rm(planePath(t"a"))(cached = true)
+            commitFile("a", "a\n", "first")
+            worktree.rm(planePath("a"))(cached = true)
             (worktree.stem / "a").existent() && worktree.status().value.exists: e =>
-              e.path == planePath(t"a") && e.index == Git.Status.Deleted
+              e.path == planePath("a") && e.index == Git.Status.Deleted
         .assert(_ == true)
 
         test(m"rm of an untracked path fails with Untracked"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"a\n", t"first")
-            write(t"loose", t"x\n")
-            capture[Git.Error](worktree.rm(planePath(t"loose"))()).reason
-        .assert(_ == Git.Error.Reason.Untracked(t"loose"))
+            commitFile("a", "a\n", "first")
+            write("loose", "x\n")
+            capture[Git.Error](worktree.rm(planePath("loose"))()).reason
+        .assert(_ == Git.Error.Reason.Untracked("loose"))
 
         test(m"restore discards a working-file change"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"a\n", t"first")
-            write(t"a", t"changed\n")
-            worktree.restore(planePath(t"a"))()
+            commitFile("a", "a\n", "first")
+            write("a", "changed\n")
+            worktree.restore(planePath("a"))()
             worktree.status().value
         .assert(_.nil)
 
         test(m"restore with staged unstages a change and keeps it on disk"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"a\n", t"first")
-            write(t"a", t"changed\n")
-            worktree.add(planePath(t"a"))
-            worktree.restore(planePath(t"a"))(staged = true)
+            commitFile("a", "a\n", "first")
+            write("a", "changed\n")
+            worktree.add(planePath("a"))
+            worktree.restore(planePath("a"))(staged = true)
             worktree.status().value.exists: e =>
-              e.path == planePath(t"a") && e.index == Unset && e.worktree == Git.Status.Updated
+              e.path == planePath("a") && e.index == Unset && e.worktree == Git.Status.Updated
         .assert(_ == true)
 
         test(m"clean removes untracked files and reports them"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"a\n", t"first")
-            write(t"junk", t"x\n")
+            commitFile("a", "a\n", "first")
+            write("junk", "x\n")
             val removed = worktree.clean().map(Operations.relative(_))
             (removed, (worktree.stem / "junk").existent(), (worktree.stem / "a").existent())
-        .assert(_ == ((List(t"junk"), false, true)))
+        .assert(_ == ((List("junk"), false, true)))
 
         test(m"tracked lists the files in the index"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"a\n", t"first")
-            commitFile(t"b", t"b\n", t"second")
+            commitFile("a", "a\n", "first")
+            commitFile("b", "b\n", "second")
             worktree.tracked().value.map(Operations.relative(_))
-        .assert(_ == List(t"a", t"b"))
+        .assert(_ == List("a", "b"))
 
       // ----- reset modes ----------------------------------------------------
 
@@ -938,34 +938,34 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
 
         test(m"reset --soft moves HEAD but keeps the working tree"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"a\n", t"first")
-            commitFile(t"b", t"b\n", t"second")
+            commitFile("a", "a\n", "first")
+            commitFile("b", "b\n", "second")
             worktree.reset(Git.Reset.Mode.Soft, Git.Revision.head(1), worktree.head())
             messages.size == 1 && (worktree.stem / "b").existent()
         .assert(_ == true)
 
         test(m"reset --soft leaves changes staged"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"a\n", t"first")
-            commitFile(t"b", t"b\n", t"second")
+            commitFile("a", "a\n", "first")
+            commitFile("b", "b\n", "second")
             worktree.reset(Git.Reset.Mode.Soft, Git.Revision.head(1), worktree.head())
             worktree.status().value.exists: e =>
-              e.path == planePath(t"b") && e.index == Git.Status.Added
+              e.path == planePath("b") && e.index == Git.Status.Added
         .assert(_ == true)
 
         test(m"reset --mixed moves HEAD and unstages, but keeps the working tree"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"a\n", t"first")
-            commitFile(t"b", t"b\n", t"second")
+            commitFile("a", "a\n", "first")
+            commitFile("b", "b\n", "second")
             worktree.reset(Git.Reset.Mode.Mixed, Git.Revision.head(1), worktree.head())
             worktree.status().value.exists: e =>
-              e.path == planePath(t"b") && e.index == Git.Status.Untracked
+              e.path == planePath("b") && e.index == Git.Status.Untracked
         .assert(_ == true)
 
         test(m"reset --hard discards both index and working tree"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"a\n", t"first")
-            commitFile(t"b", t"b\n", t"second")
+            commitFile("a", "a\n", "first")
+            commitFile("b", "b\n", "second")
             worktree.reset(Git.Reset.Mode.Hard, Git.Revision.head(1), worktree.head())
             !(worktree.stem / "b").existent() && worktree.status().value.nil
         .assert(_ == true)
@@ -976,126 +976,126 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
 
         test(m"a fresh repo with one commit has just main"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"a\n", t"first")
+            commitFile("a", "a\n", "first")
             worktree.branches().value.keys.to[List].map(_.show)
-        .assert(_ == List(t"main"))
+        .assert(_ == List("main"))
 
         test(m"makeBranch adds a new branch at the given commit"):
           withWorktree: worktree ?=>
-            val hash = commitFile(t"a", t"a\n", t"first")
-            worktree.makeBranch(Git.Branch(t"feature"), hash)
+            val hash = commitFile("a", "a\n", "first")
+            worktree.makeBranch(Git.Branch("feature"), hash)
             worktree.branches().value.keys.to[Set]
-        .assert(_ == Set(Git.Branch(t"main"), Git.Branch(t"feature")))
+        .assert(_ == Set(Git.Branch("main"), Git.Branch("feature")))
 
         test(m"makeBranch of an existing branch fails with Moved from nothing"):
           withWorktree: worktree ?=>
-            val hash = commitFile(t"a", t"a\n", t"first")
-            capture[Git.Error](worktree.makeBranch(Git.Branch(t"main"), hash)).reason
-            == Git.Error.Reason.Moved(t"refs/heads/main", Unset, hash)
+            val hash = commitFile("a", "a\n", "first")
+            capture[Git.Error](worktree.makeBranch(Git.Branch("main"), hash)).reason
+            == Git.Error.Reason.Moved("refs/heads/main", Unset, hash)
         .assert(_ == true)
 
         test(m"switch with create moves HEAD to a new branch"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"a\n", t"first")
-            worktree.switch(Git.Branch(t"feature"), worktree.head(), create = true)
+            commitFile("a", "a\n", "first")
+            worktree.switch(Git.Branch("feature"), worktree.head(), create = true)
             worktree.currentBranch().value
-        .assert(_ == Git.Branch(t"feature"))
+        .assert(_ == Git.Branch("feature"))
 
         test(m"switch moves HEAD to the named branch"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"a\n", t"first")
-            worktree.switch(Git.Branch(t"feature"), worktree.head(), create = true)
-            worktree.switch(Git.Branch(t"main"), worktree.head())
+            commitFile("a", "a\n", "first")
+            worktree.switch(Git.Branch("feature"), worktree.head(), create = true)
+            worktree.switch(Git.Branch("main"), worktree.head())
             worktree.currentBranch().value
-        .assert(_ == Git.Branch(t"main"))
+        .assert(_ == Git.Branch("main"))
 
         test(m"checkout of a commit detaches HEAD"):
           withWorktree: worktree ?=>
-            val hash = commitFile(t"a", t"a\n", t"first")
+            val hash = commitFile("a", "a\n", "first")
             worktree.checkout(hash, worktree.head()).value == Git.Head.Detached(hash)
         .assert(_ == true)
 
         test(m"deleteBranch removes a merged branch"):
           withWorktree: worktree ?=>
-            val hash = commitFile(t"a", t"a\n", t"first")
-            worktree.makeBranch(Git.Branch(t"feature"), hash)
-            worktree.deleteBranch(Git.Branch(t"feature"), Stale(hash))
+            val hash = commitFile("a", "a\n", "first")
+            worktree.makeBranch(Git.Branch("feature"), hash)
+            worktree.deleteBranch(Git.Branch("feature"), Stale(hash))
             worktree.branches().value.keys.to[List].map(_.show)
-        .assert(_ == List(t"main"))
+        .assert(_ == List("main"))
 
         test(m"deleteBranch refuses an unmerged branch"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"a\n", t"first")
-            worktree.switch(Git.Branch(t"feature"), worktree.head(), create = true)
-            val tip = commitFile(t"b", t"b\n", t"feature work")
-            worktree.switch(Git.Branch(t"main"), worktree.head())
-            capture[Git.Error](worktree.deleteBranch(Git.Branch(t"feature"), Stale(tip))).reason
-            == Git.Error.Reason.Unmerged(Git.Branch(t"feature"), tip)
+            commitFile("a", "a\n", "first")
+            worktree.switch(Git.Branch("feature"), worktree.head(), create = true)
+            val tip = commitFile("b", "b\n", "feature work")
+            worktree.switch(Git.Branch("main"), worktree.head())
+            capture[Git.Error](worktree.deleteBranch(Git.Branch("feature"), Stale(tip))).reason
+            == Git.Error.Reason.Unmerged(Git.Branch("feature"), tip)
         .assert(_ == true)
 
         test(m"deleteBranch with force removes an unmerged branch"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"a\n", t"first")
-            worktree.switch(Git.Branch(t"feature"), worktree.head(), create = true)
-            val tip = commitFile(t"b", t"b\n", t"feature work")
-            worktree.switch(Git.Branch(t"main"), worktree.head())
-            worktree.deleteBranch(Git.Branch(t"feature"), Stale(tip), force = true)
+            commitFile("a", "a\n", "first")
+            worktree.switch(Git.Branch("feature"), worktree.head(), create = true)
+            val tip = commitFile("b", "b\n", "feature work")
+            worktree.switch(Git.Branch("main"), worktree.head())
+            worktree.deleteBranch(Git.Branch("feature"), Stale(tip), force = true)
             worktree.branches().value.keys.to[List].map(_.show)
-        .assert(_ == List(t"main"))
+        .assert(_ == List("main"))
 
         test(m"renameBranch updates the branch name"):
           withWorktree: worktree ?=>
-            val hash = commitFile(t"a", t"a\n", t"first")
-            worktree.makeBranch(Git.Branch(t"oldname"), hash)
-            worktree.renameBranch(Git.Branch(t"oldname"), Git.Branch(t"newname"), Stale(hash))
+            val hash = commitFile("a", "a\n", "first")
+            worktree.makeBranch(Git.Branch("oldname"), hash)
+            worktree.renameBranch(Git.Branch("oldname"), Git.Branch("newname"), Stale(hash))
             val names = worktree.branches().value.keys.to[List].map(_.show).to[Set]
-            names.has(t"newname") && !names.has(t"oldname")
+            names.has("newname") && !names.has("oldname")
         .assert(_ == true)
 
         test(m"renaming the checked-out branch keeps HEAD attached to it"):
           withWorktree: worktree ?=>
-            val hash = commitFile(t"a", t"a\n", t"first")
-            worktree.renameBranch(Git.Branch(t"main"), Git.Branch(t"trunk"), Stale(hash))
+            val hash = commitFile("a", "a\n", "first")
+            worktree.renameBranch(Git.Branch("main"), Git.Branch("trunk"), Stale(hash))
             worktree.currentBranch().value
-        .assert(_ == Git.Branch(t"trunk"))
+        .assert(_ == Git.Branch("trunk"))
 
         test(m"tags() is empty for a tagless repo"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"a\n", t"first")
+            commitFile("a", "a\n", "first")
             worktree.tags().value
         .assert(_ == Map[Git.Tag, Git.Hash]())
 
         test(m"makeTag creates a lightweight tag at a commit"):
           withWorktree: worktree ?=>
-            val hash = commitFile(t"a", t"a\n", t"first")
-            worktree.makeTag(Git.Tag(t"v1"), hash)
-            worktree.tag(Git.Tag(t"v1")).value == Git.Tag.Target.Lightweight(hash)
+            val hash = commitFile("a", "a\n", "first")
+            worktree.makeTag(Git.Tag("v1"), hash)
+            worktree.tag(Git.Tag("v1")).value == Git.Tag.Target.Lightweight(hash)
         .assert(_ == true)
 
         test(m"an annotated tag carries its message"):
           withWorktree: worktree ?=>
-            val hash = commitFile(t"a", t"a\n", t"first")
-            val annotation = worktree.annotatedTag(Git.Tag(t"v1"), hash, t"Release one")
-            val target = worktree.tag(Git.Tag(t"v1")).value
+            val hash = commitFile("a", "a\n", "first")
+            val annotation = worktree.annotatedTag(Git.Tag("v1"), hash, "Release one")
+            val target = worktree.tag(Git.Tag("v1")).value
             (worktree.annotationAt(annotation).message, target == Git.Tag.Target.Annotated(annotation, hash))
-        .assert(_ == ((t"Release one", true)))
+        .assert(_ == (("Release one", true)))
 
         test(m"deleteTag removes a tag"):
           withWorktree: worktree ?=>
-            val hash = commitFile(t"a", t"a\n", t"first")
-            worktree.makeTag(Git.Tag(t"v1"), hash)
-            worktree.deleteTag(Git.Tag(t"v1"), Stale(hash))
+            val hash = commitFile("a", "a\n", "first")
+            worktree.makeTag(Git.Tag("v1"), hash)
+            worktree.deleteTag(Git.Tag("v1"), Stale(hash))
             worktree.tags().value
         .assert(_ == Map[Git.Tag, Git.Hash]())
 
         test(m"multiple tags are reported with their commits"):
           withWorktree: worktree ?=>
-            val hash = commitFile(t"a", t"a\n", t"first")
-            worktree.makeTag(Git.Tag(t"v3"), hash)
-            worktree.makeTag(Git.Tag(t"v1"), hash)
-            worktree.makeTag(Git.Tag(t"v2"), hash)
+            val hash = commitFile("a", "a\n", "first")
+            worktree.makeTag(Git.Tag("v3"), hash)
+            worktree.makeTag(Git.Tag("v1"), hash)
+            worktree.makeTag(Git.Tag("v2"), hash)
             worktree.tags().value.keys.to[List].map(_.show).to[Set]
-        .assert(_ == Set(t"v1", t"v2", t"v3"))
+        .assert(_ == Set("v1", "v2", "v3"))
 
       // ----- reflog ---------------------------------------------------------
 
@@ -1108,22 +1108,22 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
 
         test(m"reflog returns one entry per commit (newest first)"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"a\n", t"first")
-            commitFile(t"b", t"b\n", t"second")
+            commitFile("a", "a\n", "first")
+            commitFile("b", "b\n", "second")
             worktree.reflog().value.size
         .assert(_ == 2)
 
         test(m"a reset adds a `reset:` entry to the reflog"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"a\n", t"first")
-            commitFile(t"b", t"b\n", t"second")
+            commitFile("a", "a\n", "first")
+            commitFile("b", "b\n", "second")
             worktree.reset(Git.Reset.Mode.Soft, Git.Revision.head(1), worktree.head())
-            worktree.reflog().value.head.lay(false)(_.message.starts(t"reset:"))
+            worktree.reflog().value.head.lay(false)(_.message.starts("reset:"))
         .assert(_ == true)
 
         test(m"reflog entries carry the commit hash"):
           withWorktree: worktree ?=>
-            val hash = commitFile(t"a", t"a\n", t"first")
+            val hash = commitFile("a", "a\n", "first")
             worktree.reflog().value.head.lay(false)(_.hash == hash)
         .assert(_ == true)
 
@@ -1133,57 +1133,57 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
 
         test(m"diff() reports working-tree changes"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"first\n", t"first")
-            write(t"a", t"first\nsecond\n")
+            commitFile("a", "first\n", "first")
+            write("a", "first\nsecond\n")
 
             val files = worktree.diff().value
             files.size == 1
               && files.head.lay(false)(_.status == Git.Delta.Status.Modified)
               && files.head.lay(false): file =>
                   file.hunks.bind(_.edits).exists:
-                    case Ins(_, t"second") => true
+                    case Ins(_, "second") => true
                     case _                 => false
         .assert(_ == true)
 
         test(m"diffStaged reports staged changes"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"a\n", t"first")
-            write(t"b", t"b\n")
-            worktree.add(planePath(t"b"))
+            commitFile("a", "a\n", "first")
+            write("b", "b\n")
+            worktree.add(planePath("b"))
             val staged = worktree.diffStaged().value
             staged.size == 1
               && staged.head.lay(false)(_.status == Git.Delta.Status.Added)
-              && staged.head.lay(false)(_.newPath == t"b")
+              && staged.head.lay(false)(_.newPath == "b")
         .assert(_ == true)
 
         test(m"diff() ignores already-committed changes"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"a\n", t"first")
+            commitFile("a", "a\n", "first")
             worktree.diff().value
         .assert(_.nil)
 
         test(m"diffAgainst compares working tree to a revision"):
           withWorktree: worktree ?=>
-            val first = commitFile(t"a", t"v1\n", t"v1")
-            commitFile(t"a", t"v2\n", t"v2")
+            val first = commitFile("a", "v1\n", "v1")
+            commitFile("a", "v2\n", "v2")
             worktree.diffAgainst(first).value.size
         .assert(_ == 1)
 
         test(m"diffBetween shows changes between two commits"):
           withWorktree: worktree ?=>
-            val first  = commitFile(t"a", t"v1\n", t"v1")
-            val second = commitFile(t"a", t"v2\n", t"v2")
+            val first  = commitFile("a", "v1\n", "v1")
+            val second = commitFile("a", "v2\n", "v2")
             worktree.diffBetween(first, second).size
         .assert(_ == 1)
 
         test(m"diff records a Deleted file with old path and no new path"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"a\n", t"first")
+            commitFile("a", "a\n", "first")
             sh"rm ${worktree.stem}/a".exec[Exit]()
-            worktree.add(planePath(t"a"))
+            worktree.add(planePath("a"))
             worktree.diffStaged().value.head.lay(false): file =>
               file.status == Git.Delta.Status.Deleted
-                && file.oldPath == t"a"
+                && file.oldPath == "a"
                 && file.newPath == Unset
         .assert(_ == true)
 
@@ -1192,81 +1192,81 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
       suite(m"merge / cherry-pick / revert / rebase"):
 
         def diverged()(using worktree: (Git.Worktree.Handle & Granting[Grant.Read & Grant.Write])^): Git.Hash =
-          commitFile(t"a", t"a\n", t"base")
-          worktree.switch(Git.Branch(t"feature"), worktree.head(), create = true)
-          val feature = commitFile(t"b", t"b\n", t"feature")
-          worktree.switch(Git.Branch(t"main"), worktree.head())
+          commitFile("a", "a\n", "base")
+          worktree.switch(Git.Branch("feature"), worktree.head(), create = true)
+          val feature = commitFile("b", "b\n", "feature")
+          worktree.switch(Git.Branch("main"), worktree.head())
           feature
 
         test(m"merge fast-forwards onto a branch ahead of HEAD"):
           withWorktree: worktree ?=>
             val feature = diverged()
-            val outcome = worktree.merge(Git.Branch(t"feature"), worktree.head(), ff = Git.FastForward.Only)
+            val outcome = worktree.merge(Git.Branch("feature"), worktree.head(), ff = Git.FastForward.Only)
             (outcome == Git.Merge.Outcome.FastForwarded(feature), messages.size)
         .assert(_ == ((true, 2)))
 
         test(m"merge with Git.FastForward.Auto fast-forwards a clean lineage"):
           withWorktree: worktree ?=>
             diverged()
-            worktree.merge(Git.Branch(t"feature"), worktree.head())
+            worktree.merge(Git.Branch("feature"), worktree.head())
             worktree.log().value.map(_.parents.size)
         .assert(_ == List(1, 0))
 
         test(m"merge with Git.FastForward.Never creates a merge commit"):
           withWorktree: worktree ?=>
             diverged()
-            val outcome = worktree.merge(Git.Branch(t"feature"), worktree.head(), ff = Git.FastForward.Never, message = t"merge")
+            val outcome = worktree.merge(Git.Branch("feature"), worktree.head(), ff = Git.FastForward.Never, message = "merge")
             (worktree.log().value.head.lay(0)(_.parents.size), outcome.isInstanceOf[Git.Merge.Outcome.Merged])
         .assert(_ == ((2, true)))
 
         test(m"merging an already-merged branch is UpToDate"):
           withWorktree: worktree ?=>
             diverged()
-            worktree.merge(Git.Branch(t"feature"), worktree.head())
-            worktree.merge(Git.Branch(t"feature"), worktree.head())
+            worktree.merge(Git.Branch("feature"), worktree.head())
+            worktree.merge(Git.Branch("feature"), worktree.head())
         .assert(_ == Git.Merge.Outcome.UpToDate)
 
         test(m"merge with Git.FastForward.Only refuses a non-fast-forward"):
           withWorktree: worktree ?=>
             diverged()
-            commitFile(t"c", t"c\n", t"main work")
-            capture[Git.Error](worktree.merge(Git.Branch(t"feature"), worktree.head(), ff = Git.FastForward.Only)).reason
+            commitFile("c", "c\n", "main work")
+            capture[Git.Error](worktree.merge(Git.Branch("feature"), worktree.head(), ff = Git.FastForward.Only)).reason
         .assert(_ == Git.Error.Reason.NotFastForward)
 
         test(m"a conflicting merge stops, naming the conflicting path"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"base\n", t"base")
-            worktree.switch(Git.Branch(t"feature"), worktree.head(), create = true)
-            commitFile(t"a", t"theirs\n", t"feature")
-            worktree.switch(Git.Branch(t"main"), worktree.head())
-            commitFile(t"a", t"ours\n", t"main work")
-            worktree.merge(Git.Branch(t"feature"), worktree.head()) match
+            commitFile("a", "base\n", "base")
+            worktree.switch(Git.Branch("feature"), worktree.head(), create = true)
+            commitFile("a", "theirs\n", "feature")
+            worktree.switch(Git.Branch("main"), worktree.head())
+            commitFile("a", "ours\n", "main work")
+            worktree.merge(Git.Branch("feature"), worktree.head()) match
               case Git.Merge.Outcome.Stopped(Git.Operation.Merging(_, conflicting)) => conflicting
               case other                                                           => Nil
-        .assert(_ == List(t"a"))
+        .assert(_ == List("a"))
 
         test(m"a stopped merge is abandoned back to the sighted HEAD"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"base\n", t"base")
-            worktree.switch(Git.Branch(t"feature"), worktree.head(), create = true)
-            commitFile(t"a", t"theirs\n", t"feature")
-            worktree.switch(Git.Branch(t"main"), worktree.head())
-            val main = commitFile(t"a", t"ours\n", t"main work")
-            worktree.merge(Git.Branch(t"feature"), worktree.head())
+            commitFile("a", "base\n", "base")
+            worktree.switch(Git.Branch("feature"), worktree.head(), create = true)
+            commitFile("a", "theirs\n", "feature")
+            worktree.switch(Git.Branch("main"), worktree.head())
+            val main = commitFile("a", "ours\n", "main work")
+            worktree.merge(Git.Branch("feature"), worktree.head())
             val restored = worktree.abandon()
             (restored.value.commit == main, worktree.operation().value.absent)
         .assert(_ == ((true, true)))
 
         test(m"a stopped merge continues once the conflict is resolved"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"base\n", t"base")
-            worktree.switch(Git.Branch(t"feature"), worktree.head(), create = true)
-            commitFile(t"a", t"theirs\n", t"feature")
-            worktree.switch(Git.Branch(t"main"), worktree.head())
-            commitFile(t"a", t"ours\n", t"main work")
-            worktree.merge(Git.Branch(t"feature"), worktree.head())
-            write(t"a", t"resolved\n")
-            worktree.add(planePath(t"a"))
+            commitFile("a", "base\n", "base")
+            worktree.switch(Git.Branch("feature"), worktree.head(), create = true)
+            commitFile("a", "theirs\n", "feature")
+            worktree.switch(Git.Branch("main"), worktree.head())
+            commitFile("a", "ours\n", "main work")
+            worktree.merge(Git.Branch("feature"), worktree.head())
+            write("a", "resolved\n")
+            worktree.add(planePath("a"))
             worktree.continue() match
               case Git.Sequence.Outcome.Completed(_) => worktree.log().value.head.lay(0)(_.parents.size)
               case _                                 => 0
@@ -1289,47 +1289,47 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
 
         test(m"revert produces a new commit that undoes the original"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"a\n", t"base")
-            val toRevert = commitFile(t"b", t"b\n", t"add b")
+            commitFile("a", "a\n", "base")
+            val toRevert = commitFile("b", "b\n", "add b")
             worktree.revert(List(toRevert), worktree.head())
             messages.size == 3 && !(worktree.stem / "b").existent()
         .assert(_ == true)
 
         test(m"revert with noCommit leaves the inverse staged"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"a\n", t"base")
-            val toRevert = commitFile(t"b", t"b\n", t"add b")
+            commitFile("a", "a\n", "base")
+            val toRevert = commitFile("b", "b\n", "add b")
             worktree.revert(List(toRevert), worktree.head(), noCommit = true)
             messages.size == 2
               && worktree.status().value.exists: e =>
-                  e.path == planePath(t"b") && e.index == Git.Status.Deleted
+                  e.path == planePath("b") && e.index == Git.Status.Deleted
         .assert(_ == true)
 
         test(m"rebase replays the branch onto the new base"):
           withWorktree: worktree ?=>
             diverged()
-            commitFile(t"c", t"c\n", t"main work")
-            worktree.switch(Git.Branch(t"feature"), worktree.head())
-            val outcome = worktree.rebase(Git.Branch(t"main"), worktree.head())
+            commitFile("c", "c\n", "main work")
+            worktree.switch(Git.Branch("feature"), worktree.head())
+            val outcome = worktree.rebase(Git.Branch("main"), worktree.head())
             (outcome.isInstanceOf[Git.Sequence.Outcome.Completed], messages)
-        .assert(_ == ((true, List(t"feature", t"main work", t"base"))))
+        .assert(_ == ((true, List("feature", "main work", "base"))))
 
         test(m"a conflicting rebase stops and can be skipped"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"base\n", t"base")
-            worktree.switch(Git.Branch(t"feature"), worktree.head(), create = true)
-            commitFile(t"a", t"theirs\n", t"feature")
-            worktree.switch(Git.Branch(t"main"), worktree.head())
-            commitFile(t"a", t"ours\n", t"main work")
-            worktree.switch(Git.Branch(t"feature"), worktree.head())
-            val stopped = worktree.rebase(Git.Branch(t"main"), worktree.head()).isInstanceOf[Git.Sequence.Outcome.Stopped]
+            commitFile("a", "base\n", "base")
+            worktree.switch(Git.Branch("feature"), worktree.head(), create = true)
+            commitFile("a", "theirs\n", "feature")
+            worktree.switch(Git.Branch("main"), worktree.head())
+            commitFile("a", "ours\n", "main work")
+            worktree.switch(Git.Branch("feature"), worktree.head())
+            val stopped = worktree.rebase(Git.Branch("main"), worktree.head()).isInstanceOf[Git.Sequence.Outcome.Stopped]
             val skipped = worktree.skip().isInstanceOf[Git.Sequence.Outcome.Completed]
             (stopped, skipped, messages)
-        .assert(_ == ((true, true, List(t"main work", t"base"))))
+        .assert(_ == ((true, true, List("main work", "base"))))
 
         test(m"continue with nothing in progress fails with NoOperationInProgress"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"a\n", t"first")
+            commitFile("a", "a\n", "first")
             capture[Git.Error](worktree.continue()).reason
         .assert(_ == Git.Error.Reason.NoOperationInProgress)
 
@@ -1339,22 +1339,22 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
 
         test(m"stash with no changes saves nothing"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"a\n", t"first")
+            commitFile("a", "a\n", "first")
             worktree.stash()
         .assert(_.absent)
 
         test(m"stash saves a change and cleans the tree"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"a\n", t"first")
-            write(t"a", t"changed\n")
-            val stashed = worktree.stash(message = t"wip")
+            commitFile("a", "a\n", "first")
+            write("a", "changed\n")
+            val stashed = worktree.stash(message = "wip")
             (stashed.present, worktree.status().value.nil, worktree.stashes().value.size)
         .assert(_ == ((true, true, 1)))
 
         test(m"popStash restores the change and drops the entry"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"a\n", t"first")
-            write(t"a", t"changed\n")
+            commitFile("a", "a\n", "first")
+            write("a", "changed\n")
             worktree.stash()
             val entry = worktree.stashes().let(_.head.or(abort(Git.Error(Git.Error.Reason.NoSuchStash))))
             worktree.popStash(entry)
@@ -1363,8 +1363,8 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
 
         test(m"dropStash discards an entry"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"a\n", t"first")
-            write(t"a", t"changed\n")
+            commitFile("a", "a\n", "first")
+            write("a", "changed\n")
             worktree.stash()
             val entry = worktree.stashes().let(_.head.or(abort(Git.Error(Git.Error.Reason.NoSuchStash))))
             worktree.dropStash(entry)
@@ -1373,8 +1373,8 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
 
         test(m"dropping a stale stash entry fails with NoSuchStash"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"a\n", t"first")
-            write(t"a", t"changed\n")
+            commitFile("a", "a\n", "first")
+            write("a", "changed\n")
             worktree.stash()
             val entry = worktree.stashes().let(_.head.or(abort(Git.Error(Git.Error.Reason.NoSuchStash))))
             sh"git -C ${worktree.stem} stash drop -q".exec[Exit]()
@@ -1387,54 +1387,54 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
 
         test(m"a configured value reads back typed"):
           withWorktree: worktree ?=>
-            worktree.config { config ?=> config.get[Text](Git.Config.Key.parse(t"user.name")).value }
-        .assert(_ == t"Octogenarian")
+            worktree.config { config ?=> config.get[Text](Git.Config.Key.parse("user.name")).value }
+        .assert(_ == "Octogenarian")
 
         test(m"an unset key reads back as nothing"):
           withWorktree: worktree ?=>
-            worktree.config { config ?=> config.get[Text](Git.Config.Key.parse(t"octogenarian.missing")).value }
+            worktree.config { config ?=> config.get[Text](Git.Config.Key.parse("octogenarian.missing")).value }
         .assert(_.absent)
 
         test(m"set then get round-trips an integer"):
           withWorktree: worktree ?=>
-            val key = Git.Config.Key.parse(t"octogenarian.answer")
+            val key = Git.Config.Key.parse("octogenarian.answer")
             worktree.configure { config ?=> config.set(key, 42) }
             worktree.config { config ?=> config.get[Int](key).value }
         .assert(_ == 42)
 
         test(m"add accumulates multiple values under one key"):
           withWorktree: worktree ?=>
-            val key = Git.Config.Key.parse(t"octogenarian.many")
+            val key = Git.Config.Key.parse("octogenarian.many")
             worktree.configure: config ?=>
-              config.add(key, t"one")
-              config.add(key, t"two")
+              config.add(key, "one")
+              config.add(key, "two")
             worktree.config { config ?=> config.all[Text](key).value }
-        .assert(_ == List(t"one", t"two"))
+        .assert(_ == List("one", "two"))
 
         test(m"unset removes a key"):
           withWorktree: worktree ?=>
-            val key = Git.Config.Key.parse(t"octogenarian.gone")
+            val key = Git.Config.Key.parse("octogenarian.gone")
             worktree.configure: config ?=>
-              config.set(key, t"here")
+              config.set(key, "here")
               config.unset(key)
             worktree.config { config ?=> config.get[Text](key).value }
         .assert(_.absent)
 
         test(m"a subsection key keeps its case"):
-          Git.Config.Key.parse(t"Remote.Origin.URL")
-        .assert(_ == Git.Config.Key(t"remote", t"Origin", t"url"))
+          Git.Config.Key.parse("Remote.Origin.URL")
+        .assert(_ == Git.Config.Key("remote", "Origin", "url"))
 
         test(m"a key with no section fails to parse"):
-          safely(Git.Config.Key.parse(t"nosection"))
+          safely(Git.Config.Key.parse("nosection"))
         .assert(_.absent)
 
         test(m"a configuration file opens on its path"):
           val file = freshDir() / "config"
           file.create[File]()
           file.open[Git.Config](Read & Write): config ?=>
-            config.set(Git.Config.Key.parse(t"alpha.beta"), t"gamma")
-            config.get[Text](Git.Config.Key.parse(t"alpha.beta")).value
-        .assert(_ == t"gamma")
+            config.set(Git.Config.Key.parse("alpha.beta"), "gamma")
+            config.get[Text](Git.Config.Key.parse("alpha.beta")).value
+        .assert(_ == "gamma")
 
       // ----- worktree management --------------------------------------------
 
@@ -1442,13 +1442,13 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
 
         test(m"a fresh repo lists exactly one worktree"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"a\n", t"first")
+            commitFile("a", "a\n", "first")
             worktree.worktrees().value.size
         .assert(_ == 1)
 
         test(m"addWorktree creates a second worktree sharing the object DB"):
           withWorktree: primary ?=>
-            val first = commitFile(t"a", t"a\n", t"first")
+            val first = commitFile("a", "a\n", "first")
             val secondaryPath = freshDir()
             sh"rm -rf $secondaryPath".exec[Exit]()
             val created = primary.addWorktree(secondaryPath, first, detach = true)
@@ -1458,7 +1458,7 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
 
         test(m"a secondary worktree resolves the same hash as the primary"):
           withWorktree: primary ?=>
-            val first = commitFile(t"a", t"a\n", t"first")
+            val first = commitFile("a", "a\n", "first")
             val secondaryPath = freshDir()
             sh"rm -rf $secondaryPath".exec[Exit]()
             val created = primary.addWorktree(secondaryPath, first, detach = true)
@@ -1467,7 +1467,7 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
 
         test(m"removeWorktree shrinks the listing back to one"):
           withWorktree: primary ?=>
-            val first = commitFile(t"a", t"a\n", t"first")
+            val first = commitFile("a", "a\n", "first")
             val secondaryPath = freshDir()
             sh"rm -rf $secondaryPath".exec[Exit]()
             val created = primary.addWorktree(secondaryPath, first, detach = true)
@@ -1478,24 +1478,24 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
 
         test(m"pruneWorktrees succeeds on a clean repo"):
           withWorktree: primary ?=>
-            commitFile(t"a", t"a\n", t"first")
+            commitFile("a", "a\n", "first")
             primary.pruneWorktrees()
             primary.worktrees().value.size
         .assert(_ == 1)
 
         test(m"lock and unlock a secondary worktree"):
           withWorktree: primary ?=>
-            val first = commitFile(t"a", t"a\n", t"first")
+            val first = commitFile("a", "a\n", "first")
             val secondaryPath = freshDir()
             sh"rm -rf $secondaryPath".exec[Exit]()
             val created = primary.addWorktree(secondaryPath, first, detach = true)
             def entry = primary.worktrees().let(_.reap { case entry if entry.path == created => entry })
-            entry.value.let(e => primary.lockWorktree(Stale(e), reason = t"running CI"))
+            entry.value.let(e => primary.lockWorktree(Stale(e), reason = "running CI"))
             val locked = entry.value.let(_.locked)
             entry.value.let(e => primary.unlockWorktree(Stale(e)))
             entry.value.let(e => primary.removeWorktree(Stale(e)))
             (locked, primary.worktrees().value.size)
-        .assert(_ == ((t"running CI", 1)))
+        .assert(_ == (("running CI", 1)))
 
       // ----- remote management ----------------------------------------------
 
@@ -1508,48 +1508,48 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
 
         test(m"addRemote then remotes() round-trip"):
           withWorktree: worktree ?=>
-            worktree.addRemote(t"origin", t"git@example.com:globe/hamlet.git")
+            worktree.addRemote("origin", "git@example.com:globe/hamlet.git")
             worktree.remotes().value
-        .assert(_ == List(Git.Remote(t"origin", t"git@example.com:globe/hamlet.git")))
+        .assert(_ == List(Git.Remote("origin", "git@example.com:globe/hamlet.git")))
 
         test(m"adding a remote twice fails with RemoteExists"):
           withWorktree: worktree ?=>
-            worktree.addRemote(t"origin", t"git@example.com:globe/hamlet.git")
-            capture[Git.Error](worktree.addRemote(t"origin", t"git@example.com:globe/hamlet.git")).reason
-        .assert(_ == Git.Error.Reason.RemoteExists(t"origin"))
+            worktree.addRemote("origin", "git@example.com:globe/hamlet.git")
+            capture[Git.Error](worktree.addRemote("origin", "git@example.com:globe/hamlet.git")).reason
+        .assert(_ == Git.Error.Reason.RemoteExists("origin"))
 
         test(m"removeRemote drops the remote"):
           withWorktree: worktree ?=>
-            worktree.addRemote(t"origin", t"git@example.com:globe/hamlet.git")
-            worktree.removeRemote(t"origin")
+            worktree.addRemote("origin", "git@example.com:globe/hamlet.git")
+            worktree.removeRemote("origin")
             worktree.remotes().value
         .assert(_.nil)
 
         test(m"removing an unknown remote fails with NoSuchRemote"):
           withWorktree: worktree ?=>
-            capture[Git.Error](worktree.removeRemote(t"origin")).reason
-        .assert(_ == Git.Error.Reason.NoSuchRemote(t"origin"))
+            capture[Git.Error](worktree.removeRemote("origin")).reason
+        .assert(_ == Git.Error.Reason.NoSuchRemote("origin"))
 
         test(m"renameRemote changes the name"):
           withWorktree: worktree ?=>
-            worktree.addRemote(t"origin", t"git@example.com:globe/hamlet.git")
-            worktree.renameRemote(t"origin", t"upstream")
+            worktree.addRemote("origin", "git@example.com:globe/hamlet.git")
+            worktree.renameRemote("origin", "upstream")
             worktree.remotes().value.map(_.name)
-        .assert(_ == List(t"upstream"))
+        .assert(_ == List("upstream"))
 
         test(m"setRemoteUrl with push sets the push URL"):
           withWorktree: worktree ?=>
-            worktree.addRemote(t"origin", t"git@example.com:globe/hamlet.git")
-            worktree.setRemoteUrl(t"origin", t"git@push.example.com:globe/hamlet.git", push = true)
-            worktree.remote(t"origin").value.let(_.pushUrl)
-        .assert(_ == t"git@push.example.com:globe/hamlet.git")
+            worktree.addRemote("origin", "git@example.com:globe/hamlet.git")
+            worktree.setRemoteUrl("origin", "git@push.example.com:globe/hamlet.git", push = true)
+            worktree.remote("origin").value.let(_.pushUrl)
+        .assert(_ == "git@push.example.com:globe/hamlet.git")
 
         test(m"two remotes are listed and addressable separately"):
           withWorktree: worktree ?=>
-            worktree.addRemote(t"origin", t"git@a.example:hamlet.git")
-            worktree.addRemote(t"upstream", t"git@b.example:macbeth.git")
+            worktree.addRemote("origin", "git@a.example:hamlet.git")
+            worktree.addRemote("upstream", "git@b.example:macbeth.git")
             worktree.remotes().value.map(_.name).to[Set]
-        .assert(_ == Set(t"origin", t"upstream"))
+        .assert(_ == Set("origin", "upstream"))
 
       // ----- clone / fetch / push (local transport) -----------------------------
 
@@ -1557,15 +1557,15 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
 
         def bareMirror(): Path on Local =
           val bareDir = freshDir()
-          Git.init(bareDir, initialBranch = Git.Branch(t"main"), bare = true)
+          Git.init(bareDir, initialBranch = Git.Branch("main"), bare = true)
           bareDir
 
         test(m"clone of a local bare repo produces a working copy"):
           val bareDir = bareMirror()
           withWorktree: source ?=>
-            commitFile(t"a", t"a\n", t"first")
-            source.addRemote(t"mirror", bareDir.encode)
-            source.push(t"mirror", List(Git.Refspec(Git.Refs.heads(t"main"))))
+            commitFile("a", "a\n", "first")
+            source.addRemote("mirror", bareDir.encode)
+            source.push("mirror", List(Git.Refspec(Git.Refs.heads("main"))))
 
           val targetPath = freshDir()
           sh"rm -rf $targetPath".exec[Exit]()
@@ -1576,47 +1576,47 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
         test(m"push reports the ref it created"):
           val bareDir = bareMirror()
           withWorktree: source ?=>
-            commitFile(t"a", t"a\n", t"first")
-            source.addRemote(t"mirror", bareDir.encode)
-            source.push(t"mirror", List(Git.Refspec(Git.Refs.heads(t"main")))).value.keys.to[List]
-        .assert(_ == List(Git.Refs.heads(t"main")))
+            commitFile("a", "a\n", "first")
+            source.addRemote("mirror", bareDir.encode)
+            source.push("mirror", List(Git.Refspec(Git.Refs.heads("main")))).value.keys.to[List]
+        .assert(_ == List(Git.Refs.heads("main")))
 
         test(m"a non-fast-forward push is rejected"):
           val bareDir = bareMirror()
           withWorktree: source ?=>
-            commitFile(t"a", t"a\n", t"first")
-            source.addRemote(t"mirror", bareDir.encode)
-            source.push(t"mirror", List(Git.Refspec(Git.Refs.heads(t"main"))))
-            source.amend(t"rewritten", source.head())
-            source.push(t"mirror", List(Git.Refspec(Git.Refs.heads(t"main")))).value.values.to[List]
+            commitFile("a", "a\n", "first")
+            source.addRemote("mirror", bareDir.encode)
+            source.push("mirror", List(Git.Refspec(Git.Refs.heads("main"))))
+            source.amend("rewritten", source.head())
+            source.push("mirror", List(Git.Refspec(Git.Refs.heads("main")))).value.values.to[List]
         .assert(_.exists(_.isInstanceOf[Git.Push.Outcome.Rejected]))
 
         test(m"a push with a stale lease fails with LeaseFailed"):
           val bareDir = bareMirror()
           withWorktree: source ?=>
-            val first = commitFile(t"a", t"a\n", t"first")
-            source.addRemote(t"mirror", bareDir.encode)
-            source.push(t"mirror", List(Git.Refspec(Git.Refs.heads(t"main"))))
-            val seen = source.remoteRefs(t"mirror").let(_.at(Git.Refs.heads(t"main")))
+            val first = commitFile("a", "a\n", "first")
+            source.addRemote("mirror", bareDir.encode)
+            source.push("mirror", List(Git.Refspec(Git.Refs.heads("main"))))
+            val seen = source.remoteRefs("mirror").let(_.at(Git.Refs.heads("main")))
             bareDir.open[Git.Repo](Read & Write): mirror ?=>
-              val second = commitFile(t"b", t"b\n", t"second")
-              mirror.forceRef(Git.Refs.heads(t"main"), Git.Hash.unsafe(t"0000000000000000000000000000000000000000"))
-            source.push(t"mirror", List(Git.Refspec(Git.Refs.heads(t"main"))), force = Git.Push.Force.Lease(Map(Git.Refs.heads(t"main") -> seen)))
+              val second = commitFile("b", "b\n", "second")
+              mirror.forceRef(Git.Refs.heads("main"), Git.Hash.unsafe("0000000000000000000000000000000000000000"))
+            source.push("mirror", List(Git.Refspec(Git.Refs.heads("main"))), force = Git.Push.Force.Lease(Map(Git.Refs.heads("main") -> seen)))
             . value.values.to[List].exists(_.isInstanceOf[Git.Push.Outcome.Rejected])
         .assert(_ == true)
 
         test(m"fetch brings a remote branch into refs/remotes"):
           val bareDir = bareMirror()
           withWorktree: source ?=>
-            val first = commitFile(t"a", t"a\n", t"first")
-            source.addRemote(t"mirror", bareDir.encode)
-            source.push(t"mirror", List(Git.Refspec(Git.Refs.heads(t"main"))))
+            val first = commitFile("a", "a\n", "first")
+            source.addRemote("mirror", bareDir.encode)
+            source.push("mirror", List(Git.Refspec(Git.Refs.heads("main"))))
 
           val targetPath = freshRepo()
           targetPath.open[Git.Worktree](Read & Write): target ?=>
-            target.addRemote(t"origin", bareDir.encode)
-            target.fetch(t"origin")
-            target.ref(Git.Refs.remotes(t"origin", t"main")).value.present
+            target.addRemote("origin", bareDir.encode)
+            target.fetch("origin")
+            target.ref(Git.Refs.remotes("origin", "main")).value.present
         .assert(_ == true)
 
         test(m"pull fast-forwards a tracking branch"):
@@ -1626,18 +1626,18 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
           sh"rm -rf $targetPath".exec[Exit]()
 
           sourceDir.open[Git.Worktree](Read & Write): source ?=>
-            commitFile(t"a", t"a\n", t"first")
-            source.addRemote(t"mirror", bareDir.encode)
-            source.push(t"mirror", List(Git.Refspec(Git.Refs.heads(t"main"))))
+            commitFile("a", "a\n", "first")
+            source.addRemote("mirror", bareDir.encode)
+            source.push("mirror", List(Git.Refspec(Git.Refs.heads("main"))))
 
           Git.clone(bareDir, targetPath)
 
           sourceDir.open[Git.Worktree](Read & Write): source ?=>
-            commitFile(t"b", t"b\n", t"second")
-            source.push(t"mirror", List(Git.Refspec(Git.Refs.heads(t"main"))))
+            commitFile("b", "b\n", "second")
+            source.push("mirror", List(Git.Refspec(Git.Refs.heads("main"))))
 
           targetPath.open[Git.Worktree](Read & Write): cloned ?=>
-            cloned.pull(t"origin", cloned.head(), mode = Git.Pull.Mode.FastForwardOnly)
+            cloned.pull("origin", cloned.head(), mode = Git.Pull.Mode.FastForwardOnly)
             cloned.log().value.size
         .assert(_ == 2)
 
@@ -1651,95 +1651,95 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
 
         test(m"add then read a note in the default namespace"):
           withWorktree: worktree ?=>
-            val hash = commitFile(t"a", t"a\n", t"first")
-            worktree.addNote(hash, t"a note body", notesRef)
+            val hash = commitFile("a", "a\n", "first")
+            worktree.addNote(hash, "a note body", notesRef)
             worktree.note(hash).value
-        .assert(_ == t"a note body")
+        .assert(_ == "a note body")
 
         test(m"a commit with no note reads as nothing"):
           withWorktree: worktree ?=>
-            val hash = commitFile(t"a", t"a\n", t"first")
+            val hash = commitFile("a", "a\n", "first")
             worktree.note(hash).value
         .assert(_.absent)
 
         test(m"add then read in a custom namespace"):
           withWorktree: worktree ?=>
-            val hash = commitFile(t"a", t"a\n", t"first")
-            val ref  = Git.Refs.notes(t"ci-attestation")
-            worktree.addNote(hash, t"signed envelope", worktree.ref(ref), ref = ref)
+            val hash = commitFile("a", "a\n", "first")
+            val ref  = Git.Refs.notes("ci-attestation")
+            worktree.addNote(hash, "signed envelope", worktree.ref(ref), ref = ref)
             worktree.note(hash, ref = ref).value
-        .assert(_ == t"signed envelope")
+        .assert(_ == "signed envelope")
 
         test(m"custom namespace and default namespace are independent"):
           withWorktree: worktree ?=>
-            val hash = commitFile(t"a", t"a\n", t"first")
-            val alt = Git.Refs.notes(t"alt")
-            worktree.addNote(hash, t"default note", notesRef)
-            worktree.addNote(hash, t"custom note", worktree.ref(alt), ref = alt)
+            val hash = commitFile("a", "a\n", "first")
+            val alt = Git.Refs.notes("alt")
+            worktree.addNote(hash, "default note", notesRef)
+            worktree.addNote(hash, "custom note", worktree.ref(alt), ref = alt)
             (worktree.note(hash).value, worktree.note(hash, alt).value)
-        .assert(_ == ((t"default note", t"custom note")))
+        .assert(_ == (("default note", "custom note")))
 
         test(m"add without force on an existing note fails with NoteExists"):
           withWorktree: worktree ?=>
-            val hash = commitFile(t"a", t"a\n", t"first")
-            worktree.addNote(hash, t"first body", notesRef)
-            capture[Git.Error](worktree.addNote(hash, t"second body", notesRef)).reason
+            val hash = commitFile("a", "a\n", "first")
+            worktree.addNote(hash, "first body", notesRef)
+            capture[Git.Error](worktree.addNote(hash, "second body", notesRef)).reason
             == Git.Error.Reason.NoteExists(hash)
         .assert(_ == true)
 
         test(m"add with force overwrites an existing note"):
           withWorktree: worktree ?=>
-            val hash = commitFile(t"a", t"a\n", t"first")
-            worktree.addNote(hash, t"first body", notesRef)
-            worktree.addNote(hash, t"second body", notesRef, force = true)
+            val hash = commitFile("a", "a\n", "first")
+            worktree.addNote(hash, "first body", notesRef)
+            worktree.addNote(hash, "second body", notesRef, force = true)
             worktree.note(hash).value
-        .assert(_ == t"second body")
+        .assert(_ == "second body")
 
         test(m"append concatenates to an existing note"):
           withWorktree: worktree ?=>
-            val hash = commitFile(t"a", t"a\n", t"first")
-            worktree.addNote(hash, t"line one", notesRef)
-            worktree.appendNote(hash, t"line two", notesRef)
+            val hash = commitFile("a", "a\n", "first")
+            worktree.addNote(hash, "line one", notesRef)
+            worktree.appendNote(hash, "line two", notesRef)
             val body = worktree.note(hash).value
-            body.let(b => b.contains(t"line one") && b.contains(t"line two")).or(false)
+            body.let(b => b.contains("line one") && b.contains("line two")).or(false)
         .assert(_ == true)
 
         test(m"remove deletes a note"):
           withWorktree: worktree ?=>
-            val hash = commitFile(t"a", t"a\n", t"first")
-            worktree.addNote(hash, t"a body", notesRef)
+            val hash = commitFile("a", "a\n", "first")
+            worktree.addNote(hash, "a body", notesRef)
             worktree.removeNote(hash, notesRef)
             worktree.note(hash).value
         .assert(_.absent)
 
         test(m"notes on an empty namespace is empty"):
           withWorktree: worktree ?=>
-            commitFile(t"a", t"a\n", t"first")
+            commitFile("a", "a\n", "first")
             worktree.notes().value
         .assert(_ == Map[Git.Hash, Git.Hash]())
 
         test(m"notes yields one entry per annotated commit"):
           withWorktree: worktree ?=>
-            val first  = commitFile(t"a", t"a\n", t"first")
-            val second = commitFile(t"b", t"b\n", t"second")
-            worktree.addNote(first, t"note one", notesRef)
-            worktree.addNote(second, t"note two", notesRef)
+            val first  = commitFile("a", "a\n", "first")
+            val second = commitFile("b", "b\n", "second")
+            worktree.addNote(first, "note one", notesRef)
+            worktree.addNote(second, "note two", notesRef)
             worktree.notes().value.keys.to[Set] == Set(first, second)
         .assert(_ == true)
 
         test(m"copy duplicates a note onto another commit"):
           withWorktree: worktree ?=>
-            val first  = commitFile(t"a", t"a\n", t"first")
-            val second = commitFile(t"b", t"b\n", t"second")
-            worktree.addNote(first, t"shared body", notesRef)
+            val first  = commitFile("a", "a\n", "first")
+            val second = commitFile("b", "b\n", "second")
+            worktree.addNote(first, "shared body", notesRef)
             worktree.copyNote(first, second, notesRef)
             worktree.note(second).value
-        .assert(_ == t"shared body")
+        .assert(_ == "shared body")
 
         test(m"a note write returns the new notes commit, which the ref then holds"):
           withWorktree: worktree ?=>
-            val hash = commitFile(t"a", t"a\n", t"first")
-            val commit = worktree.addNote(hash, t"body", notesRef)
+            val hash = commitFile("a", "a\n", "first")
+            val commit = worktree.addNote(hash, "body", notesRef)
             worktree.ref(Git.Refs.defaultNotes).value == commit
         .assert(_ == true)
 
@@ -1748,37 +1748,37 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
       suite(m"commit-rooted note access"):
 
         test(m"commit / namespace builds a NoteRef whose namespace is refs/notes/<namespace>"):
-          val hash = Git.Hash.unsafe(t"5c1d2b7e3a4f60918273645566778899aabbccdd")
-          (hash / t"lear").namespace.encode
-        .assert(_ == t"refs/notes/lear")
+          val hash = Git.Hash.unsafe("5c1d2b7e3a4f60918273645566778899aabbccdd")
+          (hash / "lear").namespace.encode
+        .assert(_ == "refs/notes/lear")
 
         test(m"chaining / extends the namespace path"):
-          val hash = Git.Hash.unsafe(t"5c1d2b7e3a4f60918273645566778899aabbccdd")
-          (hash / t"lear" / t"kent").namespace.encode
-        .assert(_ == t"refs/notes/lear/kent")
+          val hash = Git.Hash.unsafe("5c1d2b7e3a4f60918273645566778899aabbccdd")
+          (hash / "lear" / "kent").namespace.encode
+        .assert(_ == "refs/notes/lear/kent")
 
         test(m"a NoteRef's target round-trips through the path root"):
-          val hash = Git.Hash.unsafe(t"5c1d2b7e3a4f60918273645566778899aabbccdd")
-          (hash / t"lear").target == hash
+          val hash = Git.Hash.unsafe("5c1d2b7e3a4f60918273645566778899aabbccdd")
+          (hash / "lear").target == hash
         .assert(_ == true)
 
         test(m"(commit / namespace).content[Text] returns the note body"):
           withWorktree: worktree ?=>
-            val hash = commitFile(t"a", t"a\n", t"first")
-            val ref = Git.Refs.notes(t"greeting")
-            worktree.addNote(hash, t"hello", worktree.ref(ref), ref = ref)
-            (hash / t"greeting").content[Text].value
-        .assert(_ == t"hello")
+            val hash = commitFile("a", "a\n", "first")
+            val ref = Git.Refs.notes("greeting")
+            worktree.addNote(hash, "hello", worktree.ref(ref), ref = ref)
+            (hash / "greeting").content[Text].value
+        .assert(_ == "hello")
 
         test(m"content aborts NoteNotFound when no note exists"):
           withWorktree: worktree ?=>
-            val hash = commitFile(t"a", t"a\n", t"first")
-            capture[Git.Error]((hash / t"missing").content[Text]).reason
+            val hash = commitFile("a", "a\n", "first")
+            capture[Git.Error]((hash / "missing").content[Text]).reason
         .assert(_ == Git.Error.Reason.NoteNotFound)
 
         test(m"namespace validation rejects an invalid segment"):
-          val hash = Git.Hash.unsafe(t"5c1d2b7e3a4f60918273645566778899aabbccdd")
-          safely((hash / t"lear" / t"bad..segment").namespace).let(_.encode)
+          val hash = Git.Hash.unsafe("5c1d2b7e3a4f60918273645566778899aabbccdd")
+          safely((hash / "lear" / "bad..segment").namespace).let(_.encode)
         .assert(_.absent)
 
 
@@ -1795,89 +1795,89 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
     suite(m"Git.Refs (Serpentine ref paths)"):
 
       test(m"a branch ref path encodes as refs/heads/<name>"):
-        (Git.Refs / t"heads" / t"main").encode
-      .assert(_ == t"refs/heads/main")
+        (Git.Refs / "heads" / "main").encode
+      .assert(_ == "refs/heads/main")
 
       test(m"a notes ref path encodes as refs/notes/<namespace>"):
-        Git.Refs.notes(t"ci-attestation").encode
-      .assert(_ == t"refs/notes/ci-attestation")
+        Git.Refs.notes("ci-attestation").encode
+      .assert(_ == "refs/notes/ci-attestation")
 
       test(m"Git.Refs.heads(name) matches manual construction"):
-        Git.Refs.heads(t"main").encode
-      .assert(_ == t"refs/heads/main")
+        Git.Refs.heads("main").encode
+      .assert(_ == "refs/heads/main")
 
       test(m"Git.Refs.tags(name) encodes as refs/tags/<name>"):
-        Git.Refs.tags(t"v1").encode
-      .assert(_ == t"refs/tags/v1")
+        Git.Refs.tags("v1").encode
+      .assert(_ == "refs/tags/v1")
 
       test(m"the default notes ref is refs/notes/commits"):
         Git.Refs.defaultNotes.encode
-      .assert(_ == t"refs/notes/commits")
+      .assert(_ == "refs/notes/commits")
 
       test(m"a fully-qualified name parses back to a ref path"):
-        Git.Refs.parse(t"refs/remotes/origin/main").encode
-      .assert(_ == t"refs/remotes/origin/main")
+        Git.Refs.parse("refs/remotes/origin/main").encode
+      .assert(_ == "refs/remotes/origin/main")
 
       test(m"a name outside refs/ does not parse"):
-        safely(Git.Refs.parse(t"HEAD"))
+        safely(Git.Refs.parse("HEAD"))
       .assert(_.absent)
 
       test(m"Git.Refs.heads rejects a segment containing .."):
-        safely(Git.Refs.heads(t"lear..kent")).let(_.encode)
+        safely(Git.Refs.heads("lear..kent")).let(_.encode)
       .assert(_.absent)
 
       test(m"Git.Refs.heads rejects a segment ending in .lock"):
-        safely(Git.Refs.heads(t"main.lock")).let(_.encode)
+        safely(Git.Refs.heads("main.lock")).let(_.encode)
       .assert(_.absent)
 
       test(m"Git.Refs.heads rejects a segment containing a space"):
-        safely(Git.Refs.heads(t"two words")).let(_.encode)
+        safely(Git.Refs.heads("two words")).let(_.encode)
       .assert(_.absent)
 
       test(m"Git.Refs.heads rejects a segment containing a colon"):
-        safely(Git.Refs.heads(t"a:b")).let(_.encode)
+        safely(Git.Refs.heads("a:b")).let(_.encode)
       .assert(_.absent)
 
       test(m"Git.Refs.heads rejects an empty segment"):
-        safely(Git.Refs.heads(t"")).let(_.encode)
+        safely(Git.Refs.heads("")).let(_.encode)
       .assert(_.absent)
 
       test(m"Git.Refs.notes rejects a segment containing @{"):
-        safely(Git.Refs.notes(t"name@{0}")).let(_.encode)
+        safely(Git.Refs.notes("name@{0}")).let(_.encode)
       .assert(_.absent)
 
       test(m"a Git.Refs path is usable as a revision via implicit conversion"):
-        val ref: Git.Revision = Git.Refs.heads(t"main")
+        val ref: Git.Revision = Git.Refs.heads("main")
         ref.show
-      .assert(_ == t"refs/heads/main")
+      .assert(_ == "refs/heads/main")
 
     // ----- the reason table ------------------------------------------------------
 
     suite(m"stderr reasons"):
 
       test(m"a moved ref is read with both hashes"):
-        octogenarian.Commandline.reason(t"error: cannot lock ref 'refs/heads/main': is at 1111111111111111111111111111111111111111 but expected 2222222222222222222222222222222222222222")
-      .assert(_ == Git.Error.Reason.Moved(t"refs/heads/main", Git.Hash.unsafe(t"2222222222222222222222222222222222222222"), Git.Hash.unsafe(t"1111111111111111111111111111111111111111")))
+        octogenarian.Commandline.reason("error: cannot lock ref 'refs/heads/main': is at 1111111111111111111111111111111111111111 but expected 2222222222222222222222222222222222222222")
+      .assert(_ == Git.Error.Reason.Moved("refs/heads/main", Git.Hash.unsafe("2222222222222222222222222222222222222222"), Git.Hash.unsafe("1111111111111111111111111111111111111111")))
 
       test(m"an existing ref is RefExists"):
-        octogenarian.Commandline.reason(t"fatal: cannot lock ref 'refs/tags/v1': reference already exists")
-      .assert(_ == Git.Error.Reason.RefExists(t"refs/tags/v1"))
+        octogenarian.Commandline.reason("fatal: cannot lock ref 'refs/tags/v1': reference already exists")
+      .assert(_ == Git.Error.Reason.RefExists("refs/tags/v1"))
 
       test(m"a non-repository is NoRepository"):
-        octogenarian.Commandline.reason(t"fatal: not a git repository (or any of the parent directories): .git")
-      .assert(_ == Git.Error.Reason.NoRepository(t""))
+        octogenarian.Commandline.reason("fatal: not a git repository (or any of the parent directories): .git")
+      .assert(_ == Git.Error.Reason.NoRepository(""))
 
       test(m"overwritten local changes list their paths"):
-        octogenarian.Commandline.reason(t"error: Your local changes to the following files would be overwritten by checkout:\n\ta\n\tb\nPlease commit your changes or stash them before you switch branches.")
-      .assert(_ == Git.Error.Reason.Dirty(List(t"a", t"b")))
+        octogenarian.Commandline.reason("error: Your local changes to the following files would be overwritten by checkout:\n\ta\n\tb\nPlease commit your changes or stash them before you switch branches.")
+      .assert(_ == Git.Error.Reason.Dirty(List("a", "b")))
 
       test(m"an unrecognised message is Unexpected"):
-        octogenarian.Commandline.reason(t"something nobody anticipated")
+        octogenarian.Commandline.reason("something nobody anticipated")
       .assert(_ == Git.Error.Reason.Unexpected)
 
       test(m"an existing note names its target"):
-        octogenarian.Commandline.reason(t"error: Cannot add notes. Found existing notes for object 5c1d2b7e3a4f60918273645566778899aabbccdd. Use '-f' to overwrite existing notes")
-      .assert(_ == Git.Error.Reason.NoteExists(Git.Hash.unsafe(t"5c1d2b7e3a4f60918273645566778899aabbccdd")))
+        octogenarian.Commandline.reason("error: Cannot add notes. Found existing notes for object 5c1d2b7e3a4f60918273645566778899aabbccdd. Use '-f' to overwrite existing notes")
+      .assert(_ == Git.Error.Reason.NoteExists(Git.Hash.unsafe("5c1d2b7e3a4f60918273645566778899aabbccdd")))
 
     // ----- Activity --------------------------------------------------------------
 

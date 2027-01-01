@@ -66,12 +66,12 @@ object ForeignLibrary:
   def register(paths: Text*): Unit =
     def attempt(remaining: List[Text]): CVoidPtr = remaining match
       case path :: rest =>
-        val handle = Zone.acquire: zone => dlopen(toCString(path.s)(using zone), RTLD_NOW)
+        val handle = Zone.acquire: zone => dlopen(toCString(path)(using zone), RTLD_NOW)
 
         if handle == null then attempt(rest) else handle
 
       case Nil =>
-        val tried = paths.join(t", ")
+        val tried = paths.join(", ")
         panic(m"no native library could be loaded from $tried")
 
     handles = attempt(paths) :: handles
@@ -89,7 +89,7 @@ object ForeignLibrary:
         val pointer = dlsym(self, symbol)
 
         if pointer == null then
-          val name = fromCString(symbol).tt
+          val name = fromCString(symbol)
           panic(m"unresolved native symbol $name (is its library registered?)")
         else
           pointer

@@ -100,7 +100,7 @@ object Rivals:
       val input =
         MultipartInput.builder()
           .setInputStream(Blocks(blocks))
-          .setBoundary(boundary.getBytes(US_ASCII))
+          .setBoundary(Primitive.getBytes(boundary, US_ASCII))
           .get()
 
       val sink = OutputStream.nullOutputStream()

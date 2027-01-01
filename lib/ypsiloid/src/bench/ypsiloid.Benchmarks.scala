@@ -64,11 +64,11 @@ object Benchmarks extends Suite("yaml-bench", m"Ypsiloid YAML parser benchmarks"
   def run(): Unit =
     val bench = Bench()
 
-    val size1 = yamlText1.s.length*Byte
-    val size2 = yamlText2.s.length*Byte
-    val size3 = yamlText3.s.length*Byte
-    val size4 = yamlText4.s.length*Byte
-    val size5 = yamlText5.s.length*Byte
+    val size1 = Primitive.length(yamlText1)*Byte
+    val size2 = Primitive.length(yamlText2)*Byte
+    val size3 = Primitive.length(yamlText3)*Byte
+    val size4 = Primitive.length(yamlText4)*Byte
+    val size5 = Primitive.length(yamlText5)*Byte
 
     suite(m"Small flow document"):
       bench(m"Parse with Ypsiloid")
@@ -79,7 +79,7 @@ object Benchmarks extends Suite("yaml-bench", m"Ypsiloid YAML parser benchmarks"
         '{ Yaml.Parser.parseTracked(ypsiloid.Benchmarks.yamlText1) }
 
       bench(m"Parse with snakeyaml-engine")(target = 1*Second, operationSize = size1):
-        '{ ypsiloid.Benchmarks.snakeYaml.loadFromString(ypsiloid.Benchmarks.yamlText1.s).nn }
+        '{ ypsiloid.Benchmarks.snakeYaml.loadFromString(ypsiloid.Benchmarks.yamlText1).nn }
 
     suite(m"Block-mapping config (~30 keys)"):
       bench(m"Parse with Ypsiloid")
@@ -90,7 +90,7 @@ object Benchmarks extends Suite("yaml-bench", m"Ypsiloid YAML parser benchmarks"
         '{ Yaml.Parser.parseTracked(ypsiloid.Benchmarks.yamlText2) }
 
       bench(m"Parse with snakeyaml-engine")(target = 1*Second, operationSize = size2):
-        '{ ypsiloid.Benchmarks.snakeYaml.loadFromString(ypsiloid.Benchmarks.yamlText2.s).nn }
+        '{ ypsiloid.Benchmarks.snakeYaml.loadFromString(ypsiloid.Benchmarks.yamlText2).nn }
 
     suite(m"Block sequence of 100 records"):
       bench(m"Parse with Ypsiloid")
@@ -101,7 +101,7 @@ object Benchmarks extends Suite("yaml-bench", m"Ypsiloid YAML parser benchmarks"
         '{ Yaml.Parser.parseTracked(ypsiloid.Benchmarks.yamlText3) }
 
       bench(m"Parse with snakeyaml-engine")(target = 1*Second, operationSize = size3):
-        '{ ypsiloid.Benchmarks.snakeYaml.loadFromString(ypsiloid.Benchmarks.yamlText3.s).nn }
+        '{ ypsiloid.Benchmarks.snakeYaml.loadFromString(ypsiloid.Benchmarks.yamlText3).nn }
 
     suite(m"Deeply nested block structures"):
       bench(m"Parse with Ypsiloid")
@@ -112,7 +112,7 @@ object Benchmarks extends Suite("yaml-bench", m"Ypsiloid YAML parser benchmarks"
         '{ Yaml.Parser.parseTracked(ypsiloid.Benchmarks.yamlText4) }
 
       bench(m"Parse with snakeyaml-engine")(target = 1*Second, operationSize = size4):
-        '{ ypsiloid.Benchmarks.snakeYaml.loadFromString(ypsiloid.Benchmarks.yamlText4.s).nn }
+        '{ ypsiloid.Benchmarks.snakeYaml.loadFromString(ypsiloid.Benchmarks.yamlText4).nn }
 
     suite(m"Heavy quoted strings"):
       bench(m"Parse with Ypsiloid")
@@ -123,15 +123,15 @@ object Benchmarks extends Suite("yaml-bench", m"Ypsiloid YAML parser benchmarks"
         '{ Yaml.Parser.parseTracked(ypsiloid.Benchmarks.yamlText5) }
 
       bench(m"Parse with snakeyaml-engine")(target = 1*Second, operationSize = size5):
-        '{ ypsiloid.Benchmarks.snakeYaml.loadFromString(ypsiloid.Benchmarks.yamlText5.s).nn }
+        '{ ypsiloid.Benchmarks.snakeYaml.loadFromString(ypsiloid.Benchmarks.yamlText5).nn }
 
   // Fixture 1: small flow document — measures fixed overhead, dispatch.
-  lazy val yamlText1: Text = t"""{name: Romeo, age: 30, items: [1, 2, 3]}"""
+  lazy val yamlText1: Text = """{name: Romeo, age: 30, items: [1, 2, 3]}"""
 
   // Fixture 2: typical application config — block mapping, ~30 keys, mixed
   // scalar types. Stresses the line-by-line block-mapping path and
   // primitive scalar resolution.
-  lazy val yamlText2: Text = t"""server:
+  lazy val yamlText2: Text = """server:
   host: example.com
   port: 8080
   threads: 16
@@ -177,11 +177,11 @@ limits:
       sb.append("\n  score: ").append((i*7)%100).append('.').append(i%10)
       sb.append('\n')
       i += 1
-    Universal.toString(sb).tt
+    Universal.toString(sb)
 
   // Fixture 4: deeply nested block structures (5 levels) — stresses
   // recursive descent and block-context indent tracking.
-  lazy val yamlText4: Text = t"""level1:
+  lazy val yamlText4: Text = """level1:
   level2:
     level3:
       level4:

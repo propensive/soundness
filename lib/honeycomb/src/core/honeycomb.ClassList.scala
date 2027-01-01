@@ -43,7 +43,7 @@ object ClassList:
   // Polymorphic for the same reason as `Tag.focusable`: `ClassList["checkbox"]()` has the refined
   // type `ClassList of "checkbox"`, which an instance fixed at `ClassList` cannot match.
   given focusable: [classes <: ClassList] => classes is Focusable =
-    Focusable(t"css selector", _.classes.join(t".", t".", t""))
+    Focusable("css selector", _.classes.join(".", ".", ""))
 
   // Each label of `name` is checked against `CssClass`'s rules as the expansion runs, so a
   // class name which is not a CSS identifier is a compile error rather than a throw.

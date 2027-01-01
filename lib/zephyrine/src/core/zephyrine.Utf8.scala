@@ -120,14 +120,14 @@ object Utf8:
   // The text of the bytes `[offset, offset + length)`, which the caller knows to be ASCII
   // (a scan that has already seen every byte): one copy, no validation.
   inline def ascii(bytes: scala.Array[Byte], offset: Int, length: Int): Text =
-    Strings.latin1(bytes, offset, length).tt
+    Strings.latin1(bytes, offset, length)
 
   // The text of the bytes `[offset, offset + length)`, or `Unset` if they are not valid UTF-8.
   def decode(bytes: scala.Array[Byte], offset: Int, length: Int): Optional[Text] =
     val end = offset + length
     val prefix = asciiEnd(bytes, offset, end)
 
-    if prefix == end then Strings.latin1(bytes, offset, length).tt
+    if prefix == end then Strings.latin1(bytes, offset, length)
     else
       // A sequence of n bytes yields at most n/2 chars, so the byte length bounds the char
       // length; the ASCII prefix is widened straight in.
@@ -141,7 +141,7 @@ object Utf8:
         n += 1
 
       val count = transcode(bytes, prefix, end, chars, n)
-      if count < 0 then Unset else jl.String(chars, 0, count).tt
+      if count < 0 then Unset else jl.String(chars, 0, count)
 
   // Appends the text of the bytes `[offset, offset + length)` to `target`, or appends nothing
   // and returns `false` if they are not valid UTF-8.

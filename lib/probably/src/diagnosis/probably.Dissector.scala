@@ -91,7 +91,7 @@ object Dissector extends Diagnostician:
   // them, such as an empty list's — prints itself.
   inline def inspection[value](value: value): Text = summonFrom:
     case inspectable: (`value` is Inspectable) => inspectable.text(value)
-    case _                                     => java.lang.String.valueOf(value).nn.tt
+    case _                                     => java.lang.String.valueOf(value).nn
 
   inline def showing[value](value: value): Text = summonFrom:
     case showable: (`value` is Showable) => showable.text(value)
@@ -143,7 +143,7 @@ object Dissector extends Diagnostician:
   private def makeCompiler(options: List[Text]): staging.Compiler =
     // The compiler takes a list of the standard library's.
     var arguments: scala.List[String] = scala.Nil
-    options.reverse.each: option => arguments = option.s :: arguments
+    options.reverse.each: option => arguments = option :: arguments
 
     staging.Compiler.make(runtimeClass(this).getClassLoader.nn)
       ( using staging.Compiler.Settings.make(None, "-Yretain-trees" :: arguments) )
@@ -195,7 +195,7 @@ object Dissector extends Diagnostician:
 
     val recorder: Recorder = Recorder()
     val available: java.util.HashMap[String, Any] = java.util.HashMap()
-    captures.each: (name, value) => available.put(name.s, value)
+    captures.each: (name, value) => available.put(name, value)
 
     if !compiled.locals.forall(available.containsKey(_)) then Nil else
       val locals: scala.Array[Any] = compiled.locals.map(available.get(_)).toArray
@@ -205,18 +205,18 @@ object Dissector extends Diagnostician:
       val reproducible: Boolean =
         try !compiled.function(value, locals, recorder)
         catch case Survivable(error) =>
-          recorder.values.put(-1, ("threw "+error).tt)
+          recorder.values.put(-1, ("threw "+error))
           true
 
       def depth(node: Node): Int =
         compiled.nodes.find(_.id == node.parent).map(depth(_) + 1).getOrElse(0)
 
-      val source: String = site.source.s
+      val source: String = site.source
 
       def code(node: Node): Text =
-        if node.start >= 0 && node.end <= source.length && node.start < node.end
-        then source.substring(node.start, node.end).nn.tt
-        else "".tt
+        if node.start >= 0 && node.end <= Primitive.length(source) && node.start < node.end
+        then Primitive.substring(source, node.start, node.end)
+        else ""
 
       val rows: scala.List[TestEvent.DissectRow] =
         compiled.nodes.flatMap: node =>
@@ -226,7 +226,7 @@ object Dissector extends Diagnostician:
               if node.id == root && recorder.values.containsKey(-1) then
                 scala.List:
                   TestEvent.DissectRow
-                    ( 0, code(node), node.start, node.end, recorder.values.get(-1).nn, "thrown".tt )
+                    ( 0, code(node), node.start, node.end, recorder.values.get(-1).nn, "thrown" )
               else
                 scala.Nil
 
@@ -235,7 +235,7 @@ object Dissector extends Diagnostician:
               if text == code(node) && node.id != root then scala.Nil else
                 scala.List:
                   TestEvent.DissectRow
-                    ( depth(node), code(node), node.start, node.end, text, "value".tt )
+                    ( depth(node), code(node), node.start, node.end, text, "value" )
 
       val comparison: scala.List[Verdict.Detail] = recorder.comparison.lay(scala.Nil)(scala.List(_))
 
@@ -288,11 +288,13 @@ object Dissector extends Diagnostician:
       subject = -1
 
       val context = Universal.cast[scala.quoted.runtime.impl.QuotesImpl](quotes).ctx
-      val owner: String = site.owner.s
+      val owner: String = site.owner
 
       val ownerClass: Symbol =
-        if !owner.endsWith("$") then Symbol.requiredClass(owner)
-        else Symbol.requiredModule(owner.substring(0, owner.length - 1).nn).moduleClass
+        if !Primitive.endsWith(owner, "$") then Symbol.requiredClass(owner)
+        else
+          val module = Primitive.substring(owner, 0, Primitive.length(owner) - 1)
+          Symbol.requiredModule(module).moduleClass
 
       // The public `Symbol#tree` of a class loaded from TASTy has no method bodies; the
       // compiler's own `rootTree` unpickles the whole class.

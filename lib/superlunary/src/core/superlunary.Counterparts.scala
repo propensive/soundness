@@ -37,9 +37,7 @@ import java.nio.file as jnf
 import scala.quoted.*
 
 import anticipation.*
-import contingency.*
 import fulminate.*
-import denominative.*
 import gossamer.*
 import rudiments.*
 import symbolism.*
@@ -66,10 +64,10 @@ object Counterparts:
     // `build.manifest` is the name a build gives it; `querencia.manifest` is what Soundness's
     // own build has called it.
     def setting(name: String): scala.Option[String] =
-      told.find(_.startsWith(name)).map(_.substring(name.length).nn)
+      told.find(Primitive.startsWith(_, name)).map(Primitive.substring(_, name.length))
 
     setting("build.manifest=").orElse(setting("querencia.manifest=")) match
-        case scala.Some(path) => '{Counterparts(${Expr(path)}.tt)}
+        case scala.Some(path) => '{Counterparts(${Expr(path)})}
 
         case scala.None =>
           halt:
@@ -87,10 +85,12 @@ case class Counterparts(manifest: Text):
     var found: List[(Text, Text)] = Nil
 
     try
-      jnf.Files.readAllLines(jnf.Path.of(manifest.s)).nn.forEach: line0 =>
+      jnf.Files.readAllLines(jnf.Path.of(manifest)).nn.forEach: line0 =>
         val line: String = line0.nn
-        val tab = line.indexOf('\t')
-        if tab > 0 then found ::= (line.substring(0, tab).nn.tt, line.substring(tab + 1).nn.tt)
+        val tab = Primitive.indexOf(line, '\t')
+
+        if tab > 0
+        then found ::= (Primitive.substring(line, 0, tab), Primitive.substring(line, tab + 1))
     catch case _: java.io.IOException => ()
 
     found.reverse
@@ -99,19 +99,22 @@ case class Counterparts(manifest: Text):
   // the build has not made them for it, or if the manifest is no longer where it was.
   def classpath(universe: Text): List[Text] =
     lines.bind: (key, value) =>
-      if key != t"classpath" then Nil else
-        val tab = value.s.indexOf('\t')
-        if tab < 0 then (if universe == t"sjsir" then List(value) else Nil)
-        else if value.s.substring(0, tab).nn.tt == universe
-        then List(value.s.substring(tab + 1).nn.tt)
+      if key != "classpath" then Nil else
+        val tab = Primitive.indexOf(value, '\t')
+        if tab < 0 then if universe == "sjsir" then List(value) else Nil
+        else if Primitive.substring(value, 0, tab) == universe
+        then List(Primitive.substring(value, tab + 1))
         else Nil
 
   // The compiler plugin which writes for `universe`, if the build names one.
   def plugin(universe: Text): Optional[Text] =
-    val prefix: String = universe.s+"\t"
+    val prefix: String = universe+"\t"
 
-    lines.find { (key, value) => key == t"plugin" && value.s.startsWith(prefix) }.let: line =>
-      line(1).s.substring(prefix.length).nn.tt
+    val found = lines.find: (key, value) =>
+      key == "plugin" && Primitive.startsWith(value, prefix)
+
+    found.let: line =>
+      Primitive.substring(line(1), prefix.length)
 
   // The options which decide how a definition expands, which a quote is compiled with again:
   // those of the compiler's own, the language's, and what the build tells the module's macros,
@@ -119,12 +122,12 @@ case class Counterparts(manifest: Text):
   def options: List[Text] =
     val settings: List[Text] = lines.bind: (key, value) =>
       val kept: Boolean =
-        value.s.startsWith("-Z") || value.s.startsWith("-language:")
-        || value.s.startsWith("-Xmacro-settings:")
+        Primitive.startsWith(value, "-Z") || Primitive.startsWith(value, "-language:")
+        || Primitive.startsWith(value, "-Xmacro-settings:")
 
-      if key == t"option" && kept then List(value) else Nil
+      if key == "option" && kept then List(value) else Nil
 
     settings + List(t"-Xmacro-settings:build.manifest=$manifest")
 
   def cache: Optional[Text] =
-    lines.find(_(0) == t"cache").let(_(1))
+    lines.find(_(0) == "cache").let(_(1))

@@ -40,7 +40,7 @@ import soundness.*
 // Android has the class to compare with, but it writes a number by the rule Java had before
 // Java 19, which is not always the fewest digits, so nothing is held to it there.
 object JvmTests extends Suite("typeclasses-jvm", m"Anticipation tests against the JDK"):
-  private def jdk: Boolean = java.lang.System.getProperty("java.vm.name", "").nn.tt != t"Dalvik"
+  private def jdk: Boolean = java.lang.System.getProperty("java.vm.name", "").nn != "Dalvik"
 
   def run(): Unit = if jdk then
     suite(m"Numbers as the JDK writes them"):
@@ -53,11 +53,11 @@ object JvmTests extends Suite("typeclasses-jvm", m"Anticipation tests against th
 
       def float(bits: Long): Boolean =
         val value: Float = java.lang.Float.intBitsToFloat(bits.toInt)
-        Shortest.float(value).tt == String.valueOf(value).nn.tt
+        Shortest.float(value) == String.valueOf(value).nn
 
       def double(bits: Long): Boolean =
         val value: Double = java.lang.Double.longBitsToDouble(bits)
-        Shortest.double(value).tt == String.valueOf(value).nn.tt
+        Shortest.double(value) == String.valueOf(value).nn
 
       test(m"Floats across their whole range are written as the JDK writes them"):
         failures(0L, 0xffffffffL, 4099L)(float(_))
@@ -120,8 +120,8 @@ object JvmTests extends Suite("typeclasses-jvm", m"Anticipation tests against th
 
       def utf8(ints: scala.Array[Int]): Boolean =
         val bytes = ints.map(_.toByte)
-        val expected = new String(bytes, StandardCharsets.UTF_8).tt
-        Transcoding.utf8(bytes, 0, bytes.length).tt == expected
+        val expected = new String(bytes, StandardCharsets.UTF_8)
+        Transcoding.utf8(bytes, 0, bytes.length) == expected
 
       test(m"Every sequence of three bytes from the edges is decoded as UTF-8"):
         var failures = 0
@@ -142,22 +142,24 @@ object JvmTests extends Suite("typeclasses-jvm", m"Anticipation tests against th
       test(m"Bytes are decoded as ASCII and as ISO-8859-1"):
         fuzz(edges, 24, 20000): ints =>
           val bytes = ints.map(_.toByte)
-          val ascii = new String(bytes, StandardCharsets.US_ASCII).tt
-          val latin = new String(bytes, StandardCharsets.ISO_8859_1).tt
+          val ascii = new String(bytes, StandardCharsets.US_ASCII)
+          val latin = new String(bytes, StandardCharsets.ISO_8859_1)
 
-          Transcoding.byte(bytes, 0, bytes.length, 0x7f).tt == ascii &&
-            Transcoding.byte(bytes, 0, bytes.length, 0xff).tt == latin
+          Transcoding.byte(bytes, 0, bytes.length, 0x7f) == ascii &&
+            Transcoding.byte(bytes, 0, bytes.length, 0xff) == latin
       . assert(_ == 0)
 
       test(m"Characters are encoded as UTF-8, as ASCII and as ISO-8859-1"):
         fuzz(units, 12, 200000): ints =>
           val string = new String(ints.map(_.toChar))
 
-          same(Transcoding.utf8Bytes(string), string.getBytes(StandardCharsets.UTF_8).nn) &&
+          same
+            ( Transcoding.utf8Bytes(string),
+              Primitive.getBytes(string, StandardCharsets.UTF_8.nn) ) &&
             same
               ( Transcoding.byteBytes(string, 0x7f),
-                string.getBytes(StandardCharsets.US_ASCII).nn ) &&
+                Primitive.getBytes(string, StandardCharsets.US_ASCII.nn) ) &&
             same
               ( Transcoding.byteBytes(string, 0xff),
-                string.getBytes(StandardCharsets.ISO_8859_1).nn )
+                Primitive.getBytes(string, StandardCharsets.ISO_8859_1.nn) )
       . assert(_ == 0)

@@ -38,7 +38,6 @@ import prepositional.*
 
 object Printable:
   given text: Text is Printable = (text, termcap) => text
-  given string: String is Printable = (string, termcap) => string.tt
   given char: Char is Printable = (char, termcap) => char.tt
 
 trait Printable extends Typeclass:

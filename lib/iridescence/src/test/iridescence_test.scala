@@ -50,11 +50,11 @@ object Tests extends Suite("color", m"Iridescence tests"):
     suite(m"Native-rendering coverage"):
       test(m"a packed 12-bit colour inspects as hexadecimal"):
         Rgb12(15, 0, 15).inspect
-      . assert(_ == t"#f0f")
+      . assert(_ == "#f0f")
 
       test(m"a packed 32-bit colour inspects as its three channels"):
         Rgb32(1023, 4095, 0).inspect
-      . assert(_ == t"rgb32(1023, 4095, 0)")
+      . assert(_ == "rgb32(1023, 4095, 0)")
 
       test(m"iridescence's packed colour types inspect natively"):
         Inspectable.fallbacks(Rgb12(15, 0, 15).inspect, Rgb32(1023, 4095, 0).inspect)
@@ -127,7 +127,7 @@ object Tests extends Suite("color", m"Iridescence tests"):
 
       test(m"A channel which a pixel's layout lacks is refused as that"):
         demilitarize(Pixel[Rgb](Srgb(1.0, 0.0, 0.5)).alpha).map(_.message)
-      . assert(_ == List(t"this pixel's layout has no alpha channel"))
+      . assert(_ == List("this pixel's layout has no alpha channel"))
 
       test(m"The channels of a layout are reached from the soundness package"):
         summon[Channel.Storage[(Channel.Red[5], Channel.Green[6], Channel.Blue[5])] =:= Short]
@@ -139,7 +139,7 @@ object Tests extends Suite("color", m"Iridescence tests"):
 
       test(m"A conversion which does not exist is refused as that"):
         demilitarize(Hsl(Angle(0), 0.5, 0.5).to[Cmyk]).map(_.message)
-      . assert(_ == List(t"there is no conversion from a Hsl to a Cmyk"))
+      . assert(_ == List("there is no conversion from a Hsl to a Cmyk"))
 
       test(m"A blend mode which does not apply to CIELAB is refused as that"):
         demilitarize:
@@ -154,11 +154,11 @@ object Tests extends Suite("color", m"Iridescence tests"):
 
       test(m"A color literal inspects as the literal which makes it"):
         rgb"#abcdef".inspect
-      . assert(_ == t"""rgb"#abcdef"""")
+      . assert(_ == """rgb"#abcdef"""")
 
       test(m"A color with small channels inspects with every digit"):
         rgb"#000a0f".inspect
-      . assert(_ == t"""rgb"#000a0f"""")
+      . assert(_ == """rgb"#000a0f"""")
 
       test(m"A color in another space is chromatic by its own type"):
         val hsl: Hsl = rgb"#cc3366".color.to[Hsl]

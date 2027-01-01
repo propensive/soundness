@@ -35,7 +35,6 @@ package hellenism
 import anticipation.*
 import contingency.*
 import fulminate.*
-import gossamer.*
 import nomenclature.*
 import prepositional.*
 import rudiments.*
@@ -44,7 +43,7 @@ import turbulence.*
 import vacuous.*
 import zephyrine.*
 
-object Classpath extends Root(t""):
+object Classpath extends Root(""):
   type Plane = Classpath
   // A resource's name is any text between separators: `META-INF`, `3rd-party.txt` and
   // `ethereal-launcher.tel` are all resources, though none could be a package's or a class's
@@ -55,7 +54,7 @@ object Classpath extends Root(t""):
 
   given radical: Classpath.type is Radical:
     type Plane = Classpath
-    def encode(root: Classpath.type): Text = t""
+    def encode(root: Classpath.type): Text = ""
 
   given eradicable: (tactic: Tactic[Path.Error])
   =>  ( (Classpath.type is Eradicable on Classpath)^{tactic} ) =
@@ -66,7 +65,7 @@ object Classpath extends Root(t""):
       def length(text: Text): Int = 1
 
       def decode(text: Text): Classpath.type =
-        if text.starts(t"/") then Classpath else abort(Path.Error(_.InvalidRoot, text))
+        if text.starts("/") then Classpath else abort(Path.Error(_.InvalidRoot, text))
 
   object Directory:
     def apply[path: Abstractable across Paths to Text](path: path): Classpath.Entry.Directory =

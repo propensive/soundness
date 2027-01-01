@@ -36,7 +36,6 @@ import anticipation.*
 import aperture.*
 import contingency.*
 import gigantism.Every
-import gossamer.*
 import prepositional.*
 import rudiments.*
 import serpentine.*
@@ -94,7 +93,7 @@ extends Openable:
         val locking = mode.atoms.has(Exclusive) || mode.atoms.has(Shared)
 
         // Keyed on the real path, so it overlaps correctly with enclosing directory scopes.
-        val real: Text = if locking then AccessRegister.key(value.nioPath) else t""
+        val real: Text = if locking then AccessRegister.key(value.nioPath) else ""
 
         val awaiting = flags.has(OpenFlag.Await)
 

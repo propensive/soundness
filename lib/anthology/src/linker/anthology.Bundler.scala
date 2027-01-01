@@ -39,7 +39,6 @@ import digression.*
 import distillate.*
 import eucalyptus.*
 import galilei.*
-import gossamer.*
 import hellenism.*
 import prepositional.*
 import revolution.*
@@ -73,9 +72,9 @@ object Bundler:
   :   Path on plane raises Zip.Error raises Path.Error raises Io.Error raises Truncation.Error =
 
     val manifest =
-      main.let(MainClass(_)).let(Manifest(ManifestVersion(), CreatedBy(t"Soundness"), _))
+      main.let(MainClass(_)).let(Manifest(ManifestVersion(), CreatedBy("Soundness"), _))
       . or:
-          Manifest(ManifestVersion(), CreatedBy(t"Soundness"))
+          Manifest(ManifestVersion(), CreatedBy("Soundness"))
 
     val omissions: Set[Text] = Set("MANIFEST.MF", "plugin.properties")
 
@@ -99,7 +98,7 @@ object Bundler:
           // decompression or recompression is needed.
           Zipfile.read(jarfile).entries.filter: entry =>
             val name: Text = entry.ref.encode
-            !entry.directory && name != t"META-INF/MANIFEST.MF"
+            !entry.directory && name != "META-INF/MANIFEST.MF"
 
         case _ =>
           Nil

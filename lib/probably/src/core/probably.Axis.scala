@@ -113,9 +113,9 @@ object Axis:
 
     // `reverse.head` rather than `last`, which would need a linear-size acknowledgment for what
     // is a two- or three-element split.
-    val words: List[Text] = evidence.name.cut(t" ")
-    val parts: List[Text] = words.head.or(t"").cut(t".")
-    val label = parts.reverse.head.or(t"").lower
+    val words: List[Text] = evidence.name.cut(" ")
+    val parts: List[Text] = words.head.or("").cut(".")
+    val label = parts.reverse.head.or("").lower
     new Axis(label, evidence.values.to[List])
 
   def apply(label: Text)(range: scala.Range): Axis[Int] = new Axis(label, range.to(List))

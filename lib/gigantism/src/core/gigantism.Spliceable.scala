@@ -102,33 +102,6 @@ object Spliceable:
             else if member(unapplied(tree), "scala.Option$", "empty") then None
             else Unset
 
-  // A text is a string where it is not opaque, so a string which is a constant is one; and it
-  // is one where it is made from such a string, by `Text(string)` or by `string.tt`, as a
-  // `Quotable` instance writes it.
-  given text: Text is Spliceable = new Spliceable:
-    type Self = Text
-
-    def splice(term: Term of Text)(using Quotes): Optional[Text] =
-      given Contexts.Context = context
-
-      def made(symbol: Symbols.Symbol): Boolean =
-        val name = symbol.name.mangledString
-        val owner = symbol.owner.fullName.mangledString
-
-        name == "apply" && owner == "anticipation.internal$.Text$" ||
-          name == "tt" && owner.startsWith("anticipation.")
-
-      val source: tpd.Tree = bare(term.tree) match
-        case tpd.Apply(function, scala.List(operand))
-        if function.symbol.exists && made(function.symbol) &&
-          operand.tpe.widenTermRefExpr <:< Symbols.defn.StringType =>
-          operand
-
-        case tree =>
-          tree
-
-      present(string[String].splice(Universal.cast[Term of String](wrapTerm(source))))(_.tt)
-
   // A pair is `(left, right)`, `Tuple2(left, right)`, `new Tuple2(left, right)` or
   // `left -> right`.
   given pair: [left: Spliceable as leftSpliceable, right: Spliceable as rightSpliceable]
@@ -297,7 +270,7 @@ object Spliceable:
     given Contexts.Context = context
 
     def named(symbol: Symbols.Symbol): Boolean =
-      symbol.exists && scala.Universal.toString(symbol.fullName.stripModuleClassSuffix) == name.s
+      symbol.exists && scala.Universal.toString(symbol.fullName.stripModuleClassSuffix) == name
 
     // Whether a tree is what a value of the class is made by.
     def maker(tree: tpd.Tree): Boolean = unapplied(tree) match

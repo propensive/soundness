@@ -43,7 +43,7 @@ import codepages.utf8Codepage
 // what is in scope.
 object ConstruableTests extends Suite("openapi-construables", m"Api construable tests"):
   def run(): Unit =
-    given Http.Backend = Recorder(() => Http.Response(Http.Ok)(t"{}"))
+    given Http.Backend = Recorder(() => Http.Response(Http.Ok)("{}"))
     val api = Api(cp"/openapi/local/petstore.json")
 
     test(m"a call typed as its carrier, with nothing to construe it, names the import"):
@@ -51,7 +51,8 @@ object ConstruableTests extends Suite("openapi-construables", m"Api construable 
         import internetAccess.online
         val pet: Json = api.pets(42).get.call()
       . map(_.message).filter(!_.contains("yields the raw"))
-      . map(_.trim.nn.replaceAll("\\s+", " ").nn)
+      . map: line =>
+          Primitive.replaceAll(Primitive.trim(line), "\\s+", " ")
     . assert:
         _ == List
               ( "the application/json response of get /pets/{petId} cannot be read as the type "
@@ -76,7 +77,7 @@ object ConstruableTests extends Suite("openapi-construables", m"Api construable 
         import internetAccess.online
         import construables.jsonConstruable
         val pet: Text = api.pets(42).get.call()
-      . map(_.message.trim.nn.replaceAll("\\s+", " ").nn)
+      . map(value => Primitive.replaceAll(Primitive.trim(value.message), "\\s+", " "))
     . assert:
         _ == List
               ( "the application/json response of get /pets/{petId} is construed as Json, which "

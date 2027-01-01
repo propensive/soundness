@@ -67,8 +67,8 @@ object FontFace:
   private def select(nodes: List[Css.Node], imported: Boolean): List[Css.Node] = nodes match
     case head :: tail =>
       val isImport = head match
-        case Css.Node.At(t"import", _, _) => true
-        case _                            => false
+        case Css.Node.At("import", _, _) => true
+        case _                           => false
 
       if isImport == imported then List(head) + select(tail, imported) else select(tail, imported)
 
@@ -88,20 +88,20 @@ object FontFace:
     source match
       case Typesettable.Source.Embedded(sfnt) =>
         val (mime, format) = sfnt match
-          case _: Opentype => (t"font/otf", t"opentype")
-          case _           => (t"font/ttf", t"truetype")
+          case _: Opentype => ("font/otf", "opentype")
+          case _           => ("font/ttf", "truetype")
 
         val data = sfnt.data.serialize[Base64]
         val src = t"url(data:$mime;base64,$data) format(\"$format\")"
         List(fontFace(typeface, src, Font.Coverage.of(sfnt)))
 
       case Typesettable.Source.Linked(url, format) =>
-        val hint = format.lay(t""): format =>
+        val hint = format.lay(""): format =>
           val name = format match
-            case Typesettable.Source.Format.Ttf   => t"truetype"
-            case Typesettable.Source.Format.Otf   => t"opentype"
-            case Typesettable.Source.Format.Woff  => t"woff"
-            case Typesettable.Source.Format.Woff2 => t"woff2"
+            case Typesettable.Source.Format.Ttf   => "truetype"
+            case Typesettable.Source.Format.Otf   => "opentype"
+            case Typesettable.Source.Format.Woff  => "woff"
+            case Typesettable.Source.Format.Woff2 => "woff2"
 
           t" format(\"$name\")"
 
@@ -111,7 +111,7 @@ object FontFace:
         List(fontFace(typeface, t"local(\"$name\")", coverage))
 
       case Typesettable.Source.Imported(url) =>
-        List(Css.Node.At(t"import", t"url(\"$url\")", Unset))
+        List(Css.Node.At("import", t"url(\"$url\")", Unset))
 
       case Typesettable.Source.Generic =>
         Nil
@@ -119,10 +119,10 @@ object FontFace:
   private def fontFace(typeface: Text, src: Text, coverage: Font.Coverage): Css.Node =
     val declarations =
       List
-        ( Css.Node.Declaration(t"font-family", t"\"$typeface\""),
-          Css.Node.Declaration(t"src", src) )
+        ( Css.Node.Declaration("font-family", t"\"$typeface\""),
+          Css.Node.Declaration("src", src) )
 
-    Css.Node.At(t"font-face", t"", declarations + descriptors(coverage))
+    Css.Node.At("font-face", "", declarations + descriptors(coverage))
 
   // The faces a `@font-face` covers, as its `font-weight`, `font-style` and `font-stretch`
   // descriptors, merged across the coverage's entries. A browser matches a requested face
@@ -137,15 +137,15 @@ object FontFace:
 
       val style =
         if span.italic == span.upright then Nil
-        else List(Css.Node.Declaration(t"font-style", if span.italic then t"italic" else t"normal"))
+        else List(Css.Node.Declaration("font-style", if span.italic then "italic" else "normal"))
 
       val stretch =
         if span.stretches.lower == Stretch.Normal && span.stretches.upper == Stretch.Normal then Nil
         else
           val range = t"${span.stretches.lower.show} ${span.stretches.upper.show}"
-          List(Css.Node.Declaration(t"font-stretch", range))
+          List(Css.Node.Declaration("font-stretch", range))
 
-      List(Css.Node.Declaration(t"font-weight", weight)) + style + stretch
+      List(Css.Node.Declaration("font-weight", weight)) + style + stretch
 
   private case class Span
     ( weights: Weight.Range, upright: Boolean, italic: Boolean, stretches: Stretch.Range )

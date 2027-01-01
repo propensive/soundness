@@ -80,11 +80,11 @@ object RivalNetty:
         case "/echo" =>
           respond(HttpResponseStatus.OK, request.content.nn.retain(), "application/octet-stream")
 
-        case _ if uri.startsWith(RivalJackson.userPrefix) =>
-          val id = uri.substring(RivalJackson.userPrefix.length)
+        case _ if Primitive.startsWith(uri, RivalJackson.userPrefix) =>
+          val id = Primitive.substring(uri, Primitive.length(RivalJackson.userPrefix))
           val requestId = request.headers.nn.get(HttpWorkload.requestIdHeader)
           val body = s"$id:${if requestId == null then "" else requestId}"
-          respond(HttpResponseStatus.OK, Unpooled.copiedBuffer(body.getBytes("UTF-8")), "text/plain")
+          respond(HttpResponseStatus.OK, Unpooled.copiedBuffer(Primitive.getBytes(body, "UTF-8")), "text/plain")
 
         case _ =>
           respond(HttpResponseStatus.NOT_FOUND, Unpooled.EMPTY_BUFFER, "text/plain")

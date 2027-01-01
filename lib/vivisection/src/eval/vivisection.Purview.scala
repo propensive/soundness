@@ -70,7 +70,7 @@ class Purview(classpath: LocalClasspath):
         case Classpath.Entry.Directory(directory) => directory
         case Classpath.Entry.Jar(jar)             => jar
 
-    val entries: Text = paths.join(java.io.File.pathSeparator.nn.tt)
+    val entries: Text = paths.join(java.io.File.pathSeparator.nn)
 
     object driver extends dtd.Driver:
       def context: Contexts.Context =
@@ -79,7 +79,7 @@ class Purview(classpath: LocalClasspath):
         // a method's local `val`s (which live in its tree, not on its symbol) can be read.
         args.add("-Yretain-trees")
         args.add("-classpath")
-        args.add(entries.s)
+        args.add(entries)
         args.add("")
         val array = args.toArray(new scala.Array[String | Null](0)).nn
         setup(Universal.cast[scala.Array[String]](array), initCtx.fresh).map(_(1)).get
@@ -104,7 +104,7 @@ class Purview(classpath: LocalClasspath):
   // `proscenium.Int`/`proscenium.Array`; the synthetic evaluation class compiles under the ordinary
   // `scala` imports, where those are the plain names, so the prefix is stripped to let the type —
   // and its `Inspectable` — resolve there. A domain type like `Port` is unaffected.
-  private def normalise(text: Text): Text = text.s.replace("proscenium.", "").nn.tt
+  private def normalise(text: Text): Text = Primitive.replace(text, "proscenium.", "")
 
   // Every binding a debugger might see at a frame in a method, as (name, declared type) under the
   // standalone context: the method's value parameters (read from its symbol) and the `val`s in its
@@ -114,10 +114,10 @@ class Purview(classpath: LocalClasspath):
   private def bindings(className: Text, methodName: Text)(using Contexts.Context)
   :   sci.List[(Text, Types.Type)] =
 
-    val cls = Symbols.requiredClass(className.s)
-    val method = cls.requiredMethod(methodName.s)
+    val cls = Symbols.requiredClass(className)
+    val method = cls.requiredMethod(methodName)
     val terms = method.paramSymss.flatten.filter(_.isTerm)
-    val parameters = for param <- terms yield (param.name.show.tt, param.info)
+    val parameters = for param <- terms yield (param.name.show, param.info)
 
     // Walk the method body for its own `val`s (non-parameter, non-synthetic), reading each's
     // declared type from its type tree. `defTree` is the tree the symbol loader unpickled from
@@ -131,7 +131,7 @@ class Purview(classpath: LocalClasspath):
             val symbol = valDef.symbol
 
             if !symbol.is(Flags.Param) && !symbol.is(Flags.Synthetic)
-            then locals += ((valDef.name.show.tt, valDef.tpt.tpe))
+            then locals += ((valDef.name.show, valDef.tpt.tpe))
 
           case _ =>
             ()
@@ -153,7 +153,7 @@ class Purview(classpath: LocalClasspath):
       given Contexts.Context = context
 
       val entries =
-        for (name, tpe) <- bindings(className, methodName) yield (name, normalise(tpe.show.tt))
+        for (name, tpe) <- bindings(className, methodName) yield (name, normalise(tpe.show))
 
       entries.to(Map)
 
@@ -169,8 +169,8 @@ class Purview(classpath: LocalClasspath):
       given Contexts.Context = context
       val quotes = scala.quoted.runtime.impl.QuotesImpl()
 
-      val cls = Symbols.requiredClass(className.s)
-      val method = cls.requiredMethod(methodName.s)
+      val cls = Symbols.requiredClass(className)
+      val method = cls.requiredMethod(methodName)
 
       method.defTree match
         case defDef: tpd.DefDef =>

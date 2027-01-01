@@ -66,7 +66,7 @@ def listing(): Runner[Unit] =
     def declare(report: Unit, suite: Testable): Unit = ()
     def complete(report: Unit): Unit = ()
 
-  Runner(probably.Selection.parse(List(t"--list")))
+  Runner(probably.Selection.parse(List("--list")))
 
 // A runner which runs everything, and reports nothing of it.
 def running(): Runner[Unit] =
@@ -125,7 +125,7 @@ object Tests extends Suite("bench", m"Sedentary Tests") uses soundness.threads:
 
       impromptu:
         bench(m"grid", n"slow")(target = 50*Milli(Second))
-        . over(Axis(t"x")(1, 2), Axis(t"y")(10, 20)):
+        . over(Axis("x")(1, 2), Axis("y")(10, 20)):
             case (x, y) => '{$x + $y}
 
       runner.listed.map: row =>
@@ -135,8 +135,8 @@ object Tests extends Suite("bench", m"Sedentary Tests") uses soundness.threads:
     . check:
         _ == List
           ( ( probably.Entry.Kind.Bench,
-              List(t"slow"),
-              List((t"x", List(t"1", t"2")), (t"y", List(t"10", t"20"))) ) )
+              List("slow"),
+              List(("x", List("1", "2")), ("y", List("10", "20"))) ) )
 
     // A cell is run where its platform says, and only a JVM says what its body allocated.
     if !superlunary.Node.available then
@@ -149,7 +149,7 @@ object Tests extends Suite("bench", m"Sedentary Tests") uses soundness.threads:
           java.util.concurrent.atomic.AtomicReference(Nil)
 
         given benchmarks: Inclusion[Unit, Benchmark] = (_, _, coordinates, benchmark) =>
-          val platform: Text = coordinates.map(_(1).text).join(t",")
+          val platform: Text = coordinates.map(_(1).text).join(",")
           val cell = (platform, benchmark.iterations > 0L, benchmark.allocation.absent)
           cells.set(cells.get.nn + List(cell))
 
@@ -158,7 +158,7 @@ object Tests extends Suite("bench", m"Sedentary Tests") uses soundness.threads:
             case Backend.Jvm | Backend.Node => '{java.lang.Math.floorMod(977*31, 101)}
 
         cells.get.nn
-      . check(_ == List((t"Jvm", true, false), (t"Node", true, true)))
+      . check(_ == List(("Jvm", true, false), ("Node", true, true)))
 
     if !superlunary.ScalaNative.available then
       java.lang.System.out.nn.println("sedentary: `clang` is not on the path; its test is skipped")
@@ -170,7 +170,7 @@ object Tests extends Suite("bench", m"Sedentary Tests") uses soundness.threads:
           java.util.concurrent.atomic.AtomicReference(Nil)
 
         given benchmarks: Inclusion[Unit, Benchmark] = (_, _, coordinates, benchmark) =>
-          val platform: Text = coordinates.map(_(1).text).join(t",")
+          val platform: Text = coordinates.map(_(1).text).join(",")
           val cell = (platform, benchmark.iterations > 0L, benchmark.allocation.absent)
           cells.set(cells.get.nn + List(cell))
 
@@ -179,17 +179,17 @@ object Tests extends Suite("bench", m"Sedentary Tests") uses soundness.threads:
             case Backend.Native => '{java.lang.Math.floorMod(977*31, 101)}
 
         cells.get.nn
-      . check(_ == List((t"Native", true, true)))
+      . check(_ == List(("Native", true, true)))
 
     // An anchor is found among an axis's values by the `Discernible` instance of their type,
     // and only among values of its own type: a `Text` is not looked for among `Int`s.
     test(m"a baseline is found among the values of its own type"):
-      val anchor: Optional[Text] = t"Hamlet"
+      val anchor: Optional[Text] = "Hamlet"
 
-      ( Bench.Plan.anchored(anchor, List(t"Lear", t"Hamlet")),
+      ( Bench.Plan.anchored(anchor, List("Lear", "Hamlet")),
         Bench.Plan.anchored(anchor, List(1, 2)),
-        Bench.Plan.anchored(anchor, List(t"Lear")) )
-    . assert(_ == (t"Hamlet", Unset, Unset))
+        Bench.Plan.anchored(anchor, List("Lear")) )
+    . assert(_ == ("Hamlet", Unset, Unset))
 
     test(m"a listing reports a stress sweep's emergent axis with its bounds"):
       given runner: Runner[Unit] = listing()
@@ -203,7 +203,7 @@ object Tests extends Suite("bench", m"Sedentary Tests") uses soundness.threads:
         ( row.kind,
           row.tags.map(_.text),
           row.axes.map { axis => (axis.spec.label, axis.spec.emergent, axis.least, axis.most) } )
-    . check(_ == List((probably.Entry.Kind.Stress, List(t"heavy"), List((t"N", true, 2.0, 16.0)))))
+    . check(_ == List((probably.Entry.Kind.Stress, List("heavy"), List(("N", true, 2.0, 16.0)))))
 
     suite(m"Choosing each window's worker count"):
       def counts(windows: List[Window]): List[Int] = windows.map(_.count)
@@ -411,8 +411,8 @@ object Tests extends Suite("bench", m"Sedentary Tests") uses soundness.threads:
     // error, which is inherited, so the error has its status and no output.
     test(m"a measurement JVM which fails is reported with its status"):
       val absent = temporaryDirectory[Path on Local]/Uuid()(using capricious.Random.global).show
-      capture[Bench.Error](LocalhostDevice.invoke(absent, t"[]")).reason
-    . assert(_ == Bench.Error.Reason.Exit(t"java", 1, t""))
+      capture[Bench.Error](LocalhostDevice.invoke(absent, "[]")).reason
+    . assert(_ == Bench.Error.Reason.Exit("java", 1, ""))
 
     test(m"a failure to invoke staged code says why"):
       val absent = temporaryDirectory[Path on Local]/Uuid()(using capricious.Random.global).show
@@ -422,20 +422,20 @@ object Tests extends Suite("bench", m"Sedentary Tests") uses soundness.threads:
           case error: Bench.Error =>
             Rig.Error(Rig.Error.Reason.Invocation, error.message)(using error.diagnostics)
 
-        . protect(LocalhostDevice.invoke(absent, t"[]"))
+        . protect(LocalhostDevice.invoke(absent, "[]"))
 
       . message.text
-    . assert(_.ends(t"could not be invoked: unable to run benchmarks because java exited with status 1"))
+    . assert(_.ends("could not be invoked: unable to run benchmarks because java exited with status 1"))
 
     // The long text is two megabytes, which is more than a command line can carry on any
     // platform: it reaches the measurement JVM only because the staged input goes in a file.
     bench(m"measure a spliced text")(target = 50*Milli(Second), iterations = 2, warmups = 1)
     . over(Extent): extent =>
         val text: Text = extent match
-          case Extent.Short => t"brevity is the soul of wit"
-          case Extent.Long  => t"brevity is the soul of wit, "*80_000
+          case Extent.Short => "brevity is the soul of wit"
+          case Extent.Long  => "brevity is the soul of wit, "*80_000
 
-        '{$text.s.length}
+        '{$text.length}
 
     // Two implementations on one axis: distinct staged trees, so each compiles once, and
     // the anchor produces a comparison column against `Formula`.
@@ -463,7 +463,7 @@ object Tests extends Suite("bench", m"Sedentary Tests") uses soundness.threads:
     // share a single compilation and differ only in transported data; extraction is
     // memoized per slot, so the splice costs a cached read per iteration, not a decode.
     bench(m"count up to a limit")(target = 50*Milli(Second), iterations = 2, warmups = 1)
-    . over(Axis(t"limit")(1000, 4000)): limit =>
+    . over(Axis("limit")(1000, 4000)): limit =>
         ' {
             var i = 0
             var count = 0

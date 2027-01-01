@@ -174,7 +174,7 @@ object Term extends scala.caps.Pure, TermShapes:
     val ignored = lowered(ignoring): value => Universal.cast[stock.Symbol](value.raw)
 
     stock.Implicits.searchIgnoring(Universal.cast[stock.TypeRepr](tpe.rawType))(ignored*) match
-      case failure: stock.ImplicitSearchFailure => failure.explanation.tt
+      case failure: stock.ImplicitSearchFailure => failure.explanation
       case _                                    => Unset
 
   // The given instance of a type, if there is one, from a search in which a given instance of
@@ -337,7 +337,7 @@ object Term extends scala.caps.Pure, TermShapes:
       spliceable.splice(term)
 
   extension (term: Term)
-    def show(using Quotes): Text = term.tree.show(using context).tt
+    def show(using Quotes): Text = term.tree.show(using context)
 
     // The same term, at a static type it is checked to have; a term which does not is an
     // error in the macro, reported where it is expanded.
@@ -391,7 +391,7 @@ object Term extends scala.caps.Pure, TermShapes:
     // member of that name; one of several overloads is selected by its symbol.
     def select(name: Text)(using Quotes): Term =
       given Contexts.Context = context
-      positioned(tpd.select(term.tree)(Names.termName(name.s)))
+      positioned(tpd.select(term.tree)(Names.termName(name)))
 
     // The application of the member of a given name to types and to arguments, where this
     // term's type may have several members of that name: the overload is resolved, as the
@@ -403,7 +403,7 @@ object Term extends scala.caps.Pure, TermShapes:
       val receiver = Universal.cast[stock.Term](term.tree)
 
       wrapTerm:
-        Universal.cast[tpd.Tree](stock.Select.overloaded(receiver, name.s, targets, operands))
+        Universal.cast[tpd.Tree](stock.Select.overloaded(receiver, name, targets, operands))
 
   // The same term, with a function literal which is applied where it is written replaced by
   // its body, and its parameters by their arguments.
@@ -519,7 +519,7 @@ object Term extends scala.caps.Pure, TermShapes:
 
     extension (term: Select)
       def qualifier: Term = wrapTerm(Universal.cast[tpd.Select](term.tree).qualifier)
-      def name: Text = scala.Universal.toString(Universal.cast[tpd.Select](term.tree).name).tt
+      def name: Text = scala.Universal.toString(Universal.cast[tpd.Select](term.tree).name)
 
   // The shape of a term which is a bare identifier.
   opaque type Ident <: Term = Term
@@ -530,7 +530,7 @@ object Term extends scala.caps.Pure, TermShapes:
     def unapply(term: Ident): Some[Text] = Some(term.name)
 
     extension (term: Ident)
-      def name: Text = scala.Universal.toString(Universal.cast[tpd.Ident](term.tree).name).tt
+      def name: Text = scala.Universal.toString(Universal.cast[tpd.Ident](term.tree).name)
 
   // The shape of a term which is a literal constant.
   opaque type Literal <: Term = Term

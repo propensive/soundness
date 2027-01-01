@@ -52,8 +52,8 @@ object Url:
   given abstractable: HttpUrl is Abstractable across Urls to Text = _.show
 
   given showable: [scheme <: Label] => Url[scheme] is Showable = url =>
-    val auth = url.authority.lay(t"")(t"//"+_.show)
-    val rest = t"${url.query.lay(t"")(t"?"+_)}${url.fragment.lay(t"")(t"#"+_)}"
+    val auth = url.authority.lay("")("//"+_.show)
+    val rest = t"${url.query.lay("")("?"+_)}${url.fragment.lay("")("#"+_)}"
     t"${url.scheme}:$auth${url.location}$rest"
 
   given encodable: [scheme <: Label] => Url[scheme] is Encodable in Text = _.show
@@ -75,7 +75,7 @@ object Url:
           val scheme = Scheme(text)
 
           val (pathStart, auth) =
-            if value.after(colon).keep(2) == t"//" then
+            if value.after(colon).keep(2) == "//" then
               mitigate:
                 case error@Hostname.Error(hostname, reason) =>
                   import error.diagnostics
@@ -136,25 +136,25 @@ object Url:
   private def components(text: Text)
   :   (Optional[Text], Optional[Text], Text, Optional[Text], Optional[Text]) =
 
-    val hash = text.offsetOf(t"#")
+    val hash = text.offsetOf("#")
     val fragment: Optional[Text] = hash.let(text.after(_))
     val unfragmented: Text = hash.lay(text)(text.before(_))
-    val qmark = unfragmented.offsetOf(t"?")
+    val qmark = unfragmented.offsetOf("?")
     val query: Optional[Text] = qmark.let(unfragmented.after(_))
     val hierarchy: Text = qmark.lay(unfragmented)(unfragmented.before(_))
-    val slash = hierarchy.offsetOf(t"/")
+    val slash = hierarchy.offsetOf("/")
 
     // A colon names a scheme only if something precedes it, and no slash does
-    val scheme: Optional[Text] = hierarchy.offsetOf(t":").let: colon =>
+    val scheme: Optional[Text] = hierarchy.offsetOf(":").let: colon =>
       if colon.n0 > 0 && slash.lay(true)(colon.n0 < _.n0) then hierarchy.before(colon) else Unset
 
     val rest: Text = scheme.lay(hierarchy): name => hierarchy.skip(name.length + 1)
 
-    if rest.starts(t"//") then
+    if rest.starts("//") then
       val authority: Text = rest.skip(2)
-      val pathStart = authority.offsetOf(t"/")
+      val pathStart = authority.offsetOf("/")
       val host: Text = pathStart.lay(authority)(authority.before(_))
-      val path: Text = pathStart.lay(t""): start => authority.skip(start.n0)
+      val path: Text = pathStart.lay(""): start => authority.skip(start.n0)
       (scheme, host, path, query, fragment)
     else
       (scheme, Unset, rest, query, fragment)
@@ -162,22 +162,22 @@ object Url:
   // The path of a relative-path reference, placed in the directory of the base path (RFC 3986
   // §5.2.3)
   private def merge(authority: Optional[Text], base: Text, path: Text): Text =
-    if authority.present && base == t"" then t"/$path"
-    else base.offsetOf(t"/", Rtl).lay(path): slash => t"${base.before(slash)}/$path"
+    if authority.present && base == "" then t"/$path"
+    else base.offsetOf("/", Rtl).lay(path): slash => t"${base.before(slash)}/$path"
 
   // A path without its `.` and `..` segments, each `..` taking the segment before it too, but
   // never the root of an absolute path (RFC 3986 §5.2.4). A final `.` or `..` leaves the path
   // ending in a slash.
   private def undot(path: Text): Text =
-    val absolute = path.starts(t"/")
+    val absolute = path.starts("/")
 
     def recur(todo: List[Text], done: List[Text]): List[Text] = todo match
       case Nil =>
         done.reverse
 
       case segment :: more =>
-        val dot = segment == t"."
-        val dots = segment == t".."
+        val dot = segment == "."
+        val dots = segment == ".."
 
         val kept: List[Text] =
           if dot then done
@@ -187,9 +187,9 @@ object Url:
             case Nil                  => done
           else segment :: done
 
-        recur(more, if (dot || dots) && more.nil then t"" :: kept else kept)
+        recur(more, if (dot || dots) && more.nil then "" :: kept else kept)
 
-    recur(path.cut(t"/"), Nil).join(t"/")
+    recur(path.cut("/"), Nil).join("/")
 
   // A URL's text, put together from its components (RFC 3986 §5.3)
   private def recompose
@@ -200,8 +200,8 @@ object Url:
       fragment:  Optional[Text] )
   :   Text =
 
-    val prefix = t"${scheme.lay(t"") { name => t"$name:" }}${authority.lay(t"")(t"//"+_)}"
-    t"$prefix$path${query.lay(t"")(t"?"+_)}${fragment.lay(t"")(t"#"+_)}"
+    val prefix = t"${scheme.lay("") { name => t"$name:" }}${authority.lay("")("//"+_)}"
+    t"$prefix$path${query.lay("")("?"+_)}${fragment.lay("")("#"+_)}"
 
   // UrlError → Url.Error
   object Error:
@@ -251,14 +251,14 @@ class Url[+protocol <: Label]
     val location: Text,
     val query:    Optional[Text] = Unset,
     val fragment: Optional[Text] = Unset )
-extends Root(t"${origin.scheme}:${origin.authority.lay(t"")(t"//"+_.show)}$location"):
+extends Root(t"${origin.scheme}:${origin.authority.lay("")("//"+_.show)}$location"):
 
   type Plane = Www
   type Topic = Zero
 
   def scheme: Scheme[protocol] = origin.scheme
   def authority: Optional[Authority] = origin.authority
-  def requestTarget: Text = location+query.lay(t"")(t"?"+_)
+  def requestTarget: Text = location+query.lay("")("?"+_)
   def host: Optional[Host] = authority.let(_.host)
   def path: Path on Www = location.as[Path on Www]
 
@@ -278,10 +278,10 @@ extends Root(t"${origin.scheme}:${origin.authority.lay(t"")(t"//"+_.show)}$locat
       then Url.recompose(scheme1, authority1, Url.undot(path1), query1, fragment1)
       else if authority1.present
       then Url.recompose(scheme0, authority1, Url.undot(path1), query1, fragment1)
-      else if path1 == t"" then
+      else if path1 == "" then
         val query2: Optional[Text] = if query1.present then query1 else query0
         Url.recompose(scheme0, authority0, path0, query2, fragment1)
-      else if path1.starts(t"/") then
+      else if path1.starts("/") then
         Url.recompose(scheme0, authority0, Url.undot(path1), query1, fragment1)
       else
         val merged = Url.undot(Url.merge(authority0, path0, path1))

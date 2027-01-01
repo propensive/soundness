@@ -32,7 +32,6 @@
                                                                                                   */
 package ypsiloid
 
-import anticipation.*
 import gesticulate.*
 import gossamer.*
 import hieroglyph.*
@@ -63,4 +62,4 @@ package detectables:
     Detectable: probe =>
       probe.skipWhitespace()
       val opening = probe.take(5).ascii
-      opening == t"%YAML" || opening.starts(t"---")
+      opening == "%YAML" || opening.starts("---")

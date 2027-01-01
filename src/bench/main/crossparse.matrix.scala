@@ -73,8 +73,8 @@ object matrixConfig:
 
   val corpus: Config = corpora.config()
 
-  lazy val json: Data = Array.unsafeFrozen(corpus.in[Json].show.s.getBytes("UTF-8").nn)
-  lazy val tel: Data = Array.unsafeFrozen(corpus.in[Tel].show.s.getBytes("UTF-8").nn)
+  lazy val json: Data = Array.unsafeFrozen(Primitive.getBytes(corpus.in[Json].show, "UTF-8"))
+  lazy val tel: Data = Array.unsafeFrozen(Primitive.getBytes(corpus.in[Tel].show, "UTF-8"))
   lazy val xml: Text = corpus.in[Xml].show
   lazy val yaml: Text = corpus.in[Yaml].show
   lazy val cbor: Data = Cbor.Ast.encodable.encoded(Cbor.unseal(corpus.in[Cbor]))
@@ -115,8 +115,8 @@ object matrixConfig:
       (using borerCodecs.config).value
 
   def protobufJavaRival(): MConfig = protobufWalks.config(protobuf)
-  def aaltoRival(): MConfig = aaltoWalks.config(xml.s)
-  def snakeyamlRival(): MConfig = snakeyamlWalks.config(yaml.s)
+  def aaltoRival(): MConfig = aaltoWalks.config(xml)
+  def snakeyamlRival(): MConfig = snakeyamlWalks.config(yaml)
 
   // The correctness gate: every arm must reproduce the corpus before
   // anything is timed.
@@ -208,8 +208,8 @@ object matrixMenu:
 
   val corpus: MenuDoc = corpora.menu()
 
-  lazy val json: Data = Array.unsafeFrozen(corpus.in[Json].show.s.getBytes("UTF-8").nn)
-  lazy val tel: Data = Array.unsafeFrozen(corpus.in[Tel].show.s.getBytes("UTF-8").nn)
+  lazy val json: Data = Array.unsafeFrozen(Primitive.getBytes(corpus.in[Json].show, "UTF-8"))
+  lazy val tel: Data = Array.unsafeFrozen(Primitive.getBytes(corpus.in[Tel].show, "UTF-8"))
   lazy val xml: Text = corpus.in[Xml].show
   lazy val yaml: Text = corpus.in[Yaml].show
   lazy val cbor: Data = Cbor.Ast.encodable.encoded(Cbor.unseal(corpus.in[Cbor]))
@@ -250,8 +250,8 @@ object matrixMenu:
       (using borerCodecs.menu).value
 
   def protobufJavaRival(): MMenuDoc = protobufWalks.menu(protobuf)
-  def aaltoRival(): MMenuDoc = aaltoWalks.menu(xml.s)
-  def snakeyamlRival(): MMenuDoc = snakeyamlWalks.menu(yaml.s)
+  def aaltoRival(): MMenuDoc = aaltoWalks.menu(xml)
+  def snakeyamlRival(): MMenuDoc = snakeyamlWalks.menu(yaml)
 
   // The correctness gate: every arm must reproduce the corpus before
   // anything is timed.
@@ -343,8 +343,8 @@ object matrixUsers:
 
   val corpus: Users = corpora.users()
 
-  lazy val json: Data = Array.unsafeFrozen(corpus.in[Json].show.s.getBytes("UTF-8").nn)
-  lazy val tel: Data = Array.unsafeFrozen(corpus.in[Tel].show.s.getBytes("UTF-8").nn)
+  lazy val json: Data = Array.unsafeFrozen(Primitive.getBytes(corpus.in[Json].show, "UTF-8"))
+  lazy val tel: Data = Array.unsafeFrozen(Primitive.getBytes(corpus.in[Tel].show, "UTF-8"))
   lazy val xml: Text = corpus.in[Xml].show
   lazy val yaml: Text = corpus.in[Yaml].show
   lazy val cbor: Data = Cbor.Ast.encodable.encoded(Cbor.unseal(corpus.in[Cbor]))
@@ -385,8 +385,8 @@ object matrixUsers:
       (using borerCodecs.users).value
 
   def protobufJavaRival(): MUsers = protobufWalks.users(protobuf)
-  def aaltoRival(): MUsers = aaltoWalks.users(xml.s)
-  def snakeyamlRival(): MUsers = snakeyamlWalks.users(yaml.s)
+  def aaltoRival(): MUsers = aaltoWalks.users(xml)
+  def snakeyamlRival(): MUsers = snakeyamlWalks.users(yaml)
 
   // The correctness gate: every arm must reproduce the corpus before
   // anything is timed.
@@ -478,8 +478,8 @@ object matrixLogs:
 
   val corpus: Logs = corpora.logs()
 
-  lazy val json: Data = Array.unsafeFrozen(corpus.in[Json].show.s.getBytes("UTF-8").nn)
-  lazy val tel: Data = Array.unsafeFrozen(corpus.in[Tel].show.s.getBytes("UTF-8").nn)
+  lazy val json: Data = Array.unsafeFrozen(Primitive.getBytes(corpus.in[Json].show, "UTF-8"))
+  lazy val tel: Data = Array.unsafeFrozen(Primitive.getBytes(corpus.in[Tel].show, "UTF-8"))
   lazy val xml: Text = corpus.in[Xml].show
   lazy val yaml: Text = corpus.in[Yaml].show
   lazy val cbor: Data = Cbor.Ast.encodable.encoded(Cbor.unseal(corpus.in[Cbor]))
@@ -520,8 +520,8 @@ object matrixLogs:
       (using borerCodecs.logs).value
 
   def protobufJavaRival(): MLogs = protobufWalks.logs(protobuf)
-  def aaltoRival(): MLogs = aaltoWalks.logs(xml.s)
-  def snakeyamlRival(): MLogs = snakeyamlWalks.logs(yaml.s)
+  def aaltoRival(): MLogs = aaltoWalks.logs(xml)
+  def snakeyamlRival(): MLogs = snakeyamlWalks.logs(yaml)
 
   // The correctness gate: every arm must reproduce the corpus before
   // anything is timed.
@@ -613,8 +613,8 @@ object matrixTransactions:
 
   val corpus: Transactions = corpora.transactions()
 
-  lazy val json: Data = Array.unsafeFrozen(corpus.in[Json].show.s.getBytes("UTF-8").nn)
-  lazy val tel: Data = Array.unsafeFrozen(corpus.in[Tel].show.s.getBytes("UTF-8").nn)
+  lazy val json: Data = Array.unsafeFrozen(Primitive.getBytes(corpus.in[Json].show, "UTF-8"))
+  lazy val tel: Data = Array.unsafeFrozen(Primitive.getBytes(corpus.in[Tel].show, "UTF-8"))
   lazy val xml: Text = corpus.in[Xml].show
   lazy val yaml: Text = corpus.in[Yaml].show
   lazy val cbor: Data = Cbor.Ast.encodable.encoded(Cbor.unseal(corpus.in[Cbor]))
@@ -655,8 +655,8 @@ object matrixTransactions:
       (using borerCodecs.transactions).value
 
   def protobufJavaRival(): MTransactions = protobufWalks.transactions(protobuf)
-  def aaltoRival(): MTransactions = aaltoWalks.transactions(xml.s)
-  def snakeyamlRival(): MTransactions = snakeyamlWalks.transactions(yaml.s)
+  def aaltoRival(): MTransactions = aaltoWalks.transactions(xml)
+  def snakeyamlRival(): MTransactions = snakeyamlWalks.transactions(yaml)
 
   // The correctness gate: every arm must reproduce the corpus before
   // anything is timed.
@@ -748,8 +748,8 @@ object matrixInts:
 
   val corpus: Ints = corpora.ints()
 
-  lazy val json: Data = Array.unsafeFrozen(corpus.in[Json].show.s.getBytes("UTF-8").nn)
-  lazy val tel: Data = Array.unsafeFrozen(corpus.in[Tel].show.s.getBytes("UTF-8").nn)
+  lazy val json: Data = Array.unsafeFrozen(Primitive.getBytes(corpus.in[Json].show, "UTF-8"))
+  lazy val tel: Data = Array.unsafeFrozen(Primitive.getBytes(corpus.in[Tel].show, "UTF-8"))
   lazy val xml: Text = corpus.in[Xml].show
   lazy val yaml: Text = corpus.in[Yaml].show
   lazy val cbor: Data = Cbor.Ast.encodable.encoded(Cbor.unseal(corpus.in[Cbor]))
@@ -790,8 +790,8 @@ object matrixInts:
       (using borerCodecs.ints).value
 
   def protobufJavaRival(): MInts = protobufWalks.ints(protobuf)
-  def aaltoRival(): MInts = aaltoWalks.ints(xml.s)
-  def snakeyamlRival(): MInts = snakeyamlWalks.ints(yaml.s)
+  def aaltoRival(): MInts = aaltoWalks.ints(xml)
+  def snakeyamlRival(): MInts = snakeyamlWalks.ints(yaml)
 
   // The correctness gate: every arm must reproduce the corpus before
   // anything is timed.
@@ -883,8 +883,8 @@ object matrixDecimals:
 
   val corpus: Decimals = corpora.decimals()
 
-  lazy val json: Data = Array.unsafeFrozen(corpus.in[Json].show.s.getBytes("UTF-8").nn)
-  lazy val tel: Data = Array.unsafeFrozen(corpus.in[Tel].show.s.getBytes("UTF-8").nn)
+  lazy val json: Data = Array.unsafeFrozen(Primitive.getBytes(corpus.in[Json].show, "UTF-8"))
+  lazy val tel: Data = Array.unsafeFrozen(Primitive.getBytes(corpus.in[Tel].show, "UTF-8"))
   lazy val xml: Text = corpus.in[Xml].show
   lazy val yaml: Text = corpus.in[Yaml].show
   lazy val cbor: Data = Cbor.Ast.encodable.encoded(Cbor.unseal(corpus.in[Cbor]))
@@ -925,8 +925,8 @@ object matrixDecimals:
       (using borerCodecs.decimals).value
 
   def protobufJavaRival(): MDecimals = protobufWalks.decimals(protobuf)
-  def aaltoRival(): MDecimals = aaltoWalks.decimals(xml.s)
-  def snakeyamlRival(): MDecimals = snakeyamlWalks.decimals(yaml.s)
+  def aaltoRival(): MDecimals = aaltoWalks.decimals(xml)
+  def snakeyamlRival(): MDecimals = snakeyamlWalks.decimals(yaml)
 
   // The correctness gate: every arm must reproduce the corpus before
   // anything is timed.
@@ -1022,51 +1022,51 @@ object corpora:
       ( WebApp
           ( servlets = List
               ( Servlet
-                  ( t"cofaxCDS", t"org.cofax.cds.CDSServlet",
+                  ( "cofaxCDS", "org.cofax.cds.CDSServlet",
                     List
-                      ( Param(t"installationAt", t"Philadelphia-PA"),
-                        Param(t"adminEmail", t"ksm@pobox.com"),
-                        Param(t"poweredBy", t"Cofax"),
-                        Param(t"poweredByIcon", t"/images/cofax.gif"),
-                        Param(t"staticPath", t"/content/static"),
-                        Param(t"templateProcessorClass", t"org.cofax.WysiwygTemplate"),
-                        Param(t"templateLoaderClass", t"org.cofax.FilesTemplateLoader"),
-                        Param(t"templatePath", t"templates") ) ),
+                      ( Param("installationAt", "Philadelphia-PA"),
+                        Param("adminEmail", "ksm@pobox.com"),
+                        Param("poweredBy", "Cofax"),
+                        Param("poweredByIcon", "/images/cofax.gif"),
+                        Param("staticPath", "/content/static"),
+                        Param("templateProcessorClass", "org.cofax.WysiwygTemplate"),
+                        Param("templateLoaderClass", "org.cofax.FilesTemplateLoader"),
+                        Param("templatePath", "templates") ) ),
                 Servlet
-                  ( t"cofaxEmail", t"org.cofax.cds.EmailServlet",
+                  ( "cofaxEmail", "org.cofax.cds.EmailServlet",
                     List
-                      ( Param(t"mailHost", t"mail1"),
-                        Param(t"mailHostOverride", t"mail2") ) ),
-                Servlet(t"cofaxAdmin", t"org.cofax.cds.AdminServlet", Nil),
-                Servlet(t"fileServlet", t"org.cofax.cds.FileServlet", Nil),
+                      ( Param("mailHost", "mail1"),
+                        Param("mailHostOverride", "mail2") ) ),
+                Servlet("cofaxAdmin", "org.cofax.cds.AdminServlet", Nil),
+                Servlet("fileServlet", "org.cofax.cds.FileServlet", Nil),
                 Servlet
-                  ( t"cofaxTools", t"org.cofax.cms.CofaxToolsServlet",
+                  ( "cofaxTools", "org.cofax.cms.CofaxToolsServlet",
                     List
-                      ( Param(t"templatePath", t"toolstemplates/"),
-                        Param(t"logLocation", t"/usr/local/tomcat/logs/CofaxTools.log"),
-                        Param(t"dataLog", t"1"),
-                        Param(t"removePageCache", t"/content/admin/remove?cache=pages&id="),
-                        Param(t"fileTransferFolder", t"/usr/local/tomcat/webapps/content"),
-                        Param(t"lookInContext", t"1"),
-                        Param(t"adminGroupID", t"4"),
-                        Param(t"betaServer", t"true") ) ) ),
+                      ( Param("templatePath", "toolstemplates/"),
+                        Param("logLocation", "/usr/local/tomcat/logs/CofaxTools.log"),
+                        Param("dataLog", "1"),
+                        Param("removePageCache", "/content/admin/remove?cache=pages&id="),
+                        Param("fileTransferFolder", "/usr/local/tomcat/webapps/content"),
+                        Param("lookInContext", "1"),
+                        Param("adminGroupID", "4"),
+                        Param("betaServer", "true") ) ) ),
             mappings = List
-              ( Mapping(t"cofaxCDS", t"/"),
-                Mapping(t"cofaxEmail", t"/cofaxutil/aemail/*"),
-                Mapping(t"cofaxAdmin", t"/admin/*"),
-                Mapping(t"fileServlet", t"/static/*"),
-                Mapping(t"cofaxTools", t"/tools/*") ),
-            taglib = Taglib(t"cofax.tld", t"/WEB-INF/tlds/cofax.tld") ) )
+              ( Mapping("cofaxCDS", "/"),
+                Mapping("cofaxEmail", "/cofaxutil/aemail/*"),
+                Mapping("cofaxAdmin", "/admin/*"),
+                Mapping("fileServlet", "/static/*"),
+                Mapping("cofaxTools", "/tools/*") ),
+            taglib = Taglib("cofax.tld", "/WEB-INF/tlds/cofax.tld") ) )
 
   def menu(): MenuDoc =
     MenuDoc
       ( Menu
-          ( t"file", t"File",
+          ( "file", "File",
             Popup
               ( List
-                  ( MenuItem(t"New", t"CreateNewDoc()"),
-                    MenuItem(t"Open", t"OpenDoc()"),
-                    MenuItem(t"Close", t"CloseDoc()") ) ) ) )
+                  ( MenuItem("New", "CreateNewDoc()"),
+                    MenuItem("Open", "OpenDoc()"),
+                    MenuItem("Close", "CloseDoc()") ) ) ) )
 
   def users(): Users =
     Users:
@@ -1076,11 +1076,11 @@ object corpora:
             username = t"user$i",
             email    = t"user$i@example.com",
             active   = (i & 1) == 0,
-            role     = if i % 10 == 0 then t"admin" else t"user" )
+            role     = if i % 10 == 0 then "admin" else "user" )
 
   def logs(): Logs =
-    val levels = List(t"info", t"debug", t"warn", t"error")
-    val services = List(t"auth", t"api", t"db", t"cache", t"worker")
+    val levels = List("info", "debug", "warn", "error")
+    val services = List("auth", "api", "db", "cache", "worker")
 
     Logs:
       List.tabulate(500): i =>

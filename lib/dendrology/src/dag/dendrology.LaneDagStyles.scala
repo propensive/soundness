@@ -87,21 +87,21 @@ trait LaneDagStyles:
         case ((Node, w), i) =>
           val g = glyphs.at(i.n0).or(line(node))
           val gw = width(g)
-          if gw >= w then g else g+line(Text(" ".repeat(w - gw).nn))
+          if gw >= w then g else g+line(Text(Primitive.repeat(" ", w - gw)))
 
         case ((t, w), _) =>
           val base = text(t)
 
           val cell =
-            if base.s.length >= 1 then base.s.charAt(0).tt.s else " "
+            if base.length >= 1 then Primitive.charAt(base, 0).tt else " "
 
           val filler =
-            if base.s.length >= 2 then base.s.charAt(1).tt.s else " "
+            if base.length >= 2 then Primitive.charAt(base, 1).tt else " "
 
-          val padding = if w > 1 then filler.repeat(w - 1).nn else ""
+          val padding = if w > 1 then Primitive.repeat(filler, w - 1) else ""
           line(Text(cell + padding))
 
-      parts.fold(line(t""))(_+_)+label.or(line(t""))
+      parts.fold(line(""))(_+_)+label.or(line(""))
 
     def text(tile: DagDiagram.Tile): Text = tile match
       case Space      => space

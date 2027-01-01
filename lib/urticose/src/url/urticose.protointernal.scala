@@ -51,7 +51,7 @@ import vacuous.*
 
 object protointernal:
   case class UrlInterpolatorError(detail: Message)
-  extends Exception(detail.text.s)
+  extends Exception(detail.text)
 
   // What the code of a `url"…"` literal calls for a substitution. The literal's own text is
   // parsed as the code compiles, and its parts are constructed directly; only a value which
@@ -117,16 +117,19 @@ object protointernal:
           val typeclass: Term of (? <: Insertion[Url.Fragment, tpe]) =
             Term.summon[Insertion[Url.Fragment, tpe]].or:
               // The type as it would be written, not the singleton type of the `val` it is.
-              val name: String = Type[tpe].widen.dealias.symbol.lay("")(_.name.s)
+              val name: String = Type[tpe].widen.dealias.symbol.lay("")(_.name)
 
               val shown: String =
-                if name.isEmpty || name.contains("$") then Type[tpe].widen.show.s else name
+                if Primitive.isEmpty(name) || name.contains("$") then Type[tpe].widen.show else name
 
-              val article = if "AEIOUaeiou".indexOf(shown.charAt(0)) >= 0 then "an" else "a"
+              val article =
+                if Primitive.indexOf("AEIOUaeiou", Primitive.charAt(shown, 0)) >= 0
+                then "an"
+                else "a"
 
               halt
                 ( m"""
-                    ${article.tt} ${shown.tt} cannot be substituted into a URL: its type needs an
+                    ${article} ${shown} cannot be substituted into a URL: its type needs an
                     instance of `Encodable in Text`, or of `Insertable by Url.Fragment`
                   """,
                   insertion.position )
@@ -160,11 +163,11 @@ object protointernal:
 
     val starts: List[Int] = parts.zipWithIndex.map: (part, index) =>
       val start = builder.length
-      builder.append(part.tt)
-      if index < holes0.length then builder.append(holes0(index)(1).tt)
+      builder.append(part)
+      if index < holes0.length then builder.append(holes0(index)(1))
       start
 
-    val check: String = builder().s
+    val check: String = builder()
 
     def holeStart(index: Int): Int = starts(index) + parts(index).length
     def holeEnd(index: Int): Int = holeStart(index) + holes0(index)(1).length
@@ -186,18 +189,18 @@ object protointernal:
         insertionTerms(index).position
 
     val url: Url[Label] =
-      try throwErrors[Url.Error](check.tt.as[Url[Label]]) catch case error: Url.Error =>
+      try throwErrors[Url.Error](check.as[Url[Label]]) catch case error: Url.Error =>
         halt
           ( 100, 8, error.reason, m"the URL is not valid: ${error.reason}",
             position(error.offset.n0) )
 
     // The parts of the text, found as `Url`'s own decoder finds them.
-    val colon = check.indexOf(':')
-    val authoritative = check.startsWith("//", colon + 1)
+    val colon = Primitive.indexOf(check, ':')
+    val authoritative = Primitive.startsWith(check, "//", colon + 1)
 
     def first(from: Int, to: Int)(predicate: Char => Boolean): Int =
       var index = from
-      while index < to && !predicate(check.charAt(index)) do index += 1
+      while index < to && !predicate(Primitive.charAt(check, index)) do index += 1
       if index < to then index else -1
 
     def orElse(index: Int, default: Int): Int = if index < 0 then default else index
@@ -226,7 +229,7 @@ object protointernal:
         val arobase = first(authorityStart, pathStart)(_ == '@')
         val hostStart = if arobase < 0 then authorityStart else arobase + 1
 
-        if hostStart < pathStart && check.charAt(hostStart) == '[' then
+        if hostStart < pathStart && Primitive.charAt(check, hostStart) == '[' then
           val close = first(hostStart, pathStart)(_ == ']')
           if close + 1 < pathStart then (close + 2, pathStart) else (-1, -1)
         else
@@ -257,12 +260,12 @@ object protointernal:
         case ((start, pieces), index) =>
           val before =
             if holeStart(index) > start
-            then List(Piece.Literal(check.substring(start, holeStart(index)).nn))
+            then List(Piece.Literal(Primitive.substring(check, start, holeStart(index))))
             else Nil
 
           (holeEnd(index), pieces ++ before :+ Piece.Hole(index))
 
-      if last < to then found :+ Piece.Literal(check.substring(last, to).nn) else found
+      if last < to then found :+ Piece.Literal(Primitive.substring(check, last, to)) else found
 
     def literal(pieces: List[Piece]): Boolean = pieces.forall:
       case Piece.Literal(_) => true
@@ -271,14 +274,14 @@ object protointernal:
     def text(pieces: List[Piece]): Term of Text =
       if literal(pieces) then
         val joined = pieces.collect { case Piece.Literal(text) => text }.mkString
-        '{${Term(joined)}.tt}
+        Term(joined)
       else
         val string = pieces.foldLeft[Term of String]('{""}): (string, piece) =>
           piece match
             case Piece.Literal(text) => '{$string+${Term(text)}}
-            case Piece.Hole(index)   => '{$string+Runtime.text(${holes(index)(0)}).s}
+            case Piece.Hole(index)   => '{$string+Runtime.text(${holes(index)(0)})}
 
-        '{$string.tt}
+        string
 
     def optional(from: Int, to: Int): Term of (? <: Optional[Text]) = text(pieces(from, to))
 
@@ -293,7 +296,7 @@ object protointernal:
 
         // A host in brackets is an IPv6 address, which may be followed by a port; any other host
         // ends at the first colon, as it does for the decoder.
-        val bracketed = hostStart < pathStart && check.charAt(hostStart) == '['
+        val bracketed = hostStart < pathStart && Primitive.charAt(check, hostStart) == '['
 
         val (hostFrom, hostTo, portStart) =
           if bracketed then
@@ -332,13 +335,13 @@ object protointernal:
     val fragment: Term of (? <: Optional[Text]) =
       if hash < 0 then '{Unset} else optional(hash + 1, check.length)
 
-    val scheme: String = check.substring(0, colon).nn
+    val scheme: String = Primitive.substring(check, 0, colon)
 
     Type.Constant(scheme).absolve match
       case '[type label <: Label; label] =>
         ' {
             new Url[label]
-              ( Origin[label](Scheme[label](${Term(scheme)}.tt), $authority),
+              ( Origin[label](Scheme[label](${Term(scheme)}), $authority),
                 $location,
                 $query,
                 $fragment )

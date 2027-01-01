@@ -39,7 +39,6 @@ import contingency.*
 import denominative.*
 import distillate.*
 import fulminate.*
-import gossamer.*
 import prepositional.*
 import rudiments.*
 import ulysses.*
@@ -740,7 +739,7 @@ object Bintel:
           ( flat.readUnchecked(kidx)._1, Array(Tel.Atom.Inline(text, 1)), Unset, Array.empty )
 
       case Tel.Element.Node(kidx, struct: Tels.Struct, children) =>
-        val keyword   = kidx.let(flat.readUnchecked(_)._1).or(t"")
+        val keyword   = kidx.let(flat.readUnchecked(_)._1).or("")
         val childFlat = flattenKeywordsLenient(struct, schema)
 
         Tel.Compound
@@ -750,7 +749,7 @@ object Bintel:
             blocks(children.remap(presentCompound(_, childFlat, schema))) )
 
       case Tel.Element.Node(kidx, _, _) =>
-        Tel.Compound(kidx.let(flat.readUnchecked(_)._1).or(t""), Array.empty, Unset, Array.empty)
+        Tel.Compound(kidx.let(flat.readUnchecked(_)._1).or(""), Array.empty, Unset, Array.empty)
 
   private def blocks(compounds: Array[Tel.Compound]^{}): Array[Tel.Block]^{} =
     if compounds.nil then Array.empty else Array(Tel.Block(Array.empty, Unset, compounds, 0))
@@ -807,7 +806,7 @@ object Bintel:
     ( using Tactic[Bintel.Error], Tactic[Tel.Error] )
   :   value =
 
-    val schema = Tels.tels[value](t"root")
+    val schema = Tels.tels[value]("root")
     present(decode(data, schema), schema).as[value]
 
   // As above, decoding scalars whose derived schema declares a §21.7
@@ -818,7 +817,7 @@ object Bintel:
     ( using Tactic[Bintel.Error], Tactic[Tel.Error] )
   :   value =
 
-    val schema = Tels.tels[value](t"root")
+    val schema = Tels.tels[value]("root")
     present(decode(data, schema, codecs, checkCanonical), schema).as[value]
 
   private def resolveType(t: Tels.Type, schema: Tels): Tels.Type = t match
@@ -923,7 +922,7 @@ object Bintel:
         case Tel.Codec.Encoded.Invalid(_) =>
           abort(Tel.Error(Tel.Error.Reason.EncodingRejected))
 
-    . or(Strings.utf8Bytes(value.text.s))
+    . or(Strings.utf8Bytes(value.text))
 
     writeVarint(out, bytes.length.toLong)
     out.append(bytes)

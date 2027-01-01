@@ -69,7 +69,7 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
 
         val responder = SocketServer(0).handle:
           val found = Optional(files.get(request.location))
-          found.lay(Http.Response(Http.NotFound)(t"nothing here"))(Http.Response(Http.Ok)(_))
+          found.lay(Http.Response(Http.NotFound)("nothing here"))(Http.Response(Http.Ok)(_))
 
         authority.responder.set(responder.port)
 
@@ -118,9 +118,9 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
   def serial(certified: Acme.Certified): Optional[Text] =
     certified.identities(host"elsinore.example").let: identity =>
       identity.chain.head.let: certificate =>
-        Universal.toString(certificate.getSerialNumber.nn).tt
+        Universal.toString(certificate.getSerialNumber.nn)
 
-  def orders(authority: Notary): Int = authority.history.count(_.path == t"/new-order")
+  def orders(authority: Notary): Int = authority.history.count(_.path == "/new-order")
 
   // Runs `scope` with an authority, a clock the test turns, the events `maintain` logs, and
   // a way to start `maintain` over a store, its challenges answered by `acmeChallenge` on a
@@ -144,11 +144,11 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
     supervise:
       Notary.run: authority =>
         val holder: juca.AtomicReference[Acme.Certified | Null] = juca.AtomicReference(null)
-        val elsewhere = Http.Response(Http.NotFound)(t"elsewhere")
+        val elsewhere = Http.Response(Http.NotFound)("elsewhere")
 
         val responder = SocketServer(0).handle:
           val certified: Optional[Acme.Certified] = Optional(holder.get())
-          certified.lay(Http.Response(Http.NotFound)(t"not yet"))(acmeChallenge(_)(elsewhere))
+          certified.lay(Http.Response(Http.NotFound)("not yet"))(acmeChallenge(_)(elsewhere))
 
         authority.responder.set(responder.port)
         val acme = Acme(authority.url, Acme.Polling(5L, 40))
@@ -170,7 +170,7 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
     var count = 0
     events.forEach: event =>
       event.nn match
-        case Acme.Event.Issued(names) if names == List(t"elsinore.example") => count += 1
+        case Acme.Event.Issued(names) if names == List("elsinore.example") => count += 1
         case _                                                             => ()
 
     count
@@ -183,7 +183,7 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
 
   // The serial number of the certificate a TLS server presents to a client asking for `name`.
   def presented(port: Int, name: Text): Text =
-    val seen = juca.AtomicReference[Text](t"")
+    val seen = juca.AtomicReference[Text]("")
     type Chain = scala.Array[jsc.X509Certificate | Null] | Null
 
     val trustManager = new jns.X509TrustManager:
@@ -191,7 +191,7 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
       def checkClientTrusted(chain: Chain, kind: String | Null): Unit = ()
 
       def checkServerTrusted(chain: Chain, kind: String | Null): Unit =
-        if chain != null then seen.set(Universal.toString(chain(0).nn.getSerialNumber.nn).tt)
+        if chain != null then seen.set(Universal.toString(chain(0).nn.getSerialNumber.nn))
 
     val context = jns.SSLContext.getInstance("TLS").nn
     context.init(null, scala.Array(trustManager), java.security.SecureRandom())
@@ -200,7 +200,7 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
 
     try
       val parameters = secure.getSSLParameters.nn
-      parameters.setServerNames(java.util.List.of(jns.SNIHostName(name.s)))
+      parameters.setServerNames(java.util.List.of(jns.SNIHostName(name)))
       secure.setSSLParameters(parameters)
       secure.startHandshake()
       seen.get().nn
@@ -226,12 +226,12 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
           val directory = acme.directory
           List(directory.newNonce, directory.newAccount, directory.newOrder)
           . map(_.skip(authority.base.length))
-      . check(_ == List(t"/nonce", t"/new-account", t"/new-order"))
+      . check(_ == List("/nonce", "/new-account", "/new-order"))
 
       test(m"The terms of service are the directory's"):
         scene(): (authority, acme, files) =>
           acme.terms.let(_.skip(authority.base.length))
-      . check(_ == t"/terms")
+      . check(_ == "/terms")
 
       test(m"An authority without terms of service has none"):
         scene(): (authority, acme, files) =>
@@ -248,15 +248,15 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
 
       test(m"A directory which is not JSON is malformed"):
         scene(): (authority, acme, files) =>
-          authority.garbled.put(t"/directory", t"<html>not a directory</html>")
+          authority.garbled.put("/directory", "<html>not a directory</html>")
           reason(acme.directory)
-      . check(_ == Acme.Error.Reason.Malformed(t"the body was not JSON"))
+      . check(_ == Acme.Error.Reason.Malformed("the body was not JSON"))
 
       test(m"A directory which lacks its operations is malformed"):
         scene(): (authority, acme, files) =>
-          authority.garbled.put(t"/directory", t"""{"newNonce":"http://localhost/nonce"}""")
+          authority.garbled.put("/directory", """{"newNonce":"http://localhost/nonce"}""")
           reason(acme.directory)
-      . check(_ == Acme.Error.Reason.Malformed(t"the body was not a directory"))
+      . check(_ == Acme.Error.Reason.Malformed("the body was not a directory"))
 
       test(m"An authority which is not listening cannot be reached"):
         supervise:
@@ -304,16 +304,16 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
       test(m"Registration agrees to the terms and gives the contacts"):
         scene(): (authority, acme, files) =>
           val key = PrivateKey.generate[Ecdsa[256]]()
-          acme.register(key, Acme.Consent, List(t"mailto:burbage@globe.example"))
+          acme.register(key, Acme.Consent, List("mailto:burbage@globe.example"))
           val payload = authority.history.last.sure.payload.read[Json]
-          (payload(t"termsOfServiceAgreed").as[Boolean], payload(t"contact").as[List[Text]])
-      . check(_ == (true, List(t"mailto:burbage@globe.example")))
+          (payload("termsOfServiceAgreed").as[Boolean], payload("contact").as[List[Text]])
+      . check(_ == (true, List("mailto:burbage@globe.example")))
 
       test(m"Registration without contacts sends none"):
         scene(): (authority, acme, files) =>
           enrol(acme)
           authority.history.last.sure.payload
-      . check(_ == t"""{"termsOfServiceAgreed":true}""")
+      . check(_ == """{"termsOfServiceAgreed":true}""")
 
       test(m"An account's thumbprint is its key's, by RFC 7638"):
         scene(): (authority, acme, files) =>
@@ -327,7 +327,7 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
           val url = acme.register(key, Acme.Consent).url
           val again = Acme(authority.url, Acme.Polling(10L, 40)).account(key, url)
           obtain(again, elsinore, files).head.let(_.alternatives)
-      . check(_ == List(t"elsinore.example"))
+      . check(_ == List("elsinore.example"))
 
       test(m"A key which is not the account's is refused by the authority"):
         scene(): (authority, acme, files) =>
@@ -341,13 +341,13 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
         scene(): (authority, acme, files) =>
           val account = acme.register(PrivateKey.generate[Ed25519](), Acme.Consent)
           obtain(account, elsinore, files).head.let(_.alternatives)
-      . check(_ == List(t"elsinore.example"))
+      . check(_ == List("elsinore.example"))
 
       test(m"An account is made with an RSA key"):
         scene(): (authority, acme, files) =>
           val account = acme.register(PrivateKey.generate[Rsa[2048]](), Acme.Consent)
           obtain(account, elsinore, files).head.let(_.alternatives)
-      . check(_ == List(t"elsinore.example"))
+      . check(_ == List("elsinore.example"))
 
       test(m"An authority which requires a bound account refuses one without"):
         scene(): (authority, acme, files) =>
@@ -359,18 +359,18 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
         scene(): (authority, acme, files) =>
           authority.binding.set(true)
           val secret = SymmetricKey.generate[HmacCipher[Sha2[256]]]()
-          authority.bindings.put(t"groundling-1", secret)
+          authority.bindings.put("groundling-1", secret)
           val key = PrivateKey.generate[Ecdsa[256]]()
-          val binding = acme.bind(key, t"groundling-1", secret)
+          val binding = acme.bind(key, "groundling-1", secret)
           acme.register(key, Acme.Consent, binding = binding).existing
       . check(!_)
 
       test(m"A binding made with the wrong secret is refused"):
         scene(): (authority, acme, files) =>
           authority.binding.set(true)
-          authority.bindings.put(t"groundling-1", SymmetricKey.generate[HmacCipher[Sha2[256]]]())
+          authority.bindings.put("groundling-1", SymmetricKey.generate[HmacCipher[Sha2[256]]]())
           val key = PrivateKey.generate[Ecdsa[256]]()
-          val binding = acme.bind(key, t"groundling-1", SymmetricKey.generate[HmacCipher[Sha2[256]]]())
+          val binding = acme.bind(key, "groundling-1", SymmetricKey.generate[HmacCipher[Sha2[256]]]())
           reason(acme.register(key, Acme.Consent, binding = binding))
       . check(_ == Acme.Error.Reason.ExternalAccountRequired)
 
@@ -381,7 +381,7 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
           obtain(account, elsinore, files)
           val calls = authority.history
 
-          val later = calls.filter(_.path != t"/new-account")
+          val later = calls.filter(_.path != "/new-account")
 
           ( calls.sole.header.key.present,
             calls.sole.header.keyId.present,
@@ -398,8 +398,8 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
       test(m"Every request carries a nonce the authority issued, and none is used twice"):
         scene(): (authority, acme, files) =>
           obtain(enrol(acme), both, files)
-          val nonces = authority.history.map(_.header.nonce.or(t""))
-          (authority.reused.get(), nonces.has(t""), nonces.distinct.size == nonces.size)
+          val nonces = authority.history.map(_.header.nonce.or(""))
+          (authority.reused.get(), nonces.has(""), nonces.distinct.size == nonces.size)
       . check(_ == (0, false, true))
 
       test(m"A nonce is asked for once, and each response's used after"):
@@ -414,15 +414,15 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
           val order = account.order(elsinore)
           account.refresh(order)
           authority.history.last.sure.payload
-      . check(_ == t"")
+      . check(_ == "")
 
       test(m"A refused nonce is not an error: the request is signed again with a fresh one"):
         scene(): (authority, acme, files) =>
           val account = enrol(acme)
           authority.refusals.set(1)
           val names = account.order(elsinore).names
-          (names, authority.history.count(_.path == t"/new-order"))
-      . check(_ == (List(t"elsinore.example"), 2))
+          (names, authority.history.count(_.path == "/new-order"))
+      . check(_ == (List("elsinore.example"), 2))
 
       test(m"A nonce refused at registration is retried too"):
         scene(): (authority, acme, files) =>
@@ -435,9 +435,9 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
           val account = enrol(acme)
           authority.refusals.set(100)
           val found = reason(account.order(elsinore))
-          (found, authority.history.count(_.path == t"/new-order"))
+          (found, authority.history.count(_.path == "/new-order"))
       . check:
-          case (Acme.Error.Reason.Problem(t"badNonce", _), 4) => true
+          case (Acme.Error.Reason.Problem("badNonce", _), 4) => true
           case _                                              => false
 
     suite(m"Orders and authorizations"):
@@ -446,7 +446,7 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
           val account = enrol(acme)
           val order = account.order(both)
           (order.names, order.status, order.url.starts(t"${authority.base}/order/"))
-      . check(_ == (List(t"elsinore.example", t"dunsinane.example"), Acme.Status.Pending, true))
+      . check(_ == (List("elsinore.example", "dunsinane.example"), Acme.Status.Pending, true))
 
       test(m"An order has an authorization for each name"):
         scene(): (authority, acme, files) =>
@@ -455,28 +455,28 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
             (authorization.name, authorization.status, authorization.wildcard)
       . check: found =>
           found == List
-            ( (t"elsinore.example", Acme.Status.Pending, false),
-              (t"dunsinane.example", Acme.Status.Pending, false) )
+            ( ("elsinore.example", Acme.Status.Pending, false),
+              ("dunsinane.example", Acme.Status.Pending, false) )
 
       test(m"An authorization offers the challenges the authority accepts"):
         scene(): (authority, acme, files) =>
           val account = enrol(acme)
           account.authorizations(account.order(elsinore)).head.let(_.methods)
-      . check(_ == List(t"http-01", t"dns-01"))
+      . check(_ == List("http-01", "dns-01"))
 
       test(m"An order is found again by its URL"):
         scene(): (authority, acme, files) =>
           val account = enrol(acme)
           val order = account.order(elsinore)
           account.order(order.url).names
-      . check(_ == List(t"elsinore.example"))
+      . check(_ == List("elsinore.example"))
 
       test(m"An order's profile is sent to the authority"):
         scene(): (authority, acme, files) =>
           val account = enrol(acme)
-          account.order(elsinore, profile = t"shortlived")
-          authority.history.last.sure.payload.read[Json](t"profile").as[Text]
-      . check(_ == t"shortlived")
+          account.order(elsinore, profile = "shortlived")
+          authority.history.last.sure.payload.read[Json]("profile").as[Text]
+      . check(_ == "shortlived")
 
       test(m"An order names a wildcard beneath a name"):
         scene(): (authority, acme, files) =>
@@ -484,15 +484,15 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
           val order = account.order(elsinore, wildcards = List(host"verona.example"))
           (order.names, account.authorizations(order).map { authorization => (authorization.name, authorization.wildcard) })
       . check: found =>
-          found == ( List(t"elsinore.example", t"*.verona.example"),
-                     List((t"elsinore.example", false), (t"verona.example", true)) )
+          found == ( List("elsinore.example", "*.verona.example"),
+                     List(("elsinore.example", false), ("verona.example", true)) )
 
       test(m"A name the authority will not issue for is rejected"):
         scene(): (authority, acme, files) =>
           val account = enrol(acme)
-          authority.forbidden.put(t"elsinore.example", t"the name is on a blocklist")
+          authority.forbidden.put("elsinore.example", "the name is on a blocklist")
           reason(account.order(elsinore))
-      . check(_ == Acme.Error.Reason.RejectedIdentifier(t"the name is on a blocklist"))
+      . check(_ == Acme.Error.Reason.RejectedIdentifier("the name is on a blocklist"))
 
     suite(m"The http-01 challenge"):
       test(m"The file to serve is at the well-known path, and holds the key authorization"):
@@ -520,7 +520,7 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
           account.accept(challenge)
           reason(account.await(authorization))
       . check:
-          case Acme.Error.Reason.Invalid(t"elsinore.example", detail) => detail.contains(t"http-01")
+          case Acme.Error.Reason.Invalid("elsinore.example", detail) => detail.contains("http-01")
           case _                                                      => false
 
       test(m"A file which holds something else does not show control"):
@@ -532,7 +532,7 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
           account.accept(challenge)
           reason(account.await(authorization))
       . check:
-          case Acme.Error.Reason.Invalid(t"elsinore.example", _) => true
+          case Acme.Error.Reason.Invalid("elsinore.example", _) => true
           case _                                                 => false
 
       test(m"An order whose name was not shown cannot be concluded"):
@@ -565,7 +565,7 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
           val authorization = t"${challenge.token}.${account.thumbprint}"
           val expected = authorization.in[Data].digest[Sha2[256]].data.serialize[Base64]
           (challenge.domain, challenge.record == expected, expected.length)
-      . check(_ == (t"_acme-challenge.elsinore.example", true, 43))
+      . check(_ == ("_acme-challenge.elsinore.example", true, 43))
 
       test(m"A name shown by its record is authorized, and its certificate issued"):
         scene(): (authority, acme, files) =>
@@ -577,18 +577,18 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
           account.accept(challenge)
           account.await(authorization)
           account.conclude(order, PrivateKey.generate[Ecdsa[256]]()).head.let(_.alternatives)
-      . check(_ == List(t"elsinore.example"))
+      . check(_ == List("elsinore.example"))
 
       test(m"A record which holds something else does not show control"):
         scene(): (authority, acme, files) =>
           val account = enrol(acme)
           val authorization = account.authorizations(account.order(elsinore)).sole
           val challenge = authorization.challenge[Acme.Dns01]
-          authority.records.put(challenge.domain, t"falstaff")
+          authority.records.put(challenge.domain, "falstaff")
           account.accept(challenge)
           reason(account.await(authorization))
       . check:
-          case Acme.Error.Reason.Invalid(t"elsinore.example", detail) => detail.contains(t"dns-01")
+          case Acme.Error.Reason.Invalid("elsinore.example", detail) => detail.contains("dns-01")
           case _                                                      => false
 
       test(m"A wildcard is offered only the dns-01 challenge"):
@@ -596,7 +596,7 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
           val account = enrol(acme)
           val authorization = account.authorizations(account.order(Nil, List(host"verona.example"))).sole
           (authorization.methods, reason(authorization.challenge[Acme.Http01]))
-      . check(_ == (List(t"dns-01"), Acme.Error.Reason.Unsupported(t"http-01")))
+      . check(_ == (List("dns-01"), Acme.Error.Reason.Unsupported("http-01")))
 
       test(m"A wildcard certificate is issued for a name shown by its record"):
         scene(): (authority, acme, files) =>
@@ -608,7 +608,7 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
           account.accept(challenge)
           account.await(authorization)
           account.conclude(order, PrivateKey.generate[Ecdsa[256]]()).head.let(_.alternatives)
-      . check(_ == List(t"*.verona.example"))
+      . check(_ == List("*.verona.example"))
 
     suite(m"Issuance"):
       test(m"A certificate is issued over the key given, for the names ordered"):
@@ -623,7 +623,7 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
           ( chain.size, leaf.alternatives, leaf.publicKey.let(Der(_)) == Der(key.public.bytes),
             account.refresh(order).status )
       . check: found =>
-          found == (2, List(t"elsinore.example", t"dunsinane.example"), true, Acme.Status.Valid)
+          found == (2, List("elsinore.example", "dunsinane.example"), true, Acme.Status.Valid)
 
       test(m"The chain issued leads to the authority's root"):
         scene(): (authority, acme, files) =>
@@ -639,8 +639,8 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
           account.authorizations(order).each(prove(account, _, files))
           val key = PrivateKey.generate[Ecdsa[256]]()
           val identity = Tls.Identity.certified(key, account.conclude(order, key))
-          (identity.names, identity.covers(t"elsinore.example"), identity.chain.size)
-      . check(_ == (List(t"elsinore.example"), true, 2))
+          (identity.names, identity.covers("elsinore.example"), identity.chain.size)
+      . check(_ == (List("elsinore.example"), true, 2))
 
       test(m"An RSA key is certified"):
         scene(): (authority, acme, files) =>
@@ -658,11 +658,11 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
           obtain(account, elsinore, files)
           val order = account.order(elsinore)
           val statuses = account.authorizations(order).map(_.status)
-          val answers = authority.history.count(_.path.starts(t"/challenge/"))
+          val answers = authority.history.count(_.path.starts("/challenge/"))
           val names = account.conclude(order, PrivateKey.generate[Ecdsa[256]]()).head.let(_.alternatives)
-          (order.status, statuses, names, authority.history.count(_.path.starts(t"/challenge/")) == answers)
+          (order.status, statuses, names, authority.history.count(_.path.starts("/challenge/")) == answers)
       . check: found =>
-          found == (Acme.Status.Ready, List(Acme.Status.Valid), List(t"elsinore.example"), true)
+          found == (Acme.Status.Ready, List(Acme.Status.Valid), List("elsinore.example"), true)
 
       test(m"A certificate over the account's own key is refused"):
         scene(): (authority, acme, files) =>
@@ -671,17 +671,17 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
           val order = account.order(elsinore)
           account.authorizations(order).each(prove(account, _, files))
           reason(account.conclude(order, key))
-      . check(_ == Acme.Error.Reason.BadCsr(t"the request is for the account's key"))
+      . check(_ == Acme.Error.Reason.BadCsr("the request is for the account's key"))
 
       test(m"The signing request sent is for exactly the order's names"):
         scene(): (authority, acme, files) =>
           import alphabets.base64Url
           obtain(enrol(acme), both, files)
-          val call = authority.history.seek(_.path.starts(t"/finalize/")).sure
-          val csr = call.payload.read[Json](t"csr").as[Text]
+          val call = authority.history.seek(_.path.starts("/finalize/")).sure
+          val csr = call.payload.read[Json]("csr").as[Text]
           val request = Der(csr.deserialize[Base64]).as[Certificate.Request]
-          (request.alternatives, request.proven, csr.contains(t"="))
-      . check(_ == (List(t"elsinore.example", t"dunsinane.example"), true, false))
+          (request.alternatives, request.proven, csr.contains("="))
+      . check(_ == (List("elsinore.example", "dunsinane.example"), true, false))
 
     suite(m"Waiting for the authority"):
       test(m"An authorization is asked for again until the authority has decided"):
@@ -690,15 +690,15 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
           authority.validationPolls.set(3)
           val authorization = account.authorizations(account.order(elsinore)).sole
                     val status = prove(account, authorization, files).status
-          (status, authority.history.count(_.path.starts(t"/authz/")) >= 4)
+          (status, authority.history.count(_.path.starts("/authz/")) >= 4)
       . check(_ == (Acme.Status.Valid, true))
 
       test(m"An order is asked for again until the certificate is issued"):
         scene(): (authority, acme, files) =>
           authority.issuancePolls.set(3)
           val names = obtain(enrol(acme), elsinore, files).head.let(_.alternatives)
-          (names, authority.history.count(_.path.starts(t"/order/")) >= 3)
-      . check(_ == (List(t"elsinore.example"), true))
+          (names, authority.history.count(_.path.starts("/order/")) >= 3)
+      . check(_ == (List("elsinore.example"), true))
 
       test(m"The authority's Retry-After is waited out"):
         scene(): (authority, acme, files) =>
@@ -727,100 +727,100 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
           authority.validationPolls.set(1000)
           val authorization = account.authorizations(account.order(elsinore)).sole
           reason(prove(account, authorization, files))
-      . check(_ == Acme.Error.Reason.Timeout(t"validating elsinore.example"))
+      . check(_ == Acme.Error.Reason.Timeout("validating elsinore.example"))
 
       test(m"An order nobody answers for is given up on"):
         scene(3): (authority, acme, files) =>
           val account = enrol(acme)
           reason(account.conclude(account.order(elsinore), PrivateKey.generate[Ecdsa[256]]()))
-      . check(_ == Acme.Error.Reason.Timeout(t"validating"))
+      . check(_ == Acme.Error.Reason.Timeout("validating"))
 
       test(m"An authority which never issues is given up on"):
         scene(3): (authority, acme, files) =>
           authority.issuancePolls.set(1000)
           reason(obtain(enrol(acme), elsinore, files))
-      . check(_ == Acme.Error.Reason.Timeout(t"issuing"))
+      . check(_ == Acme.Error.Reason.Timeout("issuing"))
 
     suite(m"The authority's refusals"):
       def refused(kind: Text, status: Http.Status, retry: Optional[Long] = Unset): Acme.Error.Reason =
         scene(): (authority, acme, files) =>
           val account = enrol(acme)
-          authority.fail(t"/new-order", status, kind, retry)
+          authority.fail("/new-order", status, kind, retry)
           reason(account.order(elsinore))
 
       test(m"A rate limit says how long to wait"):
-        refused(t"rateLimited", Http.TooManyRequests, 30L)
-      . check(_ == Acme.Error.Reason.RateLimited(30L, t"the test asked for rateLimited"))
+        refused("rateLimited", Http.TooManyRequests, 30L)
+      . check(_ == Acme.Error.Reason.RateLimited(30L, "the test asked for rateLimited"))
 
       test(m"A rate limit without a Retry-After does not say how long"):
-        refused(t"rateLimited", Http.TooManyRequests)
-      . check(_ == Acme.Error.Reason.RateLimited(Unset, t"the test asked for rateLimited"))
+        refused("rateLimited", Http.TooManyRequests)
+      . check(_ == Acme.Error.Reason.RateLimited(Unset, "the test asked for rateLimited"))
 
       test(m"An unauthorized request is told so"):
-        refused(t"unauthorized", Http.Forbidden)
-      . check(_ == Acme.Error.Reason.Unauthorized(t"the test asked for unauthorized"))
+        refused("unauthorized", Http.Forbidden)
+      . check(_ == Acme.Error.Reason.Unauthorized("the test asked for unauthorized"))
 
       test(m"A rejected identifier is told so"):
-        refused(t"rejectedIdentifier", Http.BadRequest)
-      . check(_ == Acme.Error.Reason.RejectedIdentifier(t"the test asked for rejectedIdentifier"))
+        refused("rejectedIdentifier", Http.BadRequest)
+      . check(_ == Acme.Error.Reason.RejectedIdentifier("the test asked for rejectedIdentifier"))
 
       test(m"A bad signing request is told so"):
-        refused(t"badCSR", Http.BadRequest)
-      . check(_ == Acme.Error.Reason.BadCsr(t"the test asked for badCSR"))
+        refused("badCSR", Http.BadRequest)
+      . check(_ == Acme.Error.Reason.BadCsr("the test asked for badCSR"))
 
       test(m"An order which is not ready is told so"):
-        refused(t"orderNotReady", Http.Forbidden)
-      . check(_ == Acme.Error.Reason.OrderNotReady(t"the test asked for orderNotReady"))
+        refused("orderNotReady", Http.Forbidden)
+      . check(_ == Acme.Error.Reason.OrderNotReady("the test asked for orderNotReady"))
 
       test(m"A need for the user to act is told so"):
-        refused(t"userActionRequired", Http.Forbidden)
-      . check(_ == Acme.Error.Reason.UserActionRequired(t"the test asked for userActionRequired"))
+        refused("userActionRequired", Http.Forbidden)
+      . check(_ == Acme.Error.Reason.UserActionRequired("the test asked for userActionRequired"))
 
       test(m"A required external account is told so"):
-        refused(t"externalAccountRequired", Http.Forbidden)
+        refused("externalAccountRequired", Http.Forbidden)
       . check(_ == Acme.Error.Reason.ExternalAccountRequired)
 
       test(m"A missing account is told so"):
-        refused(t"accountDoesNotExist", Http.BadRequest)
+        refused("accountDoesNotExist", Http.BadRequest)
       . check(_ == Acme.Error.Reason.AccountDoesNotExist)
 
       test(m"Any other problem keeps its type and its detail"):
-        refused(t"serverInternal", Http.InternalServerError)
-      . check(_ == Acme.Error.Reason.Problem(t"serverInternal", t"the test asked for serverInternal"))
+        refused("serverInternal", Http.InternalServerError)
+      . check(_ == Acme.Error.Reason.Problem("serverInternal", "the test asked for serverInternal"))
 
       test(m"A refusal of the finalization is an error of the conclusion"):
         scene(): (authority, acme, files) =>
           val account = enrol(acme)
           val order = account.order(elsinore)
           account.authorizations(order).each(prove(account, _, files))
-          authority.fail(t"/finalize/", Http.Forbidden, t"orderNotReady")
+          authority.fail("/finalize/", Http.Forbidden, "orderNotReady")
           reason(account.conclude(order, PrivateKey.generate[Ecdsa[256]]()))
-      . check(_ == Acme.Error.Reason.OrderNotReady(t"the test asked for orderNotReady"))
+      . check(_ == Acme.Error.Reason.OrderNotReady("the test asked for orderNotReady"))
 
       test(m"A failed request leaves the nonce it was answered with usable"):
         scene(): (authority, acme, files) =>
           val account = enrol(acme)
-          authority.fail(t"/new-order", Http.Forbidden, t"unauthorized")
+          authority.fail("/new-order", Http.Forbidden, "unauthorized")
           reason(account.order(elsinore))
           (account.order(elsinore).names, authority.issued.get(), authority.reused.get())
-      . check(_ == (List(t"elsinore.example"), 1, 0))
+      . check(_ == (List("elsinore.example"), 1, 0))
 
     suite(m"Malformed answers"):
       test(m"An order which is not JSON is malformed"):
         scene(): (authority, acme, files) =>
           val account = enrol(acme)
           val order = account.order(elsinore)
-          authority.garbled.put(order.url.skip(authority.base.length), t"the rest is silence")
+          authority.garbled.put(order.url.skip(authority.base.length), "the rest is silence")
           reason(account.refresh(order))
-      . check(_ == Acme.Error.Reason.Malformed(t"the body was not JSON"))
+      . check(_ == Acme.Error.Reason.Malformed("the body was not JSON"))
 
       test(m"An order which lacks its members is malformed"):
         scene(): (authority, acme, files) =>
           val account = enrol(acme)
           val order = account.order(elsinore)
-          authority.garbled.put(order.url.skip(authority.base.length), t"""{"status":"pending"}""")
+          authority.garbled.put(order.url.skip(authority.base.length), """{"status":"pending"}""")
           reason(account.refresh(order))
-      . check(_ == Acme.Error.Reason.Malformed(t"the body was not an order"))
+      . check(_ == Acme.Error.Reason.Malformed("the body was not an order"))
 
       test(m"An order in a state the protocol does not have is malformed"):
         scene(): (authority, acme, files) =>
@@ -829,19 +829,19 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
           val path = order.url.skip(authority.base.length)
 
           val body =
-            t"""{"status":"dreaming","identifiers":[],"authorizations":[],"finalize":"x"}"""
+            """{"status":"dreaming","identifiers":[],"authorizations":[],"finalize":"x"}"""
 
           authority.garbled.put(path, body)
           reason(account.refresh(order).status)
-      . check(_ == Acme.Error.Reason.Malformed(t"the status dreaming is unknown"))
+      . check(_ == Acme.Error.Reason.Malformed("the status dreaming is unknown"))
 
       test(m"A certificate chain which holds no certificate is malformed"):
-        reason(Acme.chain(t"to be, or not to be"))
-      . assert(_ == Acme.Error.Reason.Malformed(t"the certificate chain was empty"))
+        reason(Acme.chain("to be, or not to be"))
+      . assert(_ == Acme.Error.Reason.Malformed("the certificate chain was empty"))
 
       test(m"A certificate chain whose block is not a certificate is malformed"):
-        reason(Acme.chain(t"-----BEGIN CERTIFICATE-----\nAAAA\n-----END CERTIFICATE-----\n"))
-      . assert(_ == Acme.Error.Reason.Malformed(t"a certificate was not DER"))
+        reason(Acme.chain("-----BEGIN CERTIFICATE-----\nAAAA\n-----END CERTIFICATE-----\n"))
+      . assert(_ == Acme.Error.Reason.Malformed("a certificate was not DER"))
 
     suite(m"Renewal times"):
       import chronometries.unixChronometry
@@ -849,7 +849,7 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
       def lasting(days: Long): Certificate =
         val key = PrivateKey.generate[Ecdsa[256]]()
         val period = Instant(1_800_000_000_000L) ~ Instant(1_800_000_000_000L + days*86400000L)
-        Certificate.selfSigned(Distinguished(commonName = t"elsinore.example"), key, period, BigInt(1))
+        Certificate.selfSigned(Distinguished(commonName = "elsinore.example"), key, period, BigInt(1))
 
       test(m"A certificate is due two-thirds of the way through its life"):
         Acme.due(lasting(90)).let(_.long)
@@ -888,7 +888,7 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
           // identifier is the last twenty octets of the authority key identifier extension
           // (an `OCTET STRING` of a `SEQUENCE` of a `[0]`, each with two octets of header).
           val factory = java.security.cert.CertificateFactory.getInstance("X.509").nn
-          val pem = java.io.ByteArrayInputStream(leaf.pem.serialize.s.getBytes("US-ASCII"))
+          val pem = java.io.ByteArrayInputStream(Primitive.getBytes(leaf.pem.serialize, "US-ASCII"))
           val parsed = Universal.cast[java.security.cert.X509Certificate]
             ( factory.generateCertificate(pem).nn )
           val extension = parsed.getExtensionValue("2.5.29.35").nn
@@ -902,9 +902,9 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
         scene(): (authority, acme, files) =>
           authority.suggesting.set(true)
           val leaf = obtain(enrol(acme), elsinore, files).sole
-          authority.garbled.put(t"/renewal", t"""{"suggestedWindow":{"start":"soon","end":"later"}}""")
+          authority.garbled.put("/renewal", """{"suggestedWindow":{"start":"soon","end":"later"}}""")
           reason(acme.window(leaf))
-      . check(_ == Acme.Error.Reason.Malformed(t"soon is not a time"))
+      . check(_ == Acme.Error.Reason.Malformed("soon is not a time"))
 
     suite(m"Certificates kept current"):
       test(m"A certificate which is missing is obtained and published"):
@@ -914,14 +914,14 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
           val arrived = eventually(serial(certified).present)
           val identity = certified.identities(host"elsinore.example")
           (arrived, identity.let(_.names), identity.let(_.chain).or(Nil).size)
-      . check(_ == (true, List(t"elsinore.example"), 2))
+      . check(_ == (true, List("elsinore.example"), 2))
 
       test(m"The certificate obtained and the account made are given to the store"):
         kept: (authority, time, events, start) =>
           val store = Acme.Store.memory()
           val certified = start(store)
           eventually(serial(certified).present)
-          val holding = store.holding(List(t"elsinore.example"))
+          val holding = store.holding(List("elsinore.example"))
           val enrolment = store.enrolment(authority.url.show)
 
           ( holding.let(_.chain.head.let(_.alternatives)),
@@ -929,14 +929,14 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
             enrolment.let(_.url.starts(t"${authority.base}/account/")),
             enrolment.let(_.key.label) )
       . check: found =>
-          found == (List(t"elsinore.example"), Pem.Label.PrivateKey, true, Pem.Label.PrivateKey)
+          found == (List("elsinore.example"), Pem.Label.PrivateKey, true, Pem.Label.PrivateKey)
 
       test(m"The certificate's key is not the account's"):
         kept: (authority, time, events, start) =>
           val store = Acme.Store.memory()
           val running = start(store)
           eventually(serial(running).present)
-          val holding = store.holding(List(t"elsinore.example")).sure
+          val holding = store.holding(List("elsinore.example")).sure
           val enrolment = store.enrolment(authority.url.show).sure
           Der(holding.key.data) == Der(enrolment.key.data)
       . check(!_)
@@ -955,18 +955,18 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
 
           supervise:
             val server =
-              SocketServer(0, tls = certified.tls).handle(Http.Response(Http.Ok)(t"served"))
+              SocketServer(0, tls = certified.tls).handle(Http.Response(Http.Ok)("served"))
 
             try
               eventually(serial(certified).present)
-              val shown = presented(server.port, t"elsinore.example")
-              (shown != t"", shown == serial(certified).or(t"none"))
+              val shown = presented(server.port, "elsinore.example")
+              (shown != "", shown == serial(certified).or("none"))
             finally server.cancel()
       . check(_ == (true, true))
 
       test(m"Before a certificate arrives, a name is not served"):
         kept: (authority, time, events, start) =>
-          authority.fail(t"/new-account", Http.Forbidden, t"unauthorized")
+          authority.fail("/new-account", Http.Forbidden, "unauthorized")
           val certified = start(Acme.Store.memory())
           val before = certified.identities.fallback.present || serial(certified).present
           (before, eventually(serial(certified).present))
@@ -1006,9 +1006,9 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
           eventually(serial(first).present)
           val held = serial(first)
           first.cancel()
-          val holding = store.holding(List(t"elsinore.example")).sure
-          val spoiled = Acme.Store.Holding(Pem(Pem.Label.PrivateKey, t"not a key".in[Data]), holding.chain)
-          unsafely(store.hold(List(t"elsinore.example"), spoiled))
+          val holding = store.holding(List("elsinore.example")).sure
+          val spoiled = Acme.Store.Holding(Pem(Pem.Label.PrivateKey, "not a key".in[Data]), holding.chain)
+          unsafely(store.hold(List("elsinore.example"), spoiled))
           val second = start(store)
           val arrived = eventually(serial(second).present)
           (arrived, serial(second) != held)
@@ -1044,8 +1044,8 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
           time.addAndGet(61*day)
           eventually(serial(certified) != held)
           val logged = eventually(has(events) { case Acme.Event.Renewed(_) => true; case _ => false })
-          val stored = store.holding(List(t"elsinore.example")).sure.chain.sole
-          (logged, issued(events), stored.serial.let(Universal.toString(_).tt) == serial(certified))
+          val stored = store.holding(List("elsinore.example")).sure.chain.sole
+          (logged, issued(events), stored.serial.let(Universal.toString(_)) == serial(certified))
       . check(_ == (true, 2, true))
 
       test(m"A short-lived certificate is renewed by its own life, not by ninety days"):
@@ -1083,8 +1083,8 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
           val certified = start(Acme.Store.memory())
           eventually(serial(certified).present)
           val held = serial(certified)
-          authority.fail(t"/new-order", Http.Forbidden, t"unauthorized")
-          authority.fail(t"/new-order", Http.InternalServerError, t"serverInternal")
+          authority.fail("/new-order", Http.Forbidden, "unauthorized")
+          authority.fail("/new-order", Http.InternalServerError, "serverInternal")
           time.addAndGet(61*day)
           val failed = eventually(has(events) { case Acme.Event.Failed(_, _) => true; case _ => false })
           val kept = serial(certified) == held
@@ -1096,7 +1096,7 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
 
       test(m"A failure says for which names, and why"):
         kept: (authority, time, events, start) =>
-          authority.fail(t"/new-account", Http.Forbidden, t"unauthorized")
+          authority.fail("/new-account", Http.Forbidden, "unauthorized")
           start(Acme.Store.memory())
           eventually(has(events) { case Acme.Event.Failed(_, _) => true; case _ => false })
           var found: Optional[(List[Text], Text)] = Unset
@@ -1105,15 +1105,15 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
             case Acme.Event.Failed(names, error) => found = (names, error.message.show)
             case _                               => ()
 
-          found.let { (names, message) => (names, message.contains(t"the test asked for unauthorized")) }
-      . check(_ == (List(t"elsinore.example"), true))
+          found.let { (names, message) => (names, message.contains("the test asked for unauthorized")) }
+      . check(_ == (List("elsinore.example"), true))
 
       test(m"A rate limit is waited out for as long as the authority asks"):
         kept: (authority, time, events, start) =>
-          authority.fail(t"/new-order", Http.TooManyRequests, t"rateLimited", 1L)
+          authority.fail("/new-order", Http.TooManyRequests, "rateLimited", 1L)
           val certified = start(Acme.Store.memory())
           eventually(serial(certified).present)
-          val attempts = authority.history.filter(_.path == t"/new-order").map(_.at)
+          val attempts = authority.history.filter(_.path == "/new-order").map(_.at)
           (attempts.size, attempts.last.sure - attempts.sole >= 1000L)
       . check(_ == (2, true))
 
@@ -1138,13 +1138,13 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
 
             try
               val request = t"GET $path HTTP/1.1\r\nHost: elsinore.example\r\nConnection: close\r\n\r\n"
-              socket.getOutputStream.nn.write(request.s.getBytes("US-ASCII").nn)
+              socket.getOutputStream.nn.write(Primitive.getBytes(request, "US-ASCII"))
               socket.getOutputStream.nn.flush()
-              String(socket.getInputStream.nn.readAllBytes().nn, "US-ASCII").tt
+              String(socket.getInputStream.nn.readAllBytes().nn, "US-ASCII")
             finally socket.close()
 
-          List(get(t"/"), get(t"/.well-known/acme-challenge/falstaff")).map: response =>
-            response.starts(t"HTTP/1.1 404") && response.ends(t"elsewhere")
+          List(get("/"), get("/.well-known/acme-challenge/falstaff")).map: response =>
+            response.starts("HTTP/1.1 404") && response.ends("elsewhere")
       . check(_ == List(true, true))
 
       test(m"No challenge is left answerable once it has been answered"):
@@ -1167,24 +1167,24 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
         import filesystemBackends.javaBaseFilesystem
 
         temporaryDirectory[Path on Local].open[Scratch](Read & Write): scratch ?=>
-          scope(jnf.Path.of(scratch.stem.encode.s).nn)
+          scope(jnf.Path.of(scratch.stem.encode).nn)
 
       def stored[result](scope: (jnf.Path, Acme.Store) => result): result =
         within: scratch =>
           val root = scratch.resolve("store").nn
-          scope(root, Acme.Store.directory(Universal.toString(root).tt))
+          scope(root, Acme.Store.directory(Universal.toString(root)))
 
       def sample(): (Acme.Store.Enrolment, Acme.Store.Holding) =
         import chronometries.unixChronometry
         val key = PrivateKey.generate[Ecdsa[256]]()
         val period = Instant(1_800_000_000_000L) ~ Instant(1_900_000_000_000L)
-        val subject = Distinguished(commonName = t"elsinore.example")
-        val leaf = Certificate.selfSigned(subject, key, period, BigInt(5), alternatives = List(t"elsinore.example"))
-        val url = t"https://globe.example/account/1"
+        val subject = Distinguished(commonName = "elsinore.example")
+        val leaf = Certificate.selfSigned(subject, key, period, BigInt(5), alternatives = List("elsinore.example"))
+        val url = "https://globe.example/account/1"
         (Acme.Store.Enrolment(url, key.pem(Divulgence)), Acme.Store.Holding(key.pem(Divulgence), List(leaf, leaf)))
 
-      val authority = t"https://globe.example/directory"
-      val names = List(t"elsinore.example", t"dunsinane.example")
+      val authority = "https://globe.example/directory"
+      val names = List("elsinore.example", "dunsinane.example")
 
       test(m"An empty directory holds nothing"):
         stored: (root, store) =>
@@ -1195,15 +1195,15 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
         stored: (root, store) =>
           val (enrolment, _) = sample()
           unsafely(store.enrol(authority, enrolment))
-          val found = Acme.Store.directory(Universal.toString(root).tt).enrolment(authority).sure
+          val found = Acme.Store.directory(Universal.toString(root)).enrolment(authority).sure
           (found.url, found.key.label, Der(found.key.data) == Der(enrolment.key.data))
-      . assert(_ == (t"https://globe.example/account/1", Pem.Label.PrivateKey, true))
+      . assert(_ == ("https://globe.example/account/1", Pem.Label.PrivateKey, true))
 
       test(m"A certificate and its key are read back as they were written"):
         stored: (root, store) =>
           val (_, holding) = sample()
           unsafely(store.hold(names, holding))
-          val found = Acme.Store.directory(Universal.toString(root).tt).holding(names).sure
+          val found = Acme.Store.directory(Universal.toString(root)).holding(names).sure
 
           ( found.chain.size,
             found.chain.sole.in[Der] == holding.chain.sole.in[Der],
@@ -1213,14 +1213,14 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
       test(m"A certificate is held for exactly the names it is for"):
         stored: (root, store) =>
           unsafely(store.hold(names, sample()(1)))
-          val elsinore = store.holding(List(t"elsinore.example"))
+          val elsinore = store.holding(List("elsinore.example"))
           (elsinore.absent, store.holding(names.reverse).absent)
       . assert(_ == (true, true))
 
       test(m"An account is held for the authority it is with"):
         stored: (root, store) =>
           unsafely(store.enrol(authority, sample()(0)))
-          store.enrolment(t"https://rose.example/directory")
+          store.enrolment("https://rose.example/directory")
       . assert(_ == Unset)
 
       test(m"What is written again takes the place of what was there"):
@@ -1242,11 +1242,11 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
 
           try entries.forEach: entry =>
             val permissions = jnf.Files.getPosixFilePermissions(entry).nn
-            modes = jnf.attribute.PosixFilePermissions.toString(permissions).nn.tt :: modes
+            modes = jnf.attribute.PosixFilePermissions.toString(permissions).nn :: modes
           finally entries.close()
 
           (modes.size, modes.distinct)
-      . assert(_ == (4, List(t"rw-------")))
+      . assert(_ == (4, List("rw-------")))
 
       test(m"No partial file is left behind"):
         stored: (root, store) =>
@@ -1255,7 +1255,7 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
           val entries = jnf.Files.list(root).nn
           try
             entries.forEach: entry =>
-              if Universal.toString(entry).endsWith(".partial") then partial = true
+              if Primitive.endsWith(Universal.toString(entry), ".partial") then partial = true
           finally entries.close()
           partial
       . assert(!_)
@@ -1274,7 +1274,7 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
       test(m"A directory which is not there is made"):
         within: root =>
           val nested = root.resolve("deep").nn.resolve("nested").nn
-          val store = Acme.Store.directory(Universal.toString(nested).tt)
+          val store = Acme.Store.directory(Universal.toString(nested))
           unsafely(store.enrol(authority, sample()(0)))
           (store.enrolment(authority).present, jnf.Files.isDirectory(nested))
       . assert(_ == (true, true))
@@ -1283,7 +1283,7 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
         within: root =>
           val file = root.resolve("occupied").nn
           jnf.Files.writeString(file, "a file where a directory should be")
-          reason(Acme.Store.directory(Universal.toString(file).tt).enrol(authority, sample()(0)))
+          reason(Acme.Store.directory(Universal.toString(file)).enrol(authority, sample()(0)))
       . assert:
           case Acme.Error.Reason.Storage(_) => true
           case _                            => false
@@ -1291,22 +1291,22 @@ object Tests extends Suite("acme", m"Chaparral tests") uses soundness.threads:
       test(m"Certificates kept in files are published again after a restart"):
         within: root =>
           kept: (authority, time, events, start) =>
-            val first = start(Acme.Store.directory(Universal.toString(root).tt))
+            val first = start(Acme.Store.directory(Universal.toString(root)))
             eventually(serial(first).present)
             val held = serial(first)
             first.cancel()
             val calls = authority.history.size
-            val second = start(Acme.Store.directory(Universal.toString(root).tt))
+            val second = start(Acme.Store.directory(Universal.toString(root)))
             (serial(second) == held, held.present, authority.history.size == calls)
       . check(_ == (true, true, true))
 
     suite(m"Messages"):
       test(m"An error says why the certificate could not be obtained"):
-        Acme.Error(Acme.Error.Reason.RateLimited(30L, t"too many certificates")).message.show
+        Acme.Error(Acme.Error.Reason.RateLimited(30L, "too many certificates")).message.show
       . assert: message =>
-          message.contains(t"rate limit") && message.contains(t"30") && message.contains(t"too many")
+          message.contains("rate limit") && message.contains("30") && message.contains("too many")
 
       test(m"An event says what happened, and to which names"):
-        val event: Acme.Event = Acme.Event.Issued(List(t"elsinore.example", t"dunsinane.example"))
+        val event: Acme.Event = Acme.Event.Issued(List("elsinore.example", "dunsinane.example"))
         event.communicate.show
-      . assert(_ == t"was issued a certificate for elsinore.example, dunsinane.example")
+      . assert(_ == "was issued a certificate for elsinore.example, dunsinane.example")

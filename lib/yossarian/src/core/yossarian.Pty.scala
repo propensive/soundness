@@ -106,20 +106,20 @@ object Pty:
     ( cursor:             Ordinal = Prim,
       savedCursor:        Ordinal = Prim,
       savedStyle:         Style   = Style(),
-      savedLink:          Text    = t"",
+      savedLink:          Text    = "",
       style:              Style   = Style(),
       focusDetectionMode: Boolean = false,
       focus:              Boolean = true,
       bracketedPasteMode: Boolean = false,
       hideCursor:         Boolean = false,
-      title:              Text    = t"",
-      link:               Text    = t"",
+      title:              Text    = "",
+      link:               Text    = "",
       scrollTop:          Ordinal = Prim,
       scrollBottom:       Ordinal = Prim,
       pendingWrap:        Boolean = false,
       mainScreen:         Optional[Screen[Style]^{}] = Unset,
       mainCursor:         Ordinal = Prim,
-      pending:            Text    = t"" )
+      pending:            Text    = "" )
 
 // A terminal's state as a value: the screen is frozen, and `consume` writes a copy of it.
 case class Pty(buffer: Screen[Style]^{}, state: Pty.State, output: Relay[Text]):
@@ -233,13 +233,13 @@ case class Pty(buffer: Screen[Style]^{}, state: Pty.State, output: Relay[Text]):
         cursor() = Prim
 
       case n =>
-        raise(Pty.Error(BadCsiParameter(n, t"ED")))
+        raise(Pty.Error(BadCsiParameter(n, "ED")))
 
     def el(n: Int): Unit = n match
       case 0 => for x <- cursor.x.n0 until buffer2.width do set(x.z, cursor.y, Grapheme(" "))
       case 1 => for x <- 0 to cursor.x.n0 do set(x.z, cursor.y, Grapheme(" "))
       case 2 => for x <- 0 until buffer2.width do set(x.z, cursor.y, Grapheme(" "))
-      case n => raise(Pty.Error(BadCsiParameter(n, t"EL")))
+      case n => raise(Pty.Error(BadCsiParameter(n, "EL")))
 
     def title(text: Text): Unit = state2 = state2.copy(title = text)
     def setLink(text: Text): Unit = link = text
@@ -317,7 +317,7 @@ case class Pty(buffer: Screen[Style]^{}, state: Pty.State, output: Relay[Text]):
 
         val current = buffer2.grapheme(targetX, cursor.y)
         val base = if current.text.nil then Grapheme(" ") else current
-        buffer2.set(targetX, cursor.y, Grapheme(base.text.s + grapheme.text.s), style, link)
+        buffer2.set(targetX, cursor.y, Grapheme(base.text + grapheme.text), style, link)
       else
         if pendingWrap then
           cursor.x = Prim
@@ -469,7 +469,7 @@ case class Pty(buffer: Screen[Style]^{}, state: Pty.State, output: Relay[Text]):
 
     def ris(): Unit =
       style = Style()
-      link = t""
+      link = ""
       scrollTop = Prim
       scrollBottom = (buffer2.height - 1).z
       for i <- 0 until buffer2.capacity do wipe(i.z)
@@ -531,7 +531,7 @@ case class Pty(buffer: Screen[Style]^{}, state: Pty.State, output: Relay[Text]):
           case n if 100 <= n <= 107          => bg(palette(n - 92))
 
           case _ =>
-            abort(Pty.Error(BadSgrParameters(params.map(_.show).join(t";"))))
+            abort(Pty.Error(BadSgrParameters(params.map(_.show).join(";"))))
 
         sgr(tail)
 
@@ -540,49 +540,49 @@ case class Pty(buffer: Screen[Style]^{}, state: Pty.State, output: Relay[Text]):
       else safely(text.as[Int]).or(abort(Pty.Error(NonintegerSgrParameter(text))))
 
     def parseInts(text: Text): List[Int] =
-      if text.nil then Nil else text.cut(t";").map(parseInt(_, 0))
+      if text.nil then Nil else text.cut(";").map(parseInt(_, 0))
 
     def parsePair(text: Text, default: Int): (Int, Int) =
       if text.nil then (default, default) else
-        text.cut(t";") match
+        text.cut(";") match
           case first :: second :: _ => (parseInt(first, default), parseInt(second, default))
           case first :: _           => (parseInt(first, default), default)
           case _                    => (default, default)
 
     def privateMode(params: Text, char: Char): Unit = (params, char) match
-      case (t"?1049", 'h')            => alternateScreen(true, true)
-      case (t"?1049", 'l')            => alternateScreen(false, true)
-      case (t"?1047" | t"?47", 'h')   => alternateScreen(true, false)
-      case (t"?1047" | t"?47", 'l')   => alternateScreen(false, false)
-      case (t"?25",   'h')            => dectcem(true)
-      case (t"?25",   'l')            => dectcem(false)
-      case (t"?1004", 'h')            => detectFocus(true)
-      case (t"?1004", 'l')            => detectFocus(false)
-      case (t"?2004", 'h')            => bcp(true)
-      case (t"?2004", 'l')            => bcp(false)
-      case (_, 'h' | 'l')             => () // unknown DEC private modes are silently ignored
-      case (t"?", 'u')                => () // a kitty keyboard protocol query, left unanswered
-      case _                          => raise(Pty.Error(BadCsiCommand(params, char)))
+      case ("?1049", 'h')         => alternateScreen(true, true)
+      case ("?1049", 'l')         => alternateScreen(false, true)
+      case ("?1047" | "?47", 'h') => alternateScreen(true, false)
+      case ("?1047" | "?47", 'l') => alternateScreen(false, false)
+      case ("?25",   'h')         => dectcem(true)
+      case ("?25",   'l')         => dectcem(false)
+      case ("?1004", 'h')         => detectFocus(true)
+      case ("?1004", 'l')         => detectFocus(false)
+      case ("?2004", 'h')         => bcp(true)
+      case ("?2004", 'l')         => bcp(false)
+      case (_, 'h' | 'l')         => () // unknown DEC private modes are silently ignored
+      case ("?", 'u')             => () // a kitty keyboard protocol query, left unanswered
+      case _                      => raise(Pty.Error(BadCsiCommand(params, char)))
 
     // Sequences with a `>`, `=` or `<` prefix configure or query the keyboard (modifyOtherKeys,
     // the kitty keyboard protocol) or ask for the terminal's version; none affects the screen, and
     // only the secondary device attributes are answered.
     def extended(params: Text, char: Char): Unit = char match
-      case 'c' if params.starts(t">")  => secondaryDa()
+      case 'c' if params.starts(">")   => secondaryDa()
       case 'm' | 'q' | 'u' | 'n' | 't' => ()
       case _                           => raise(Pty.Error(BadCsiCommand(params, char)))
 
     // Sequences with intermediate bytes: the cursor's shape (`SP q`) and a query of a mode's state
     // (`$ p`), neither of which affects the screen.
     def intermediate(params: Text, char: Char): Unit =
-      if params.ends(t" ") && char == 'q' || params.ends(t"$$") && char == 'p' then ()
+      if params.ends(" ") && char == 'q' || params.ends("$") && char == 'p' then ()
       else raise(Pty.Error(BadCsiCommand(params, char)))
 
     def csi(params: Text, char: Char): Unit =
-      if params.starts(t"?") && !params.ends(t"$$") then privateMode(params, char)
-      else if params.starts(t">") || params.starts(t"=") || params.starts(t"<")
+      if params.starts("?") && !params.ends("$") then privateMode(params, char)
+      else if params.starts(">") || params.starts("=") || params.starts("<")
       then extended(params, char)
-      else if params.ends(t" ") || params.ends(t"$$") then intermediate(params, char)
+      else if params.ends(" ") || params.ends("$") then intermediate(params, char)
       else char match
         case 'm' => sgr(if params.nil then List(0) else parseInts(params))
         case 'A' => cuu(parseInt(params, 1))
@@ -616,13 +616,13 @@ case class Pty(buffer: Screen[Style]^{}, state: Pty.State, output: Relay[Text]):
             val (top, bot) = parsePair(params, 1)
             decstbm(top.u, bot.u)
 
-        case 'n' if parseInt(params, 0) == 6                     => dsr()
-        case 's' if params.nil || parseInt(params, 0) == 6       => scp()
-        case 'u' if params.nil                                   => rcp()
-        case 'I' if params.nil                                   => focus(true)
-        case 'O' if params.nil                                   => focus(false)
-        case 'c' if params.nil || params == t"0"                 => primaryDa()
-        case 'c' if params.starts(t">")                          => secondaryDa()
+        case 'n' if parseInt(params, 0) == 6               => dsr()
+        case 's' if params.nil || parseInt(params, 0) == 6 => scp()
+        case 'u' if params.nil                             => rcp()
+        case 'I' if params.nil                             => focus(true)
+        case 'O' if params.nil                             => focus(false)
+        case 'c' if params.nil || params == "0"            => primaryDa()
+        case 'c' if params.starts(">")                     => secondaryDa()
 
         case _ => raise(Pty.Error(BadCsiCommand(params, char)))
 
@@ -693,13 +693,13 @@ case class Pty(buffer: Screen[Style]^{}, state: Pty.State, output: Relay[Text]):
         do boundaryCursor += 1
 
         val end = boundaries.readUnchecked(boundaryCursor)
-        writeGrapheme(Grapheme(input.segment(index.z till end.z).s))
+        writeGrapheme(Grapheme(input.segment(index.z till end.z)))
         recur(end, Normal)
 
       // The presence of a character at `index` is the loop's bounds check; past the end of
       // the input, the walk is complete.
       input(index.z).lay:
-        val pending = if context == Normal then t"" else input.segment(escapeStart.z till index.z)
+        val pending = if context == Normal then "" else input.segment(escapeStart.z till index.z)
 
         state2.copy(cursor = cursor(), style = style, link = link, scrollTop = scrollTop,
             scrollBottom = scrollBottom, pendingWrap = pendingWrap, pending = pending)

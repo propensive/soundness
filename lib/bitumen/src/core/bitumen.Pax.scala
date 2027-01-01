@@ -43,10 +43,10 @@ import vacuous.*
 
 object Pax:
   def record(key: Text, value: Text): Data =
-    val payload: Data = (key.s+"="+value.s+"\n").tt.in[Data]
+    val payload: Data = (key+"="+value+"\n").in[Data]
     val payloadLen: Int = payload.length
     val total: Int = computeLength(payloadLen)
-    (total.tt.s+" "+key.s+"="+value.s+"\n").tt.in[Data]
+    (total.tt+" "+key+"="+value+"\n").in[Data]
 
   def records(pairs: List[(Text, Text)]): Data =
     // Accumulated on the stdlib side: a `Concatenable` result is fresh, and a fresh capture
@@ -83,8 +83,8 @@ object Pax:
             raise(Tar.Error(Tar.Error.Reason.BadPaxRecord(data)))
             pos = data.length
           else
-            val content: String = data.segment((lengthEnd + 1).z till (pos + length - 1).z).utf8.s
-            val eqIdx: Int = content.indexOf('=')
+            val content: String = data.segment((lengthEnd + 1).z till (pos + length - 1).z).utf8
+            val eqIdx: Int = Primitive.indexOf(content, '=')
 
             if eqIdx < 0 then
               // Unlike a malformed length prefix (which desynchronizes the cursor and must
@@ -94,15 +94,17 @@ object Pax:
               raise(Tar.Error(Tar.Error.Reason.BadPaxRecord(data)))
               pos = pos + length
             else
-              records(content.substring(0, eqIdx).nn.tt) = content.substring(eqIdx + 1).nn.tt
+              records
+                (Primitive.substring(content, 0, eqIdx)) = Primitive.substring(content, eqIdx + 1)
+
               pos = pos + length
 
   private def computeLength(payloadLen: Int): Int =
     var n = 1
     var total = payloadLen+1+n
 
-    while total.tt.s.length != n do
-      n = total.tt.s.length
+    while total.tt.length != n do
+      n = total.tt.length
       total = payloadLen+1+n
 
     total

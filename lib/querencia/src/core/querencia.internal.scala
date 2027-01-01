@@ -118,7 +118,7 @@ object internal:
     case value: String =>
       val builder: java.lang.StringBuilder = java.lang.StringBuilder("\"")
 
-      value.chars.nn.forEach: char =>
+      Primitive.chars(value).forEach: char =>
         if char == '"' then builder.append("\\\"")
         else if char == '\\' then builder.append("\\\\")
         else if char < ' ' || char == '<' || char == 0x2028 || char == 0x2029
@@ -137,15 +137,15 @@ object internal:
   // from an array which is parsed, as JSON, by the browser. A classic script is made the body
   // of a function, so that the array is not a global of the page.
   def assemble(module: Boolean, code: String, literals: List[String]): Text =
-    if literals.isEmpty then code.tt else
+    if literals.isEmpty then code else
       // The JSON is the content of a JavaScript string, in which its own quotes and
       // backslashes are escaped again.
       val json: String = literals.mkString("[", ",", "]")
-      val string: String = json.replace("\\", "\\\\").nn.replace("\"", "\\\"").nn
+      val string: String = Primitive.replace(Primitive.replace(json, "\\", "\\\\"), "\"", "\\\"")
       val parse: String = "JSON.parse(\""+string+"\")"
 
-      if module then ("const "+values+" = "+parse+";\n"+code).tt
-      else ("(("+values+") => {\n"+code+"\n})("+parse+");\n").tt
+      if module then "const "+values+" = "+parse+";\n"+code
+      else "(("+values+") => {\n"+code+"\n})("+parse+");\n"
 
   // What the build passes for a module which compiles quotes to JavaScript: the classpath its
   // dependencies have when compiled for Scala.js, the compiler options a quote's inline
@@ -158,23 +158,25 @@ object internal:
 
     jnf.Files.readAllLines(jnf.Path.of(path)).nn.forEach: line0 =>
       val line: String = line0.nn
-      val tab = line.indexOf('\t')
+      val tab = Primitive.indexOf(line, '\t')
 
       if tab > 0 then
-        val value = line.substring(tab + 1).nn
+        val value = Primitive.substring(line, tab + 1)
 
-        val key = line.substring(0, tab).nn
+        val key = Primitive.substring(line, 0, tab)
 
         // An entry of a classpath may say which universe it is for, before its path: a
         // manifest has the classpath of each universe its module is built with. And of the
         // options the module is compiled with, the ones which decide how a definition
         // expands are those a quote is compiled with again.
         if key == "classpath" then
-          val split = value.indexOf('\t')
+          val split = Primitive.indexOf(value, '\t')
           if split < 0 then classpath.add(value)
-          else if value.substring(0, split) == target then classpath.add(value.substring(split + 1).nn)
+          else if Primitive.substring(value, 0, split) == target
+          then classpath.add(Primitive.substring(value, split + 1))
         else if key == "option" then
-          if value.startsWith("-Z") || value.startsWith("-language:") then options.add(value)
+          if Primitive.startsWith(value, "-Z") || Primitive.startsWith(value, "-language:")
+          then options.add(value)
         else if key == "cache" then caches.add(value)
 
     // The files the classpath has, by their paths within its entries.
@@ -186,7 +188,7 @@ object internal:
 
         try
           val paths = found.map[String]: file =>
-            Universal.toString(root.relativize(file.nn)).replace('\\', '/').nn
+            Primitive.replace(Universal.toString(root.relativize(file.nn)), '\\', '/')
 
           names.addAll(paths.nn.toList)
 
@@ -234,7 +236,7 @@ object internal:
 
     // An editor expands the macro as its user types, and is given an empty script rather than
     // made to wait for a linker.
-    if context.mode.is(core.Mode.Interactive) then '{Javascript($kind, "".tt)} else
+    if context.mode.is(core.Mode.Interactive) then '{Javascript($kind, "")} else
       val quotes0: ju.ArrayList[tpd.Quote] = ju.ArrayList()
 
       val finder = new tpd.TreeTraverser:
@@ -309,7 +311,7 @@ object internal:
 
             case tree: tpd.This
               if !tree.symbol.isStaticOwner && !local(tree.symbol) =>
-              val name = tree.symbol.name.show.tt
+              val name = tree.symbol.name.show
 
               halt
                 ( m"the quote refers to an instance of $name, which is outside the quote",
@@ -317,7 +319,7 @@ object internal:
 
             case tree: tpd.RefTree if tree.symbol.exists && !local(tree.symbol) =>
               val symbol = tree.symbol
-              val name = symbol.name.show.tt
+              val name = symbol.name.show
 
               tree match
                 case tree: tpd.Ident if !symbol.isStatic && enclosed(tree) =>
@@ -578,12 +580,14 @@ object internal:
       val manifest: Manifest =
         val told: List[String] = value(context.settings.XmacroSettings)
 
-        settings.flatMap { setting => told.find(_.startsWith(setting)).map(_.substring(setting.length).nn) }
+        settings.flatMap: setting =>
+          told.find(Primitive.startsWith(_, setting)).map: option =>
+            Primitive.substring(option, Primitive.length(setting))
         . headOption match
           case Some(path) =>
 
             if !jnf.Files.isRegularFile(jnf.Path.of(path))
-            then halt(m"the JavaScript classpath manifest ${path.tt} does not exist")
+            then halt(m"the JavaScript classpath manifest ${path} does not exist")
 
             if manifests.size > 8 then manifests.clear()
             manifests.computeIfAbsent(path, key => Manifest(key.nn)).nn
@@ -609,10 +613,12 @@ object internal:
                 owner.exists && !symbol.is(core.Flags.Package) && !owner.is(core.Flags.JavaDefined)
 
               if scala && owner.associatedFile != null then
-                val file: String = owner.fullName.mangledString.replace('.', '/').nn
+                val file: String = Primitive.replace(owner.fullName.mangledString, '.', '/')
 
                 val name: String =
-                  if file.endsWith("$") then file.substring(0, file.length - 1).nn else file
+                  if Primitive.endsWith(file, "$")
+                  then Primitive.substring(file, 0, Primitive.length(file) - 1)
+                  else file
 
                 // A class which Scala 2 compiled has no TASTy.
                 val found: Boolean =
@@ -620,7 +626,7 @@ object internal:
                     manifest.files.contains(name+extension)
 
                 if !found then
-                  val shown = owner.showFullName.tt
+                  val shown = owner.showFullName
 
                   halt
                     ( m"""
@@ -642,7 +648,7 @@ object internal:
             tpd.Inlined(tpd.EmptyTree, Nil, quote).withSpan(quote.span)
 
         catch case NonFatal(error) =>
-          halt(m"the quote could not be pickled: ${Universal.toString(error).tt}")
+          halt(m"the quote could not be pickled: ${Universal.toString(error)}")
 
       // A quote is not pickled once the compilation has an error, which has been reported.
       if pickled.isEmpty then
@@ -653,18 +659,18 @@ object internal:
       // above its quote changes. The manifest's name changes whenever its content does.
       val key: String =
         val digest = java.security.MessageDigest.getInstance("SHA-256").nn
-        pickled.foreach: string => digest.update(string.getBytes(UTF_8))
-        digest.update(manifest.path.getBytes(UTF_8))
-        digest.update(config.Properties.versionString.getBytes(UTF_8))
+        pickled.foreach: string => digest.update(Primitive.getBytes(string, UTF_8.nn))
+        digest.update(Primitive.getBytes(manifest.path, UTF_8.nn))
+        digest.update(Primitive.getBytes(config.Properties.versionString, UTF_8.nn))
         digest.update(if isModule then 1.toByte else 0.toByte)
-        digest.update(global.getBytes(UTF_8))
+        digest.update(Primitive.getBytes(global, UTF_8.nn))
         ju.HexFormat.of().nn.formatHex(digest.digest()).nn
 
       // Without a directory from the build, linked scripts are kept in one which every
       // compilation shares, so nothing is left behind for each.
       val cache: jnf.Path =
         val shared: String =
-          if manifest.cache.isEmpty
+          if Primitive.isEmpty(manifest.cache)
           then java.lang.System.getProperty("java.io.tmpdir").nn+java.io.File.separator+"querencia"
           else manifest.cache
 
@@ -676,7 +682,8 @@ object internal:
         if jnf.Files.isRegularFile(cached) then jnf.Files.readString(cached).nn else
           // This is deleted when the script is linked, or fails to be: a macro has no scope
           // to be lent a scratch directory for.
-          val work: jnf.Path = jnf.Files.createTempDirectory(cache, key.substring(0, 16)).nn
+          val work: jnf.Path =
+            jnf.Files.createTempDirectory(cache, Primitive.substring(key, 0, 16)).nn
 
           try
             val classes: jnf.Path = jnf.Files.createDirectories(work.resolve("classes")).nn
@@ -684,7 +691,8 @@ object internal:
             val stub: jnf.Path = work.resolve(entryPoint+".scala").nn
             jnf.Files.write(tasty, pickled.asJava)
 
-            val path = Universal.toString(tasty).replace("\\", "\\\\").nn.replace("\"", "\\\"").nn
+            val escaped = Primitive.replace(Universal.toString(tasty), "\\", "\\\\")
+            val path = Primitive.replace(escaped, "\"", "\\\"")
 
             val signature = "def main(args: scala.Array[java.lang.String]): scala.Unit"
             val call = "querencia.internal.unpickle(\""+path+"\")"
@@ -735,7 +743,7 @@ object internal:
             if !errors.isEmpty then halt:
               m"""
                 the quote could not be compiled for JavaScript:
-                ${java.lang.String.join("\n", errors).nn.tt}
+                ${errors.iterator.nn.asScala.mkString("\n")}
               """
 
             if !diagnostics.isEmpty then throw scala.quoted.runtime.StopMacroExpansion()
@@ -745,7 +753,7 @@ object internal:
             if linked == null then halt:
               m"""
                 the quote could not be linked as JavaScript:
-                ${java.lang.String.join("\n", errors).nn.tt}
+                ${errors.iterator.nn.asScala.mkString("\n")}
               """
             else
               val temporary: jnf.Path = work.resolve("script.js").nn
@@ -758,13 +766,15 @@ object internal:
               jnf.Files.deleteIfExists(file)
 
       val chunks: List[Expr[String]] =
-        scala.Range(0, source.length, chunkSize).toList.map: index =>
-          Expr(source.substring(index, scala.math.min(index + chunkSize, source.length)).nn)
+        scala.Range(0, Primitive.length(source), chunkSize).toList.map: index =>
+          val end = scala.math.min(index + chunkSize, Primitive.length(source))
+          Expr(Primitive.substring(source, index, end))
 
       // The chunks are appended by one statement each: as one expression, a large script would
       // be nested more deeply than the compiler can type.
       ' {
-          val builder: java.lang.StringBuilder = java.lang.StringBuilder(${Expr(source.length)})
+          val builder: java.lang.StringBuilder =
+            java.lang.StringBuilder(${Expr(Primitive.length(source))})
 
           $ {
               Expr.block

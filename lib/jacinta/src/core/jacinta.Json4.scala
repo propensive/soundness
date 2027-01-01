@@ -155,22 +155,22 @@ trait Json4:
       Intensional.Reading: (json, _) =>
         val text = decode[Text](json)
 
-        given Tactic[JsonPointer.Error] = unparsable(text, t"json-pointer")
+        given Tactic[JsonPointer.Error] = unparsable(text, "json-pointer")
         text.as[JsonPointer]
 
     given regex: Reader["regex", Regex in JavaBaseRegex] =
       Intensional.Reading: (json, _) =>
         val text = decode[Text](json)
 
-        given Tactic[Regex.Error] = unparsable(text, t"regex")
+        given Tactic[Regex.Error] = unparsable(text, "regex")
         Regex(text)
 
     // The formats above, by name; any other format reads as a plain string
     private val formats: scala.collection.immutable.Set[Text] =
       scala.collection.immutable.Set
-        ( t"date-time", t"date", t"time", t"duration", t"uri-reference", t"email", t"idn-email",
-          t"hostname", t"ipv4", t"ipv6", t"uri", t"iri", t"iri-reference", t"uuid",
-          t"uri-template", t"json-pointer", t"regex" )
+        ( "date-time", "date", "time", "duration", "uri-reference", "email", "idn-email",
+          "hostname", "ipv4", "ipv6", "uri", "iri", "iri-reference", "uuid",
+          "uri-template", "json-pointer", "regex" )
 
     private def fail(reason: Json.Provider.Error.Reason)(using Tactic[Json.Provider.Error])
     :   Nothing =
@@ -297,7 +297,7 @@ trait Json4:
       def transform(json: Json, params: List[Text])(using Tactic[Json.Provider.Error]): Text =
         params.absolve match
           case pattern :: Nil =>
-            val regex = Regex(pattern)(using unparsable(pattern, t"regex"))
+            val regex = Regex(pattern)(using unparsable(pattern, "regex"))
             val text = decode[Text](json)
 
             if regex.matches(text) then text
@@ -344,15 +344,15 @@ trait Json4:
 
       // The kind of a JSON value, by which a union chooses its alternative
       override def kind(json: Json): Text =
-        if json.root.isString then t"string"
-        else if json.root.isBoolean then t"boolean"
-        else if json.root.isNumber then t"number"
-        else if json.root.isObject then t"object"
-        else if json.root.isArray then t"array"
-        else t"null"
+        if json.root.isString then "string"
+        else if json.root.isBoolean then "boolean"
+        else if json.root.isNumber then "number"
+        else if json.root.isObject then "object"
+        else if json.root.isArray then "array"
+        else "null"
 
       override def elements(json: Json)(using Tactic[Json.Provider.Error]): List[Json] =
-        repeated(t"", json)
+        repeated("", json)
 
       override def pairs(json: Json)(using Tactic[Json.Provider.Error]): List[(Text, Json)] =
         if !json.root.isObject then List()
@@ -360,7 +360,7 @@ trait Json4:
           val ast = json.root
 
           val entries = scala.collection.immutable.List.tabulate(ast.objectSize): index =>
-            ast.objectKey(index).tt -> Json.ast(ast.objectValue(index))
+            ast.objectKey(index) -> Json.ast(ast.objectValue(index))
 
           List.from(entries)
 
@@ -426,9 +426,9 @@ trait Json4:
       private type SSet[element] = scala.collection.immutable.Set[element]
       private val Sl = scala.collection.immutable.List
       private val SNil = scala.collection.immutable.Nil
-      private val any: Member = Member.Value(t"json")
+      private val any: Member = Member.Value("json")
       private val absentJson: Json = Json.ast(Json.Ast(Unset))
-      private val ref: Text = "$ref".tt
+      private val ref: Text = "$ref"
 
       private def isObject(node: Json): Boolean = node.root.isObject
       private def present(node: Json): Boolean = !(node.root.isAbsent || node.root.isNull)
@@ -461,28 +461,33 @@ trait Json4:
           val ast = node.root
 
           Sl.tabulate(ast.objectSize): index =>
-            ast.objectKey(index).tt -> Json.ast(ast.objectValue(index))
+            ast.objectKey(index) -> Json.ast(ast.objectValue(index))
 
       private def texts(node: Json, name: Text): Sl[Text] =
         list(node, name).filter(_.root.isString).map(_.as[Text])
 
       // The value a JSON pointer (RFC 6901) into this document names, or `Unset`
       private def deref(pointer: Text): Optional[Json] =
-        val path = pointer.s.stripPrefix("#").stripPrefix("/")
+        val path = pointer.stdlib.stripPrefix("#").stdlib.stripPrefix("/")
 
         val segments: Sl[String] =
-          if path.isEmpty then SNil
+          if Primitive.isEmpty(path) then SNil
           else
-            val parts = scala.collection.immutable.ArraySeq.unsafeWrapArray(path.split("/", -1).nn)
-            Sl.from(parts).map(_.nn.replace("~1", "/").nn.replace("~0", "~").nn)
+            val parts =
+              scala.collection.immutable.ArraySeq.unsafeWrapArray(Primitive.split(path, "/", -1))
+
+            Sl.from(parts).map: part =>
+              Primitive.replace(Primitive.replace(part.nn, "~1", "/"), "~0", "~")
 
         def descend(current: Optional[Json], segment: String): Optional[Json] = current.let: node =>
           if node.root.isObject then
-            val value = key(node, segment.tt)
+            val value = key(node, segment)
             if present(value) then value else Unset
-          else if node.root.isArray && segment.nonEmpty && segment.forall(_.isDigit) then
+          else if node.root.isArray && !Primitive.isEmpty(segment) &&
+            segment.stdlib.forall(_.isDigit)
+          then
             val items = elements(node)
-            val index = segment.toInt
+            val index = Integer.parseInt(segment)
             if index < items.length then items(index) else Unset
           else
             Unset
@@ -490,27 +495,27 @@ trait Json4:
         segments.foldLeft[Optional[Json]](root)(descend)
 
       private def kind(sample: Json): Text =
-        if sample.root.isString then t"string"
-        else if sample.root.isBoolean then t"boolean"
-        else if sample.root.isLong then t"integer"
-        else if sample.root.isNumber then t"number"
-        else if sample.root.isNull then t"null"
-        else t"json"
+        if sample.root.isString then "string"
+        else if sample.root.isBoolean then "boolean"
+        else if sample.root.isLong then "integer"
+        else if sample.root.isNumber then "number"
+        else if sample.root.isNull then "null"
+        else "json"
 
       // The `enum` values and the `const`, if any
       private def samples(node: Json): Sl[Json] =
-        val constant = key(node, t"const")
-        if present(constant) then Sl(constant) else list(node, t"enum")
+        val constant = key(node, "const")
+        if present(constant) then Sl(constant) else list(node, "enum")
 
       // The types a node declares, from `type` (a name or a list of names) or inferred from
       // its other keywords
       private def types(node: Json): Sl[Text] =
-        val declared = key(node, t"type")
+        val declared = key(node, "type")
 
         if present(declared) && declared.root.isString then Sl(declared.as[Text])
-        else if present(declared) && declared.root.isArray then texts(node, t"type")
-        else if isObject(key(node, t"properties")) then Sl(t"object")
-        else if present(key(node, t"items")) then Sl(t"array")
+        else if present(declared) && declared.root.isArray then texts(node, "type")
+        else if isObject(key(node, "properties")) then Sl("object")
+        else if present(key(node, "items")) then Sl("array")
         else samples(node).map(kind).distinct
 
       // The permitted string values, from `enum` or `const`, if every non-null value is a string
@@ -521,22 +526,22 @@ trait Json4:
         else nonNull.map(_.as[Text])
 
       private def nullable(node: Json): Boolean =
-        types(node).contains(t"null") ||
+        types(node).contains("null") ||
           samples(node).exists(_.root.isNull) ||
-          (list(node, t"anyOf") ++ list(node, t"oneOf")).exists(types(_).contains(t"null"))
+          (list(node, "anyOf") ++ list(node, "oneOf")).exists(types(_).contains("null"))
 
       // The fields of an object node: its `properties`, each required or optional as its
       // `required` list says
       private def fields(node: Json, seen: SSet[Text]): Sl[(Text, Member)] =
-        val required = texts(node, t"required").toSet
-        val properties = key(node, t"properties")
+        val required = texts(node, "required").toSet
+        val properties = key(node, "properties")
 
         if !isObject(properties) then SNil
         else
           val ast = properties.root
 
           Sl.tabulate(ast.objectSize): index =>
-            val name = ast.objectKey(index).tt
+            val name = ast.objectKey(index)
             val property = Json.ast(ast.objectValue(index))
             val member = this.member(property, seen)
 
@@ -557,14 +562,14 @@ trait Json4:
         def exclusive(name: Text, inclusive: Text): Optional[Double] =
           if flag(node, name) then number(node, inclusive) else number(node, name)
 
-        val minimum = if flag(node, t"exclusiveMinimum") then Unset else number(node, t"minimum")
-        val maximum = if flag(node, t"exclusiveMaximum") then Unset else number(node, t"maximum")
+        val minimum = if flag(node, "exclusiveMinimum") then Unset else number(node, "minimum")
+        val maximum = if flag(node, "exclusiveMaximum") then Unset else number(node, "maximum")
 
         Sl
-          ( minimum, maximum, exclusive(t"exclusiveMinimum", t"minimum"),
-            exclusive(t"exclusiveMaximum", t"maximum") )
+          ( minimum, maximum, exclusive("exclusiveMinimum", "minimum"),
+            exclusive("exclusiveMaximum", "maximum") )
 
-        . map(_.let(Text(_)).or(t""))
+        . map(_.let(Text(_)).or(""))
 
       private def value(label: Text, params: Sl[Text] = SNil): Member =
         Member.Value(label, List.from(params))
@@ -572,18 +577,18 @@ trait Json4:
       // The JSON kind of the values a member reads, by which a union tells its alternatives
       // apart, or `Unset` for a member which reads values of several kinds
       private def kindOf(member: Member): Optional[Text] = member.multiplicity match
-        case Multiplicity.Many  => t"array"
-        case Multiplicity.Keyed => t"object"
+        case Multiplicity.Many  => "array"
+        case Multiplicity.Keyed => "object"
 
         case _ => member match
-          case Member.Record(_, _) => t"object"
+          case Member.Record(_, _) => "object"
           case Member.Union(_, _)  => Unset
 
-          case Member.Value(label, _, _) => label.s match
-            case "boolean"                                     => t"boolean"
-            case "integer" | "integer!" | "number" | "number!" => t"number"
+          case Member.Value(label, _, _) => label match
+            case "boolean"                                     => "boolean"
+            case "integer" | "integer!" | "number" | "number!" => "number"
             case "json"                                        => Unset
-            case _                                             => t"string"
+            case _                                             => "string"
 
       // A member as the element of a list or the value of a dictionary: one already carrying a
       // multiplicity is wrapped as the one alternative of a union, since a member carries a
@@ -601,17 +606,17 @@ trait Json4:
 
         if distinct.length == 1 then distinct.head
         else if kinds.exists(_.absent) || kinds.distinct.length != kinds.length then any
-        else Member.Union(List.from(kinds.map(_.or(t"")).zip(distinct)))
+        else Member.Union(List.from(kinds.map(_.or("")).zip(distinct)))
 
       // The member reading a value of one declared type
-      private def typed(name: Text, node: Json, seen: SSet[Text]): Member = name.s match
+      private def typed(name: Text, node: Json, seen: SSet[Text]): Member = name match
         // An object with properties is a record; one whose values a schema describes instead —
         // `additionalProperties`, or `patternProperties` all of one type — is a dictionary
         case "object" =>
-          val additional = key(node, t"additionalProperties")
-          val patterns = key(node, t"patternProperties")
+          val additional = key(node, "additionalProperties")
+          val patterns = key(node, "patternProperties")
 
-          if isObject(key(node, t"properties")) then Member.Record(List.from(fields(node, seen)))
+          if isObject(key(node, "properties")) then Member.Record(List.from(fields(node, seen)))
           else if isObject(additional) then nested(member(additional, seen)).keyed
           else if isObject(patterns) then
             val values = pairs(patterns).map { (_, schema) => member(schema, seen) }.distinct
@@ -620,38 +625,38 @@ trait Json4:
             any
 
         case "array" =>
-          val items = key(node, t"items")
+          val items = key(node, "items")
           (if isObject(items) then nested(member(items, seen)) else any).many
 
         case "string" =>
-          val minimum = number(node, t"minLength")
-          val maximum = number(node, t"maxLength")
-          val format = text(node, t"format")
+          val minimum = number(node, "minLength")
+          val maximum = number(node, "maxLength")
+          val format = text(node, "format")
           val values = permitted(node)
-          val pattern = text(node, t"pattern")
+          val pattern = text(node, "pattern")
 
-          if values.present then value(t"enum", values.or(SNil))
-          else if pattern.present then value(t"pattern", Sl(pattern.or(t"")))
+          if values.present then value("enum", values.or(SNil))
+          else if pattern.present then value("pattern", Sl(pattern.or("")))
           else if minimum.present || maximum.present then
-            value(t"string!", Sl(minimum, maximum).map(_.let(_.toInt.show).or(t"")))
+            value("string!", Sl(minimum, maximum).map(_.let(_.toInt.show).or("")))
           else if format.let(formats.contains(_)).or(false) then
-            value(format.or(t"string"))
+            value(format.or("string"))
           else
-            value(t"string")
+            value("string")
 
         case "integer" =>
           val limits = bounds(node)
-          val wide = text(node, t"format") == t"int64"
+          val wide = text(node, "format") == "int64"
 
-          if !limits.forall(_.nil) then value(t"integer!", limits)
-          else if wide then value(t"long")
-          else value(t"integer")
+          if !limits.forall(_.nil) then value("integer!", limits)
+          else if wide then value("long")
+          else value("integer")
 
         case "number" =>
           val limits = bounds(node)
-          if limits.forall(_.nil) then value(t"number") else value(t"number!", limits)
+          if limits.forall(_.nil) then value("number") else value("number!", limits)
 
-        case "boolean" => value(t"boolean")
+        case "boolean" => value("boolean")
         case _         => any
 
       // Whether two members read at the same type, so that alternatives may be unified
@@ -681,7 +686,7 @@ trait Json4:
           case record: Member.Record if single(record) => record
 
           case other =>
-            val alternatives = list(node, t"anyOf") ++ list(node, t"oneOf")
+            val alternatives = list(node, "anyOf") ++ list(node, "oneOf")
 
             val records = alternatives.map(member(_, seen)).filter: m => isRecord(m) && single(m)
             records.headOption.getOrElse(other)
@@ -691,15 +696,15 @@ trait Json4:
         else
           val reference = text(node, ref)
 
-          if reference.present then referenced(reference.or(t""), seen)
+          if reference.present then referenced(reference.or(""), seen)
           else
-            val allOf = list(node, t"allOf")
-            val alternatives = list(node, t"anyOf") ++ list(node, t"oneOf")
+            val allOf = list(node, "allOf")
+            val alternatives = list(node, "anyOf") ++ list(node, "oneOf")
 
             if allOf.nonEmpty then merged(node, allOf, seen)
             else if alternatives.nonEmpty then unified(alternatives, seen)
             else
-              val named = types(node).filterNot(_ == t"null")
+              val named = types(node).filterNot(_ == "null")
 
               if named.length == 1 then typed(named.head, node, seen)
               else if named.isEmpty then any
@@ -709,7 +714,7 @@ trait Json4:
       // the node's own properties join them
       private def merged(node: Json, allOf: Sl[Json], seen: SSet[Text]): Member =
         val own =
-          if !isObject(key(node, t"properties")) then SNil
+          if !isObject(key(node, "properties")) then SNil
           else Sl(Member.Record(List.from(fields(node, seen))))
 
         val parts = allOf.map(member(_, seen)) ++ own
@@ -726,7 +731,7 @@ trait Json4:
       // Alternatives all reading at one type read at that type; a `null` alternative alone marks
       // the value optional, which `nullable` reports to the enclosing object
       private def unified(alternatives: Sl[Json], seen: SSet[Text]): Member =
-        val members = alternatives.filterNot(types(_) == Sl(t"null")).map(member(_, seen))
+        val members = alternatives.filterNot(types(_) == Sl("null")).map(member(_, seen))
 
         if members.isEmpty then any
         else if members.tail.forall(same(members.head, _)) then members.head
@@ -737,7 +742,7 @@ trait Json4:
       // string, as a plain string, since the constrained forms cannot be combined
       private def unifiedStrings(members: Sl[Member]): Optional[Member] =
         val strings =
-          scala.collection.immutable.Set(t"string", t"string!", t"pattern", t"enum") ++ formats
+          scala.collection.immutable.Set("string", "string!", "pattern", "enum") ++ formats
 
         def label(member: Member): Optional[Text] = member match
           case Member.Value(label, _, Multiplicity.One) if strings.contains(label) => label
@@ -746,18 +751,18 @@ trait Json4:
         val labels = members.map(label)
 
         if !labels.forall(_.present) then Unset
-        else if labels.forall(_ == t"enum") then
+        else if labels.forall(_ == "enum") then
           val values = members.flatMap:
             case Member.Value(_, params, _) => params.stdlib
             case _                          => SNil
 
-          Member.Value(t"enum", List.from(values.distinct))
+          Member.Value("enum", List.from(values.distinct))
         else
-          Member.Value(t"string")
+          Member.Value("string")
 
       // The member a `$ref` reads: its target's, for a local reference not already on the path
       private def referenced(target: Text, seen: SSet[Text]): Member =
-        if !target.starts(t"#") then
+        if !target.starts("#") then
           externalRefs.set(true)
           any
         else if seen.contains(target) || seen.size >= limit then
@@ -791,7 +796,7 @@ trait Json4:
             name.lay(m"the value was missing"): name => m"the value of $name was missing"
 
           case UnexpectedKind(found, offered) =>
-            m"the value was a JSON $found, which is not one of ${offered.join(t", ")}"
+            m"the value was a JSON $found, which is not one of ${offered.join(", ")}"
 
           case Unparsable(value, format) => m"the value $value is not a valid $format"
 
@@ -817,7 +822,7 @@ trait Json4:
             else m"the string's length was not between ${minimum.or(0)} and ${maximum.or(0)}"
 
           case NotPermitted(value, permitted) =>
-            m"the value $value was not one of ${permitted.join(t", ")}"
+            m"the value $value was not one of ${permitted.join(", ")}"
 
       enum Reason(val number: Int) extends Clarification derives Discernible:
         case JsonType(expected: Json.Primitive, found: Json.Primitive) extends Reason(1)

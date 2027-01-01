@@ -83,31 +83,31 @@ object Encoding:
     override def encoding(): Transcription.Encoder =
       if Strings.jdk then super.encoding() else transcription
 
-  object Utf8 extends Common("UTF-8".tt):
+  object Utf8 extends Common("UTF-8"):
     protected def transcription: Transcription.Decoder & Transcription.Encoder = Transcription.Utf8
 
     override def text(bytes: scala.Array[Byte], offset: Int, length: Int): Text =
-      Strings.utf8(bytes, offset, length).tt
+      Strings.utf8(bytes, offset, length)
 
-    override def bytes(text: Text): Data = Strings.utf8Bytes(text.s)
+    override def bytes(text: Text): Data = Strings.utf8Bytes(text)
 
-  object Ascii extends Common("US-ASCII".tt):
+  object Ascii extends Common("US-ASCII"):
     protected def transcription: Transcription.Decoder & Transcription.Encoder =
       Transcription.Single(0x7f)
 
     override def text(bytes: scala.Array[Byte], offset: Int, length: Int): Text =
-      Strings.ascii(bytes, offset, length).tt
+      Strings.ascii(bytes, offset, length)
 
-    override def bytes(text: Text): Data = Strings.asciiBytes(text.s)
+    override def bytes(text: Text): Data = Strings.asciiBytes(text)
 
-  object Latin1 extends Common("ISO-8859-1".tt):
+  object Latin1 extends Common("ISO-8859-1"):
     protected def transcription: Transcription.Decoder & Transcription.Encoder =
       Transcription.Single(0xff)
 
     override def text(bytes: scala.Array[Byte], offset: Int, length: Int): Text =
-      Strings.latin1(bytes, offset, length).tt
+      Strings.latin1(bytes, offset, length)
 
-    override def bytes(text: Text): Data = Strings.latin1Bytes(text.s)
+    override def bytes(text: Text): Data = Strings.latin1Bytes(text)
 
   // Every character set the platform has, and every name each goes by. These tables are made
   // only when an encoding is looked up by a name which is not known until the program runs: a
@@ -122,7 +122,7 @@ object Encoding:
   private lazy val aliases: List[(Text, jnc.Charset)] =
     drain(jnc.Charset.availableCharsets.nn.values.nn.iterator.nn, Nil).bind: charset =>
       drain(charset.aliases.nn.iterator.nn, List(charset.displayName.nn)).map: name =>
-        name.toLowerCase.nn.tt -> charset
+        Primitive.toLowerCase(name) -> charset
 
   private[hieroglyph] lazy val codecs: Map[Text, Encoding { type CanEncode = true }] =
     aliases.filter(_(1).canEncode).map { (name, _) => name -> Encoding(name, true) }.to[Map]
@@ -139,7 +139,7 @@ object Encoding:
     Encoding(name, false)
 
   def unapply(name: Text): Option[Encoding] =
-    val key = name.s.toLowerCase.nn.tt
+    val key = Primitive.toLowerCase(name)
     codecs.at(key).option.orElse(decodeOnly.at(key).option)
 
   def apply(name: Text, canEncode: Boolean): Encoding { type CanEncode = canEncode.type } =
@@ -158,7 +158,7 @@ object Encoding:
         "this encoding can be decoded but not encoded, so it has no encoder; use its decoder"
 
 class Encoding(name0: Text):
-  def name: Text = charset.displayName.nn.tt
+  def name: Text = charset.displayName.nn
 
   type CanEncode <: Boolean
 
@@ -183,11 +183,11 @@ class Encoding(name0: Text):
   // A whole text and its bytes, with the platform's own replacement of what is malformed.
   @unexported
   def text(bytes: scala.Array[Byte], offset: Int, length: Int): Text =
-    String(bytes, offset, length, charset).tt
+    String(bytes, offset, length, charset)
 
   // The `Charset` itself, not its name: `getBytes(String)` looks the charset up by name on every
   // call, which showed as 4.7% of an HTTP pipeline's profile. `charset` resolves once.
   @unexported
-  def bytes(text: Text): Data = Array.unsafeFrozen(text.s.getBytes(charset).nn)
+  def bytes(text: Text): Data = Array.unsafeFrozen(Primitive.getBytes(text, charset))
 
-  lazy val charset: jnc.Charset = jnc.Charset.forName(name0.s).nn
+  lazy val charset: jnc.Charset = jnc.Charset.forName(name0).nn

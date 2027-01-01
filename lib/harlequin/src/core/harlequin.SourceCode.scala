@@ -49,6 +49,7 @@ import denominative.*
 import proscenium.dysasymptotics.{linearSize, unboundedSize}
 import gossamer.*
 import rudiments.*
+import gossamer.collationComparable, gossamer.collations.codepointCollation
 import rudiments.sortingAlgorithms.timsort
 import stenography.*
 import symbolism.*
@@ -84,8 +85,8 @@ object SourceCode:
   // lookahead of `soften` is what is left for source which does not parse.
   private val modifiers: List[Text] =
     List
-      ( t"inline", t"into", t"opaque", t"open", t"transparent", t"infix", t"update", t"consume",
-        t"erased", t"tracked" )
+      ( "inline", "into", "opaque", "open", "transparent", "infix", "update", "consume",
+        "erased", "tracked" )
 
   private val soft: Set[Text] = modifiers.to[Set]
 
@@ -93,19 +94,19 @@ object SourceCode:
   // colour `erased` apart from `private`. `using` is how `given` is spelt on a parameter.
   private val wordQualities: Map[Text, Token.Quality] =
     Map
-      ( t"lazy"        -> Token.Quality.Lazy,
-        t"inline"      -> Token.Quality.Inline,
-        t"transparent" -> Token.Quality.Transparent,
-        t"open"        -> Token.Quality.Open,
-        t"infix"       -> Token.Quality.Infix,
-        t"into"        -> Token.Quality.Into,
-        t"given"       -> Token.Quality.Given,
-        t"using"       -> Token.Quality.Given,
-        t"abstract"    -> Token.Quality.Abstract,
-        t"erased"      -> Token.Quality.Erased,
-        t"tracked"     -> Token.Quality.Tracked,
-        t"consume"     -> Token.Quality.Consume,
-        t"update"      -> Token.Quality.Update )
+      ( "lazy"        -> Token.Quality.Lazy,
+        "inline"      -> Token.Quality.Inline,
+        "transparent" -> Token.Quality.Transparent,
+        "open"        -> Token.Quality.Open,
+        "infix"       -> Token.Quality.Infix,
+        "into"        -> Token.Quality.Into,
+        "given"       -> Token.Quality.Given,
+        "using"       -> Token.Quality.Given,
+        "abstract"    -> Token.Quality.Abstract,
+        "erased"      -> Token.Quality.Erased,
+        "tracked"     -> Token.Quality.Tracked,
+        "consume"     -> Token.Quality.Consume,
+        "update"      -> Token.Quality.Update )
 
   private def worded(word: Text): List[Token.Quality] = wordQualities.at(word).lay(Nil)(List(_))
 
@@ -138,12 +139,12 @@ object SourceCode:
 
   // `using` is no modifier, but is read as a keyword wherever it is spelt: the list which
   // `Lexis` classifies an identifier by.
-  private[harlequin] val softOrUsing: Set[Text] = (t"using" :: modifiers).to[Set]
+  private[harlequin] val softOrUsing: Set[Text] = ("using" :: modifiers).to[Set]
 
   // Every word the scanner returns as an identifier and the parser may read as a keyword or a
   // modifier: the tokens `Trees` looks among.
   private val words: Set[Text] =
-    (t"using" :: t"extension" :: t"derives" :: t"as" :: t"throws" :: modifiers).to[Set]
+    ("using" :: "extension" :: "derives" :: "as" :: "throws" :: modifiers).to[Set]
 
   // The identifier tokens of `source` which are spelt as one of `words`, by where they start.
   private def softWords(source: SourceFile, found: ju.TreeMap[Int, Text])(using Contexts.Context)
@@ -156,7 +157,7 @@ object SourceCode:
 
       case token =>
         if token == Tokens.IDENTIFIER then
-          val word: Text = Universal.toString(scanner.name).tt
+          val word: Text = Universal.toString(scanner.name)
           if words.has(word) then found.put(scanner.offset, word)
 
         scanner.nextToken()
@@ -168,14 +169,14 @@ object SourceCode:
   private def scalaLibrary: Optional[Text] =
     Optional(Universal.getClass(scala.Predef).getProtectionDomain).let: domain =>
       Optional(domain.getCodeSource).let: source =>
-        Optional(source.getLocation).let: location => java.io.File(location.toURI).getPath.nn.tt
+        Optional(source.getLocation).let: location => java.io.File(location.toURI).getPath.nn
 
   // The language features the parser is told of: those of the compilation, if there is one,
   // since its options are known; otherwise those the `Highlight` names.
   private def features(highlighting: Highlight): List[Text] =
     highlighting.compilation.lay(highlighting.features): compilation =>
       compilation.arguments.flatMap: argument =>
-        if argument.starts(t"-language:") then argument.skip(10).cut(t",") else Nil
+        if argument.starts("-language:") then argument.skip(10).cut(",") else Nil
 
   def apply(language: ProgrammingLanguage, text: Text, caret: Optional[Ordinal])
     ( using highlighting: Highlight )
@@ -218,7 +219,7 @@ object SourceCode:
           val replace = Span.offset(caret - prefixLength, prefixLength)
 
           val wordList: List[Text] = words.to[List]
-          val sorted:   List[Text] = wordList.order(_.s)
+          val sorted:   List[Text] = wordList.sort
 
           val items =
             sorted.map: word =>
@@ -249,7 +250,7 @@ object SourceCode:
           else if merged.nil then resolvedCompletions
           else Completions(replace, merged)
 
-    val source: SourceFile = SourceFile.virtual("<highlighting>", text.s)
+    val source: SourceFile = SourceFile.virtual("<highlighting>", text)
     val words: ju.TreeMap[Int, Text] = ju.TreeMap()
 
     // Parse `source` in a context of its own, which the scanner then shares. A context with
@@ -269,7 +270,7 @@ object SourceCode:
       val enabled = java.util.ArrayList[String]()
 
       features.each: feature =>
-        enabled.add(feature.s)
+        enabled.add(feature)
         ()
 
       context0.setSetting
@@ -278,7 +279,7 @@ object SourceCode:
             ( scala.jdk.CollectionConverters.ListHasAsScala(enabled).asScala.toList ) )
 
       library.lay(dotty.tools.dotc.HarlequinBase.prime(using context0)): library =>
-        context0.setSetting(context0.settings.classpath, library.s)
+        context0.setSetting(context0.settings.classpath, library)
         context0.initialize()(using context0)
 
       given context: Contexts.Context =
@@ -306,7 +307,7 @@ object SourceCode:
   // tree of `source`, and the context is the caller's own, which the one scan of the source
   // shares. The result is that of `Highlight.Depth.Tokenized`.
   def tokenized(source: SourceFile, untyped: ast.untpd.Tree)(using Contexts.Context): SourceCode =
-    val text: Text = String(source.content).tt
+    val text: Text = String(source.content)
     assemble(Scala, text, source, walk(source, untyped), Map(), Map(), Map(), Nil, Unset)
 
   // As `tokenized`, with what the typed tree of the same source says of each name: the result
@@ -317,7 +318,7 @@ object SourceCode:
     ( using context: Contexts.Context )
   :   SourceCode =
 
-    val text: Text = String(source.content).tt
+    val text: Text = String(source.content)
     val roots: List[ast.tpd.Tree] = List(typed)
 
     assemble
@@ -350,7 +351,7 @@ object SourceCode:
       if language == Java then JavaScanners.JavaScanner(source) else Scanners.Scanner(source)
 
     def untab(text: Text): Chain[Token] =
-      Chain(Token(text.sub(t"\t", t"  "), Accent.Unparsed), Token.Newline)
+      Chain(Token(text.sub("\t", "  "), Accent.Unparsed), Token.Newline)
 
     def hard(stream: Chain[Token]): Boolean = stream match
       case Token(_, Accent.Unparsed, _, _, _, _, _) #:: more                  => hard(more)
@@ -363,7 +364,7 @@ object SourceCode:
     def modifier(text: Text): Token = Token(text, Accent.Modifier, qualities = worded(text).to[Set])
 
     def soften(stream: Chain[Token]): Chain[Token] = stream match
-      case (Token(text@(t"using" | t"erased"), Accent.Term, _, _, _, _, _)) #:: more =>
+      case (Token(text@("using" | "erased"), Accent.Term, _, _, _, _, _)) #:: more =>
         modifier(text) #:: soften(more)
 
       case (token@Token(text, Accent.Term, _, _, _, _, _)) #:: more if soft.has(text) =>
@@ -386,7 +387,7 @@ object SourceCode:
 
         val unparsed: Chain[Token] =
           if lastEnd == start then Chain() else
-            val lines: Chain[Text] = text.segment(lastEnd.z thru start.u).cut(t"\n").to[Chain]
+            val lines: Chain[Text] = text.segment(lastEnd.z thru start.u).cut("\n").to[Chain]
             val tokens: Chain[Token] = lines.flatMap(untab(_).filter(_.length > 0))
 
             tokens.occupied.lay(tokens)(_.lead)
@@ -428,7 +429,7 @@ object SourceCode:
 
         val content: Chain[Token] =
           if start == end then Chain() else
-            val lines: Chain[Text] = text.segment(start.z thru end.u).cut(t"\n").to[Chain]
+            val lines: Chain[Text] = text.segment(start.z thru end.u).cut("\n").to[Chain]
 
             val tokens: Chain[Token] = lines.flatMap: line =>
               Chain(Token(line, tokenAccent, meta, Span.empty, role, sort, qualities), Token.Newline)
@@ -454,7 +455,7 @@ object SourceCode:
 
     def quoted(text: Text): Boolean =
       text.length > 0 &&
-        { val first = text.s.charAt(0); first == '"' || first == '\'' || first == '`' }
+        { val first = Primitive.charAt(text, 0); first == '"' || first == '\'' || first == '`' }
 
     // Recovering from an unterminated quoted literal at the end of the input, the
     // Scala scanner spills the literal's final character into a separate token — so
@@ -729,43 +730,43 @@ object SourceCode:
         modifiers(tree.mods)
 
       case tree: ExtMethods =>
-        if tree.span.exists then at(t"extension", tree.span.start, Accent.Keyword)
+        if tree.span.exists then at("extension", tree.span.start, Accent.Keyword)
 
       case tree: Template =>
         tree.derived.headOption.foreach: derived =>
-          if derived.span.exists then before(t"derives", derived.span.start, Accent.Keyword)
+          if derived.span.exists then before("derives", derived.span.start, Accent.Keyword)
 
       case tree: ImportOrExport =>
         tree.selectors.foreach: selector =>
           if !selector.renamed.isEmpty && selector.imported.span.exists &&
             selector.renamed.span.exists
           then
-            between(t"as", selector.imported.span.end, selector.renamed.span.start, Accent.Keyword)
+            between("as", selector.imported.span.end, selector.renamed.span.start, Accent.Keyword)
 
       case tree: ContextBoundTypeTree =>
         if !tree.ownName.isEmpty && tree.tycon.span.exists && tree.span.exists
-        then between(t"as", tree.tycon.span.end, tree.span.end, Accent.Keyword)
+        then between("as", tree.tycon.span.end, tree.span.end, Accent.Keyword)
 
       case tree: Apply =>
         tree.applyKind match
           case ast.Trees.ApplyKind.Using =>
             tree.args.headOption.foreach: argument =>
               if tree.fun.span.exists && argument.span.exists
-              then between(t"using", tree.fun.span.end, argument.span.start, Accent.Modifier)
+              then between("using", tree.fun.span.end, argument.span.start, Accent.Modifier)
 
           case _ =>
             ()
 
       case tree: If =>
-        if tree.isInline && tree.span.exists then at(t"inline", tree.span.start, Accent.Modifier)
+        if tree.isInline && tree.span.exists then at("inline", tree.span.start, Accent.Modifier)
 
       case tree: Match =>
         if tree.isInline && tree.selector.span.exists
-        then before(t"inline", tree.selector.span.start, Accent.Modifier)
+        then before("inline", tree.selector.span.start, Accent.Modifier)
 
       case InfixOp(_, operator: Ident, _) =>
         if operator.isType && operator.span.exists
-        then at(t"throws", operator.span.start, Accent.Keyword)
+        then at("throws", operator.span.start, Accent.Keyword)
 
       case _ =>
         ()
@@ -970,7 +971,7 @@ object SourceCode:
             case _                                              => Diagnostic.Importance.Info
 
           val span = Span.offset(pos.start.z, pos.end - pos.start)
-          collected = Diagnostic(span, diagnostic.message.tt, importance) :: collected
+          collected = Diagnostic(span, diagnostic.message, importance) :: collected
 
     object driver extends Driver:
       def context: Contexts.Context =
@@ -982,9 +983,9 @@ object SourceCode:
         // carries a read capability the pure formal rejects.
         val args = java.util.ArrayList[String]()
 
-        (t"-classpath" :: compilation.classpath :: compilation.arguments + List(t""))
+        ("-classpath" :: compilation.classpath :: compilation.arguments + List(""))
         . each: argument =>
-          args.add(argument.s)
+          args.add(argument)
           ()
 
         setup
@@ -997,7 +998,7 @@ object SourceCode:
     base.setReporter(reporter)
     given context: Contexts.Context = stop(base)
 
-    val source = SourceFile.virtual("<highlighting>", text.s)
+    val source = SourceFile.virtual("<highlighting>", text)
     val run = compilation.compiler().newRun
     run.compileSources(scala.collection.immutable.List(source))
 
@@ -1012,7 +1013,7 @@ object SourceCode:
   // method, an anonymous class or a synthetic owner has no stable name, so none is given.
   private def qualifiedName(symbol: Symbols.Symbol)(using Contexts.Context): Optional[Text] =
     def plain(symbol: Symbols.Symbol): Text =
-      Universal.toString(symbol.name.stripModuleClassSuffix).tt
+      Universal.toString(symbol.name.stripModuleClassSuffix)
 
     def recur(symbol: Symbols.Symbol): Optional[Text] =
       val owner: Symbols.Symbol = symbol.owner
@@ -1027,7 +1028,7 @@ object SourceCode:
       else
         recur(owner).let: prefix =>
           val separator: Text =
-            if owner.is(Flags.ModuleClass) || owner.is(Flags.Package) then t"." else t"#"
+            if owner.is(Flags.ModuleClass) || owner.is(Flags.Package) then "." else "#"
 
           t"$prefix$separator${plain(symbol)}"
 
@@ -1052,13 +1053,13 @@ object SourceCode:
 
     try
       val settings =
-        ("-classpath" :: compilation.classpath.s :: compilation.arguments.map(_.s)).map(_.nn)
+        ("-classpath" :: compilation.classpath :: compilation.arguments).map(_.nn)
       // stdlib bridge: the presentation compiler's own API takes a `scala.List[String]`.
       val driver = Shim.interactiveDriver(settings.stdlib)
       // The driver resolves the URI as a path, so it must use the `file` scheme, though no
       // file exists there: the source text is supplied directly.
       val uri = java.nio.file.Path.of("/harlequin-highlighting.scala").nn.toUri.nn
-      driver.run(uri, text.s)
+      driver.run(uri, text)
 
       val unit = driver.compilationUnits(uri)
 
@@ -1073,7 +1074,7 @@ object SourceCode:
       val items = raw.flatMap: completion =>
         completion.symbols.map: symbol =>
           Completion
-            ( completion.label.tt,
+            ( completion.label,
               completionKind(symbol),
               syntaxOf(symbol.info.widenTermRefExpr),
               qualified = qualifiedName(symbol) )
@@ -1099,7 +1100,7 @@ object SourceCode:
     val items = raw.flatMap: completion =>
       completion.symbols.map: symbol =>
         Completion
-          ( completion.label.tt,
+          ( completion.label,
             completionKind(symbol),
             syntaxOf(symbol.info.widenTermRefExpr),
             qualified = qualifiedName(symbol) )
@@ -1124,13 +1125,13 @@ object SourceCode:
   private def dynamicCompletions(text: Text, compilation: Highlight.Compilation, caret: Ordinal)
   :   Optional[Completions] =
 
-    val content = text.s.toCharArray.nn
+    val content = Primitive.toCharArray(text)
     val point = caret.n0.min(content.length)
     val start = Fragment.identifierStart(text, point)
 
     // A member selection needs a `.` before the partial name, and a qualifier before that.
     if start < 2 || content(start - 1) != '.' then Unset else
-      val prefix: Text = String(content, start, point - start).tt
+      val prefix: Text = String(content, start, point - start)
 
       val truncated: Text =
         t"${String(content, 0, start - 1)}${String(content, point, content.length - point)}"
@@ -1330,7 +1331,8 @@ object SourceCode:
     // which capture checking infers are not there after the typer.
     def retaining(tpe: Types.Type): Boolean = tpe match
       case Types.AnnotatedType(parent, annotation) =>
-        Universal.toString(annotation.symbol.name).startsWith("retains") || retaining(parent)
+        Primitive.startsWith(Universal.toString(annotation.symbol.name), "retains") ||
+          retaining(parent)
 
       case tpe: Types.ExprType     => retaining(tpe.resType)
       case tpe: Types.MethodOrPoly => retaining(tpe.finalResultType)
@@ -1456,14 +1458,14 @@ object SourceCode:
     // `Syntax`, whose textual form needs an `Imports` context which inspection cannot supply, so
     // a present `Meta` is shown as `｢Meta｣`, without its type.
     given inspectable: [token <: Token] => token is Inspectable = token =>
-      val meta = if token.meta.present then t"｢Meta｣" else t"○"
-      val role = token.role.lay(t"○"): role => t"｢${role.inspect}｣"
+      val meta = if token.meta.present then "｢Meta｣" else "○"
+      val role = token.role.lay("○"): role => t"｢${role.inspect}｣"
 
-      val sort = token.sort.lay(t"○"): sort => t"｢${sort.inspect}｣"
+      val sort = token.sort.lay("○"): sort => t"｢${sort.inspect}｣"
 
       val qualities =
-        if token.qualities.nil then t"○"
-        else t"｢${Quality.all.filter(token.qualities.has(_)).map(_.inspect).join(t", ")}｣"
+        if token.qualities.nil then "○"
+        else t"｢${Quality.all.filter(token.qualities.has(_)).map(_.inspect).join(", ")}｣"
 
       val fields =
         t"text:${token.text.inspect} ╱ accent:${token.accent.inspect} ╱ meta:$meta"

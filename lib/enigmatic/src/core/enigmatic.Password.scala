@@ -39,7 +39,6 @@ import java.util as ju
 import scala.caps
 
 import anticipation.*
-import gossamer.*
 import spectacular.*
 import vacuous.*
 
@@ -48,7 +47,7 @@ object Password:
   // heap, where it cannot be zeroed, so the cloak protects only the copy it stores; prefer
   // the `Array[Char]` overload when the password originates from mutable input.
   def apply(cleartext: Text)(using cloak: Cloak^): Cloaked[Password, {cloak}] =
-    new Password(cloak.cloak(cleartext.s.getBytes(jnc.StandardCharsets.UTF_8).nn))
+    new Password(cloak.cloak(Primitive.getBytes(cleartext, jnc.StandardCharsets.UTF_8.nn)))
 
   // From mutable chars: encodes to UTF-8, then zeroes both the input array and the
   // intermediate encoding buffer, leaving the cloaked copy as the only cleartext.
@@ -61,13 +60,13 @@ object Password:
     new Password(cloak.cloak(bytes))
 
   // Never renders the secret: a `Password` is safe to log or embed in a message.
-  given showable: Password is Showable = _ => t"Password(•••)"
+  given showable: Password is Showable = _ => "Password(•••)"
 
   // Redacted, exactly as `showable` is: a debugger, a log and a test report are all places a
   // password must never reach, and the cleartext is only ever legitimately seen inside an
   // `uncloak` block.
   given inspectable: [password <: Password] => password is Inspectable =
-    _ => t"Password(•••)"
+    _ => "Password(•••)"
 
 // A password held opaquely by whichever `Cloak` was in scope at construction, capturing that
 // cloak, with no way to read the cleartext back except through `uncloak`, which lends it — as

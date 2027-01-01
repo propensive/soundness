@@ -40,7 +40,6 @@ import contingency.*
 import prepositional.*
 import rudiments.*
 import turbulence.*
-import zephyrine.*
 
 // A named class rather than an anonymous given instance, for the reasons documented on galilei's
 // `FileOpenable`. Archives open read-only: a `Write` mode is refused with
@@ -61,7 +60,7 @@ extends Openable:
 
     if mode.atoms.has(Write) then abort(Tar.Error(Tar.Error.Reason.WriteUnsupported))
 
-    val in = ji.BufferedInputStream(ji.FileInputStream(value.generic.s))
+    val in = ji.BufferedInputStream(ji.FileInputStream(value.generic))
 
     try
       // Entries parse lazily straight off the live stream, held open for the scope's duration;

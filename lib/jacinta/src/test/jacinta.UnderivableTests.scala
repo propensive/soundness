@@ -47,12 +47,12 @@ case class Cabinet(vials: List[Vial])
 // the one fault may be reported more than once: the tests compare the distinct messages.
 object UnderivableTests extends Suite("json-underivable", m"Jacinta underivable codec tests"):
   def run(): Unit =
-    val reason = t"`Poison` is not a case class, an enum or a sealed trait"
+    val reason = "`Poison` is not a case class, an enum or a sealed trait"
 
-    val decoder = t"`Json.Decodable`"
-    val encoder = t"`Json.Encodable`"
-    val decodable = t"a `Decodable in Text` instance would also serve"
-    val encodable = t"an `Encodable in Text` instance would also serve"
+    val decoder = "`Json.Decodable`"
+    val encoder = "`Json.Encodable`"
+    val decodable = "a `Decodable in Text` instance would also serve"
+    val encodable = "an `Encodable in Text` instance would also serve"
 
     def wanted(instance: Text, hint: Text): Text =
       t"the field `contents` of `Vial` needs a $instance instance for `Poison`, but "

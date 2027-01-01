@@ -72,7 +72,7 @@ object Dns:
     given discernible: Name is Discernible = Discernible.by[Name](_.folded)
 
     val Root: Name = new Name(Nil)
-    val local: Name = new Name(List(t"local"))
+    val local: Name = new Name(List("local"))
 
     // Labels are taken verbatim: a DNS-SD instance label may contain dots, spaces and any UTF-8
     // (RFC 6763 §4.1.1), so only `parse` splits on dots. The limits — 63 octets to a label, 255
@@ -87,7 +87,7 @@ object Dns:
         case Nil => ()
 
         case label :: tail =>
-          if label.nil then abort(Dns.Error(EmptyLabel(labels.map(_.show).join(t"."))))
+          if label.nil then abort(Dns.Error(EmptyLabel(labels.map(_.show).join("."))))
           if utf8(label).length > 63 then abort(Dns.Error(LongLabel(label)))
           check(tail)
 
@@ -100,7 +100,7 @@ object Dns:
       def quote(name: Name)(using Quotes): Term of Name =
         // Hoisted from the `map` below: a quote (with its implicit `Quotable` search) inside a
         // combinator lambda in a macro risks the `wildApprox` crash.
-        def liftLabel(label: Text): Term of Text = '{${Term(label.s)}.tt}
+        def liftLabel(label: Text): Term of Text = Term(label)
 
         val labels = Term.variadic[Text](name.labels.map(liftLabel))
         '{Name.unchecked(List($labels*))}
@@ -112,7 +112,7 @@ object Dns:
     // A label as the DNS compares it (RFC 4343): only ASCII letters fold; every other character
     // compares exactly. Also the comparison DNS-SD applies to TXT keys.
     def fold(label: Text): Text =
-      label.s.map { char => if 'A' <= char && char <= 'Z' then (char + 32).toChar else char }.tt
+      label.stdlib.map: char => if 'A' <= char && char <= 'Z' then (char + 32).toChar else char
 
     // Character by character rather than by `sub`, whose regex-backed replacement would read
     // the backslashes it is meant to insert.
@@ -129,7 +129,7 @@ object Dns:
     // `\.` and `\\` escaping a literal dot or backslash, `\DDD` a decimal character code, and
     // an optional trailing dot; `.` (or nothing) is the root.
     def parse(text: Text): Name raises Dns.Error =
-      if text == t"" || text == t"." then Root else
+      if text == "" || text == "." then Root else
         val builder: TextBuilder^ = TextBuilder()
 
         def digit(index: Ordinal): Int = text(index) match
@@ -174,7 +174,7 @@ object Dns:
         recur(Prim, Nil, false)
 
     given showable: Name is Showable = name =>
-      if name.labels == Nil then t"." else name.labels.map(escape).join(t".")
+      if name.labels == Nil then "." else name.labels.map(escape).join(".")
 
     given inspectable: [name <: Name] => name is Inspectable = showable.text(_)
     given encodable: Name is Encodable in Text = showable.text(_)
@@ -227,18 +227,18 @@ object Dns:
 
     // The mnemonic, or the generic `TYPE1234` form of RFC 3597 §5 for an unknown number.
     given showable: Type is Showable = _.number match
-      case 1   => t"A"
-      case 2   => t"NS"
-      case 5   => t"CNAME"
-      case 6   => t"SOA"
-      case 12  => t"PTR"
-      case 15  => t"MX"
-      case 16  => t"TXT"
-      case 28  => t"AAAA"
-      case 33  => t"SRV"
-      case 41  => t"OPT"
-      case 47  => t"NSEC"
-      case 255 => t"ANY"
+      case 1   => "A"
+      case 2   => "NS"
+      case 5   => "CNAME"
+      case 6   => "SOA"
+      case 12  => "PTR"
+      case 15  => "MX"
+      case 16  => "TXT"
+      case 28  => "AAAA"
+      case 33  => "SRV"
+      case 41  => "OPT"
+      case 47  => "NSEC"
+      case 255 => "ANY"
       case n   => t"TYPE${n.show}"
 
     given inspectable: [rtype <: Type] => rtype is Inspectable = showable.text(_)
@@ -252,8 +252,8 @@ object Dns:
     val Any: NetClass = NetClass(255)
 
     given showable: NetClass is Showable = _.number match
-      case 1   => t"IN"
-      case 255 => t"ANY"
+      case 1   => "IN"
+      case 255 => "ANY"
       case n   => t"CLASS${n.show}"
 
     given inspectable: [netClass <: NetClass] => netClass is Inspectable = showable.text(_)
@@ -276,12 +276,12 @@ object Dns:
     val Refused: Rcode = Rcode(5)
 
     given showable: Rcode is Showable = _.number match
-      case 0 => t"NOERROR"
-      case 1 => t"FORMERR"
-      case 2 => t"SERVFAIL"
-      case 3 => t"NXDOMAIN"
-      case 4 => t"NOTIMP"
-      case 5 => t"REFUSED"
+      case 0 => "NOERROR"
+      case 1 => "FORMERR"
+      case 2 => "SERVFAIL"
+      case 3 => "NXDOMAIN"
+      case 4 => "NOTIMP"
+      case 5 => "REFUSED"
       case n => t"RCODE${n.show}"
 
   case class Rcode(number: Int) derives Discernible
@@ -325,7 +325,7 @@ object Dns:
       given discernible: Txt is Discernible = Discernible.by[Txt](_.strings.map(_.to[List]))
 
       // The strings as they were given, where `Rdata`'s `Showable` sets them as a zone file does.
-      given showable: Txt is Showable = txt => t"Txt(${txt.strings.map(_.utf8).join(t", ")})"
+      given showable: Txt is Showable = txt => t"Txt(${txt.strings.map(_.utf8).join(", ")})"
 
       def apply(strings: Text*): Txt raises Dns.Error = Txt(strings.map(utf8(_)))
 
@@ -363,8 +363,8 @@ object Dns:
       case Ns(target)              => target.show
       case Mx(pref, name)          => t"${pref.show} ${name.show}"
       case Srv(p, w, port, target) => t"${p.show} ${w.show} ${port.show} ${target.show}"
-      case txt: Txt                => txt.strings.map { string => t"\"${string.utf8}\"" }.join(t" ")
-      case Opt(options)            => options.map { option => option(0).show }.join(t"OPT ", t" ")
+      case txt: Txt                => txt.strings.map { string => t"\"${string.utf8}\"" }.join(" ")
+      case Opt(options)            => options.map { option => option(0).show }.join("OPT ", " ")
       case Unknown(_, data)        => t"\\# ${data.length.show}"
 
       case Soa(mname, rname, serial, refresh, retry, expire, minimum) =>
@@ -396,7 +396,7 @@ object Dns:
       Record(Name.Root, if dnssecOk then 0x8000 else 0, Rdata.Opt(options), NetClass(udpPayload))
 
     given showable: Record is Showable = record =>
-      val flush = if record.flush then t" (flush)" else t""
+      val flush = if record.flush then " (flush)" else ""
       val header = t"${record.name.show} ${record.ttl.show} ${record.netClass.show}"
       t"$header ${record.rtype.show} ${record.rdata.show}$flush"
 
@@ -474,9 +474,9 @@ object Dns:
       Wire.parse(_)
 
     given showable: Message is Showable = message =>
-      val kind = if message.flags.response then t"response" else t"query"
-      val questions = message.questions.map(_.show).join(t"[", t", ", t"]")
-      val answers = message.answers.map(_.show).join(t"[", t", ", t"]")
+      val kind = if message.flags.response then "response" else "query"
+      val questions = message.questions.map(_.show).join("[", ", ", "]")
+      val answers = message.answers.map(_.show).join("[", ", ", "]")
       t"$kind ${message.id.show} ${message.flags.rcode.show} $questions $answers"
 
   case class Message
@@ -493,7 +493,7 @@ object Dns:
     import scala.collection.immutable.ArraySeq
 
     val addresses: List[jn.InetAddress | Null] =
-      try List.from(ArraySeq.unsafeWrapArray(jn.InetAddress.getAllByName(name.show.s).nn))
+      try List.from(ArraySeq.unsafeWrapArray(jn.InetAddress.getAllByName(name.show).nn))
       catch case _: jn.UnknownHostException => abort(Dns.Error(Unresolved(name.show)))
 
     addresses.map: address =>

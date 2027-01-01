@@ -45,7 +45,7 @@ object CaptureTests extends Suite("lsp-capture", m"Handle confinement tests"):
     test(m"the document cannot be stashed in an outer variable"):
       demilitarize:
         def attempt(using registry: Lsp.Registry^): Unit =
-          var stash: () => Text = () => t""
+          var stash: () => Text = () => ""
 
           hover:
             stash = () => document.text
@@ -60,7 +60,7 @@ object CaptureTests extends Suite("lsp-capture", m"Handle confinement tests"):
           var stash: () => Unit = () => ()
 
           opened:
-            stash = () => client.logMessage(t"late")
+            stash = () => client.logMessage("late")
 
           ()
     . assert(!_.nil)
@@ -80,7 +80,7 @@ object CaptureTests extends Suite("lsp-capture", m"Handle confinement tests"):
       demilitarize:
         def attempt()(using Stdio, Monitor, Probate): Optional[Lsp.Registry] =
           var stash: Optional[Lsp.Registry] = Unset
-          Lsp.listen(t"escape"):
+          Lsp.listen("escape"):
             stash = summon[Lsp.Registry]
           stash
     . assert(!_.nil)
@@ -90,7 +90,7 @@ object CaptureTests extends Suite("lsp-capture", m"Handle confinement tests"):
       demilitarize:
         import Lsp.*
         def attempt(using registry: Lsp.Registry^): Unit =
-          var stash: Text = t""
+          var stash: Text = ""
 
           opened:
             stash = document.text
@@ -103,7 +103,7 @@ object CaptureTests extends Suite("lsp-capture", m"Handle confinement tests"):
     test(m"a rewriter cannot be registered through a shared proxy"):
       demilitarize:
         def attempt(proxy: Lsp.Proxy): Unit =
-          proxy.result(t"textDocument/hover"):
+          proxy.result("textDocument/hover"):
             new Lsp.Proxy.Rewriter:
               def rewrite(json: Json)(using Tactic[Json.Error]): Json = json
     . assert(!_.nil)
@@ -111,14 +111,14 @@ object CaptureTests extends Suite("lsp-capture", m"Handle confinement tests"):
     test(m"a rewriter is registered through the proxy it is lent"):
       demilitarize:
         def attempt(using proxy: Lsp.Proxy^): Unit =
-          rewrite.result(t"textDocument/hover")(json => json)
+          rewrite.result("textDocument/hover")(json => json)
       . map(_.message)
     . assert(_ == Nil)
 
     test(m"the rewriters read from a proxy are not a mutable map"):
       demilitarize:
         def attempt(using proxy: Lsp.Proxy^): Unit =
-          proxy.results(t"textDocument/hover") = new Lsp.Proxy.Rewriter:
+          proxy.results("textDocument/hover") = new Lsp.Proxy.Rewriter:
             def rewrite(json: Json)(using Tactic[Json.Error]): Json = json
     . assert(!_.nil)
 
@@ -140,7 +140,7 @@ object CaptureTests extends Suite("lsp-capture", m"Handle confinement tests"):
       demilitarize:
         def attempt(using proxy: Lsp.Proxy^, monitor: Monitor): Unit =
           rewrite.outbound: (method, message) =>
-            Lsp.Transit.Answer(safely(upstream.execute(t"build")).or(t"none".in[Json]))
+            Lsp.Transit.Answer(safely(upstream.execute("build")).or("none".in[Json]))
       . map(_.message)
     . assert(_ == Nil)
 
@@ -156,7 +156,7 @@ object CaptureTests extends Suite("lsp-capture", m"Handle confinement tests"):
       demilitarize:
         def attempt(other: Lsp.Proxy^)(using proxy: Lsp.Proxy^): Unit =
           rewrite.connected:
-            other.result(t"textDocument/hover"):
+            other.result("textDocument/hover"):
               new Lsp.Proxy.Rewriter:
                 def rewrite(json: Json)(using Tactic[Json.Error]): Json = json
     . assert(!_.nil)

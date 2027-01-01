@@ -117,7 +117,7 @@ object internal:
     def optimize(term: Term): Optional[Term] = term match
       case inlined: Term.Inlined => inlined.call match
         case Term.Apply(Term.Apply(Term.TypeApply(Term.Ident(name), _*), _*), _*)
-        if name.s == "optimizable" =>
+        if name == "optimizable" =>
           inlined.body match
             case Term.Typed(Term.If(present, value, _), tpe) =>
               inlined.wrap(Term.Typed(Term.If(present, value, default.term), tpe))

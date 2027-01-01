@@ -47,17 +47,17 @@ import CheckFormat.CheckTree
 
 object TelCheckTree:
 
-  def of(tel: Tel): CheckTree = tel.document.lay(CheckTree.Variant(t"<no-doc>", Unset)): doc =>
+  def of(tel: Tel): CheckTree = tel.document.lay(CheckTree.Variant("<no-doc>", Unset)): doc =>
     of(doc)
 
   def of(document: Tel.Document): CheckTree =
     CheckTree.Struct
-      ( t"Document",
+      ( "Document",
         List
-         ( t"interpreter_directive" -> ofOptional(document.interpreterDirective)(s => CheckTree.Str(s)),
-           t"pragma"                -> ofOptional(document.pragma)(ofPragma),
-           t"line_endings"          -> ofLineEndings(document.lineEndings),
-           t"children"              -> ofArray(document.children)(ofBlock) ) )
+         ( "interpreter_directive" -> ofOptional(document.interpreterDirective)(s => CheckTree.Str(s)),
+           "pragma"                -> ofOptional(document.pragma)(ofPragma),
+           "line_endings"          -> ofLineEndings(document.lineEndings),
+           "children"              -> ofArray(document.children)(ofBlock) ) )
 
   // The reference is projected as its canonical flat rendering
   // (`domain/name[:selector]`), the shape the Rust reference
@@ -65,67 +65,67 @@ object TelCheckTree:
   private def ofPragma(p: Tel.Pragma): CheckTree =
     val (major, minor) = p.version
     CheckTree.Struct
-      ( t"Pragma",
+      ( "Pragma",
         List
-         ( t"version"   -> CheckTree.Tuple(List(CheckTree.Num(major), CheckTree.Num(minor))),
-           t"reference" -> ofOptional(p.reference)(r => CheckTree.Str(r.text)),
-           t"layers"    -> CheckTree.Sequence((p.layers.map(l => CheckTree.Str(l))).to[List]),
-           t"signature" -> ofOptional(p.signature)(s => CheckTree.Str(s)),
-           t"sigil"     -> ofOptional(p.sigil)(c => CheckTree.Str(Text(c.tt.s))),
-           t"children"  -> ofArray(p.children)(ofBlock) ) )
+         ( "version"   -> CheckTree.Tuple(List(CheckTree.Num(major), CheckTree.Num(minor))),
+           "reference" -> ofOptional(p.reference)(r => CheckTree.Str(r.text)),
+           "layers"    -> CheckTree.Sequence((p.layers.map(l => CheckTree.Str(l))).to[List]),
+           "signature" -> ofOptional(p.signature)(s => CheckTree.Str(s)),
+           "sigil"     -> ofOptional(p.sigil)(c => CheckTree.Str(Text(c.tt))),
+           "children"  -> ofArray(p.children)(ofBlock) ) )
 
   private def ofLineEndings(lineEndings: Tel.LineEndings): CheckTree = lineEndings match
-    case Tel.LineEndings.Lf   => CheckTree.Variant(t"LF", Unset)
-    case Tel.LineEndings.Crlf => CheckTree.Variant(t"CRLF", Unset)
+    case Tel.LineEndings.Lf   => CheckTree.Variant("LF", Unset)
+    case Tel.LineEndings.Crlf => CheckTree.Variant("CRLF", Unset)
 
   private def ofBlock(block: Tel.Block): CheckTree =
     CheckTree.Struct
-      ( t"Block",
+      ( "Block",
         List
-         ( t"comments"             -> ofArray(block.comments)(ofComment),
-           t"tabulation"           -> ofOptional(block.tabulation)(ofTabulation),
-           t"compounds"            -> ofArray(block.compounds)(ofCompound),
-           t"trailing_blank_lines" -> CheckTree.Num(block.trailingBlankLines) ) )
+         ( "comments"             -> ofArray(block.comments)(ofComment),
+           "tabulation"           -> ofOptional(block.tabulation)(ofTabulation),
+           "compounds"            -> ofArray(block.compounds)(ofCompound),
+           "trailing_blank_lines" -> CheckTree.Num(block.trailingBlankLines) ) )
 
   private def ofComment(comment: Tel.Comment): CheckTree =
-    CheckTree.Struct(t"Comment", List(t"text" -> CheckTree.Str(comment.text)))
+    CheckTree.Struct("Comment", List("text" -> CheckTree.Str(comment.text)))
 
   private def ofTabulation(tabulation: Tel.Tabulation): CheckTree =
     CheckTree.Struct
-      ( t"Tabulation",
+      ( "Tabulation",
         List
-         ( t"marker_offsets" -> CheckTree.Sequence(tabulation.markerOffsets.to[List].map(CheckTree.Num(_))),
-           t"headings"       -> CheckTree.Sequence(tabulation.headings.to[List].map(h => CheckTree.Str(h))) ) )
+         ( "marker_offsets" -> CheckTree.Sequence(tabulation.markerOffsets.to[List].map(CheckTree.Num(_))),
+           "headings"       -> CheckTree.Sequence(tabulation.headings.to[List].map(h => CheckTree.Str(h))) ) )
 
   private def ofCompound(compound: Tel.Compound): CheckTree =
     CheckTree.Struct
-      ( t"Compound",
+      ( "Compound",
         List
-         ( t"keyword"  -> CheckTree.Str(compound.keyword),
-           t"atoms"    -> ofArray(compound.atoms)(ofAtom),
-           t"remark"   -> ofOptional(compound.remark)(s => CheckTree.Str(s)),
-           t"children" -> ofArray(compound.children)(ofBlock) ) )
+         ( "keyword"  -> CheckTree.Str(compound.keyword),
+           "atoms"    -> ofArray(compound.atoms)(ofAtom),
+           "remark"   -> ofOptional(compound.remark)(s => CheckTree.Str(s)),
+           "children" -> ofArray(compound.children)(ofBlock) ) )
 
   private def ofAtom(atom: Tel.Atom): CheckTree = atom match
     case Tel.Atom.Inline(text, precedingSpaces) =>
       CheckTree.Struct
-        ( t"Inline",
+        ( "Inline",
           List
-           ( t"text"             -> CheckTree.Str(text),
-             t"preceding_spaces" -> CheckTree.Num(precedingSpaces) ) )
+           ( "text"             -> CheckTree.Str(text),
+             "preceding_spaces" -> CheckTree.Num(precedingSpaces) ) )
 
     case Tel.Atom.Source(text) =>
-      CheckTree.Struct(t"Source", List(t"text" -> CheckTree.Str(text)))
+      CheckTree.Struct("Source", List("text" -> CheckTree.Str(text)))
 
     case Tel.Atom.Literal(delimiter, text) =>
       CheckTree.Struct
-        ( t"Literal",
+        ( "Literal",
           List
-           ( t"delimiter" -> CheckTree.Str(delimiter),
-             t"text"      -> CheckTree.Str(text) ) )
+           ( "delimiter" -> CheckTree.Str(delimiter),
+             "text"      -> CheckTree.Str(text) ) )
 
   private def ofOptional[value](opt: Optional[value])(f: value => CheckTree): CheckTree =
-    opt.lay(CheckTree.Variant(t"None", Unset))(v => CheckTree.Variant(t"Some", f(v)))
+    opt.lay(CheckTree.Variant("None", Unset))(v => CheckTree.Variant("Some", f(v)))
 
   private def ofArray[value](items: Array[value])(f: value => CheckTree): CheckTree =
     CheckTree.Sequence(items.to[List].map(f))

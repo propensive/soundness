@@ -63,73 +63,73 @@ object Tests extends Suite("oauth", m"Orthodoxy Tests"):
   def run(): Unit =
     suite(m"PKCE"):
       test(m"the S256 challenge of RFC 7636's example verifier"):
-        Pkce(t"dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk").challenge
-      . assert(_ == t"E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM")
+        Pkce("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk").challenge
+      . assert(_ == "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM")
 
       test(m"a fresh verifier has 43 URL-safe characters"):
         Pkce().verifier.length
       . assert(_ == 43)
 
     suite(m"token responses"):
-      val json = t"""{"access_token": "tok", "token_type": "Bearer", "expires_in": 3600,
+      val json = """{"access_token": "tok", "token_type": "Bearer", "expires_in": 3600,
                      "refresh_token": "ref", "scope": "read write"}""".as[Json]
 
       test(m"a token response is read"):
         val authorization = Authorization.parse(json)
         (authorization.key, authorization.scopes, authorization.refresh, authorization.expiry.present)
-      . assert(_ == (t"tok", List(t"read", t"write"), t"ref", true))
+      . assert(_ == ("tok", List("read", "write"), "ref", true))
 
       test(m"a response without scopes grants those requested"):
-        Authorization.parse(t"""{"access_token": "tok", "token_type": "Bearer"}""".as[Json])
-        . grants(List(t"anything"))
+        Authorization.parse("""{"access_token": "tok", "token_type": "Bearer"}""".as[Json])
+        . grants(List("anything"))
       . assert(_ == true)
 
       test(m"a response naming scopes grants only those"):
-        Authorization.parse(json).grants(List(t"admin"))
+        Authorization.parse(json).grants(List("admin"))
       . assert(_ == false)
 
       test(m"a response without an access token is invalid"):
-        capture[OAuth.Error](Authorization.parse(t"""{"token_type": "Bearer"}""".as[Json])).reason
+        capture[OAuth.Error](Authorization.parse("""{"token_type": "Bearer"}""".as[Json])).reason
       . assert(_ == OAuth.Error.Reason.InvalidJsonResponse)
 
     suite(m"grants"):
-      val issuer = Issuer(url"https://issuer.example/token", t"client-1", t"s3cret")
+      val issuer = Issuer(url"https://issuer.example/token", "client-1", "s3cret")
 
       def ok(body: Text): Http.Response =
         Http.Response(Http.Ok, contentType = media"application/json")(body)
 
       test(m"the client-credentials grant posts the grant, the scopes and the client's identity"):
-        val server = TokenServer(() => ok(t"""{"access_token": "tok", "token_type": "Bearer"}"""))
+        val server = TokenServer(() => ok("""{"access_token": "tok", "token_type": "Bearer"}"""))
         given Http.Backend = server
-        val authorization = issuer.clientCredentials(t"read", t"write")
+        val authorization = issuer.clientCredentials("read", "write")
         (authorization.key, server.lastUrl, server.lastBody)
       . assert: result =>
-          result(0) == t"tok" && result(1) == t"https://issuer.example/token"
-          && result(2) == t"grant_type=client_credentials&scope=read+write&client_id=client-1&client_secret=s3cret"
+          result(0) == "tok" && result(1) == "https://issuer.example/token"
+          && result(2) == "grant_type=client_credentials&scope=read+write&client_id=client-1&client_secret=s3cret"
 
       test(m"a refresh posts the refresh token"):
-        val server = TokenServer(() => ok(t"""{"access_token": "tok2", "token_type": "Bearer"}"""))
+        val server = TokenServer(() => ok("""{"access_token": "tok2", "token_type": "Bearer"}"""))
         given Http.Backend = server
-        issuer.refresh(t"ref").key
-      . assert(_ == t"tok2")
+        issuer.refresh("ref").key
+      . assert(_ == "tok2")
 
       test(m"a refused grant is Unauthorized"):
-        given Http.Backend = TokenServer(() => Http.Response(Http.BadRequest)(t"""{"error": "invalid_grant"}"""))
-        capture[OAuth.Error](issuer.refresh(t"ref")).reason
+        given Http.Backend = TokenServer(() => Http.Response(Http.BadRequest)("""{"error": "invalid_grant"}"""))
+        capture[OAuth.Error](issuer.refresh("ref")).reason
       . assert(_ == OAuth.Error.Reason.Unauthorized)
 
       test(m"an authorization URL carries the scopes, state and PKCE challenge"):
         val flow =
           Issuer
-            ( url"https://issuer.example/token", t"client-1", Unset,
+            ( url"https://issuer.example/token", "client-1", Unset,
               url"https://issuer.example/authorize", url"https://app.example/callback" )
 
-        val pkce = Pkce(t"dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk")
-        flow.authorizationUrl(List(t"read"), t"xyz", pkce).show
-      . assert(_ == t"https://issuer.example/authorize?client_id=client-1&redirect_uri=https%3A%2F%2Fapp.example%2Fcallback&response_type=code&state=xyz&scope=read&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256")
+        val pkce = Pkce("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk")
+        flow.authorizationUrl(List("read"), "xyz", pkce).show
+      . assert(_ == "https://issuer.example/authorize?client_id=client-1&redirect_uri=https%3A%2F%2Fapp.example%2Fcallback&response_type=code&state=xyz&scope=read&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256")
 
       test(m"the authorization-code flow needs an authorization endpoint"):
-        capture[OAuth.Error](issuer.authorizationUrl(Nil, t"xyz")).reason match
+        capture[OAuth.Error](issuer.authorizationUrl(Nil, "xyz")).reason match
           case OAuth.Error.Reason.Misconfigured(_) => true
           case _                                   => false
       . assert(_ == true)
@@ -138,15 +138,15 @@ object Tests extends Suite("oauth", m"Orthodoxy Tests"):
       case class Session(nonce: Optional[Text] = Unset, azp: Optional[Text] = Unset)
 
       val key = PrivateKey.generate[Ecdsa[256]]()
-      val keys = Jwks(List(Jwk(key.public).copy(keyId = t"globe-1599")))
-      val header = Jose.Header(keyId = t"globe-1599")
+      val keys = Jwks(List(Jwk(key.public).copy(keyId = "globe-1599")))
+      val header = Jose.Header(keyId = "globe-1599")
       val soon: Instant over Unix = Instant.of[Unix](java.lang.System.currentTimeMillis + 60000L)
 
       val claims =
         Jwt.Claims
-          ( issuer   = t"https://globe.example",
-            subject  = t"burbage",
-            audience = List(t"client-1"),
+          ( issuer   = "https://globe.example",
+            subject  = "burbage",
+            audience = List("client-1"),
             expiry   = soon )
 
       def response(claims: Jwt.Claims, session: Session = Session()): Authorization =
@@ -155,28 +155,28 @@ object Tests extends Suite("oauth", m"Orthodoxy Tests"):
 
       // Whether the ID token is refused.
       def refusal(authorization: Authorization, nonce: Optional[Text] = Unset): Boolean =
-        val issuer = t"https://globe.example"
-        safely(Oidc.identify[Ecdsa[256]](authorization, keys, issuer, t"client-1", nonce)).absent
+        val issuer = "https://globe.example"
+        safely(Oidc.identify[Ecdsa[256]](authorization, keys, issuer, "client-1", nonce)).absent
 
       test(m"a token response keeps its ID token"):
         response(claims).identityToken.present
       . assert(_ == true)
 
       test(m"an ID token from the provider, for this client, identifies the user"):
-        Oidc.identify[Ecdsa[256]](response(claims), keys, t"https://globe.example", t"client-1")
+        Oidc.identify[Ecdsa[256]](response(claims), keys, "https://globe.example", "client-1")
         . claims.subject
-      . assert(_ == t"burbage")
+      . assert(_ == "burbage")
 
       test(m"a response with no ID token identifies nobody"):
-        refusal(Authorization.parse(t"""{"access_token": "tok"}""".as[Json]))
+        refusal(Authorization.parse("""{"access_token": "tok"}""".as[Json]))
       . assert(_ == true)
 
       test(m"an ID token from another issuer is refused"):
-        refusal(response(claims.copy(issuer = t"https://rose.example")))
+        refusal(response(claims.copy(issuer = "https://rose.example")))
       . assert(_ == true)
 
       test(m"an ID token for another client is refused"):
-        refusal(response(claims.copy(audience = List(t"client-2"))))
+        refusal(response(claims.copy(audience = List("client-2"))))
       . assert(_ == true)
 
       test(m"an ID token that has expired is refused"):
@@ -194,21 +194,21 @@ object Tests extends Suite("oauth", m"Orthodoxy Tests"):
       . assert(_ == true)
 
       test(m"an ID token must carry the nonce the request sent"):
-        ( refusal(response(claims, Session(nonce = t"1599")), t"1599"),
-          refusal(response(claims, Session(nonce = t"1601")), t"1599"),
-          refusal(response(claims), t"1599") )
+        ( refusal(response(claims, Session(nonce = "1599")), "1599"),
+          refusal(response(claims, Session(nonce = "1601")), "1599"),
+          refusal(response(claims), "1599") )
       . assert(_ == (false, true, true))
 
       test(m"an ID token for several audiences must name this client as its party"):
-        val shared = claims.copy(audience = List(t"client-1", t"client-2"))
+        val shared = claims.copy(audience = List("client-1", "client-2"))
 
         ( refusal(response(shared)),
-          refusal(response(shared, Session(azp = t"client-2"))),
-          refusal(response(shared, Session(azp = t"client-1"))) )
+          refusal(response(shared, Session(azp = "client-2"))),
+          refusal(response(shared, Session(azp = "client-1"))) )
       . assert(_ == (true, true, false))
 
       val metadata =
-        t"""{"issuer": "https://globe.example",
+        """{"issuer": "https://globe.example",
              "authorization_endpoint": "https://globe.example/authorize",
              "token_endpoint": "https://globe.example/token",
              "jwks_uri": "https://globe.example/keys"}"""
@@ -219,23 +219,23 @@ object Tests extends Suite("oauth", m"Orthodoxy Tests"):
       test(m"discovery reads the provider's metadata from its well-known URL"):
         val server = TokenServer(() => ok(metadata))
         given Http.Backend = server
-        val provider = Oidc.discover(t"https://globe.example")
-        (server.lastUrl, provider.keys.show, provider.client(t"client-1").exchange.show)
+        val provider = Oidc.discover("https://globe.example")
+        (server.lastUrl, provider.keys.show, provider.client("client-1").exchange.show)
       . assert(_ == (
-          t"https://globe.example/.well-known/openid-configuration",
-          t"https://globe.example/keys",
-          t"https://globe.example/token" ))
+          "https://globe.example/.well-known/openid-configuration",
+          "https://globe.example/keys",
+          "https://globe.example/token" ))
 
       test(m"metadata for another issuer is refused"):
         given Http.Backend = TokenServer(() => ok(metadata))
 
-        capture[OAuth.Error](Oidc.discover(t"https://rose.example")).reason match
+        capture[OAuth.Error](Oidc.discover("https://rose.example")).reason match
           case OAuth.Error.Reason.Identity(_) => true
           case _                              => false
       . assert(_ == true)
 
     suite(m"credentials"):
       test(m"a credential is found by the scheme's name"):
-        given ("api_key" is Credential to Text) = Credential(t"k-1")
+        given ("api_key" is Credential to Text) = Credential("k-1")
         summon[("api_key" is Credential to Text)].value
-      . assert(_ == t"k-1")
+      . assert(_ == "k-1")

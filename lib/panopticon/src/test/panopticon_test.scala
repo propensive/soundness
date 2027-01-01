@@ -56,28 +56,28 @@ object Tests extends Suite("optics", m"Panopticon tests"):
     val play = Play(Troupe("Mechanicals", List(flute, quince, bottom)), "Pyramus")
 
     test(m"a field which a case class does not have is named, with those it has"):
-      demilitarize(play.lens(_.troupe.motto = t"x")).map(_.message)
-    . assert(_ == List(t"Troupe has no field motto; its fields are name, players"))
+      demilitarize(play.lens(_.troupe.motto = "x")).map(_.message)
+    . assert(_ == List("Troupe has no field motto; its fields are name, players"))
 
     test(m"a field which the value itself does not have is named"):
-      demilitarize(play.lens(_.motto = t"x")).map(_.message)
-    . assert(_ == List(t"Play has no field motto; its fields are troupe, title"))
+      demilitarize(play.lens(_.motto = "x")).map(_.message)
+    . assert(_ == List("Play has no field motto; its fields are troupe, title"))
 
     test(m"a value of the wrong type is refused as the field's type"):
       demilitarize(play.lens(_.troupe.name = 4)).map(_.message)
-    . assert(_ == List(t"a value of type Int was assigned where a value of type Text is wanted"))
+    . assert(_ == List("a value of type Int was assigned where a value of type String is wanted"))
 
     test(m"a value of the wrong type is refused beyond a traversal"):
-      demilitarize(play.lens(_.troupe.players(Each).age = t"one")).map(_.message)
-    . assert(_ == List(t"a value of type Text was assigned where a value of type Int is wanted"))
+      demilitarize(play.lens(_.troupe.players(Each).age = "one")).map(_.message)
+    . assert(_ == List("a value of type String was assigned where a value of type Int is wanted"))
 
     test(m"a field missing before a traversal is named"):
       demilitarize(play.lens(_.troupe.actors(Each).age = 4)).map(_.message)
-    . assert(_ == List(t"Troupe has no field actors; its fields are name, players"))
+    . assert(_ == List("Troupe has no field actors; its fields are name, players"))
 
     test(m"a traversal of a value which has none is refused as that"):
-      demilitarize(play.lens(_.troupe.name(Each) = t"x")).map(_.message)
-    . assert(_ == List(t"a value of type Text cannot be reached into with Each"))
+      demilitarize(play.lens(_.troupe.name(Each) = "x")).map(_.message)
+    . assert(_ == List("a value of type String cannot be reached into with Each"))
 
     test(m"update play troupe"):
       play.lens(_.troupe = Troupe("Players", List(Person("Snug", 30))))
@@ -111,21 +111,21 @@ object Tests extends Suite("optics", m"Panopticon tests"):
         val players = List(Person("Flute!", 20), Person("Quince!", 45), Person("Bottom!", 40))
         result == Play(Troupe("Mechanicals", players), "Pyramus")
 
-    val cast = Cast("Pyramus", Map(t"thisbe" -> flute, t"prologue" -> quince, t"pyramus" -> bottom))
+    val cast = Cast("Pyramus", Map("thisbe" -> flute, "prologue" -> quince, "pyramus" -> bottom))
 
     test(m"adjust cast part"):
-      cast.lens(_.parts(t"prologue") = Person("Quince!", 45))
+      cast.lens(_.parts("prologue") = Person("Quince!", 45))
     . assert: result =>
         val parts =
-          Map(t"thisbe" -> flute, t"prologue" -> Person("Quince!", 45), t"pyramus" -> bottom)
+          Map("thisbe" -> flute, "prologue" -> Person("Quince!", 45), "pyramus" -> bottom)
 
         result == Cast("Pyramus", parts)
 
     test(m"adjust cast part name"):
-      cast.lens(_.parts(t"prologue").name = "Quince!")
+      cast.lens(_.parts("prologue").name = "Quince!")
     . assert: result =>
         val parts =
-          Map(t"thisbe" -> flute, t"prologue" -> Person("Quince!", 45), t"pyramus" -> bottom)
+          Map("thisbe" -> flute, "prologue" -> Person("Quince!", 45), "pyramus" -> bottom)
 
         result == Cast("Pyramus", parts)
 
@@ -188,7 +188,7 @@ object Tests extends Suite("optics", m"Panopticon tests"):
          _.houses(Prim).lord.kin.name  = "Y",
          _.name                        = "Z",
          _.square.city                 = "W" )
-      r.houses.head.lay((t"", t"", t"", t"")): h =>
+      r.houses.head.lay(("", "", "", "")): h =>
         (h.lord.home.city, h.lord.kin.name, r.name, r.square.city)
     . assert(_ == ("X", "Y", "Z", "W"))
 
@@ -215,7 +215,7 @@ object Tests extends Suite("optics", m"Panopticon tests"):
       val r = city.lens
        ( _.houses(Prim).name      = "Renamed",
          _.houses(Prim).lord.name = "NewLord" )
-      r.houses.head.lay((t"", t"")) { h => (h.name, h.lord.name) }
+      r.houses.head.lay(("", "")) { h => (h.name, h.lord.name) }
     . assert(_ == ("Renamed", "NewLord"))
 
     test(m"prior used inside multi-update"):
@@ -271,7 +271,7 @@ object Tests extends Suite("optics", m"Panopticon tests"):
        ( _.houses(Prim).lord.name     = "Renamed",
          _.houses(Prim).lord.age      = 99,
          _.houses(Prim).lord.kin.name = "Paris" )
-      r.houses.head.lay((t"", 0, t"")) { h => (h.lord.name, h.lord.age, h.lord.kin.name) }
+      r.houses.head.lay(("", 0, "")) { h => (h.lord.name, h.lord.age, h.lord.kin.name) }
     . assert(_ == ("Renamed", 99, "Paris"))
 
     case class Bag(items: Sequence[Int]) derives Discernible
@@ -281,13 +281,13 @@ object Tests extends Suite("optics", m"Panopticon tests"):
 
     case class Chorus(voices: List[Text]) derives Discernible
     test(m"ordinal optic on a List field"):
-      Chorus(List(t"a", t"b", t"c")).lens(_.voices(Prim) = t"z")
-    . assert(_ == Chorus(List(t"z", t"b", t"c")))
+      Chorus(List("a", "b", "c")).lens(_.voices(Prim) = "z")
+    . assert(_ == Chorus(List("z", "b", "c")))
 
     test(m"filter-by-key traversal over a Map field"):
-      cast.lens(_.parts(Filter[Text](_ == t"prologue")).name = "X")
+      cast.lens(_.parts(Filter[Text](_ == "prologue")).name = "X")
     . assert: result =>
-        val parts = Map(t"thisbe" -> flute, t"prologue" -> Person("X", 45), t"pyramus" -> bottom)
+        val parts = Map("thisbe" -> flute, "prologue" -> Person("X", 45), "pyramus" -> bottom)
         result == Cast("Pyramus", parts)
 
     import htmlDoms.whatwg.*

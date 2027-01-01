@@ -299,16 +299,16 @@ extension (byte: Byte)
   inline infix def ** (exponent: Double): Double = math.pow(byte.toDouble, exponent)
 
   @targetName("octalByte")
-  inline def octal: Text = JInt.toOctalString(byte & 0xff).nn.tt
+  inline def octal: Text = JInt.toOctalString(byte & 0xff).nn
 
   @targetName("hexByte")
-  inline def hex: Text = JInt.toHexString(byte & 0xff).nn.tt
+  inline def hex: Text = JInt.toHexString(byte & 0xff).nn
 
   @targetName("base32Byte")
-  inline def base32: Text = JInt.toString(byte, 32).tt
+  inline def base32: Text = JInt.toString(byte, 32)
 
   @targetName("binaryByte")
-  inline def binary: Text = JInt.toBinaryString(byte & 0xff).nn.tt
+  inline def binary: Text = JInt.toBinaryString(byte & 0xff).nn
 
   @targetName("floorModByte")
   inline infix def %% (right: Int): Int = math.floorMod(byte, right)
@@ -336,16 +336,16 @@ extension (short: Short)
   inline infix def ** (exponent: Double): Double = math.pow(short.toDouble, exponent)
 
   @targetName("octalShort")
-  inline def octal: Text = JInt.toOctalString(short & 0xffff).nn.tt
+  inline def octal: Text = JInt.toOctalString(short & 0xffff).nn
 
   @targetName("hexShort")
-  inline def hex: Text = JInt.toHexString(short & 0xffff).nn.tt
+  inline def hex: Text = JInt.toHexString(short & 0xffff).nn
 
   @targetName("base32Short")
-  inline def base32: Text = JInt.toString(short, 32).tt
+  inline def base32: Text = JInt.toString(short, 32)
 
   @targetName("binaryShort")
-  inline def binary: Text = JInt.toBinaryString(short & 0xffff).nn.tt
+  inline def binary: Text = JInt.toBinaryString(short & 0xffff).nn
 
   @targetName("floorModShort")
   inline infix def %% (right: Short): Short = math.floorMod(short, right).toShort
@@ -373,16 +373,16 @@ extension (int: Int)
   inline infix def ** (exponent: Double): Double = math.pow(int.toDouble, exponent)
 
   @targetName("octalInt")
-  inline def octal: Text = JInt.toOctalString(int).nn.tt
+  inline def octal: Text = JInt.toOctalString(int).nn
 
   @targetName("hexInt")
-  inline def hex: Text = JInt.toHexString(int).nn.tt
+  inline def hex: Text = JInt.toHexString(int).nn
 
   @targetName("base32Int")
-  inline def base32: Text = JInt.toString(int, 32).tt
+  inline def base32: Text = JInt.toString(int, 32)
 
   @targetName("binaryInt")
-  inline def binary: Text = JInt.toBinaryString(int).nn.tt
+  inline def binary: Text = JInt.toBinaryString(int).nn
 
   @targetName("floorModInt")
   inline infix def %% (right: Int): Int = math.floorMod(int, right)
@@ -410,16 +410,16 @@ extension (long: Long)
   inline def bits: B64 = Universal.cast[B64](long)
 
   @targetName("octalLong")
-  inline def octal: Text = JLong.toOctalString(long).nn.tt
+  inline def octal: Text = JLong.toOctalString(long).nn
 
   @targetName("hexLong")
-  inline def hex: Text = JLong.toHexString(long).nn.tt
+  inline def hex: Text = JLong.toHexString(long).nn
 
   @targetName("base32Long")
-  inline def base32: Text = JLong.toString(long, 32).tt
+  inline def base32: Text = JLong.toString(long, 32)
 
   @targetName("binaryLong")
-  inline def binary: Text = JLong.toBinaryString(long).nn.tt
+  inline def binary: Text = JLong.toBinaryString(long).nn
 
   @targetName("floorModLong")
   inline infix def %% (right: Long): Long = math.floorMod(long, right)

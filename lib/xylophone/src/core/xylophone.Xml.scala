@@ -37,7 +37,6 @@ import java.lang as jl
 import scala.caps
 import scala.collection.Factory
 import scala.collection.immutable.Seq
-import scala.collection.immutable.Vector
 import scala.collection.mutable as scm
 import scala.compiletime.*
 import scala.language.dynamics
@@ -222,7 +221,7 @@ object Xml extends Tag.Container
           var index = 0
 
           while index < pairs.length do
-            entries(pairs(index).tt) = pairs(index + 1).tt
+            entries(pairs(index)) = pairs(index + 1)
             index += 2
 
         Shape.Tagged(element.label, attributes, children)
@@ -231,8 +230,8 @@ object Xml extends Tag.Container
 
         Shape.Written
           ( element.label,
-            List.tabulate(pairs.length)(pairs(_).tt),
-            List.tabulate(scope.length)(scope(_).tt),
+            List.tabulate(pairs.length)(pairs(_)),
+            List.tabulate(scope.length)(scope(_)),
             children )
 
     // The nodes are read from the fragment and not bound by the pattern, which would gather
@@ -390,10 +389,10 @@ object Xml extends Tag.Container
       def consider(prefix: Optional[BaseText], buffer: Buffer[(BaseText, BaseText)]^): Unit =
         if scope.binds(prefix) then
           val uri = scope.resolve(prefix)
-          val key = prefix.or(t"")
+          val key = prefix.or("")
 
           if uri != declared.resolve(prefix) && buffer.position(_(0) == key) < 0
-          then buffer.add((key, uri.or(t"")))
+          then buffer.add((key, uri.or("")))
 
       val (prefix, _) = Xml.Name.split(element.label)
       consider(prefix, buffer)
@@ -401,7 +400,7 @@ object Xml extends Tag.Container
       element.attributes.eachPair: (key, _) =>
         val (attributePrefix, _) = Xml.Name.split(key)
 
-        if attributePrefix.present && attributePrefix != t"xmlns"
+        if attributePrefix.present && attributePrefix != "xmlns"
         then consider(attributePrefix, buffer)
 
       Attributes(Sequence.freeze(buffer)*)
@@ -447,7 +446,7 @@ object Xml extends Tag.Container
     case _ if Universal.eq(xml, Absent)   => Unset
     case Text(text)                       => text
     case Element(_, _, Array(Text(text))) => text
-    case Element(_, _, Array())           => t""
+    case Element(_, _, Array())           => ""
     case Fragment(node: Node)             => textOf(node)
     case _                                => Unset
 
@@ -465,67 +464,67 @@ object Xml extends Tag.Container
   given int: (tactic: Tactic[Xml.Error]) => ((Int is Decodable in Xml)^{tactic}) = xml =>
     textOf(xml).let: text =>
       Numerals.int(text):
-        raise(Xml.Error(Reason.Malformed(text, t"Int"))) yet 0
+        raise(Xml.Error(Reason.Malformed(text, "Int"))) yet 0
 
     . or:
-        raise(Xml.Error(Reason.Untextual(t"Int"))) yet 0
+        raise(Xml.Error(Reason.Untextual("Int"))) yet 0
 
   given long: (tactic: Tactic[Xml.Error]) => ((Long is Decodable in Xml)^{tactic}) = xml =>
     textOf(xml).let: text =>
       Numerals.long(text):
-        raise(Xml.Error(Reason.Malformed(text, t"Long"))) yet 0L
+        raise(Xml.Error(Reason.Malformed(text, "Long"))) yet 0L
 
     . or:
-        raise(Xml.Error(Reason.Untextual(t"Long"))) yet 0L
+        raise(Xml.Error(Reason.Untextual("Long"))) yet 0L
 
   given short: (tactic: Tactic[Xml.Error]) => ((Short is Decodable in Xml)^{tactic}) = xml =>
     textOf(xml).let: text =>
       Numerals.short(text):
-        raise(Xml.Error(Reason.Malformed(text, t"Short"))) yet 0.toShort
+        raise(Xml.Error(Reason.Malformed(text, "Short"))) yet 0.toShort
 
     . or:
-        raise(Xml.Error(Reason.Untextual(t"Short"))) yet 0.toShort
+        raise(Xml.Error(Reason.Untextual("Short"))) yet 0.toShort
 
   given byte: (tactic: Tactic[Xml.Error]) => ((Byte is Decodable in Xml)^{tactic}) = xml =>
     textOf(xml).let: text =>
       Numerals.byte(text):
-        raise(Xml.Error(Reason.Malformed(text, t"Byte"))) yet 0.toByte
+        raise(Xml.Error(Reason.Malformed(text, "Byte"))) yet 0.toByte
 
     . or:
-        raise(Xml.Error(Reason.Untextual(t"Byte"))) yet 0.toByte
+        raise(Xml.Error(Reason.Untextual("Byte"))) yet 0.toByte
 
   given double: (tactic: Tactic[Xml.Error]) => ((Double is Decodable in Xml)^{tactic}) = xml =>
     textOf(xml).let: text =>
       Numerals.double(text):
-        raise(Xml.Error(Reason.Malformed(text, t"Double"))) yet 0.0
+        raise(Xml.Error(Reason.Malformed(text, "Double"))) yet 0.0
 
     . or:
-        raise(Xml.Error(Reason.Untextual(t"Double"))) yet 0.0
+        raise(Xml.Error(Reason.Untextual("Double"))) yet 0.0
 
   given float: (tactic: Tactic[Xml.Error]) => ((Float is Decodable in Xml)^{tactic}) = xml =>
     textOf(xml).let: text =>
       Numerals.float(text):
-        raise(Xml.Error(Reason.Malformed(text, t"Float"))) yet 0.0f
+        raise(Xml.Error(Reason.Malformed(text, "Float"))) yet 0.0f
 
     . or:
-        raise(Xml.Error(Reason.Untextual(t"Float"))) yet 0.0f
+        raise(Xml.Error(Reason.Untextual("Float"))) yet 0.0f
 
   given boolean: (tactic: Tactic[Xml.Error]) => ((Boolean is Decodable in Xml)^{tactic}) = xml =>
     textOf(xml).let: text =>
-      text.s match
+      text match
         case "true"  => true
         case "false" => false
-        case _       => raise(Xml.Error(Reason.Malformed(text, t"Boolean"))) yet false
+        case _       => raise(Xml.Error(Reason.Malformed(text, "Boolean"))) yet false
 
     . or:
-        raise(Xml.Error(Reason.Untextual(t"Boolean"))) yet false
+        raise(Xml.Error(Reason.Untextual("Boolean"))) yet false
 
   // The encoding counterpart of the `boolean` decodable above. The other
   // primitives encode through the blanket `encodable`'s `Encodable in Text`
   // branch, but no `Boolean is Encodable in Text` exists, so without this a
   // `Boolean` field cannot be written at all despite reading fine.
   given booleanEncodable: Boolean is Encodable in Xml =
-    value => Text(if value then t"true" else t"false")
+    value => Text(if value then "true" else "false")
 
   // Marks a `Decodable in Xml` / `Encodable in Xml` as *repeatable* —
   // xylophone's counterpart of stratiform's `Tel.Decodable.repeatable` flag.
@@ -632,7 +631,7 @@ object Xml extends Tag.Container
                 // collection) has no per-element XML shape; it nests under an
                 // unnamed element, relabelled by the enclosing product.
                 case fragment: Fragment =>
-                  nodes.add(Element(t"", Attributes.empty, Array.from(fragment.nodes)))
+                  nodes.add(Element("", Attributes.empty, Array.from(fragment.nodes)))
 
           Fragment(nodes*)
 
@@ -767,10 +766,10 @@ object Xml extends Tag.Container
               map(key).let: value =>
                 val pair: Array[Node]^{} =
                   Array
-                    ( child(t"key", keyEncodable.encoded(key)),
-                      child(t"value", valueEncodable.encoded(value)) )
+                    ( child("key", keyEncodable.encoded(key)),
+                      child("value", valueEncodable.encoded(value)) )
 
-                entries.add(Element(t"", Attributes.empty, pair))
+                entries.add(Element("", Attributes.empty, pair))
 
           Fragment(entries*)
 
@@ -801,8 +800,8 @@ object Xml extends Tag.Container
         def decoded(xml: Xml): Map[key, value] =
           Map.build[key, value]: accumulator =>
             def entry(element: Element): Unit =
-              val key = keyDecodable.decoded(childOf(element, t"key"))
-              val value = valueDecodable.decoded(childOf(element, t"value"))
+              val key = keyDecodable.decoded(childOf(element, "key"))
+              val value = valueDecodable.decoded(childOf(element, "value"))
               accumulator(key) = value
 
             xml match
@@ -831,8 +830,8 @@ object Xml extends Tag.Container
       xml =>
         provide[Tactic[Xml.Error]]:
           val text: BaseText =
-            if Universal.eq(xml, Absent) then raise(Xml.Error(Reason.Missing)) yet t""
-            else textOf(xml).or(raise(Xml.Error(Reason.Empty)) yet t"")
+            if Universal.eq(xml, Absent) then raise(Xml.Error(Reason.Missing)) yet ""
+            else textOf(xml).or(raise(Xml.Error(Reason.Empty)) yet "")
 
           summon[`value` is Decodable in BaseText].decoded(text)
 
@@ -937,7 +936,7 @@ object Xml extends Tag.Container
               raise(Xml.Error(Reason.AbsentProduct(typeName)))
 
               buildWith[derivation]
-                ( Element(t"", Attributes.empty, Array.empty),
+                ( Element("", Attributes.empty, Array.empty),
                   attributeFields,
                   unqualifiedFields,
                   namespace,
@@ -991,8 +990,8 @@ object Xml extends Tag.Container
       while i < element.children.length do
         element.children.readUnchecked(i) match
           case child: Element =>
-            val childLabel = child.label.s
-            val local = child.localName.s
+            val childLabel = child.label
+            val local = child.localName
 
             if !children.contains(childLabel) then children.update(childLabel, child)
 
@@ -1057,7 +1056,7 @@ object Xml extends Tag.Container
       else
         // `get` and `match`, not `orElse`: its by-name alternative is a closure the JIT does not
         // reliably eliminate here, and this runs once per field per decode.
-        val key: String = wireName.s
+        val key: String = wireName
 
         val found: Option[Element] =
           if qualified then namespacedChildren.get(key)
@@ -1287,7 +1286,7 @@ object Xml extends Tag.Container
       if attribute then
         encoded match
           case Fragment() => ()
-          case _          => attributes += wireName -> textOf(encoded).or(t"")
+          case _          => attributes += wireName -> textOf(encoded).or("")
       else if repeated then
         encoded match
           case Fragment(nodes*) => nodes.each: node => children += wrap(wireName, node, scope)
@@ -1308,8 +1307,8 @@ object Xml extends Tag.Container
 
       // The element's scope binds its namespace as the default; a field's element in no
       // namespace, under a namespaced type, undeclares it
-      val scope: Scope = namespaced.lay(Scope.empty): (uri, _) => Scope(t"" -> uri)
-      val undeclaring: Scope = Scope(t"" -> t"")
+      val scope: Scope = namespaced.lay(Scope.empty): (uri, _) => Scope("" -> uri)
+      val undeclaring: Scope = Scope("" -> "")
       val renames: Map[BaseText, BaseText] = relabelling[derivation, Xml]
 
       // The scope a field's element takes: under a namespaced type, an `@unqualified` field's
@@ -1430,7 +1429,7 @@ object Xml extends Tag.Container
           writeXml(out, compact, encodable.encoded(value), 0)
 
         def write(value: value, label: String, out: Xml.Out^): Unit =
-          val wrapped = EncodableDerivation.wrap(label.tt, encodable.encoded(value), Unset)
+          val wrapped = EncodableDerivation.wrap(label, encodable.encoded(value), Unset)
           writeXml(out, compact, wrapped, 0)
 
     given declared: [value] => (direct: Xml.Direct[value]) => value is Xml.Printable =
@@ -1486,12 +1485,12 @@ object Xml extends Tag.Container
       val wrapped: scala.collection.immutable.List[Node] =
         if repeatable then encoded match
           case fragment: Fragment =>
-            fragment.nodes.toList.map(EncodableDerivation.wrap(label.tt, _, Unset))
+            fragment.nodes.toList.map(EncodableDerivation.wrap(label, _, Unset))
 
           case other =>
-            scala.collection.immutable.List(EncodableDerivation.wrap(label.tt, other, Unset))
+            scala.collection.immutable.List(EncodableDerivation.wrap(label, other, Unset))
         else
-          scala.collection.immutable.List(EncodableDerivation.wrap(label.tt, encoded, Unset))
+          scala.collection.immutable.List(EncodableDerivation.wrap(label, encoded, Unset))
 
       wrapped
 
@@ -1748,7 +1747,7 @@ object Xml extends Tag.Container
 
     // The wire names of a product's fields, `@name` renames applied.
     def wireNames(names: Array[String]^{}, renames: Map[BaseText, BaseText]): Array[String]^{} =
-      names.remap: name => renames(name.tt).or(name.tt).s
+      names.remap: name => renames(name).or(name)
 
     // A required primitive field whose name never arrived: the primitives'
     // `absent()` semantics — raise and continue with the sentinel.
@@ -1769,7 +1768,7 @@ object Xml extends Tag.Container
     // `indexOf` skips them.
     def childIndex(keys: Array[String]^{}, attributes: Array[Boolean]^{}, label: BaseText): Int =
       val count = keys.length
-      val name: String = label.s
+      val name: String = label
       var index = 0
 
       while index < count do
@@ -1828,7 +1827,7 @@ object Xml extends Tag.Container
         private def indexOf(label: BaseText): Int =
           val named = keys
           val count = named.length
-          val name: String = label.s
+          val name: String = label
           var index = 0
 
           while index < count do
@@ -1865,10 +1864,10 @@ object Xml extends Tag.Container
 
           while index < count do
             if entries.readUnchecked(index)(3) then
-              attributes(keys.readUnchecked(index).tt).let: text =>
+              attributes(keys.readUnchecked(index)).let: text =>
                 values(index) =
                   if focused then
-                    focus(descend(prior, keys.readUnchecked(index).tt))
+                    focus(descend(prior, keys.readUnchecked(index)))
                       ( entries.readUnchecked(index)(1).attribute(text) )
                   else
                     entries.readUnchecked(index)(1).attribute(text)
@@ -1899,7 +1898,7 @@ object Xml extends Tag.Container
 
                   buffer +=
                     ( if focused then
-                        focus(descend(prior, keys.readUnchecked(found).tt))
+                        focus(descend(prior, keys.readUnchecked(found)))
                           ( gathering.parseElement(reader) )
                       else
                         gathering.parseElement(reader) )
@@ -1912,7 +1911,7 @@ object Xml extends Tag.Container
                   then reader.skipElement()
                   else values(found) =
                     if focused then
-                      focus(descend(prior, keys.readUnchecked(found).tt))
+                      focus(descend(prior, keys.readUnchecked(found)))
                         ( entries.readUnchecked(found)(1).parse(reader) )
                     else
                       entries.readUnchecked(found)(1).parse(reader)
@@ -1931,7 +1930,7 @@ object Xml extends Tag.Container
 
                 values(index) =
                   if focused then
-                    focus(descend(prior, keys.readUnchecked(index).tt))
+                    focus(descend(prior, keys.readUnchecked(index)))
                       ( gathering.gathered(elements) )
                   else
                     gathering.gathered(elements)
@@ -1944,7 +1943,7 @@ object Xml extends Tag.Container
                   values(index) =
                     if declared.present then declared
                     else if focused then
-                      focus(descend(prior, keys.readUnchecked(index).tt))
+                      focus(descend(prior, keys.readUnchecked(index)))
                         ( entries.readUnchecked(index)(1).absent() )
                     else
                       entries.readUnchecked(index)(1).absent()
@@ -1982,7 +1981,7 @@ object Xml extends Tag.Container
               // children — the declared default is never consulted.
               case gathering: Gathering if entries.readUnchecked(index)(1).repeatable =>
                 if focused
-                then focus(descend(prior, keys.readUnchecked(index).tt))(gathering.gathered(Nil))
+                then focus(descend(prior, keys.readUnchecked(index)))(gathering.gathered(Nil))
                 else gathering.gathered(Nil)
 
               case _ =>
@@ -1990,7 +1989,7 @@ object Xml extends Tag.Container
 
                 if declared.present then declared
                 else if focused then
-                  focus(descend(prior, keys.readUnchecked(index).tt))
+                  focus(descend(prior, keys.readUnchecked(index)))
                     ( entries.readUnchecked(index)(1).absent() )
                 else
                   entries.readUnchecked(index)(1).absent()
@@ -2072,64 +2071,64 @@ object Xml extends Tag.Container
     type Self = Int
 
     def parse(reader: Xml.Reader^): Int =
-      reader.int().or(reader.fault(Reason.Untextual(t"Int")) yet 0)
+      reader.int().or(reader.fault(Reason.Untextual("Int")) yet 0)
 
     override def absent()(using Tactic[Xml.Error], Foci[Xml.Focus]): Int =
-      raise(Xml.Error(Reason.Absent(t"Int"))) yet 0
+      raise(Xml.Error(Reason.Absent("Int"))) yet 0
 
     override def attribute(text: BaseText)(using Tactic[Xml.Error], Foci[Xml.Focus]): Int =
       Numerals.int(text):
-        raise(Xml.Error(Reason.Malformed(text, t"Int"))) yet 0
+        raise(Xml.Error(Reason.Malformed(text, "Int"))) yet 0
 
   given longParsable: Long is Xml.Parsable = new Xml.Parsable:
     type Self = Long
 
     def parse(reader: Xml.Reader^): Long =
-      reader.long().or(reader.fault(Reason.Untextual(t"Long")) yet 0L)
+      reader.long().or(reader.fault(Reason.Untextual("Long")) yet 0L)
 
     override def absent()(using Tactic[Xml.Error], Foci[Xml.Focus]): Long =
-      raise(Xml.Error(Reason.Absent(t"Long"))) yet 0L
+      raise(Xml.Error(Reason.Absent("Long"))) yet 0L
 
     override def attribute(text: BaseText)(using Tactic[Xml.Error], Foci[Xml.Focus]): Long =
       Numerals.long(text):
-        raise(Xml.Error(Reason.Malformed(text, t"Long"))) yet 0L
+        raise(Xml.Error(Reason.Malformed(text, "Long"))) yet 0L
 
-  given shortParsable: Short is Xml.Parsable = primitiveParsable(0.toShort, t"Short"): text =>
+  given shortParsable: Short is Xml.Parsable = primitiveParsable(0.toShort, "Short"): text =>
     Numerals.short(text)(Unset)
 
-  given byteParsable: Byte is Xml.Parsable = primitiveParsable(0.toByte, t"Byte"): text =>
+  given byteParsable: Byte is Xml.Parsable = primitiveParsable(0.toByte, "Byte"): text =>
     Numerals.byte(text)(Unset)
 
   given doubleParsable: Double is Xml.Parsable = new Xml.Parsable:
     type Self = Double
 
     def parse(reader: Xml.Reader^): Double =
-      reader.double().or(reader.fault(Reason.Untextual(t"Double")) yet 0.0)
+      reader.double().or(reader.fault(Reason.Untextual("Double")) yet 0.0)
 
     override def absent()(using Tactic[Xml.Error], Foci[Xml.Focus]): Double =
-      raise(Xml.Error(Reason.Absent(t"Double"))) yet 0.0
+      raise(Xml.Error(Reason.Absent("Double"))) yet 0.0
 
     override def attribute(text: BaseText)(using Tactic[Xml.Error], Foci[Xml.Focus]): Double =
       Numerals.double(text):
-        raise(Xml.Error(Reason.Malformed(text, t"Double"))) yet 0.0
+        raise(Xml.Error(Reason.Malformed(text, "Double"))) yet 0.0
 
-  given floatParsable: Float is Xml.Parsable = primitiveParsable(0.0f, t"Float"): text =>
+  given floatParsable: Float is Xml.Parsable = primitiveParsable(0.0f, "Float"): text =>
     Numerals.float(text)(Unset)
 
   given booleanParsable: Boolean is Xml.Parsable = new Xml.Parsable:
     type Self = Boolean
 
     def parse(reader: Xml.Reader^): Boolean =
-      reader.boolean().or(reader.fault(Reason.Untextual(t"Boolean")) yet false)
+      reader.boolean().or(reader.fault(Reason.Untextual("Boolean")) yet false)
 
     override def absent()(using Tactic[Xml.Error], Foci[Xml.Focus]): Boolean =
-      raise(Xml.Error(Reason.Absent(t"Boolean"))) yet false
+      raise(Xml.Error(Reason.Absent("Boolean"))) yet false
 
     override def attribute(text: BaseText)(using Tactic[Xml.Error], Foci[Xml.Focus]): Boolean =
-      text.s match
+      text match
         case "true"  => true
         case "false" => false
-        case _       => raise(Xml.Error(Reason.Malformed(text, t"Boolean"))) yet false
+        case _       => raise(Xml.Error(Reason.Malformed(text, "Boolean"))) yet false
 
   // Element-wise `Xml.Field` for collections, resolved during derivation:
   // the element's own parser comes from the fallback chain, so nested
@@ -2178,11 +2177,11 @@ object Xml extends Tag.Container
       type Self = value
 
       def parse(reader: Xml.Reader^): value =
-        codec.decoded(reader.text().or(reader.fault(Reason.Empty) yet t""))
+        codec.decoded(reader.text().or(reader.fault(Reason.Empty) yet ""))
 
       override def absent()(using Tactic[Xml.Error], Foci[Xml.Focus]): value =
         raise(Xml.Error(Reason.Missing))
-        codec.decoded(t"")
+        codec.decoded("")
 
       override def attribute(text: BaseText)(using Tactic[Xml.Error], Foci[Xml.Focus]): value =
         codec.decoded(text)
@@ -2226,7 +2225,7 @@ object Xml extends Tag.Container
               [field] => context =>
                 val fieldLabel: BaseText = wisteria.label[BaseText]
 
-                ( renames(fieldLabel).or(fieldLabel).s,
+                ( renames(fieldLabel).or(fieldLabel),
                   context: Xml.Parsing,
                   default[Optional[field]]: Any,
                   attributeFields.has(fieldLabel) )
@@ -2297,7 +2296,7 @@ object Xml extends Tag.Container
 
     // The prefix and local part of a raw label; a label with no colon has no prefix
     def split(label: BaseText): (Optional[BaseText], BaseText) =
-      val colon = label.s.indexOf(':')
+      val colon = Primitive.indexOf(label, ':')
 
       if colon < 0 then (Unset, label) else (label.keep(colon), label.skip(colon + 1))
 
@@ -2729,9 +2728,9 @@ object Xml extends Tag.Container
     update def attribute(text: String): Unit
 
   private[xylophone] final class Textual(producer: (Producer[BaseText])^) extends Out:
-    update def ascii(text: String): Unit = producer.put(text.tt)
-    update def name(text: String): Unit = producer.put(text.tt)
-    update def raw(text: String): Unit = producer.put(text.tt)
+    update def ascii(text: String): Unit = producer.put(text)
+    update def name(text: String): Unit = producer.put(text)
+    update def raw(text: String): Unit = producer.put(text)
     update def text(text: String): Unit = writeEscaped(text, false)
     update def attribute(text: String): Unit = writeEscaped(text, true)
 
@@ -2742,7 +2741,7 @@ object Xml extends Tag.Container
     // line feed become character references too, since attribute-value normalization would
     // otherwise collapse literal whitespace to spaces.
     private update def writeEscaped(source: String, attribute: Boolean): Unit =
-      val text = source.tt
+      val text = source
       val length = source.length
       var start = 0
       var index = 0
@@ -2753,15 +2752,15 @@ object Xml extends Tag.Container
         start = index + 1
 
       while index < length do
-        source.charAt(index) match
-          case '&'                => escape(t"&amp;")
-          case '<'                => escape(t"&lt;")
-          case '>'                => escape(t"&gt;")
-          case '\r'               => escape(t"&#xD;")
-          case '"' if attribute   => escape(t"&quot;")
-          case '\t' if attribute  => escape(t"&#x9;")
-          case '\n' if attribute  => escape(t"&#xA;")
-          case _                  => ()
+        Primitive.charAt(source, index) match
+          case '&'               => escape("&amp;")
+          case '<'               => escape("&lt;")
+          case '>'               => escape("&gt;")
+          case '\r'              => escape("&#xD;")
+          case '"' if attribute  => escape("&quot;")
+          case '\t' if attribute => escape("&#x9;")
+          case '\n' if attribute => escape("&#xA;")
+          case _                 => ()
 
         index += 1
 
@@ -2798,44 +2797,44 @@ object Xml extends Tag.Container
         writeElement(out, formatting, element, depth, declared)
 
       case node: Text =>
-        out.text(node.text.s)
+        out.text(node.text)
 
       case Fragment(nodes*) =>
         nodes.each(writeXml(out, formatting, _, depth, declared))
 
       case Comment(comment) =>
         out.ascii("<!--")
-        out.raw(comment.s)
+        out.raw(comment)
         out.ascii("-->")
 
       case Cdata(text) =>
         out.ascii("<![CDATA[")
-        out.raw(text.s)
+        out.raw(text)
         out.ascii("]]>")
 
       case Doctype(text) =>
         out.ascii("<!DOCTYPE ")
-        out.raw(text.s)
+        out.raw(text)
         out.ascii(">")
 
       case ProcessingInstruction(target, data) =>
         out.ascii("<?")
-        out.name(target.s)
+        out.name(target)
 
         if !data.nil then
           out.ascii(" ")
-          out.raw(data.s)
+          out.raw(data)
 
         out.ascii("?>")
 
       case Header(version, encoding, standalone, _) =>
         out.ascii("<?xml version=\"")
-        out.raw(version.s)
+        out.raw(version)
         out.ascii("\"")
 
         encoding.let: encoding =>
           out.ascii(" encoding=\"")
-          out.raw(encoding.s)
+          out.raw(encoding)
           out.ascii("\"")
 
         standalone.let: standalone =>
@@ -2855,7 +2854,7 @@ object Xml extends Tag.Container
     ( out: Out^, formatting: Formatting, element: Element, depth: Int, declared: Scope )
   :   Unit =
 
-    val label = element.label.s
+    val label = element.label
     val attributes = element.attributes
     val children = element.children
     val scope = element.scope
@@ -2876,19 +2875,19 @@ object Xml extends Tag.Container
 
           if !prefix.nil then
             out.ascii(":")
-            out.name(prefix.s)
+            out.name(prefix)
 
           out.ascii("=\"")
-          out.attribute(uri.s)
+          out.attribute(uri)
           out.ascii("\"")
 
         if missing.nil then own else own ++ Scope.fromAttributes(missing)
 
     if !attributes.nil then attributes.eachPair: (key, value) =>
       out.ascii(" ")
-      out.name(key.s)
+      out.name(key)
       out.ascii("=\"")
-      out.attribute(value.s)
+      out.attribute(value)
       out.ascii("\"")
 
     if children.nil then out.ascii("/>") else
@@ -2922,7 +2921,7 @@ object Xml extends Tag.Container
       out.ascii("\n")
 
       repeat(depth):
-        out.raw(unit.s)
+        out.raw(unit)
 
   given showable: [xml <: Xml] => (formatting: Formatting) => xml is Showable = node =>
     Producer.collect[BaseText](): producer =>
@@ -2944,7 +2943,7 @@ object Xml extends Tag.Container
     val builder: TextBuilder^ = TextBuilder()
     markup.each: char => builder.append(Inspectable.escape(char))
 
-    ("xml\""+builder().s+"\"").tt
+    ("xml\""+builder()+"\"")
 
   private enum Token:
     case Close, Comment, Empty, Open, Header, Cdata, Pi, Doctype
@@ -2959,13 +2958,10 @@ object Xml extends Tag.Container
           type Topic = node.Topic
 
   import Issue.*
-  def name: BaseText = t"XML"
+  def name: BaseText = "XML"
 
   given text: [label >: "#text" <: Label] => Conversion[BaseText, Xml of label] =
     Text(_).of[label]
-
-  given string: [label >: "#text" <: Label] => Conversion[String, Xml of label] =
-    string => Text(string.tt).of[label]
 
   given conversion3: [label <: Label, content >: label <: Label]
   =>  Conversion[Xml of label, Xml of content] =
@@ -3291,24 +3287,25 @@ object Xml extends Tag.Container
     // encoder, staging buffer and block are a fixed cost per parse that a small document
     // notices.)
     private[xylophone] def utf8(text: BaseText): Data =
-      Strings.utf8Bytes(text.s)
+      Strings.utf8Bytes(text)
 
     private[xylophone] def utf8(chain: Chain[BaseText]^): Chain[Data]^{chain} =
       def encode(todo: Chain[BaseText]^{chain}, carry: String): Chain[Data]^{chain} =
         todo match
           case head #:: tail =>
-            val chunk = carry + head.s
+            val chunk = carry + head
             val length = chunk.length
 
             val (whole, rest) =
-              if length > 0 && chunk.charAt(length - 1).highSurrogate
-              then (chunk.substring(0, length - 1).nn, chunk.substring(length - 1).nn)
+              if length > 0 && Primitive.charAt(chunk, length - 1).highSurrogate
+              then
+                (Primitive.substring(chunk, 0, length - 1), Primitive.substring(chunk, length - 1))
               else (chunk, "")
 
-            utf8(whole.tt) #:: encode(tail, rest)
+            utf8(whole) #:: encode(tail, rest)
 
           case _ =>
-            if carry.isEmpty then Chain.empty else Chain(utf8(carry.tt))
+            if Primitive.isEmpty(carry) then Chain.empty else Chain(utf8(carry))
 
       Chain.defer(encode(chain, ""))
 
@@ -3420,7 +3417,7 @@ object Xml extends Tag.Container
     // The namespace bindings: the document's root scope is the given one, always with the
     // reserved `xml` prefix; `scope` is the scope of the element being read, set on opening
     // an element and restored on closing it, so that every `Element` carries its own.
-    private val rootScope: Scope = if scope0.binds(t"xml") then scope0 else Scope.xml ++ scope0
+    private val rootScope: Scope = if scope0.binds("xml") then scope0 else Scope.xml ++ scope0
 
     private var scope: Scope = rootScope
 
@@ -3956,7 +3953,7 @@ object Xml extends Tag.Container
         advance()
 
         if value <= 0xffff then value.toChar.tt
-        else String.valueOf(java.lang.Character.toChars(value).nn).nn.tt
+        else String.valueOf(java.lang.Character.toChars(value).nn).nn
       else
         val nameStart = begin()
 
@@ -4024,14 +4021,14 @@ object Xml extends Tag.Container
           if c == '&' then
             appendSlice(segStart, buf)
             advance()
-            buf.append(readEntity().s)
+            buf.append(readEntity())
             segStart = begin()
           else if c == '\u0000' then
             // Macro hole inside attribute value. Per existing semantics,
             // we report it but include U+0000 in the value text so the
             // macro post-processor can locate it.
             appendSlice(segStart, buf)
-            callback(position.toInt.z, Hole.Attribute(tag, t""))
+            callback(position.toInt.z, Hole.Attribute(tag, ""))
             buf.append('\u0000')
             advance()
             segStart = begin()
@@ -4041,7 +4038,7 @@ object Xml extends Tag.Container
         if !more then fail(Issue.ExpectedMore, start)
         appendSlice(segStart, buf)
         advance() // consume closing quote
-        String(buf).tt
+        String(buf)
 
     // Whether `key` is one of the first `n` attribute names. The names not yet in the table
     // are added first: every one is known to differ from those before it. A slot is the top
@@ -4110,11 +4107,11 @@ object Xml extends Tag.Container
         else
           val keyStart = begin()
           val key = readName()
-          val keyStr: String = key.s
+          val keyStr: String = key
           val h: Int = Universal.hashCode(keyStr)
 
-          if keyStr.startsWith("xmlns") then attrXmlns = true
-          else if keyStr.indexOf(':') >= 0 then attrPrefixed = true
+          if Primitive.startsWith(keyStr, "xmlns") then attrXmlns = true
+          else if Primitive.indexOf(keyStr, ':') >= 0 then attrPrefixed = true
 
           val mix = h*AttrScramble
           val bits = (1L << (mix >>> 27)) | (1L << (32 | (mix >>> 22)))
@@ -4140,7 +4137,7 @@ object Xml extends Tag.Container
             if q == '\u0000' then
               callback(position.toInt.z, Hole.Attribute(tag, key))
               advance()
-              t"\u0000"
+              "\u0000"
             else if q == '"' || q == '\'' then
               advance()
               readAttrValue(tag, q)
@@ -4149,7 +4146,7 @@ object Xml extends Tag.Container
 
           ensureCapacity()
           attrBuf(2*n) = keyStr
-          attrBuf(2*n + 1) = value.s
+          attrBuf(2*n + 1) = value
           n += 1
 
       if n == 0 then Attributes.empty
@@ -4203,7 +4200,7 @@ object Xml extends Tag.Container
               if buf == null then buf = jl.StringBuilder()
               appendSlice(segStart, buf.nn)
               advance()
-              buf.nn.append(readEntity().s)
+              buf.nn.append(readEntity())
               segStart = begin()
             else if c == '\u0000' then
               if buf == null then buf = jl.StringBuilder()
@@ -4219,7 +4216,7 @@ object Xml extends Tag.Container
       if buf == null then slice(start, ascii)
       else
         appendSlice(segStart, buf.nn)
-        String(buf.nn).tt
+        String(buf.nn)
 
     protected update def readComment()(using Tactic[Parse.Error]): BaseText =
       val start = begin()
@@ -4279,16 +4276,19 @@ object Xml extends Tag.Container
 
       val isXmlName =
         target.length == 3 &&
-          (target.s.charAt(0) == 'x' || target.s.charAt(0) == 'X') &&
-          (target.s.charAt(1) == 'm' || target.s.charAt(1) == 'M') &&
-          (target.s.charAt(2) == 'l' || target.s.charAt(2) == 'L')
+          (Primitive.charAt(target, 0) == 'x' || Primitive.charAt(target, 0) == 'X') &&
+          (Primitive.charAt(target, 1) == 'm' || Primitive.charAt(target, 1) == 'M') &&
+          (Primitive.charAt(target, 2) == 'l' || Primitive.charAt(target, 2) == 'L')
 
       if isXmlName then
         if !headers then fail(Issue.InvalidTag(target), nameStart)
         headers = false
         skipWs()
         val versionKey = readName()
-        if versionKey != t"version" then fail(Issue.Unexpected(versionKey.s.charAt(0)), nameStart)
+
+        if versionKey != "version"
+        then fail(Issue.Unexpected(Primitive.charAt(versionKey, 0)), nameStart)
+
         skipWs()
         expectChar('=')
         skipWs()
@@ -4303,7 +4303,7 @@ object Xml extends Tag.Container
 
         if more && peek == 'e' then
           val key = readName()
-          if key != t"encoding" then fail(Issue.Unexpected(key.s.charAt(0)), nameStart)
+          if key != "encoding" then fail(Issue.Unexpected(Primitive.charAt(key, 0)), nameStart)
           skipWs()
           expectChar('=')
           skipWs()
@@ -4316,7 +4316,7 @@ object Xml extends Tag.Container
 
         if more && peek == 's' then
           val key = readName()
-          if key != t"standalone" then fail(Issue.Unexpected(key.s.charAt(0)), nameStart)
+          if key != "standalone" then fail(Issue.Unexpected(Primitive.charAt(key, 0)), nameStart)
           skipWs()
           expectChar('=')
           skipWs()
@@ -4326,10 +4326,10 @@ object Xml extends Tag.Container
           advance()
           val v = readAttrValue(target, q2)
 
-          standalone = v.s match
+          standalone = v match
             case "yes" => true
             case "no"  => false
-            case _     => fail(Issue.Unexpected(v.s.charAt(0)), nameStart)
+            case _     => fail(Issue.Unexpected(Primitive.charAt(v, 0)), nameStart)
 
           skipWs()
 
@@ -4377,12 +4377,12 @@ object Xml extends Tag.Container
     protected update def readElement()(using Tactic[Parse.Error]): Element =
       // Detect `<\u0000` (macro element hole)
       if more && peek == '\u0000' then
-        callback(position.toInt.z, Hole.Element(t""))
+        callback(position.toInt.z, Hole.Element(""))
         advance()
         if !more then fail(Issue.ExpectedMore)
         if peek != '>' then fail(Issue.Unexpected(peekChar))
         advance()
-        Element(t"\u0000", Attributes.empty, Array.empty[Node])
+        Element("\u0000", Attributes.empty, Array.empty[Node])
       else
         val name = readName()
         val attrs = readAttributes(name)
@@ -4474,7 +4474,7 @@ object Xml extends Tag.Container
 
       while i < literal.length do
         if !more then fail(Issue.ExpectedMore)
-        if peek != literal.charAt(i) then fail(Issue.Unexpected(peekChar))
+        if peek != Primitive.charAt(literal, i) then fail(Issue.Unexpected(peekChar))
         advance()
         i += 1
 
@@ -4504,7 +4504,7 @@ object Xml extends Tag.Container
 
       while more do
         if peek != '<' then
-          val text = readText(t"")
+          val text = readText("")
           if text.length > 0 then nodes += Text(text)
         else
           syncTo()
@@ -4575,7 +4575,7 @@ object Xml extends Tag.Container
       // Macro element holes can't carry meaningful positions; emit an empty
       // attribute / child set and a zero-length descriptor.
       if more && peek == '\u0000' then
-        callback(position.toInt.z, Hole.Element(t""))
+        callback(position.toInt.z, Hole.Element(""))
         advance()
         if !more then fail(Issue.ExpectedMore)
         if peek != '>' then fail(Issue.Unexpected(peekChar))
@@ -4592,7 +4592,7 @@ object Xml extends Tag.Container
         relinquishIndexBuffer()
         relinquishIndexBuffer()
         relinquishIndexBuffer()
-        Element(t"\u0000", Attributes.empty, Array.empty[Node])
+        Element("\u0000", Attributes.empty, Array.empty[Node])
       else
         val attrDescs = getIndexBuffer()
         val attrEnds  = getIndexBuffer()
@@ -4670,11 +4670,11 @@ object Xml extends Tag.Container
 
           val keyStart = begin()
           val key = readName()
-          val keyStr: String = key.s
+          val keyStr: String = key
           val h: Int = Universal.hashCode(keyStr)
 
-          if keyStr.startsWith("xmlns") then attrXmlns = true
-          else if keyStr.indexOf(':') >= 0 then attrPrefixed = true
+          if Primitive.startsWith(keyStr, "xmlns") then attrXmlns = true
+          else if Primitive.indexOf(keyStr, ':') >= 0 then attrPrefixed = true
 
           val mix = h*AttrScramble
           val bits = (1L << (mix >>> 27)) | (1L << (32 | (mix >>> 22)))
@@ -4700,7 +4700,7 @@ object Xml extends Tag.Container
             if q == '\u0000' then
               callback(position.toInt.z, Hole.Attribute(tag, key))
               advance()
-              t"\u0000"
+              "\u0000"
             else if q == '"' || q == '\'' then
               advance()
               readAttrValue(tag, q)
@@ -4709,7 +4709,7 @@ object Xml extends Tag.Container
 
           ensureCapacity()
           attrBuf(2*n) = keyStr
-          attrBuf(2*n + 1) = value.s
+          attrBuf(2*n + 1) = value
           n += 1
 
           // Emit attribute descriptor [size=4, line, column, length].
@@ -4815,7 +4815,7 @@ object Xml extends Tag.Container
 
       while more do
         if peek != '<' then
-          val text = readText(t"")
+          val text = readText("")
           if text.length > 0 then nodes += Text(text)
         else
           advance()
@@ -4868,7 +4868,7 @@ object Xml extends Tag.Container
 
       while i < literal.length do
         if !more then fail(Issue.ExpectedMore)
-        val expected = literal.charAt(i)
+        val expected = Primitive.charAt(literal, i)
         val got = peek
 
         val matches =
@@ -4914,7 +4914,7 @@ object Xml extends Tag.Container
     private var directChildLow:      Long = 0L
     private var directChildHigh:     Long = 0L
     private var directChildPackable: Boolean = false
-    private var directChildName:     BaseText = t""
+    private var directChildName:     BaseText = ""
 
     // The scopes of the open elements, parallel to `directNames`
     private val directScopes: scala.collection.mutable.ArrayBuffer[Scope] =
@@ -4977,7 +4977,7 @@ object Xml extends Tag.Container
     // The root character data, up to the next markup or the end of the
     // input — read exactly as `parseXml0` reads a root-level text run.
     private[xylophone] update def directRootText()(using Tactic[Parse.Error]): BaseText =
-      readText(t"")
+      readText("")
 
     // The attributes of the element opened most recently. Valid until the
     // next element is opened.
@@ -5121,7 +5121,7 @@ object Xml extends Tag.Container
       if directEmpty then
         directEmpty = false
         directPop()
-        t""
+        ""
       else
         val parent = directNames(directNames.length - 1)
         var nodes = 0
@@ -5159,7 +5159,7 @@ object Xml extends Tag.Container
               if nodes == 0 then single = text
               nodes += 1
 
-        if nodes == 0 then t"" else if nodes == 1 then single else null
+        if nodes == 0 then "" else if nodes == 1 then single else null
 
     // ── Byte-parsed scalar content ─────────────────────────────────────────
     // The current element's text content parsed straight from the buffered
@@ -5286,7 +5286,7 @@ object Xml extends Tag.Container
       directText() match
         case null       => Unset
 
-        case text: BaseText @unchecked => text.s match
+        case text: BaseText @unchecked => text match
           case "true"  => Optional(true)
           case "false" => Optional(false)
           case _       => Unset
@@ -5727,7 +5727,7 @@ object Xml extends Tag.Container
       ( using attribute: name.type is Xml.XmlAttribute on this.Topic in this.Form )
     :   Optional[BaseText] =
 
-      attributes(name.tt)
+      attributes(name)
 
 
     def updateDynamic(name: Label)(using attribute: name.type is Xml.XmlAttribute in this.Form)
@@ -5804,7 +5804,7 @@ sealed into trait Xml extends Dynamic, Topical, Documentary, Formal:
   // at the parent, selects by resolved name, whatever prefix the child uses; otherwise the raw
   // label is matched.
   private def childElements(name: String)(using scope: Scope): Array[Xml.Node]^{} =
-    matchingElements(_.selects(_, name.tt))
+    matchingElements(_.selects(_, name))
 
   private def namedElements(name: Xml.Name): Array[Xml.Node]^{} =
     matchingElements: (_, child) => child.qualified == name

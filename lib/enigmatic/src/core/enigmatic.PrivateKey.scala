@@ -97,7 +97,7 @@ object PrivateKey:
 
       case other =>
         val found = t"a ${Pem.Label.showable.text(other).lower} block"
-        abort(PrivateKey.Error(Error.Reason.Mismatch(t"private", found)))
+        abort(PrivateKey.Error(Error.Reason.Mismatch("private", found)))
 
   private def adopt[cipher <: Cipher](data: Data)
     ( using algorithm: cipher is KeyAlgorithm, cloak: Cloak^ )
@@ -139,7 +139,7 @@ object PrivateKey:
   // more places (test output, a debugger's variable pane, a nested rendering of an enclosing
   // value), so it reveals nothing of the key material at all, not even a digest of it.
   given inspectable: [key <: PrivateKey[?]] => key is Inspectable =
-    _ => t"PrivateKey(•••)"
+    _ => "PrivateKey(•••)"
 
   given showable: [key <: Cipher] => PrivateKey[key] is Showable = key =>
     import alphabets.base64Standard

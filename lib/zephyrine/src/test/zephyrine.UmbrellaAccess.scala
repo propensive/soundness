@@ -43,7 +43,7 @@ object UmbrellaAccess extends Suite("streams-access", m"Cursor token access test
   def run(): Unit =
     test(m"the held token is not a public value"):
       demilitarize:
-        val cursor = Cursor(Iterator(t"hello", t"world"))
+        val cursor = Cursor(Iterator("hello", "world"))
         cursor.mark(using Cursor.shared)
     . assert(!_.nil)
 
@@ -53,6 +53,6 @@ object UmbrellaAccess extends Suite("streams-access", m"Cursor token access test
 
     test(m"the held token is given to whoever vouches for a hold"):
       demilitarize:
-        val cursor = Cursor(Iterator(t"hello", t"world"))
+        val cursor = Cursor(Iterator("hello", "world"))
         cursor.mark(using Cursor.unsafeHeld(using Unsafe))
     . assert(_ == Nil)

@@ -35,7 +35,6 @@ package hieroglyph
 import java.io as ji
 
 import anticipation.*
-import contingency.*
 import denominative.*
 import proscenium.dysasymptotics.linearSize
 import distillate.*
@@ -59,7 +58,7 @@ object GraphemeBreak:
   // A table from the classpath, or failing that from unicode.org, where a platform can ask it
   private def loadResource(path: String, remote: String): ji.InputStream =
     Optional(runtimeClass(this).getResourceAsStream(path))
-    . or(remoteUnicodeData(remote.tt))
+    . or(remoteUnicodeData(remote))
     . or(panic(m"could not find $path on the classpath"))
 
   private def parseEntries
@@ -80,7 +79,7 @@ object GraphemeBreak:
     . to(List)
 
   private def gbpClassify(name: Text): Optional[Int] =
-    name.s.match
+    name.match
       case "CR"                 => Property.Cr
       case "LF"                 => Property.Lf
       case "Control"            => Property.Control
@@ -122,7 +121,7 @@ object GraphemeBreak:
 
     . to(List)
 
-  private def incbClassify(name: Text): Optional[Int] = name.s match
+  private def incbClassify(name: Text): Optional[Int] = name match
     case "Consonant" => IncbValue.Consonant
     case "Extend"    => IncbValue.Extend
     case "Linker"    => IncbValue.Linker
@@ -155,7 +154,7 @@ object GraphemeBreak:
       "/hieroglyph/emoji-data.txt",
       "16.0.0/ucd/emoji/emoji-data.txt")
 
-    buildTables(parseEntries(in, name => if name.s == "Extended_Pictographic" then 0 else Unset))
+    buildTables(parseEntries(in, name => if name == "Extended_Pictographic" then 0 else Unset))
 
   private lazy val incbTables: Tables =
     val in = loadResource(
@@ -191,8 +190,8 @@ object GraphemeBreak:
   def boundaries(text: Text): Array[Int]^{} =
     import Property.*
 
-    val s = text.s
-    val n = s.length
+    val s = text
+    val n = Primitive.length(s)
 
     // A pre-sized exclusive buffer rather than an `ArrayBuilder`: boundary count
     // is bounded by `n + 2`, and the stdlib builder's internal reads count as

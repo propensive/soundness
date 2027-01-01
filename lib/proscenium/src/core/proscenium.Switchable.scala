@@ -215,7 +215,7 @@ object Switchable:
       then if owner.fullName == "<root>" then symbol.name else s"${owner.fullName}.${symbol.name}"
       else
         val prefix = binaryName(owner)
-        if prefix.endsWith("$") then prefix + symbol.name else s"$prefix$$${symbol.name}"
+        if Primitive.endsWith(prefix, "$") then prefix + symbol.name else s"$prefix$$${symbol.name}"
 
     // The value a static reference has, in this compiler: an object, or a member of one.
     private def loaded(symbol: Symbol): AnyRef =
@@ -502,7 +502,7 @@ object Switchable:
         val text: String = hash.tableText.nn
 
         val computed = hash.quotedBy(List.of(inputs)): index =>
-          '{${Expr(text)}.charAt($index).toInt}
+          '{Primitive.charAt(${Expr(text)}, $index).toInt}
 
         ' {
             val slot: Int = $computed

@@ -33,7 +33,6 @@
 package enigmatic
 
 import anticipation.*
-import gossamer.*
 import vacuous.*
 
 // The AES Key Wrap algorithm of RFC 3394 (NIST SP 800-38F's KW), with its default initial
@@ -45,7 +44,7 @@ object AesKeyWrap:
   given value: [bits <: 128 | 192 | 256: ValueOf] => (crypto: Crypto) => AesKeyWrap[bits] =
     AesKeyWrap(crypto.aes)
 
-  private val Transformation: Text = t"AES/ECB/NoPadding"
+  private val Transformation: Text = "AES/ECB/NoPadding"
 
   // RFC 3394 §2.2.3.1: the constant the integrity check looks for.
   private val Initial: Long = 0xa6a6a6a6a6a6a6a6L

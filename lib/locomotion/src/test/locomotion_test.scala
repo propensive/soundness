@@ -141,11 +141,11 @@ object Tests extends Suite("protobuf", m"Locomotion Protobuf Tests") uses soundn
       . assert(_ == List(0x08, 0x96, 0x01))
 
       test(m"a string field is length-delimited"):
-        wire(Person(t"AB", 0))
+        wire(Person("AB", 0))
       . assert(_ == List(0x0a, 0x02, 0x41, 0x42, 0x10, 0x00))
 
       test(m"sparse field numbers produce the right tags"):
-        wire(Sparse(1, t"")).keep(2)
+        wire(Sparse(1, "")).keep(2)
       . assert(_ == List(0x18, 0x01))
 
       test(m"a negative int encodes as a ten-byte varint"):
@@ -158,13 +158,13 @@ object Tests extends Suite("protobuf", m"Locomotion Protobuf Tests") uses soundn
 
       test(m"a nested payload over 127 bytes takes a two-byte length"):
         // Person: tag, 2-byte length, 200 bytes of name, then age = 1: 205 bytes.
-        val bytes = wire(Envelope(Person("x".repeat(200).nn.tt, 1)))
+        val bytes = wire(Envelope(Person(Primitive.repeat("x", 200), 1)))
         (bytes.keep(3), bytes.size, bytes.keep(2, Bidi.Rtl))
       . assert:
           _ == (List(0x0a, 0xcd, 0x01), 208, List(0x10, 0x01))
 
       test(m"a repeated field inside a nested message is sized whole"):
-        wire(TagsEnvelope(Tags(List(t"a", t"b"))))
+        wire(TagsEnvelope(Tags(List("a", "b"))))
       . assert(_ == List(0x0a, 0x06, 0x0a, 0x01, 0x61, 0x0a, 0x01, 0x62))
 
     suite(m"Round-trips"):
@@ -177,25 +177,25 @@ object Tests extends Suite("protobuf", m"Locomotion Protobuf Tests") uses soundn
       . assert(_ == Point(0, 5))
 
       test(m"string and int fields"):
-        proscenium.Chain(Person(t"Percy", 30).in[Protobuf].encode).read[Person in Protobuf]
-      . assert(_ == Person(t"Percy", 30))
+        proscenium.Chain(Person("Percy", 30).in[Protobuf].encode).read[Person in Protobuf]
+      . assert(_ == Person("Percy", 30))
 
       test(m"read[Protobuf] then as[T] (two-step)"):
-        proscenium.Chain(Person(t"Percy", 30).in[Protobuf].encode).read[Protobuf].as[Person]
-      . assert(_ == Person(t"Percy", 30))
+        proscenium.Chain(Person("Percy", 30).in[Protobuf].encode).read[Protobuf].as[Person]
+      . assert(_ == Person("Percy", 30))
 
       test(m"nested message"):
-        proscenium.Chain(Wrapper(Point(3, 4), t"origin").in[Protobuf].encode).read[Wrapper in Protobuf]
-      . assert(_ == Wrapper(Point(3, 4), t"origin"))
+        proscenium.Chain(Wrapper(Point(3, 4), "origin").in[Protobuf].encode).read[Wrapper in Protobuf]
+      . assert(_ == Wrapper(Point(3, 4), "origin"))
 
       test(m"sparse field numbers"):
-        proscenium.Chain(Sparse(9, t"x").in[Protobuf].encode).read[Sparse in Protobuf]
-      . assert(_ == Sparse(9, t"x"))
+        proscenium.Chain(Sparse(9, "x").in[Protobuf].encode).read[Sparse in Protobuf]
+      . assert(_ == Sparse(9, "x"))
 
     suite(m"Repeated fields"):
       test(m"repeated strings round-trip in order"):
-        proscenium.Chain(Tags(List(t"a", t"b", t"c")).in[Protobuf].encode).read[Tags in Protobuf]
-      . assert(_ == Tags(List(t"a", t"b", t"c")))
+        proscenium.Chain(Tags(List("a", "b", "c")).in[Protobuf].encode).read[Tags in Protobuf]
+      . assert(_ == Tags(List("a", "b", "c")))
 
       test(m"repeated ints round-trip, keeping default elements"):
         proscenium.Chain(Numbers(List(0, 1, 2)).in[Protobuf].encode).read[Numbers in Protobuf]
@@ -215,7 +215,7 @@ object Tests extends Suite("protobuf", m"Locomotion Protobuf Tests") uses soundn
         wire(Tags(Nil))
       . assert(_ == Nil)
 
-      val tree = Tree(t"root", List(Tree(t"a", Nil), Tree(t"b", List(Tree(t"c", Nil)))))
+      val tree = Tree("root", List(Tree("a", Nil), Tree("b", List(Tree("c", Nil)))))
 
       test(m"a type recursive through a List round-trips"):
         proscenium.Chain(tree.in[Protobuf].encode).read[Protobuf].as[Tree]
@@ -241,8 +241,8 @@ object Tests extends Suite("protobuf", m"Locomotion Protobuf Tests") uses soundn
 
     suite(m"Optional presence"):
       test(m"a set optional round-trips"):
-        proscenium.Chain(MaybeName(t"set").in[Protobuf].encode).read[MaybeName in Protobuf]
-      . assert(_ == MaybeName(t"set"))
+        proscenium.Chain(MaybeName("set").in[Protobuf].encode).read[MaybeName in Protobuf]
+      . assert(_ == MaybeName("set"))
 
       test(m"an unset optional writes nothing and round-trips to Unset"):
         proscenium.Chain(MaybeName(Unset).in[Protobuf].encode).read[MaybeName in Protobuf]
@@ -285,21 +285,21 @@ object Tests extends Suite("protobuf", m"Locomotion Protobuf Tests") uses soundn
 
     suite(m"Maps"):
       test(m"a string→string map round-trips"):
-        val labels = Labels(Map(t"a" -> t"1", t"b" -> t"2"))
+        val labels = Labels(Map("a" -> "1", "b" -> "2"))
         proscenium.Chain(labels.in[Protobuf].encode).read[Labels in Protobuf]
-      . assert(_ == Labels(Map(t"a" -> t"1", t"b" -> t"2")))
+      . assert(_ == Labels(Map("a" -> "1", "b" -> "2")))
 
       test(m"a string→int map round-trips"):
-        val counts = Counts(Map(t"x" -> 10, t"y" -> 20))
+        val counts = Counts(Map("x" -> 10, "y" -> 20))
         proscenium.Chain(counts.in[Protobuf].encode).read[Counts in Protobuf]
-      . assert(_ == Counts(Map(t"x" -> 10, t"y" -> 20)))
+      . assert(_ == Counts(Map("x" -> 10, "y" -> 20)))
 
       test(m"an empty map writes nothing"):
         wire(Labels(Map()))
       . assert(_ == Nil)
 
       test(m"a single entry encodes as a length-delimited message"):
-        wire(Labels(Map(t"a" -> t"b")))
+        wire(Labels(Map("a" -> "b")))
       . assert(_ == List(0x0a, 0x06, 0x0a, 0x01, 0x61, 0x12, 0x01, 0x62))
 
     suite(m"Parse errors carry a byte offset"):
@@ -346,12 +346,12 @@ object Tests extends Suite("protobuf", m"Locomotion Protobuf Tests") uses soundn
       given (Holder is Protobuf.Parsable) = Inlinable.parsable[Holder]
 
       test(m"a message split one byte per chunk reads through the ADT path"):
-        chunked(encoded(Wrapper(Point(3, 4), t"origin")), 1).read[Protobuf].as[Wrapper]
-      . assert(_ == Wrapper(Point(3, 4), t"origin"))
+        chunked(encoded(Wrapper(Point(3, 4), "origin")), 1).read[Protobuf].as[Wrapper]
+      . assert(_ == Wrapper(Point(3, 4), "origin"))
 
       test(m"a message split one byte per chunk reads directly"):
-        chunked(encoded(Person(t"Hal", 16)), 1).read[Person in Protobuf]
-      . assert(_ == Person(t"Hal", 16))
+        chunked(encoded(Person("Hal", 16)), 1).read[Person in Protobuf]
+      . assert(_ == Person("Hal", 16))
 
       test(m"a multi-byte varint split mid-value reads whole"):
         chunked(encoded(Point(Int.MaxValue, 300)), 2).read[Point in Protobuf]
@@ -363,27 +363,27 @@ object Tests extends Suite("protobuf", m"Locomotion Protobuf Tests") uses soundn
       . assert(_ == Typed(7.bits.u32, 8L.bits.u64, (-3).bits.s32, (-4L).bits.s64, 5.bits, 6L.bits))
 
       test(m"a long string split across chunks reads whole"):
-        val name = "x".repeat(300).nn.tt
+        val name = Primitive.repeat("x", 300)
         chunked(encoded(Person(name, 1)), 7).read[Person in Protobuf]
-      . assert(_ == Person("x".repeat(300).nn.tt, 1))
+      . assert(_ == Person(Primitive.repeat("x", 300), 1))
 
       test(m"a nested message whose length prefix straddles a boundary reads whole"):
         // Field 1 (Len, length 4: Point(3, 4)) then field 2 "origin": the 2-byte chunking
         // puts the length byte at the end of the first chunk.
-        chunked(encoded(Wrapper(Point(3, 4), t"origin")), 2).read[Wrapper in Protobuf]
-      . assert(_ == Wrapper(Point(3, 4), t"origin"))
+        chunked(encoded(Wrapper(Point(3, 4), "origin")), 2).read[Wrapper in Protobuf]
+      . assert(_ == Wrapper(Point(3, 4), "origin"))
 
       test(m"repeated strings split across chunks gather in order"):
-        chunked(encoded(Tags(List(t"alpha", t"beta", t"gamma"))), 4).read[Tags in Protobuf]
-      . assert(_ == Tags(List(t"alpha", t"beta", t"gamma")))
+        chunked(encoded(Tags(List("alpha", "beta", "gamma"))), 4).read[Tags in Protobuf]
+      . assert(_ == Tags(List("alpha", "beta", "gamma")))
 
       test(m"a packed repeated field split across chunks reads its run"):
         chunked(encoded(Numbers(List(3, 270, 86942, 1))), 2).read[Numbers in Protobuf]
       . assert(_ == Numbers(List(3, 270, 86942, 1)))
 
       test(m"a map field split across chunks bridges through the seam"):
-        chunked(encoded(Counts(Map(t"a" -> 1, t"bb" -> 2))), 3).read[Counts in Protobuf]
-      . assert(_ == Counts(Map(t"a" -> 1, t"bb" -> 2)))
+        chunked(encoded(Counts(Map("a" -> 1, "bb" -> 2))), 3).read[Counts in Protobuf]
+      . assert(_ == Counts(Map("a" -> 1, "bb" -> 2)))
 
       test(m"a oneof whose variant is not the first field dispatches, split across chunks"):
         // An unknown field 9 (varint 1), then Rectangle (field 2) width=3 height=4, then a
@@ -402,7 +402,7 @@ object Tests extends Suite("protobuf", m"Locomotion Protobuf Tests") uses soundn
 
       test(m"an absent nested runtime-seam field parses from an empty window"):
         Array[Byte](0x0a, 0x01, 0x78).read[Holder in Protobuf]
-      . assert(_ == Holder(t"x", Tree(t"", Nil)))
+      . assert(_ == Holder("x", Tree("", Nil)))
 
       test(m"truncation inside a later chunk reports the absolute offset directly"):
         capture[Protobuf.Error]:
@@ -444,31 +444,31 @@ object Tests extends Suite("protobuf", m"Locomotion Protobuf Tests") uses soundn
 
     suite(m"HTTP content-type integration"):
       test(m"serialises with the application/protobuf media type"):
-        Person(t"Percy", 30).in[Protobuf].generic(0)
-      . assert(_ == t"application/protobuf")
+        Person("Percy", 30).in[Protobuf].generic(0)
+      . assert(_ == "application/protobuf")
 
       test(m"request/response body round-trips"):
-        val message = Person(t"Percy", 30).in[Protobuf]
+        val message = Person("Percy", 30).in[Protobuf]
         message.generic(1).read[Person in Protobuf]
-      . assert(_ == Person(t"Percy", 30))
+      . assert(_ == Person("Percy", 30))
 
     suite(m"Optics"):
       import conversions.encodableToProtobuf
       // Protobuf is number-keyed: the `Ordinal` selects a field by number (Prim =
       // field 1). Wrapper encodes `point` at field 1 and `label` at field 2.
-      def wrapper: Protobuf = Wrapper(Point(3, 4), t"origin").in[Protobuf]
+      def wrapper: Protobuf = Wrapper(Point(3, 4), "origin").in[Protobuf]
 
       test(m"field optic replaces a sub-message field by number"):
         wrapper.lens(_(Prim) = Point(7, 8).in[Protobuf]).as[Wrapper]
-      . assert(_ == Wrapper(Point(7, 8), t"origin"))
+      . assert(_ == Wrapper(Point(7, 8), "origin"))
 
       test(m"field optic leaves other fields unchanged"):
         wrapper.lens(_(Prim) = Point(7, 8)).as[Wrapper].label
-      . assert(_ == t"origin")
+      . assert(_ == "origin")
 
       test(m"an absent field number is a no-op"):
         wrapper.lens(_(Sen) = Point(7, 8)).as[Wrapper]
-      . assert(_ == Wrapper(Point(3, 4), t"origin"))
+      . assert(_ == Wrapper(Point(3, 4), "origin"))
 
     suite(m"Direct parsing (Inlinable)"):
       given (Point is Protobuf.Parsable) = Inlinable.parsable[Point]
@@ -489,20 +489,20 @@ object Tests extends Suite("protobuf", m"Locomotion Protobuf Tests") uses soundn
       def encoded[value: Encodable in Protobuf](value: value): Data = value.in[Protobuf].encode
 
       test(m"a flat message reads directly from bytes"):
-        encoded(Person(t"Percy", 30)).read[Person in Protobuf]
-      . assert(_ == Person(t"Percy", 30))
+        encoded(Person("Percy", 30)).read[Person in Protobuf]
+      . assert(_ == Person("Percy", 30))
 
       test(m"a nested message inlines through its own generated parser"):
-        encoded(Wrapper(Point(3, 4), t"origin")).read[Wrapper in Protobuf]
-      . assert(_ == Wrapper(Point(3, 4), t"origin"))
+        encoded(Wrapper(Point(3, 4), "origin")).read[Wrapper in Protobuf]
+      . assert(_ == Wrapper(Point(3, 4), "origin"))
 
       test(m"sparse @field numbers dispatch correctly"):
-        encoded(Sparse(9, t"x")).read[Sparse in Protobuf]
-      . assert(_ == Sparse(9, t"x"))
+        encoded(Sparse(9, "x")).read[Sparse in Protobuf]
+      . assert(_ == Sparse(9, "x"))
 
       test(m"repeated strings gather in stream order"):
-        encoded(Tags(List(t"a", t"b", t"c"))).read[Tags in Protobuf]
-      . assert(_ == Tags(List(t"a", t"b", t"c")))
+        encoded(Tags(List("a", "b", "c"))).read[Tags in Protobuf]
+      . assert(_ == Tags(List("a", "b", "c")))
 
       test(m"a packed repeated field reads its run in place"):
         val packed = Array[Byte](0x0a, 0x06, 0x03, 0x8e.toByte, 0x02, 0x9e.toByte, 0xa7.toByte, 0x05)
@@ -541,8 +541,8 @@ object Tests extends Suite("protobuf", m"Locomotion Protobuf Tests") uses soundn
       . assert(_ == Point(0, 0))
 
       test(m"a set optional bridges through its Decodable"):
-        encoded(MaybeName(t"set")).read[MaybeName in Protobuf]
-      . assert(_ == MaybeName(t"set"))
+        encoded(MaybeName("set")).read[MaybeName in Protobuf]
+      . assert(_ == MaybeName("set"))
 
       test(m"an unset optional reads back to Unset"):
         encoded(MaybeName(Unset)).read[MaybeName in Protobuf]
@@ -562,13 +562,13 @@ object Tests extends Suite("protobuf", m"Locomotion Protobuf Tests") uses soundn
       . assert(_ == Typed(7.bits.u32, 8L.bits.u64, (-3).bits.s32, (-4L).bits.s64, 5.bits, 6L.bits))
 
       test(m"a map field bridges through the entry-message Decodable"):
-        encoded(Counts(Map(t"a" -> 1, t"b" -> 2))).read[Counts in Protobuf]
-      . assert(_ == Counts(Map(t"a" -> 1, t"b" -> 2)))
+        encoded(Counts(Map("a" -> 1, "b" -> 2))).read[Counts in Protobuf]
+      . assert(_ == Counts(Map("a" -> 1, "b" -> 2)))
 
       test(m"a recursive type degrades its recursive field to the seam"):
-        val tree = Tree(t"root", List(Tree(t"a", Nil), Tree(t"b", List(Tree(t"c", Nil)))))
+        val tree = Tree("root", List(Tree("a", Nil), Tree("b", List(Tree("c", Nil)))))
         encoded(tree).read[Tree in Protobuf]
-      . assert(_ == Tree(t"root", List(Tree(t"a", Nil), Tree(t"b", List(Tree(t"c", Nil))))))
+      . assert(_ == Tree("root", List(Tree("a", Nil), Tree("b", List(Tree("c", Nil))))))
 
       test(m"a repeated nested message gathers directly, never through a Decodable"):
         // Either seam — the element's or the whole field's `Decodable` — would materialize
@@ -581,12 +581,12 @@ object Tests extends Suite("protobuf", m"Locomotion Protobuf Tests") uses soundn
           _ => panic(m"the generated parser decoded a repeated field through its Decodable")
 
         given (Batch is Protobuf.Parsable) = Inlinable.parsable[Batch]
-        encoded(Batch(List(Item(1, t"a"), Item(2, t"b")))).read[Batch in Protobuf]
-      . assert(_ == Batch(List(Item(1, t"a"), Item(2, t"b"))))
+        encoded(Batch(List(Item(1, "a"), Item(2, "b")))).read[Batch in Protobuf]
+      . assert(_ == Batch(List(Item(1, "a"), Item(2, "b"))))
 
       test(m"a prelude Set of strings gathers element by element"):
-        encoded(Names(Set(t"x", t"y", t"z"))).read[Names in Protobuf]
-      . assert(_ == Names(Set(t"x", t"y", t"z")))
+        encoded(Names(Set("x", "y", "z"))).read[Names in Protobuf]
+      . assert(_ == Names(Set("x", "y", "z")))
 
       test(m"a packed Sequence of longs reads its run in place"):
         // Field 1, Len 4: varints 1, 300, 3.
@@ -630,18 +630,18 @@ object Tests extends Suite("protobuf", m"Locomotion Protobuf Tests") uses soundn
       given (NameArray is Protobuf.Printable) = Inlinable.printable[NameArray]
 
       test(m"a frozen array of messages prints as the List form"):
-        Protobuf.Printable.print(ItemArray(Array[Item](Item(1, t"a"), Item(2, t"b")))).to[List]
-      . assert(_ == Batch(List(Item(1, t"a"), Item(2, t"b"))).in[Protobuf].encode.to[List])
+        Protobuf.Printable.print(ItemArray(Array[Item](Item(1, "a"), Item(2, "b")))).to[List]
+      . assert(_ == Batch(List(Item(1, "a"), Item(2, "b"))).in[Protobuf].encode.to[List])
 
       test(m"a frozen array of messages parses from the List form"):
-        Batch(List(Item(1, t"a"), Item(2, t"b"))).in[Protobuf].encode
+        Batch(List(Item(1, "a"), Item(2, "b"))).in[Protobuf].encode
         . read[ItemArray in Protobuf].items.to[List]
-      . assert(_ == List(Item(1, t"a"), Item(2, t"b")))
+      . assert(_ == List(Item(1, "a"), Item(2, "b")))
 
       test(m"a frozen array of strings round-trips directly"):
-        Protobuf.Printable.print(NameArray(Array[Text](t"x", t"yy")))
+        Protobuf.Printable.print(NameArray(Array[Text]("x", "yy")))
         . read[NameArray in Protobuf].names.to[List]
-      . assert(_ == List(t"x", t"yy"))
+      . assert(_ == List("x", "yy"))
 
       test(m"a frozen array of messages gathers and prints without a seam"):
         given itemSeam: (Item is Decodable in Protobuf) =
@@ -650,9 +650,9 @@ object Tests extends Suite("protobuf", m"Locomotion Protobuf Tests") uses soundn
         given itemEncodeSeam: (Item is Encodable in Protobuf) =
           _ => panic(m"the generated printer encoded an array element through its Encodable")
 
-        val bytes = Protobuf.Printable.print(ItemArray(Array[Item](Item(1, t"a"))))
+        val bytes = Protobuf.Printable.print(ItemArray(Array[Item](Item(1, "a"))))
         (bytes.to[List].map(_ & 0xff), bytes.read[ItemArray in Protobuf].items.to[List])
-      . assert(_ == (List(0x0a, 0x05, 0x08, 0x01, 0x12, 0x01, 0x61), List(Item(1, t"a"))))
+      . assert(_ == (List(0x0a, 0x05, 0x08, 0x01, 0x12, 0x01, 0x61), List(Item(1, "a"))))
 
       test(m"a map of scalars gathers and prints directly, never through a seam"):
         given mapSeam: (Map[Text, Int] is Decodable in Protobuf) =
@@ -663,12 +663,12 @@ object Tests extends Suite("protobuf", m"Locomotion Protobuf Tests") uses soundn
 
         given (Counts is Protobuf.Parsable) = Inlinable.parsable[Counts]
         given (Counts is Protobuf.Printable) = Inlinable.printable[Counts]
-        val bytes = Protobuf.Printable.print(Counts(Map(t"a" -> 1, t"bb" -> 300)))
+        val bytes = Protobuf.Printable.print(Counts(Map("a" -> 1, "bb" -> 300)))
         (bytes.to[List].map(_ & 0xff), bytes.read[Counts in Protobuf])
       . assert(_ == (List(0x0a, 0x05, 0x0a, 0x01, 0x61, 0x10, 0x01, 0x0a, 0x07, 0x0a, 0x02, 0x62,
-          0x62, 0x10, 0xac, 0x02), Counts(Map(t"a" -> 1, t"bb" -> 300))))
+          0x62, 0x10, 0xac, 0x02), Counts(Map("a" -> 1, "bb" -> 300))))
 
-      val inventory = Inventory(Map(t"x" -> Item(1, t"one"), t"y" -> Item(2, t"two")))
+      val inventory = Inventory(Map("x" -> Item(1, "one"), "y" -> Item(2, "two")))
 
       test(m"a map of messages prints as the derivation and parses back directly"):
         given (Inventory is Protobuf.Parsable) = Inlinable.parsable[Inventory]
@@ -681,7 +681,7 @@ object Tests extends Suite("protobuf", m"Locomotion Protobuf Tests") uses soundn
         given (Counts is Protobuf.Parsable) = Inlinable.parsable[Counts]
         // Field 1, Len 3: an entry with only key "a".
         Array[Byte](0x0a, 0x03, 0x0a, 0x01, 0x61).read[Counts in Protobuf]
-      . assert(_ == Counts(Map(t"a" -> 0)))
+      . assert(_ == Counts(Map("a" -> 0)))
 
       test(m"a frozen array gathers and prints directly, never through a seam"):
         given arraySeam: ((Array[Long]^{}) is Decodable in Protobuf) =
@@ -748,9 +748,9 @@ object Tests extends Suite("protobuf", m"Locomotion Protobuf Tests") uses soundn
         // scope makes `encodablePrinted` win, and its message is the printed array itself.
         val expected =
           import codecs.derived
-          reference(Wrapper(Point(5, 6), t"w"))
+          reference(Wrapper(Point(5, 6), "w"))
 
-        (Wrapper(Point(5, 6), t"w").in[Protobuf].encode.to[List].map(_ & 0xff), expected)
+        (Wrapper(Point(5, 6), "w").in[Protobuf].encode.to[List].map(_ & 0xff), expected)
       . assert((direct, expected) => direct == expected)
 
       test(m"a repeated nested message is written directly, never through an Encodable"):
@@ -760,38 +760,38 @@ object Tests extends Suite("protobuf", m"Locomotion Protobuf Tests") uses soundn
         given itemsSeam: (List[Item] is Encodable in Protobuf) =
           _ => panic(m"the generated printer encoded a repeated field through its Encodable")
 
-        printed(Batch(List(Item(1, t"a"), Item(2, t"b"))))
+        printed(Batch(List(Item(1, "a"), Item(2, "b"))))
       . assert(_ == List(0x0a, 0x05, 0x08, 0x01, 0x12, 0x01, 0x61, 0x0a, 0x05, 0x08, 0x02, 0x12, 0x01, 0x62))
 
       test(m"text beyond ASCII parses back directly"):
         given (Person is Protobuf.Parsable) = Inlinable.parsable[Person]
-        Protobuf.Printable.print(Person(t"héllo 😀 — ✓", 1)).read[Person in Protobuf]
-      . assert(_ == Person(t"héllo 😀 — ✓", 1))
+        Protobuf.Printable.print(Person("héllo 😀 — ✓", 1)).read[Person in Protobuf]
+      . assert(_ == Person("héllo 😀 — ✓", 1))
 
       test(m"a high byte at the end of otherwise ASCII text parses back directly"):
         given (Person is Protobuf.Parsable) = Inlinable.parsable[Person]
-        Protobuf.Printable.print(Person(t"plain ascii then é", 1)).read[Person in Protobuf]
-      . assert(_ == Person(t"plain ascii then é", 1))
+        Protobuf.Printable.print(Person("plain ascii then é", 1)).read[Person in Protobuf]
+      . assert(_ == Person("plain ascii then é", 1))
 
       test(m"empty and one-byte text parse back directly"):
         given (Wrapper is Protobuf.Parsable) = Inlinable.parsable[Wrapper]
-        val bytes = Protobuf.Printable.print(Wrapper(Point(0, 0), t""))
-        (bytes.read[Wrapper in Protobuf].label, Protobuf.Printable.print(Wrapper(Point(0, 0), t"x")).read[Wrapper in Protobuf].label)
-      . assert(_ == (t"", t"x"))
+        val bytes = Protobuf.Printable.print(Wrapper(Point(0, 0), ""))
+        (bytes.read[Wrapper in Protobuf].label, Protobuf.Printable.print(Wrapper(Point(0, 0), "x")).read[Wrapper in Protobuf].label)
+      . assert(_ == ("", "x"))
 
       test(m"text beyond ASCII decodes through the derived path"):
-        Person(t"héllo 😀", 1).in[Protobuf].encode.read[Person in Protobuf]
-      . assert(_ == Person(t"héllo 😀", 1))
+        Person("héllo 😀", 1).in[Protobuf].encode.read[Person in Protobuf]
+      . assert(_ == Person("héllo 😀", 1))
 
       test(m"printed bytes parse back directly"):
         given (Wrapper is Protobuf.Parsable) = Inlinable.parsable[Wrapper]
-        Protobuf.Printable.print(Wrapper(Point(5, 6), t"w")).read[Wrapper in Protobuf]
-      . assert(_ == Wrapper(Point(5, 6), t"w"))
+        Protobuf.Printable.print(Wrapper(Point(5, 6), "w")).read[Wrapper in Protobuf]
+      . assert(_ == Wrapper(Point(5, 6), "w"))
 
       // Spelled out, not taken from the derivation: the derived codecs over a `Data` field do
       // not yet capture-check (#2249).
       test(m"every scalar kind"):
-        printed(Scalars(-7, 1L << 40, true, 2.5, -1.5f, t"text", Array[Byte](1, 2, 3)))
+        printed(Scalars(-7, 1L << 40, true, 2.5, -1.5f, "text", Array[Byte](1, 2, 3)))
       . assert(_ == List(0x08, 0xf9, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x01, 0x10,
           0x80, 0x80, 0x80, 0x80, 0x80, 0x20, 0x18, 0x01, 0x21, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
           0x04, 0x40, 0x2d, 0x00, 0x00, 0xc0, 0xbf, 0x32, 0x04, 0x74, 0x65, 0x78, 0x74, 0x3a, 0x03,
@@ -803,34 +803,34 @@ object Tests extends Suite("protobuf", m"Locomotion Protobuf Tests") uses soundn
       same(m"a single int field", Sample(7))
       same(m"a negative int takes ten bytes", Sample(-1))
       same(m"a message of two ints", Point(3, 4))
-      same(m"a string and an int", Person(t"Nym", 42))
-      same(m"a nested message then a string", Wrapper(Point(1, 2), t"origin"))
-      same(m"repeated strings, one field each", Tags(List(t"a", t"bb", t"ccc")))
+      same(m"a string and an int", Person("Nym", 42))
+      same(m"a nested message then a string", Wrapper(Point(1, 2), "origin"))
+      same(m"repeated strings, one field each", Tags(List("a", "bb", "ccc")))
       same(m"an empty repeated field writes nothing", Tags(Nil))
       same(m"repeated ints pack into one field", Numbers(List(1, 300, -1)))
       same(m"an empty packed field writes nothing", Numbers(Nil))
-      same(m"a present optional string", MaybeName(t"x"))
+      same(m"a present optional string", MaybeName("x"))
       same(m"an absent optional string writes nothing", MaybeName(Unset))
-      same(m"sparse field numbers", Sparse(9, t"x"))
-      same(m"empty text is still written", Sparse(1, t""))
+      same(m"sparse field numbers", Sparse(9, "x"))
+      same(m"empty text is still written", Sparse(1, ""))
       same(m"typed integers go through the seam", Typed(1.bits.u32, 2L.bits.u64, (-3).bits.s32, (-4L).bits.s64, 5.bits, 6L.bits))
-      same(m"a string map goes through the seam", Labels(Map(t"a" -> t"1", t"b" -> t"2")))
-      same(m"an int map goes through the seam", Counts(Map(t"a" -> 1)))
-      same(m"a recursive message", Tree(t"root", List(Tree(t"a", Nil), Tree(t"b", List(Tree(t"c", Nil))))))
+      same(m"a string map goes through the seam", Labels(Map("a" -> "1", "b" -> "2")))
+      same(m"an int map goes through the seam", Counts(Map("a" -> 1)))
+      same(m"a recursive message", Tree("root", List(Tree("a", Nil), Tree("b", List(Tree("c", Nil))))))
       same(m"a field with a declared default is still written", Defaulted(1))
-      same(m"a prelude Set of strings", Names(Set(t"x", t"y")))
+      same(m"a prelude Set of strings", Names(Set("x", "y")))
       same(m"a packed Sequence of longs", Longs(Sequence(1L, 300L, 3L)))
-      same(m"repeated nested messages", Batch(List(Item(1, t"a"), Item(2, t"b"))))
+      same(m"repeated nested messages", Batch(List(Item(1, "a"), Item(2, "b"))))
       same(m"field number 16 takes a two-byte tag", HighField(1))
-      same(m"a nested payload over 127 bytes", Envelope(Person("x".repeat(200).nn.tt, 1)))
-      same(m"a repeated field inside a nested message", TagsEnvelope(Tags(List(t"a", t"b"))))
+      same(m"a nested payload over 127 bytes", Envelope(Person(Primitive.repeat("x", 200), 1)))
+      same(m"a repeated field inside a nested message", TagsEnvelope(Tags(List("a", "b"))))
 
 
-      same(m"text beyond ASCII is UTF-8", Person(t"héllo 😀 — ✓", 1))
-      same(m"a lone surrogate encodes as the JDK substitutes", Person(("a\ud83dz").tt, 1))
+      same(m"text beyond ASCII is UTF-8", Person("héllo 😀 — ✓", 1))
+      same(m"a lone surrogate encodes as the JDK substitutes", Person(("a\ud83dz"), 1))
       same(m"packed doubles", Doubles(List(0.0, 1.5, -2.25)))
-      same(m"a oneof in a field position: first variant", Shaped(t"c", Shape.Circle(3)))
-      same(m"a oneof in a field position: last variant", Shaped(t"r", Shape.Rectangle(2, 3)))
+      same(m"a oneof in a field position: first variant", Shaped("c", Shape.Circle(3)))
+      same(m"a oneof in a field position: last variant", Shaped("r", Shape.Rectangle(2, 3)))
       same(m"a present optional message", MaybePoint(Point(1, 2)))
       same(m"an absent optional message writes nothing", MaybePoint(Unset))
 
@@ -838,11 +838,11 @@ object Tests extends Suite("protobuf", m"Locomotion Protobuf Tests") uses soundn
       def bytes[value: Encodable in Protobuf](value: value): List[Int] =
         value.in[Protobuf].encode.to[List].map(_ & 0xff)
 
-      val wrapper = Wrapper(Point(1, 2), t"origin")
-      val tree = Tree(t"root", List(Tree(t"a", Nil), Tree(t"b", List(Tree(t"c", Nil)))))
+      val wrapper = Wrapper(Point(1, 2), "origin")
+      val tree = Tree("root", List(Tree("a", Nil), Tree("b", List(Tree("c", Nil)))))
       val ping = Ping(1, List(Pong(2, List(Ping(3, Nil))), Pong(4, Nil)))
-      val shaped = Shaped(t"r", Shape.Rectangle(2, 3))
-      val batch = Batch(List(Item(1, t"a"), Item(2, t"b")))
+      val shaped = Shaped("r", Shape.Rectangle(2, 3))
+      val batch = Batch(List(Item(1, "a"), Item(2, "b")))
 
       // The derivation's encodings, each the reference for the generated printer's.
       val (wrapperData, treeData, pingData, shapedData, batchData) =
@@ -903,10 +903,10 @@ object Tests extends Suite("protobuf", m"Locomotion Protobuf Tests") uses soundn
         given (Wrapper is Protobuf.Parsable) = Inlinable.parsable[Wrapper]
 
         // A sentinel decoder: only the derived path can return it.
-        given (Wrapper is Decodable in Protobuf) = _ => Wrapper(Point(0, 0), t"derived")
+        given (Wrapper is Decodable in Protobuf) = _ => Wrapper(Point(0, 0), "derived")
 
         wrapperData.read[Wrapper in Protobuf]
-      . assert(_ == Wrapper(Point(0, 0), t"derived"))
+      . assert(_ == Wrapper(Point(0, 0), "derived"))
 
       test(m"`codecs.derived` encodes even where a direct printer is in scope"):
         import codecs.derived
@@ -958,8 +958,8 @@ object Tests extends Suite("protobuf", m"Locomotion Protobuf Tests") uses soundn
         given (Declared is Decodable in Protobuf) =
           _ => panic(m"the read decoded the message through its Decodable")
 
-        Protobuf.Printable.print(Declared(5, t"five")).read[Declared in Protobuf]
-      . assert(_ == Declared(5, t"five"))
+        Protobuf.Printable.print(Declared(5, "five")).read[Declared in Protobuf]
+      . assert(_ == Declared(5, "five"))
 
       test(m"`derives Protobuf.Direct` takes precedence over `codecs.direct`"):
         Universal.eq(summon[Declared is Protobuf.Parsable], summon[Protobuf.Direct[Declared]].parsable)
@@ -967,9 +967,9 @@ object Tests extends Suite("protobuf", m"Locomotion Protobuf Tests") uses soundn
 
       test(m"`codecs.derived` decodes a type that derives `Protobuf.Direct`"):
         import codecs.derived
-        given (Declared is Decodable in Protobuf) = _ => Declared(0, t"derived")
-        Protobuf.Printable.print(Declared(5, t"five")).read[Declared in Protobuf]
-      . assert(_ == Declared(0, t"derived"))
+        given (Declared is Decodable in Protobuf) = _ => Declared(0, "derived")
+        Protobuf.Printable.print(Declared(5, "five")).read[Declared in Protobuf]
+      . assert(_ == Declared(0, "derived"))
 
       test(m"`in[Data over Protobuf]` writes what `read[T in Protobuf]` reads"):
         wrapper.in[Data over Protobuf].read[Wrapper in Protobuf]
@@ -994,8 +994,8 @@ object Tests extends Suite("protobuf", m"Locomotion Protobuf Tests") uses soundn
       given (Batch is Protobuf.Printable) = Inlinable.printable[Batch]
       given (Person is Protobuf.Printable) = Inlinable.printable[Person]
 
-      val batch = Batch(List(Item(1, t"a"), Item(2, t"b"), Item(300, t"cee"), Item(4, t"dddd")))
-      val person = Person("x".repeat(40).nn.tt, 1)
+      val batch = Batch(List(Item(1, "a"), Item(2, "b"), Item(300, "cee"), Item(4, "dddd")))
+      val person = Person(Primitive.repeat("x", 40), 1)
 
       def pushed[value: Protobuf.Printable](value: value)
       :   (Int, List[Int]) =

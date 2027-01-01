@@ -55,9 +55,9 @@ given percentExtractable: (Text is Extractable to Int) => Text is Extractable to
 // And one whose instance is in its companion.
 object Act:
   given extractable: Text is Extractable to Act =
-    case t"I"   => Act(1)
-    case t"II"  => Act(2)
-    case t"III" => Act(3)
+    case "I"   => Act(1)
+    case "II"  => Act(2)
+    case "III" => Act(3)
     case _      => Unset
 
 case class Act(number: Int)
@@ -65,31 +65,31 @@ case class Act(number: Int)
 object Tests extends Suite("decode", m"Distillate Tests"):
   def run(): Unit =
     test(m"A top-level Extractable is found by As"):
-      t"42" match
+      "42" match
         case As[Percent](percent) => percent.value
         case _                    => -1
     . assert(_ == 42)
 
     test(m"A top-level Extractable declines a value out of range"):
-      t"142" match
+      "142" match
         case As[Percent](percent) => percent.value
         case _                    => -1
     . assert(_ == -1)
 
     test(m"An Extractable in a companion is found by As"):
-      t"III" match
+      "III" match
         case As[Act](act) => act.number
         case _            => -1
     . assert(_ == 3)
 
     test(m"Extract an int"):
-      t"123" match
+      "123" match
         case As[Int](n) => n
         case _          => 0
     . assert(_ == 123)
 
     test(m"Extract three ints from inside a regex"):
-      t"12:13:14" match
+      "12:13:14" match
         case r"${As[Int](first)}(\d+):${As[Int](second)}(\d+):${As[Int](third)}(\d+)" =>
           List(first, second, third)
 
@@ -98,20 +98,20 @@ object Tests extends Suite("decode", m"Distillate Tests"):
     . assert(_ == List(12, 13, 14))
 
     test(m"Extract three listed ints"):
-      List(t"12", t"13", t"14") match
+      List("12", "13", "14") match
         case As[Int](first) :: As[Int](second) :: As[Int](third) :: Nil => (first, second, third)
         case _                                                          => (0, 0, 0)
     . assert(_ == (12, 13, 14))
 
     test(m"Extract an email address"):
-      t"hamlet@example.com" match
+      "hamlet@example.com" match
         case As[EmailAddress](email) => email
         case _                       => email"something@else.com"
 
     . assert(_ == email"hamlet@example.com")
 
     test(m"Do not extract an invalid email address"):
-      t"hamletexample.com" match
+      "hamletexample.com" match
         case As[EmailAddress](email) => email
         case _                       => email"something@else.com"
 
@@ -142,7 +142,7 @@ object Tests extends Suite("decode", m"Distillate Tests"):
         else
           val shorter = strings(alphabet, length - 1)
           val longest = shorter.filter(_.length == length - 1)
-          shorter ++ longest.flatMap { string => alphabet.map(string + _) }
+          shorter ++ longest.flatMap { string => alphabet.stdlib.map(string + _) }
 
       def jdkInt(string: String, radix: Int): Optional[Int] =
         try Integer.parseInt(string, radix) catch case _: NumberFormatException => Unset
@@ -157,107 +157,107 @@ object Tests extends Suite("decode", m"Distillate Tests"):
 
       test(m"Ints agree with the JDK over short strings and the bounds"):
         (strings("019-+a ", 4) ++ bounds).filter: string =>
-          Numerals.int(string.tt)(Unset) != jdkInt(string, 10)
+          Numerals.int(string)(Unset) != jdkInt(string, 10)
       . assert(_ == scala.Nil)
 
       test(m"Longs agree with the JDK over short strings and the bounds"):
         (strings("019-+", 4) ++ bounds).filter: string =>
-          Numerals.long(string.tt)(Unset) != jdkLong(string)
+          Numerals.long(string)(Unset) != jdkLong(string)
       . assert(_ == scala.Nil)
 
       test(m"Hexadecimal ints agree with the JDK"):
         (strings("0fF-g", 4) ++ scala.List("7fffffff", "80000000", "-80000000", "-80000001")).filter:
-          string => Numerals.int(string.tt, 16)(Unset) != jdkInt(string, 16)
+          string => Numerals.int(string, 16)(Unset) != jdkInt(string, 16)
       . assert(_ == scala.Nil)
 
       test(m"A short out of range falls back"):
-        ( Numerals.short(t"32767")(0.toShort), Numerals.short(t"32768")(0.toShort),
-          Numerals.short(t"-32768")(0.toShort) )
+        ( Numerals.short("32767")(0.toShort), Numerals.short("32768")(0.toShort),
+          Numerals.short("-32768")(0.toShort) )
       . assert(_ == (32767.toShort, 0.toShort, (-32768).toShort))
 
       test(m"A byte out of range falls back"):
-        ( Numerals.byte(t"127")(0.toByte), Numerals.byte(t"128")(0.toByte),
-          Numerals.byte(t"-129")(0.toByte) )
+        ( Numerals.byte("127")(0.toByte), Numerals.byte("128")(0.toByte),
+          Numerals.byte("-129")(0.toByte) )
       . assert(_ == (127.toByte, 0.toByte, 0.toByte))
 
       test(m"Digits from another script are not read"):
-        Numerals.int("\u0661\u0662\u0663".tt)(Unset)
+        Numerals.int("\u0661\u0662\u0663")(Unset)
       . assert(_ == Unset)
 
       test(m"An Int fallback is used in place of an unparseable Int"):
-        Numerals.int(t"twelve")(-1)
+        Numerals.int("twelve")(-1)
       . assert(_ == -1)
 
     suite(m"Integer decoding errors"):
       test(m"An Int too large to represent is out of range"):
-        capture[Number.Error](t"3000000000".as[Int]).reason
+        capture[Number.Error]("3000000000".as[Int]).reason
       . assert(_ == Number.Error.Reason.OutOfRange)
 
       test(m"A Long too large to represent is out of range"):
-        capture[Number.Error](t"10000000000000000000".as[Long]).reason
+        capture[Number.Error]("10000000000000000000".as[Long]).reason
       . assert(_ == Number.Error.Reason.OutOfRange)
 
       test(m"Text which is not an integer is unparseable as an Int"):
-        capture[Number.Error](t"twelve".as[Int]).reason
+        capture[Number.Error]("twelve".as[Int]).reason
       . assert(_ == Number.Error.Reason.Unparseable)
 
       test(m"A Byte far beyond an Int is still out of range"):
-        capture[Number.Error](t"3000000000".as[Byte]).reason
+        capture[Number.Error]("3000000000".as[Byte]).reason
       . assert(_ == Number.Error.Reason.OutOfRange)
 
     suite(m"Memory decoding"):
       test(m"A plain number of bytes is decoded as Memory"):
-        t"1024".as[Memory].long
+        "1024".as[Memory].long
       . assert(_ == 1024L)
 
       test(m"Text which is not a number is not a quantity of Memory"):
-        capture[Number.Error](t"1024 bytes".as[Memory]).reason
+        capture[Number.Error]("1024 bytes".as[Memory]).reason
       . assert(_ == Number.Error.Reason.Unparseable)
 
     suite(m"Character decoding"):
       test(m"A single character decodes as a Char"):
-        t"x".as[Char]
+        "x".as[Char]
       . assert(_ == 'x')
 
       test(m"Empty text is not a Char"):
-        capture(t"".as[Char])
-      . assert(_ == Character.Error(t""))
+        capture("".as[Char])
+      . assert(_ == Character.Error(""))
 
       test(m"Text of several characters is not a Char"):
-        capture(t"abc".as[Char])
-      . assert(_ == Character.Error(t"abc"))
+        capture("abc".as[Char])
+      . assert(_ == Character.Error("abc"))
 
     suite(m"Boolean decoding"):
       test(m"true decodes as a Boolean"):
-        t"true".as[Boolean]
+        "true".as[Boolean]
       . assert(_ == true)
 
       test(m"The spelling is matched in any case, with space around it"):
-        t" FALSE ".as[Boolean]
+        " FALSE ".as[Boolean]
       . assert(_ == false)
 
       test(m"A spelling not in scope is an error"):
-        capture(t"yes".as[Boolean])
-      . assert(_ == Truth.Error(t"yes"))
+        capture("yes".as[Boolean])
+      . assert(_ == Truth.Error("yes"))
 
       test(m"An imported spelling is accepted beside true and false"):
         import truths.yesNoTruth
-        (t"yes".as[Boolean], t"no".as[Boolean], t"true".as[Boolean])
+        ("yes".as[Boolean], "no".as[Boolean], "true".as[Boolean])
       . assert(_ == (true, false, true))
 
       test(m"Several imported spellings compose"):
         import truths.{onOffTruth, oneZeroTruth}
-        List(t"on", t"OFF", t"1", t"0").map(_.as[Boolean])
+        List("on", "OFF", "1", "0").map(_.as[Boolean])
       . assert(_ == List(true, false, true, false))
 
       test(m"Nonsense is an error"):
-        capture(t"maybe".as[Boolean])
-      . assert(_ == Truth.Error(t"maybe"))
+        capture("maybe".as[Boolean])
+      . assert(_ == Truth.Error("maybe"))
 
     suite(m"Enumerations by name"):
       test(m"a value of a small enumeration is found by name"):
         val humours = summon[Humour is Enumerable]
-        (humours.value(t"Choler"), humours.value(t"Bile"))
+        (humours.value("Choler"), humours.value("Bile"))
       . assert(_ == (Humour.Choler, Unset))
 
       test(m"every value of a large enumeration is found by name"):
@@ -269,11 +269,11 @@ object Tests extends Suite("decode", m"Distillate Tests"):
       test(m"a name that is no value of a large enumeration is not found"):
         val tragedies = summon[Tragedy is Enumerable]
 
-        ( tragedies.value(t"Pericles"), tragedies.value(t"hamlet"), tragedies.value(t""),
-          tragedies.value(t"Hamlets") )
+        ( tragedies.value("Pericles"), tragedies.value("hamlet"), tragedies.value(""),
+          tragedies.value("Hamlets") )
       . assert(_ == (Unset, Unset, Unset, Unset))
 
       test(m"a value of a large enumeration is found by its position too"):
         val tragedies = summon[Tragedy is Enumerable]
-        (tragedies.value(Prim), tragedies.value(t"Macbeth").let(tragedies.index(_)))
+        (tragedies.value(Prim), tragedies.value("Macbeth").let(tragedies.index(_)))
       . assert(_ == (Tragedy.Hamlet, 1))

@@ -77,22 +77,22 @@ object Regex:
     private[kaleidoscope] def motif(regex: Regex): Motif =
       val pattern: Text = regex.plainPattern
 
-      motifs(_.at(pattern.s)).or:
+      motifs(_.at(pattern)).or:
         panic(m"the pattern $pattern was never admitted for the RE2 engine")
 
     // Pre-seeds the cache with a Motif staged at compile time, so an `r"…"` literal compiled
     // under `regexBackends.re2` never parses or compiles its pattern at runtime.
     private[kaleidoscope] def install(motif: Motif): Unit =
-      val key = motif.pattern.s
+      val key = motif.pattern
       motifs: registry => if !registry.defines(key) then registry(key) = motif
 
     // The praxinoscope form of a group's body within an admitted pattern, cached like the
     // whole: a sub-expression of a pattern in the RE2 subset is in the subset too, so a body
     // which does not parse is a defect of the admission.
     private def compile(pattern: Text): Motif =
-      motifs(_.at(pattern.s)).or:
+      motifs(_.at(pattern)).or:
         val made = safely(Motif.parse(pattern)).or(panic(m"the group body $pattern is not RE2"))
-        motifs(_.establish(pattern.s)(made))
+        motifs(_.establish(pattern)(made))
 
     // `Re2`'s companion sits below this library, so per issue #1632 the instance lives in the
     // typeclass companion. It bridges to praxinoscope: the pattern is re-rendered with a plain
@@ -122,7 +122,7 @@ object Regex:
         // immediately-adjacent matches. Positions advance over the raw slot bounds, since an empty
         // match's `Interval` does not record where it occurred.
         def recur(from: Int): Chain[Interval] =
-          if from > input.s.length then Chain() else
+          if from > Primitive.length(input) then Chain() else
             compiled.slots(input, Ordinal.zerary(from), false).lay(Chain()): slots =>
               val next = if overlap then slots.readUnchecked(0) + 1 else slots.readUnchecked(1) + 1
               Interval.zerary(slots.readUnchecked(0), slots.readUnchecked(1)) #:: recur(next)
@@ -155,12 +155,12 @@ object Regex:
             val sub = compile(body)
 
             def recur(from: Int, results: List[Text]): List[Text] =
-              if from > region.s.length then results.reverse else
+              if from > Primitive.length(region) then results.reverse else
                 sub.slots(region, Ordinal.zerary(from), false).lay(results.reverse): bounds =>
                   val first = bounds.readUnchecked(0)
                   val last = bounds.readUnchecked(1)
                   val skip = if last > first then last else last + 1
-                  recur(skip, region.s.substring(first, last).nn.tt :: results)
+                  recur(skip, Primitive.substring(region, first, last) :: results)
 
             recur(0, Nil)
 
@@ -175,21 +175,21 @@ object Regex:
               case (group :: groups, index :: rest) =>
                 val first = slots.readUnchecked(2*index)
                 val last = slots.readUnchecked(2*index + 1)
-                val matched = if first < 0 then "".tt else text.s.substring(first, last).nn.tt
+                val matched = if first < 0 then "" else Primitive.substring(text, first, last)
                 val optional = group.quantifier == Regex.Quantifier.Between(0, 1)
 
                 val value: Optional[Text | Char] | List[Text | Char] =
                   if group.charMatcher then
                     if group.quantifier.unitary then
-                      matched.s.charAt(0)
+                      Primitive.charAt(matched, 0)
                     else if optional then
-                      if matched.s.length > 0 then matched.s.charAt(0) else Unset
+                      if Primitive.length(matched) > 0 then Primitive.charAt(matched, 0) else Unset
                     else
-                      matched.s.toCharArray.nn.iterator.to(List)
+                      Primitive.toCharArray(matched).iterator.to(List)
                   else if group.quantifier.unitary then
                     matched
                   else
-                    val body = regex.pattern.s.substring(group.start, group.end).nn.tt
+                    val body = Primitive.substring(regex.pattern, group.start, group.end)
                     if optional then rescan(body, matched).head else rescan(body, matched)
 
                 recur(groups, rest, value :: values)
@@ -220,9 +220,9 @@ object Regex:
     case Greedy, Reluctant, Possessive
 
     def serialize: Text = this match
-      case Greedy     => "".tt
-      case Reluctant  => "?".tt
-      case Possessive => "+".tt
+      case Greedy     => ""
+      case Reluctant  => "?"
+      case Possessive => "+"
 
   enum Quantifier derives Discernible:
     case Exactly(start: Int)
@@ -230,13 +230,13 @@ object Regex:
     case Between(start: Int, end: Int)
 
     def serialize: Text = this match
-      case Exactly(1)          => "".tt
-      case Exactly(start)      => s"{$start}".tt
-      case AtLeast(1)          => "+".tt
-      case AtLeast(0)          => "*".tt
-      case AtLeast(start)      => s"{$start,}".tt
-      case Between(0, 1)       => "?".tt
-      case Between(start, end) => s"{$start,$end}".tt
+      case Exactly(1)          => ""
+      case Exactly(start)      => s"{$start}"
+      case AtLeast(1)          => "+"
+      case AtLeast(0)          => "*"
+      case AtLeast(start)      => s"{$start,}"
+      case Between(0, 1)       => "?"
+      case Between(start, end) => s"{$start,$end}"
 
     def unitary: Boolean = this == Exactly(1)
 
@@ -261,40 +261,45 @@ object Regex:
 
     def serialize(pattern: Text, index: Int, named: Boolean): (Int, Text) =
       if charClass then
-        val groupName = (if capture && named then s"?<g$index>" else "").tt
+        val groupName = if capture && named then s"?<g$index>" else ""
 
-        if quantifier.unitary then (index, s"($groupName[${pattern.s.substring(start, end)}])")
+        if quantifier.unitary
+        then (index, s"($groupName[${Primitive.substring(pattern, start, end)}])")
+
         else
-          val chars = pattern.s.substring(start, end)
+          val chars = Primitive.substring(pattern, start, end)
           (index, s"($groupName[$chars]${quantifier.serialize}${greed.serialize})")
       else if singleChar then
-        val groupName = (if capture && named then s"?<g$index>" else "").tt
-        val token = pattern.s.substring(start, end)
+        val groupName = if capture && named then s"?<g$index>" else ""
+        val token = Primitive.substring(pattern, start, end)
 
         if quantifier.unitary then (index, s"($groupName$token)")
         else (index, s"($groupName$token${quantifier.serialize}${greed.serialize})")
       else
         val (index2, subpattern) =
-          Regex.makePattern(pattern, groups, start, "".tt, end, index, named)
+          Regex.makePattern(pattern, groups, start, "", end, index, named)
 
-        val groupName = (if capture && named then s"?<g$index>" else "").tt
+        val groupName = if capture && named then s"?<g$index>" else ""
 
-        if quantifier.unitary then (index2, s"($groupName$subpattern)".tt)
-        else (index2, s"($groupName($subpattern)${quantifier.serialize}${greed.serialize})".tt)
+        if quantifier.unitary then (index2, s"($groupName$subpattern)")
+        else (index2, s"($groupName($subpattern)${quantifier.serialize}${greed.serialize})")
 
   // The gated construction: `parts` has already been validated by the macro that produced it, so
   // the parse cannot fail -- an assertion the signature makes rather than the type system. An
   // `apply` cannot carry the `unsafe` prefix its gate requires, so it is named instead.
   def unsafeFrom(parts: List[String])(using erased unsafe: Unsafe): Regex =
-    unsafely(parse(parts.map(_.tt)))
+    unsafely(parse(parts))
 
   def apply(text: Text): Regex in JavaBaseRegex raises Regex.Error = parse(List(text))
 
   def parse(parts: List[Text]): Regex in JavaBaseRegex raises Regex.Error =
     def validStart(part: Text): Boolean =
-      val str = part.s
-      str.startsWith("(") || str.startsWith("[") || str.startsWith(".") ||
-        (str.length >= 2 && str.charAt(0) == '\\' && "dDwWsS".indexOf(str.charAt(1)) >= 0)
+      val str = part
+
+      Primitive.startsWith(str, "(") || Primitive.startsWith(str, "[") ||
+        Primitive.startsWith(str, ".") ||
+        ( Primitive.length(str) >= 2 && Primitive.charAt(str, 0) == '\\' &&
+          Primitive.indexOf("dDwWsS", Primitive.charAt(str, 1)) >= 0 )
 
     parts.absolve match
       case head :: tail =>
@@ -305,23 +310,24 @@ object Regex:
 
       case head :: tail =>
         done.add(last)
-        captures(tail, last + head.s.length, done)
+        captures(tail, last + Primitive.length(head), done)
 
     val captured: Set[Int] =
       parts match
         case head :: tail if !tail.nil =>
           val pool = Pool[Int]()
-          captures(tail, head.s.size, pool)
+          captures(tail, head.size, pool)
           Set.freeze(pool)
 
         case _ =>
           Set()
 
-    val text: Text = parts.stdlib.mkString.tt
+    val text: Text = parts.stdlib.mkString
 
     var index: Int = 0
 
-    def current(): Char = if index >= text.s.length then '\u0000' else text.s.charAt(index)
+    def current(): Char =
+      if index >= Primitive.length(text) then '\u0000' else Primitive.charAt(text, index)
 
     extension [value](value: value) def adv(): value = value.also { index += 1 }
 
@@ -389,7 +395,7 @@ object Regex:
         case '\u0000' =>
           if !top then abort(Regex.Error(index, UnclosedGroup))
 
-          Group(start, index, (index + 1).min(text.s.length), children.reverse,
+          Group(start, index, (index + 1).min(Primitive.length(text)), children.reverse,
               Quantifier.Exactly(1), Greed.Greedy, captured.has(start - 1), false)
 
         case '.' if !escape && !charClass && captured.has(index) =>
@@ -403,8 +409,8 @@ object Regex:
           group(start, newGroup :: children, top, false, false)
 
         case '\\' if !escape && !charClass && captured.has(index) &&
-          index + 1 < text.s.length &&
-          "dDwWsS".indexOf(text.s.charAt(index + 1)) >= 0 =>
+          index + 1 < Primitive.length(text) &&
+          Primitive.indexOf("dDwWsS", Primitive.charAt(text, index + 1)) >= 0 =>
 
           val groupStart = index
           index += 2
@@ -490,14 +496,14 @@ object Regex:
   :   (Int, Text) =
 
     todo match
-      case Nil => (index, (text.s+pattern.s.substring(last, end).nn).tt)
+      case Nil => (index, (text+Primitive.substring(pattern, last, end)))
 
       case head :: tail =>
         val (index2, subpattern) = head.serialize(pattern, index, named)
-        val partial = text.s+pattern.s.substring(last, head.outerStart)+subpattern.nn
+        val partial = text+Primitive.substring(pattern, last, head.outerStart)+subpattern.nn
         val index3 = if head.capture then index2 + 1 else index2
 
-        makePattern(pattern, tail, head.outerEnd, partial.tt, end, index3, named)
+        makePattern(pattern, tail, head.outerEnd, partial, end, index3, named)
 
   // RegexError → Regex.Error
   object Error:
@@ -586,13 +592,13 @@ case class Regex(pattern: Text, groups: List[Regex.Group]) extends Formal derive
     engine.search(this, input, start, overlap)
 
   lazy val capturePattern: Text =
-    Regex.makePattern(pattern, groups, 0, "".tt, pattern.s.length, 0)(1)
+    Regex.makePattern(pattern, groups, 0, "", Primitive.length(pattern), 0)(1)
 
   // The pattern re-rendered with a plain `(…)` around every group, which is how it is handed to
   // praxinoscope: RE2 syntax has no named groups, so capture groups are identified by paren
   // order via `captureIndices` instead.
   private[kaleidoscope] lazy val plainPattern: Text =
-    Regex.makePattern(pattern, groups, 0, "".tt, pattern.s.length, 0, false)(1)
+    Regex.makePattern(pattern, groups, 0, "", Primitive.length(pattern), 0, false)(1)
 
   // For each capture group (in `captureGroups` order), the 1-based index of its outer
   // parenthesis in `plainPattern`, mirroring the paren-emission order of `Group.serialize`: one
@@ -625,7 +631,7 @@ case class Regex(pattern: Text, groups: List[Regex.Group]) extends Formal derive
   def captureGroups: List[Regex.Group] = allGroups.filter(_.capture)
 
   private[kaleidoscope] lazy val javaPattern: jur.Pattern =
-    Regex.compiled(capturePattern.s)
+    Regex.compiled(capturePattern)
 
 package regexBackends:
   given javaBaseRegex: Regex.Backend[JavaBaseRegex] = new Regex.Backend[JavaBaseRegex] {}

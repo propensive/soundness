@@ -41,13 +41,13 @@ import prepositional.*
 import rudiments.*
 import serpentine.*
 import symbolism.*
-import turbulence.*
 import vacuous.*
 
 import ambience.systems.javaBaseSystem
 import dissonance.Diff.{Edit, Par}
 import filesystemOptions.deleteRecursively
 import filesystemOptions.overwritePreexisting
+import gossamer.collationComparable, gossamer.collations.codepointCollation
 import murmuration.to
 import sortingAlgorithms.timsort
 
@@ -76,14 +76,14 @@ private[octogenarian] object Merging:
 
     def recur(from: Int, acc: List[Text]): List[Text] =
       if from >= text.length then acc.reverse else
-        val newline = text.s.indexOf('\n', from)
+        val newline = Primitive.indexOf(text, '\n', from)
 
         if newline < 0 then (text.skip(from) :: acc).reverse
-        else recur(newline + 1, text.s.substring(from, newline + 1).nn.tt :: acc)
+        else recur(newline + 1, Primitive.substring(text, from, newline + 1) :: acc)
 
     recur(0, Nil)
 
-  private def terminated(line: Text): Text = if line.ends(t"\n") then line else t"$line\n"
+  private def terminated(line: Text): Text = if line.ends("\n") then line else t"$line\n"
 
   private def binary(data: Data): Boolean =
     val array = Universal.cast[scala.Array[Byte]](data)
@@ -154,7 +154,7 @@ private[octogenarian] object Merging:
       else if theirsChunk == baseChunk then (oursChunk, false)
       else
         val marked =
-          List(t"<<<<<<< $oursLabel\n") + oursChunk.map(terminated(_)) + List(t"=======\n") +
+          List(t"<<<<<<< $oursLabel\n") + oursChunk.map(terminated(_)) + List("=======\n") +
             theirsChunk.map(terminated(_)) + List(t">>>>>>> $theirsLabel\n")
 
         (marked, true)
@@ -196,7 +196,7 @@ private[octogenarian] object Merging:
       val (merged, conflicted) =
         diff3(base.lay(Nil)(lines(_)), lines(ours), lines(theirs), oursLabel, theirsLabel)
 
-      (Objects.bytes(merged.join(t"")), conflicted)
+      (Objects.bytes(merged.join("")), conflicted)
 
   private def blob(objects: Path on Local, entry: (Int, Git.Hash))
     ( using Tactic[Git.Error], Tactic[Io.Error] )
@@ -267,7 +267,7 @@ private[octogenarian] object Merging:
   private def stageEntry(path: Text, stage: Int, entry: (Int, Git.Hash)): Index.Entry =
     Index.Entry(path, entry(0), entry(1), stage, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 
-  private def sortKey(entry: Index.Entry): String = t"${entry.path}\u0000${entry.stage}".s
+  private def sortKey(entry: Index.Entry): String = t"${entry.path}\u0000${entry.stage}"
 
   // Brings the index and working files to a merge result: settled paths are checked out and
   // staged; conflicted paths get their marked-up content and stages 1 to 3. Returns the

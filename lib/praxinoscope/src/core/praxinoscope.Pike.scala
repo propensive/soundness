@@ -34,7 +34,6 @@ package praxinoscope
 
 import scala.collection.mutable.ArrayBuffer
 
-import anticipation.*
 import vacuous.*
 
 import Motif.Node
@@ -148,11 +147,11 @@ object Pike:
     // whose symbol no opening op accepts cannot begin a match; disabled for nullable patterns,
     // which match (emptily) everywhere.
     val skipping = !anchoredStart && !program.nullable && program.firstBounds.length > 0
-    val prefix = if skipping then program.prefix else "".tt
+    val prefix = if skipping then program.prefix else ""
 
     def candidate(from: Int): Int =
       if !skipping || from > length then from
-      else if prefix.s.length > 0 then
+      else if Primitive.length(prefix) > 0 then
         val found = symbolizer.find(input, prefix, from)
         if found < 0 then length + 1 else found
       else

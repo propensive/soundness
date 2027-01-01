@@ -37,7 +37,6 @@ import scala.caps
 import anticipation.*
 import aperture.*
 import contingency.*
-import gossamer.*
 import locomotion.*
 import parasite.*
 import rudiments.*
@@ -138,8 +137,8 @@ object Workload:
 // exec it belongs to, its `pid`, the raw `status` code, and the exit status/time once
 // it has stopped. `state` decodes the status code to the `ProcessStatus` enum.
 case class Workload
-  ( @field(1)  containerId: Text      = t"",
-    @field(2)  id:          Text      = t"",
+  ( @field(1)  containerId: Text      = "",
+    @field(2)  id:          Text      = "",
     @field(3)  pid:         Int       = 0,
     @field(4)  status:      Int       = 0,
     @field(9)  exitStatus:  Int       = 0,

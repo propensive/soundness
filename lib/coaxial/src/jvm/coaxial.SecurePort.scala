@@ -84,7 +84,7 @@ object SecurePort:
       // stdlib bridge: the SSL parameter setters take Java arrays of *nullable* `String`, and no
       // `ClassTag` witnesses a union element, so the native `to[Array]` cannot build them.
       if !tls.protocols.nil
-      then parameters.setApplicationProtocols(tls.protocols.stdlib.map(_.s).toArray)
+      then parameters.setApplicationProtocols(tls.protocols.stdlib.toArray)
 
       tls.constrain(parameters)
       socket.setSSLParameters(parameters)
@@ -104,7 +104,7 @@ object SecurePort:
 
       val negotiated: Optional[Text] = client.getApplicationProtocol match
         case null | "" => Unset
-        case protocol  => protocol.tt
+        case protocol  => protocol
 
       streamsDuplex(client.getInputStream.nn, client.getOutputStream.nn, negotiated): () =>
         client.close()

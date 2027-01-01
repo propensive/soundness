@@ -37,7 +37,6 @@ import aperture.*
 import contingency.*
 import galilei.*
 import gossamer.*
-import nomenclature.*
 import prepositional.*
 import rudiments.*
 import serpentine.*
@@ -72,10 +71,10 @@ private[octogenarian] object Gitconfig:
         case line :: rest =>
           val trimmed = line.trim
 
-          if trimmed.starts(t"[") then
+          if trimmed.starts("[") then
             val header = parseHeader(trimmed)
-            recur(rest, header, Line.Section(header.lay(t"")(_(0)), header.let(_(1)), line) :: acc)
-          else if trimmed.length == 0 || trimmed.starts(t"#") || trimmed.starts(t";") then
+            recur(rest, header, Line.Section(header.lay("")(_(0)), header.let(_(1)), line) :: acc)
+          else if trimmed.length == 0 || trimmed.starts("#") || trimmed.starts(";") then
             recur(rest, section, Line.Other(line) :: acc)
           else
             // A value ending in a backslash continues on the next line.
@@ -88,23 +87,23 @@ private[octogenarian] object Gitconfig:
 
         case _ => acc.reverse
 
-    recur(text.cut(t"\n"), Unset, Nil)
+    recur(text.cut("\n"), Unset, Nil)
 
   private def continuation(line: Text, rest: List[Text]): (Text, List[Text]) =
-    if !line.ends(t"\\") then (line, rest) else rest match
+    if !line.ends("\\") then (line, rest) else rest match
       case next :: remaining => continuation(t"${line.skip(1, Rtl)}\n$next", remaining)
       case _                 => (line, Nil)
 
   private def parseHeader(line: Text): Optional[(Text, Optional[Text])] =
-    val close = line.s.indexOf(']')
+    val close = Primitive.indexOf(line, ']')
 
     if close < 0 then Unset else
       val inner = line.keep(close).skip(1).trim
-      val quote = inner.s.indexOf('"')
+      val quote = Primitive.indexOf(inner, '"')
 
       if quote < 0 then
         // The deprecated `[section.subsection]` form keeps the subsection's case.
-        val dot = inner.s.indexOf('.')
+        val dot = Primitive.indexOf(inner, '.')
         if dot < 0 then (inner.lower, Unset) else (inner.keep(dot).lower, inner.skip(dot + 1))
       else
         val name = inner.keep(quote).trim.lower
@@ -112,14 +111,14 @@ private[octogenarian] object Gitconfig:
         (name, subsection)
 
   private def parseEntry(text: Text): (Text, Text) =
-    val equals = text.s.indexOf('=')
+    val equals = Primitive.indexOf(text, '=')
 
-    if equals < 0 then (stripComment(text).trim, t"true")
+    if equals < 0 then (stripComment(text).trim, "true")
     else (text.keep(equals).trim, unquoteValue(text.skip(equals + 1).trim))
 
   private def stripComment(text: Text): Text =
-    val hash = text.s.indexOf('#')
-    val semicolon = text.s.indexOf(';')
+    val hash = Primitive.indexOf(text, '#')
+    val semicolon = Primitive.indexOf(text, ';')
     val cut = if hash < 0 then semicolon else if semicolon < 0 then hash else hash.min(semicolon)
     if cut < 0 then text else text.keep(cut)
 
@@ -127,14 +126,14 @@ private[octogenarian] object Gitconfig:
   // trimmed and loses any trailing comment.
   private def unquoteValue(text: Text): Text =
     val builder = TextBuilder()
-    val string = text.s
+    val string = text
 
     def recur(index: Int, quoted: Boolean): Unit = if index < string.length then
-      string.charAt(index) match
+      Primitive.charAt(string, index) match
         case '"'  => recur(index + 1, !quoted)
 
         case '\\' if index + 1 < string.length =>
-          string.charAt(index + 1) match
+          Primitive.charAt(string, index + 1) match
             case 'n'   => builder.append('\n')
             case 't'   => builder.append('\t')
             case 'b'   => builder.append('\b')
@@ -155,11 +154,11 @@ private[octogenarian] object Gitconfig:
 
   private def quote(value: Text): Text =
     val needs =
-      value.contains(t"#") || value.contains(t";") || value.starts(t" ") || value.ends(t" ")
+      value.contains("#") || value.contains(";") || value.starts(" ") || value.ends(" ")
 
-    val escaped = value.s.replace("\\", "\\\\").nn.replace("\"", "\\\"").nn.tt
+    val escaped = Primitive.replace(Primitive.replace(value, "\\", "\\\\"), "\"", "\\\"")
 
-    if needs || value.contains(t"\"") || value.contains(t"\\") then t"\"$escaped\"" else value
+    if needs || value.contains("\"") || value.contains("\\") then t"\"$escaped\"" else value
 
   def entries(lines: List[Line]): List[(Git.Config.Key, Text)] =
     lines.sweep { case Line.Entry(key, value, _) => (key, value) }
@@ -214,7 +213,7 @@ private[octogenarian] object Gitconfig:
       val last = lines.filter { case Line.Entry(k, _, _) => k == key; case _ => false }.reverse.head
       lines.filter: line => Optional(line) != last
 
-  def render(lines: List[Line]): Text = lines.map(_.raw).join(t"", t"\n", t"\n")
+  def render(lines: List[Line]): Text = lines.map(_.raw).join("", "\n", "\n")
 
   def readFile(file: Path on Local)(using Tactic[Io.Error]): List[Line] =
     if file.existent() then parse(Objects.text(file.read[Data])) else Nil
@@ -246,8 +245,8 @@ private[octogenarian] object Gitconfig:
     ( using Tactic[Io.Error] )
   :   List[Path on Local] =
 
-    val home: Optional[Text] = Optional(System.getProperty("user.home")).let(_.tt)
-    val xdgHome: Optional[Text] = Optional(System.getenv("XDG_CONFIG_HOME")).let(_.tt)
+    val home: Optional[Text] = Optional(System.getProperty("user.home"))
+    val xdgHome: Optional[Text] = Optional(System.getenv("XDG_CONFIG_HOME"))
 
     val xdgFile: Optional[Path on Local] = xdgHome match
       case directory: Text => path(directory).let(_ / "git" / "config")
@@ -262,8 +261,8 @@ private[octogenarian] object Gitconfig:
 
     val local = commonDir / "config"
     val worktree = gitDir / "config.worktree"
-    val worktreeKey = Git.Config.Key(t"extensions", Unset, t"worktreeconfig")
-    val enabled = t"true"
+    val worktreeKey = Git.Config.Key("extensions", Unset, "worktreeconfig")
+    val enabled = "true"
 
     val worktreeEnabled =
       entries(readFile(local)).exists: (key, value) => key == worktreeKey && value.lower == enabled
@@ -275,22 +274,22 @@ private[octogenarian] object Gitconfig:
   // Windows the `etc\gitconfig` of the git installation on the `PATH`, which is the directory
   // above the one holding `git.exe`, or `mingw64\etc\gitconfig` there in an older installation.
   private def windows: Boolean =
-    Optional(System.getProperty("os.name")).let(_.tt.starts(t"Windows")).or(false)
+    Optional(System.getProperty("os.name")).let { text => text.starts("Windows") }.or(false)
 
   def system: Path on Local =
     val unix: Path on Local = % / "etc" / "gitconfig"
 
     def exists(path: Path on Local): Boolean =
-      java.nio.file.Files.exists(java.nio.file.Path.of(path.encode.s))
+      java.nio.file.Files.exists(java.nio.file.Path.of(path.encode))
 
     if !windows then unix else
       val searched: List[Text] =
-        Optional(System.getenv("PATH")).let(_.tt.cut(t";")).or(Nil).filter(_ != t"")
+        Optional(System.getenv("PATH")).let { text => text.cut(";") }.or(Nil).filter(_ != "")
 
       def installation(entry: Text): Optional[Path on Local] =
         Refstore.absolute(entry).let: directory =>
           if !exists(directory / "git.exe") then Unset else directory.parent.let: parent =>
-            if parent.name == t"mingw64" then parent.parent else parent
+            if parent.name == "mingw64" then parent.parent else parent
 
       val root: Optional[Path on Local] =
         searched.bind { entry => installation(entry).let(List(_)).or(Nil) }.head
@@ -305,7 +304,7 @@ private[octogenarian] object Gitconfig:
   def systemFiles: List[Path on Local] =
     val shared: Optional[Path on Local] =
       if !windows then Unset else Optional(System.getenv("PROGRAMDATA")).let: directory =>
-        Refstore.absolute(directory.tt).let(_ / "Git" / "config")
+        Refstore.absolute(directory).let(_ / "Git" / "config")
 
     shared.let(List(_)).or(Nil) + List(system)
 
@@ -320,7 +319,7 @@ private[octogenarian] object Gitconfig:
 
     files(gitDir, commonDir).bind(withIncludes(_, 0))
 
-  private val includeKey: Git.Config.Key = Git.Config.Key(t"include", Unset, t"path")
+  private val includeKey: Git.Config.Key = Git.Config.Key("include", Unset, "path")
 
   def withIncludes(file: Path on Local, depth: Int)
     ( using Tactic[Io.Error] )
@@ -336,13 +335,13 @@ private[octogenarian] object Gitconfig:
             // the file which includes it; git writes the relative ones with `/` on every host.
             def under(base: Optional[Path on Local], relative: Text): Optional[Path on Local] =
               base.let: base =>
-                relative.cut(t"/").filter(_ != t"").fold(base): (path: Path on Local, name: Text) =>
+                relative.cut("/").filter(_ != "").fold(base): (path: Path on Local, name: Text) =>
                   path.unsafeChild(name)(using Unsafe)
 
             val target: Optional[Path on Local] =
               path(included).or:
-                if included.starts(t"~/")
-                then under(path(System.getProperty("user.home").nn.tt), included.skip(2))
+                if included.starts("~/")
+                then under(path(System.getProperty("user.home").nn), included.skip(2))
                 else under(file.parent, included)
 
             recur(rest, acc + target.lay(Nil)(withIncludes(_, depth + 1)))

@@ -125,17 +125,17 @@ object Oci:
     // encoding of their own, lower-case hexadecimal of a fixed length, which is checked too;
     // any other algorithm is held to the grammar alone.
     def parse(text: Text): Optional[Digest] =
-      if !text.s.matches(grammar) then Unset else
-        val colon = text.s.indexOf(':')
-        val algorithm = text.s.substring(0, colon).nn.tt
-        val encoded = text.s.substring(colon + 1).nn
+      if !Primitive.matches(text, grammar) then Unset else
+        val colon = Primitive.indexOf(text, ':')
+        val algorithm = Primitive.substring(text, 0, colon)
+        val encoded = Primitive.substring(text, colon + 1)
 
         val valid = algorithm match
-          case t"sha256" => encoded.matches("[a-f0-9]{64}")
-          case t"sha512" => encoded.matches("[a-f0-9]{128}")
-          case _         => true
+          case "sha256" => Primitive.matches(encoded, "[a-f0-9]{64}")
+          case "sha512" => Primitive.matches(encoded, "[a-f0-9]{128}")
+          case _        => true
 
-        if valid then Digest(algorithm, encoded.tt) else Unset
+        if valid then Digest(algorithm, encoded) else Unset
 
     def apply(text: Text): Digest raises Oci.Error =
       parse(text).or(abort(Oci.Error(Error.Reason.MalformedDigest(text))))
@@ -193,8 +193,8 @@ object Oci:
     def apply
       ( layers:       List[Layer],
         config:       Optional[ContainerConfig] = Unset,
-        architecture: Text                      = t"amd64",
-        os:           Text                      = t"linux",
+        architecture: Text                      = "amd64",
+        os:           Text                      = "linux",
         annotations:  Optional[Map[Text, Text]] = Unset )
     :   Image =
 
@@ -202,7 +202,7 @@ object Oci:
         Image.Config
           ( architecture = architecture,
             os           = os,
-            rootfs       = RootFs(t"layers", layers.map(_.diffId)),
+            rootfs       = RootFs("layers", layers.map(_.diffId)),
             config       = config )
 
       assemble
@@ -222,8 +222,8 @@ object Oci:
         exports:      List[Text]                = Nil,
         imports:      List[Text]                = Nil,
         target:       Optional[Text]            = Unset,
-        architecture: Text                      = t"wasm",
-        os:           Text                      = t"wasip2",
+        architecture: Text                      = "wasm",
+        os:           Text                      = "wasip2",
         annotations:  Optional[Map[Text, Text]] = Unset )
     :   Image =
 
@@ -308,7 +308,7 @@ object Oci:
       // The body of the blob addressed by a canonical `sha256:<hex>` digest: its stored
       // (for layers: compressed) chunks — undecoded and unverified.
       private def body(digest: Digest)(using Tactic[Oci.Error]): Archive.Body =
-        if digest.algorithm != t"sha256"
+        if digest.algorithm != "sha256"
         then abort(Oci.Error(Oci.Error.Reason.UnsupportedDigest(digest.algorithm)))
 
         val name = t"blobs/sha256/${digest.encoded}"
@@ -324,18 +324,18 @@ object Oci:
 
       // The decoded top-level index, after validating the `oci-layout` marker.
       def index(using Tactic[Oci.Error]): Index =
-        val layoutBytes = document(t"oci-layout", Oci.Error.Reason.MissingLayout)
+        val layoutBytes = document("oci-layout", Oci.Error.Reason.MissingLayout)
 
-        val layout = decode(t"oci-layout"):
+        val layout = decode("oci-layout"):
           given tactic: Tactic[Hazard] = Tactic.Throw()
           layoutBytes.read[Json].as[OciLayout]
 
-        if !layout.imageLayoutVersion.s.startsWith("1.")
+        if !Primitive.startsWith(layout.imageLayoutVersion, "1.")
         then abort(Oci.Error(Oci.Error.Reason.UnsupportedLayout(layout.imageLayoutVersion)))
 
-        val indexBytes = document(t"index.json", Oci.Error.Reason.MissingIndex)
+        val indexBytes = document("index.json", Oci.Error.Reason.MissingIndex)
 
-        decode(t"index.json"):
+        decode("index.json"):
           given tactic: Tactic[Hazard] = Tactic.Throw()
           indexBytes.read[Json].as[Index]
 
@@ -474,7 +474,6 @@ object Oci:
       indexBytes:         Data ):
     import anticipation.*
     import bitumen.*
-    import gossamer.*
     import hieroglyph.*, codepages.utf8Codepage
     import hypotenuse.*
     import prepositional.*
@@ -512,7 +511,7 @@ object Oci:
             mtime = 0.bits.u32,
             data  = Archive.Body(content) )
 
-      val layoutEntry = entry(? / "oci-layout", t"""{"imageLayoutVersion":"1.0.0"}""".in[Data])
+      val layoutEntry = entry(? / "oci-layout", """{"imageLayoutVersion":"1.0.0"}""".in[Data])
       val indexEntry  = entry(? / "index.json", indexBytes)
 
       val blobEntries: List[bitumen.Tar.Entry] = blobs.map: (digest, content) =>
@@ -617,8 +616,8 @@ object Oci:
   case class WasmConfig
     ( created:      Optional[Text]          = Unset,
       author:       Optional[Text]          = Unset,
-      architecture: Text                    = t"wasm",
-      os:           Text                    = t"wasip2",
+      architecture: Text                    = "wasm",
+      os:           Text                    = "wasip2",
       layerDigests: List[Digest],
       component:    Optional[WasmComponent] = Unset )
   derives Discernible

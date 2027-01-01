@@ -63,10 +63,10 @@ object Clockface:
           t".${(clockface.nanos/1_000_000).show.pad(3, Bidi.Rtl, '0')}"
 
         case _ =>
-          t""
+          ""
 
       val seconds =
-        if !summon[Format].seconds then t""
+        if !summon[Format].seconds then ""
         else t"${summon[Separation].secondSeparator}$seconds0$fraction"
 
       val meridiem = (clockface.hour/12) match

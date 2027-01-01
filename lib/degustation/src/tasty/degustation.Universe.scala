@@ -154,14 +154,14 @@ object Universe:
 
     // The package the class is in, as its scope records it: the owner of a top-level class, or of
     // the top-level class enclosing a nested one.
-    def pkg: Text = scope.lay(fullName.s.lastIndexOf('.') match
-      case -1    => t""
+    def pkg: Text = scope.lay(Primitive.lastIndexOf(fullName, '.') match
+      case -1    => ""
 
-      case index => fullName.s.substring(0, index).nn.tt): scope =>
+      case index => Primitive.substring(fullName, 0, index)): scope =>
         def owner(address: Int): Text = scope.owners.at(address) match
           case pkg: Text   => pkg
           case parent: Int => owner(parent)
-          case _           => t""
+          case _           => ""
 
         owner(address)
 
@@ -175,7 +175,7 @@ object Universe:
   // A `scala.annotation.internal` marker annotation, as the compiler attaches to a parameter's
   // type for a modifier that is not otherwise representable in a method type.
   def marker(name: Text): Tree =
-    Tree.New(Tree.Path(Type.TypeRef(name, Type.TermRefPkg(t"scala.annotation.internal"))))
+    Tree.New(Tree.Path(Type.TypeRef(name, Type.TermRefPkg("scala.annotation.internal"))))
 
   // The classes the compiler defines without a classfile or TASTy behind them: the top and
   // bottom of the type lattice, the repeated-parameter marker, and the function classes it
@@ -187,18 +187,18 @@ object Universe:
       Universe.ClassInfo
         ( fullName, flags, List(), List(), parentTypes, List(), Unset, Unset, java = false )
 
-    fullName.s match
+    fullName match
       case "scala.Any"           => make(List(), Set(Flag.Abstract)).copy(members = anyMembers)
       case "scala.AnyKind"       => make(List(), Set(Flag.Abstract))
-      case "scala.Matchable"     => make(List(t"scala.Any"))
-      case "scala.Nothing"       => make(List(t"scala.Any"), Set(Flag.Final, Flag.Abstract))
-      case "scala.Null"          => make(List(t"scala.Any"), Set(Flag.Final, Flag.Abstract))
-      case "scala.Singleton"     => make(List(t"scala.Any"))
-      case "scala.<repeated>"    => make(List(t"scala.collection.immutable.Seq"))
-      case "scala.&" | "scala.|" => make(List(t"scala.Any"))
+      case "scala.Matchable"     => make(List("scala.Any"))
+      case "scala.Nothing"       => make(List("scala.Any"), Set(Flag.Final, Flag.Abstract))
+      case "scala.Null"          => make(List("scala.Any"), Set(Flag.Final, Flag.Abstract))
+      case "scala.Singleton"     => make(List("scala.Any"))
+      case "scala.<repeated>"    => make(List("scala.collection.immutable.Seq"))
+      case "scala.&" | "scala.|" => make(List("scala.Any"))
 
       // The impure function types are aliases, not classes: see `impureFunction`.
-      case name if name.startsWith("scala.Impure") => Unset
+      case name if Primitive.startsWith(name, "scala.Impure") => Unset
 
       case name =>
         val function = functionArity(name)
@@ -215,15 +215,15 @@ object Universe:
           val result: Type = Type.TypeRefDirect(-100 - function)
 
           val names: List[Text] =
-            List.range(1, function + 1).map { index => t"T$index" } + List(t"R")
+            List.range(1, function + 1).map { index => t"T$index" } + List("R")
 
           val terms: List[Text] = List.range(1, function + 1).map { index => t"x$index" }
           val applyType: Type = Type.Method(-1, terms, parameters, result, Clause.Plain)
 
-          val params = List.fill(function)(t"java.lang.Object").join(t",")
-          val apply = builtin(t"apply", t"($params)java.lang.Object", applyType)
+          val params = List.fill(function)("java.lang.Object").join(",")
+          val apply = builtin("apply", t"($params)java.lang.Object", applyType)
 
-          make(List(t"java.lang.Object")).copy
+          make(List("java.lang.Object")).copy
             ( members            = List(apply),
               typeParams         = names.map((_, unbounded)),
               typeParamAddresses = addresses )
@@ -235,28 +235,28 @@ object Universe:
   // no file (`Definitions.newFunctionNType`): `[-T1, …, -TN, +R] =>> FunctionN[T1, …, TN, R]^`.
   // The body binds its parameters to a binder no file's address could be.
   def impureFunction(fullName: Text): Optional[Resolution] =
-    val name = fullName.s
-    val arity = if name.startsWith("scala.Impure") then functionArity(name) else -1
+    val name = fullName
+    val arity = if Primitive.startsWith(name, "scala.Impure") then functionArity(name) else -1
 
     if arity < 0 then Unset else
       val binder = -7
       val count = arity + 1
-      val underlying = classRef(t"scala.${name.substring("scala.Impure".length).nn}")
+      val underlying = classRef(t"scala.${Primitive.substring(name, "scala.Impure".length)}")
       val params = (0 until count).map(Type.Param(binder, _)).to(List)
-      val retainsCap = classRef(t"scala.annotation.retainsCap")
+      val retainsCap = classRef("scala.annotation.retainsCap")
 
       val annotation =
-        Tree.Apply(Tree.Select(Name.Simple(t"<init>"), Tree.New(Tree.Path(retainsCap))), List())
+        Tree.Apply(Tree.Select(Name.Simple("<init>"), Tree.New(Tree.Path(retainsCap))), List())
 
       val result = Type.Annotated(Type.Applied(underlying, params), annotation)
-      val bounds = Type.Bounds(classRef(t"scala.Nothing"), classRef(t"scala.Any"), List())
+      val bounds = Type.Bounds(classRef("scala.Nothing"), classRef("scala.Any"), List())
       val names = (0 until count).map { index => t"T$index" }.to(List)
       val lambda = Type.Lambda(binder, names, List.fill(count)(bounds), result)
       Resolution.Alias(count, arguments => substitute(result, binder, arguments), Unset, lambda)
 
   // The compiler's own alias of `java.lang.Object` for an `Object` in a Java signature, where it
   // is a top type that an `Any` conforms to; like `scala.AnyRef`, it is in no file.
-  val fromJavaObject: Text = t"<special-ops>.<FromJavaObject>"
+  val fromJavaObject: Text = "<special-ops>.<FromJavaObject>"
 
   // The members the compiler gives `Any` and `AnyRef` beyond what `java.lang.Object` declares,
   // with the signatures it assigns them (`getClass` and `synchronized` take a type parameter).
@@ -265,60 +265,60 @@ object Universe:
 
   // The types the compiler gives them: what an application of one yields is what a selection on
   // the application is resolved against.
-  private val anyType: Type = classRef(t"scala.Any")
-  private val booleanType: Type = classRef(t"scala.Boolean")
-  private val unbounded: Type = Type.Bounds(classRef(t"scala.Nothing"), anyType, List())
+  private val anyType: Type = classRef("scala.Any")
+  private val booleanType: Type = classRef("scala.Boolean")
+  private val unbounded: Type = Type.Bounds(classRef("scala.Nothing"), anyType, List())
 
   private def nullary(result: Type): Type = Type.Method(-1, List(), List(), result, Clause.Plain)
 
   private def unary(parameter: Type, result: Type): Type =
-    Type.Method(-1, List(t"x"), List(parameter), result, Clause.Plain)
+    Type.Method(-1, List("x"), List(parameter), result, Clause.Plain)
 
   private def comparison(name: Text, parameter: Text): Member =
-    builtin(name, t"(java.lang.Object)scala.Boolean", unary(classRef(parameter), booleanType))
+    builtin(name, "(java.lang.Object)scala.Boolean", unary(classRef(parameter), booleanType))
 
   // `isInstanceOf[T]: Boolean`: a polymorphic member whose result is not its type argument's.
   private def test(name: Text): Member =
-    val tpe = Type.Poly(-8, List(t"T"), List(unbounded), booleanType)
-    builtin(name, t"(1)scala.Boolean", tpe)
+    val tpe = Type.Poly(-8, List("T"), List(unbounded), booleanType)
+    builtin(name, "(1)scala.Boolean", tpe)
 
   // `getClass[T](): Class[? <: T]`.
   private val classGetter: Member =
     val binder = -10
-    val wildcard = Type.Bounds(classRef(t"scala.Nothing"), Type.Param(binder, 0), List())
-    val result = Type.Applied(classRef(t"java.lang.Class"), List(wildcard))
-    val tpe = Type.Poly(binder, List(t"T"), List(unbounded), nullary(result))
-    builtin(t"getClass", t"(1)java.lang.Class", tpe)
+    val wildcard = Type.Bounds(classRef("scala.Nothing"), Type.Param(binder, 0), List())
+    val result = Type.Applied(classRef("java.lang.Class"), List(wildcard))
+    val tpe = Type.Poly(binder, List("T"), List(unbounded), nullary(result))
+    builtin("getClass", "(1)java.lang.Class", tpe)
 
   val anyMembers: List[Member] = List(
-    comparison(t"==", t"scala.Any"),
-    comparison(t"!=", t"scala.Any"),
-    comparison(t"equals", t"scala.Any"),
-    builtin(t"##", t"()scala.Int", Type.ByName(classRef(t"scala.Int"))),
-    builtin(t"hashCode", t"()scala.Int", nullary(classRef(t"scala.Int"))),
-    builtin(t"toString", t"()java.lang.String", nullary(classRef(t"java.lang.String"))),
+    comparison("==", "scala.Any"),
+    comparison("!=", "scala.Any"),
+    comparison("equals", "scala.Any"),
+    builtin("##", "()scala.Int", Type.ByName(classRef("scala.Int"))),
+    builtin("hashCode", "()scala.Int", nullary(classRef("scala.Int"))),
+    builtin("toString", "()java.lang.String", nullary(classRef("java.lang.String"))),
     classGetter,
-    test(t"isInstanceOf"),
-    cast(t"asInstanceOf"),
-    test(t"$$isInstanceOf$$"),
-    cast(t"$$asInstanceOf$$"))
+    test("isInstanceOf"),
+    cast("asInstanceOf"),
+    test("$isInstanceOf$"),
+    cast("$asInstanceOf$"))
 
   // `asInstanceOf[T]: T`: a polymorphic member whose result is its type argument.
   private def cast(name: Text): Member =
     val binder = -9
-    val tpe = Type.Poly(binder, List(t"T"), List(unbounded), Type.Param(binder, 0))
-    Member(name, Kind.Def, tpe, Set(), -1, t"(1)java.lang.Object")
+    val tpe = Type.Poly(binder, List("T"), List(unbounded), Type.Param(binder, 0))
+    Member(name, Kind.Def, tpe, Set(), -1, "(1)java.lang.Object")
 
   // `synchronized[T](x: T): T`.
   private val synchronization: Member =
     val binder = -11
     val param = Type.Param(binder, 0)
-    val tpe = Type.Poly(binder, List(t"T"), List(unbounded), unary(param, param))
-    builtin(t"synchronized", t"(1,java.lang.Object)java.lang.Object", tpe)
+    val tpe = Type.Poly(binder, List("T"), List(unbounded), unary(param, param))
+    builtin("synchronized", "(1,java.lang.Object)java.lang.Object", tpe)
 
   val objectMembers: List[Member] = List(
-    comparison(t"eq", t"java.lang.Object"),
-    comparison(t"ne", t"java.lang.Object"),
+    comparison("eq", "java.lang.Object"),
+    comparison("ne", "java.lang.Object"),
     synchronization,
     classGetter)
 
@@ -326,8 +326,12 @@ object Universe:
   // 22, `ContextFunctionN`, `ImpureFunctionN`, `ImpureContextFunctionN` — or -1.
   def functionArity(name: String): Int =
     def digits(prefix: String): Int =
-      val suffix = if name.startsWith(prefix) then name.substring(prefix.length).nn else ""
-      if suffix.nonEmpty && suffix.forall(_.isDigit) then suffix.toInt else -1
+      val suffix =
+        if Primitive.startsWith(name, prefix) then Primitive.substring(name, prefix.length) else ""
+
+      if !Primitive.isEmpty(suffix) && suffix.stdlib.forall(_.isDigit)
+      then Integer.parseInt(suffix)
+      else -1
 
     val plain = digits("scala.Function")
     val context = digits("scala.ContextFunction")
@@ -346,7 +350,7 @@ object Universe:
   def encode(name: Text): Text =
     val builder = TextBuilder()
 
-    name.s.foreach: char =>
+    name.foreach: char =>
       val encoded = char match
         case '~'   => "$tilde"
         case '='   => "$eq"
@@ -367,9 +371,9 @@ object Universe:
         case '?'   => "$qmark"
         case '@'   => "$at"
         case '.'   => "$u002E"
-        case other => other.tt.s
+        case other => other.tt
 
-      builder.append(encoded.tt)
+      builder.append(encoded)
 
     builder()
 
@@ -378,15 +382,17 @@ object Universe:
   def pin(types: List[Type], scope: Optional[Scope]): List[Type] =
     scope.lay(types): scope => types.map(Type.Foreign(scope.path, _))
 
+  // The names the JVM has for the characters of an operator, and the characters
+  private val Operators: List[(Text, Text)] = List
+    ( "$u002E" -> ".", "$times" -> "*", "$colon" -> ":", "$eq" -> "=", "$less" -> "<",
+      "$greater" -> ">", "$bang" -> "!", "$hash" -> "#", "$percent" -> "%", "$up" -> "^",
+      "$amp" -> "&", "$bar" -> "|", "$div" -> "/", "$plus" -> "+", "$minus" -> "-",
+      "$bslash" -> "\\", "$qmark" -> "?", "$at" -> "@", "$tilde" -> "~" )
+
   // The inverse of `encode`, for a class name read from a file name.
   def decode(name: Text): Text =
-    name.s.replace("$u002E", ".").nn.replace("$times", "*").nn.replace("$colon", ":").nn
-      .replace("$eq", "=").nn.replace("$less", "<").nn.replace("$greater", ">").nn
-      .replace("$bang", "!").nn.replace("$hash", "#").nn.replace("$percent", "%").nn
-      .replace("$up", "^").nn.replace("$amp", "&").nn.replace("$bar", "|").nn
-      .replace("$div", "/").nn.replace("$plus", "+").nn.replace("$minus", "-").nn
-      .replace("$bslash", "\\").nn.replace("$qmark", "?").nn.replace("$at", "@").nn
-      .replace("$tilde", "~").nn.tt
+    Operators.stdlib.foldLeft(name): (name, operator) =>
+      Primitive.replace(name, operator(0), operator(1))
 
   def modifiersOf(tree: Tree): Modifiers = tree match
     case Tree.ValDef(_, _, _, _, modifiers)    => modifiers
@@ -398,7 +404,7 @@ object Universe:
 
   // A package member's full name.
   def qualify(pkg: Text, name: Text): Text =
-    if pkg == t"" || pkg == t"<empty>" || pkg == t"_root_" then name else t"$pkg.$name"
+    if pkg == "" || pkg == "<empty>" || pkg == "_root_" then name else t"$pkg.$name"
 
   // The `index`th element of a list, if it has one.
   def nth[element](list: List[element], index: Int): Optional[element] = list match
@@ -408,20 +414,20 @@ object Universe:
     case Nil =>
       Unset
 
-  val primitives: Set[Text] = Set(t"scala.Unit", t"scala.Boolean", t"scala.Byte", t"scala.Short",
-      t"scala.Char", t"scala.Int", t"scala.Long", t"scala.Float", t"scala.Double")
+  val primitives: Set[Text] = Set("scala.Unit", "scala.Boolean", "scala.Byte", "scala.Short",
+      "scala.Char", "scala.Int", "scala.Long", "scala.Float", "scala.Double")
 
   // A reference to a class by fully-qualified name, as a Java descriptor or a package-member
   // reference spells it. A Java nested class's binary `$` is a `.` in its name.
   def classRef(fullName: Text): Type =
-    val dotted = fullName.s.replaceAll("\\$(?=[^$])", ".").nn.tt
-    val index = dotted.s.lastIndexOf('.')
+    val dotted = Primitive.replaceAll(fullName, "\\$(?=[^$])", ".")
+    val index = Primitive.lastIndexOf(dotted, '.')
 
     if index < 0 then
-      Type.TypeRef(dotted, Type.TermRefPkg(t"<empty>"))
+      Type.TypeRef(dotted, Type.TermRefPkg("<empty>"))
     else
-      val simple = dotted.s.substring(index + 1).nn.tt
-      Type.TypeRef(simple, Type.TermRefPkg(dotted.s.substring(0, index).nn.tt))
+      val simple = Primitive.substring(dotted, index + 1)
+      Type.TypeRef(simple, Type.TermRefPkg(Primitive.substring(dotted, 0, index)))
 
   // The fully-qualified name a class type names, when it can be read off the type alone.
   def className(tpe: Type): Optional[Text] = tpe match
@@ -433,7 +439,7 @@ object Universe:
     case _                               => Unset
 
   private def prefixName(prefix: Type): Optional[Text] = prefix match
-    case Type.TermRefPkg(name)     => if name == t"<empty>" then Unset else name
+    case Type.TermRefPkg(name)     => if name == "<empty>" then Unset else name
     case Type.TypeRefPkg(name)     => name
     case Type.This(cls)            => className(cls)
     case Type.TermRef(name, inner) => prefixName(inner).let: p => t"$p.${name.unsigned.text}$$"
@@ -457,11 +463,11 @@ object Universe:
 
       (typeOf(constructor), applied) match
         case (Type.TypeRef(name, Type.TermRefPkg(pkg)), left :: right :: Nil)
-          if pkg == t"scala" && name == t"&" =>
+          if pkg == "scala" && name == "&" =>
           Type.And(left, right)
 
         case (Type.TypeRef(name, Type.TermRefPkg(pkg)), left :: right :: Nil)
-          if pkg == t"scala" && name == t"|" =>
+          if pkg == "scala" && name == "|" =>
           Type.Or(left, right)
 
         case (head, _) => Type.Applied(head, applied)
@@ -489,7 +495,7 @@ object Universe:
       // `Nothing` staying as it is.
       typeOf(body) match
         case Type.Bounds(low, high, variances) if high.present =>
-          val nothing = className(low).lay(false)(_ == t"scala.Nothing")
+          val nothing = className(low).lay(false)(_ == "scala.Nothing")
           Type.Bounds(if nothing then low else abstraction(low), high.let(abstraction), variances)
 
         case result => abstraction(result)
@@ -530,7 +536,7 @@ object Universe:
 
         case other => typeOf(other)
 
-      Type.Match(bound.let(typeOf).or(Type.TypeRef(t"Any", Type.TermRefPkg(t"scala"))),
+      Type.Match(bound.let(typeOf).or(Type.TypeRef("Any", Type.TermRefPkg("scala"))),
           typeOf(scrutinee), caseTypes)
 
     case Tree.Typed(_, tpt)                  => typeOf(tpt)
@@ -564,7 +570,7 @@ object Universe:
     case Tree.Inlined(expression, _, _) => termType(expression)
     case Tree.Block(_, expression)      => termType(expression)
     case other if other.isTypeTree      => typeOf(other)
-    case other                          => Type.TypeRef(t"Nothing", Type.TermRefPkg(t"scala"))
+    case other                          => Type.TypeRef("Nothing", Type.TermRefPkg("scala"))
 
   // A type member's info as the compiler keeps it: an alias is bounds that coincide.
   def memberInfo(tpe: Type): Type = tpe match
@@ -651,8 +657,8 @@ object Universe:
               val erased = modifiers.has(Flag.Erased)
               val inline = modifiers.has(Flag.Inline)
 
-              if erased then Type.Annotated(tpe, marker(t"ErasedParam"))
-              else if inline then Type.Annotated(tpe, marker(t"InlineParam"))
+              if erased then Type.Annotated(tpe, marker("ErasedParam"))
+              else if inline then Type.Annotated(tpe, marker("InlineParam"))
               else tpe
 
           def flagged(flag: Flag): Boolean = trees.exists:
@@ -763,7 +769,7 @@ object Universe:
     val owners = Registry[Int, Int | Text]()
 
     def qualify(owner: Text, name: Text): Text =
-      if owner == t"" || owner == t"<empty>" then name else t"$owner.$name"
+      if owner == "" || owner == "<empty>" then name else t"$owner.$name"
 
     // A definition's owner: the enclosing definition's address, or its package.
     type Owner = Int | Text
@@ -773,7 +779,7 @@ object Universe:
     // which is how `fullName` spells a method's parameters: `pkg.Class._$param`.
     case class Naming(enclosing: Text, filler: Text):
       def name(simple: Text): Text = qualify(enclosing, t"$filler$simple")
-      def inClass(fullName: Text): Naming = Naming(fullName, t"")
+      def inClass(fullName: Text): Naming = Naming(fullName, "")
       def inTerm: Naming = Naming(enclosing, t"${filler}_$$")
 
     // A local *type* — a polymorphic lambda's type parameter, a method-local alias — keeps its
@@ -791,9 +797,9 @@ object Universe:
       case Tree.Package(pathType, statements) =>
         val pkg = pathType match
           case Type.TermRefPkg(name) => name
-          case _                     => t""
+          case _                     => ""
 
-        statements.foreach(member(_, pkg, Naming(pkg, t""), local))
+        statements.foreach(member(_, pkg, Naming(pkg, ""), local))
 
       case Tree.TypeDef(address, name, rhs, modifiers) =>
         val fullName = naming.name(name)
@@ -873,7 +879,7 @@ object Universe:
 
       case other => children(other)(terms(_, owner, naming))
 
-    file.statements.foreach(member(_, t"", Naming(t"", t""), local = false))
+    file.statements.foreach(member(_, "", Naming("", ""), local = false))
     Scope(path, file, Map.freeze(names), locals.to(Set), Map.freeze(owners))
 
   // Visits the immediate subtrees of a tree, in source order. A visitor rather than a list of
@@ -1031,7 +1037,7 @@ class Universe(source: Universe.Source):
     // after its source file, `rudiments.Scribe$package`), so every way of reading the name as
     // package segments, a top-level class name and nested class names is tried, longest package
     // first; a module class `X$` lives in `X.tasty`.
-    val segments: List[Text] = fullName.cut(t".")
+    val segments: List[Text] = fullName.cut(".")
     var result: Optional[Universe.ClassInfo] = Unset
     var split = segments.size - 1
 
@@ -1039,21 +1045,21 @@ class Universe(source: Universe.Source):
     // last without the dollar which a static owner's module class ends with.
     def flattened(names: List[Text]): Text = names match
       case last :: Nil  => last
-      case head :: tail => t"${head.s.stripSuffix("$").nn}$$${flattened(tail)}"
-      case Nil          => t""
+      case head :: tail => t"${head.stdlib.stripSuffix("$")}$$${flattened(tail)}"
+      case Nil          => ""
 
     while result.absent && split >= 0 do
-      val directory = segments.keep(split).join(t"/")
+      val directory = segments.keep(split).join("/")
       val rest: List[Text] = segments.skip(split)
       var width = rest.size
       var scalaCompiled = false
 
       while result.absent && width >= 1 do
-        val top = rest.keep(width).join(t".")
+        val top = rest.keep(width).join(".")
         val nested: List[Text] = rest.skip(width)
-        val stripped = if top.s.endsWith("$") then top.s.dropRight(1).nn.tt else top
+        val stripped = if Primitive.endsWith(top, "$") then top.stdlib.dropRight(1) else top
         val file = Universe.encode(stripped)
-        val tastyPath = if directory == t"" then t"$file.tasty" else t"$directory/$file.tasty"
+        val tastyPath = if directory == "" then t"$file.tasty" else t"$directory/$file.tasty"
         val found = scope(tastyPath)
         if found.present then scalaCompiled = true
         result = found.let(classIn(_, fullName, top :: nested))
@@ -1065,7 +1071,7 @@ class Universe(source: Universe.Source):
         // A nested Java class is named `Outer$.Inner` when static (its owner is the module
         // class); its classfile is `Outer$Inner` either way.
         val flat = flattened(rest.map(Universe.encode))
-        val classPath = if directory == t"" then t"$flat.class" else t"$directory/$flat.class"
+        val classPath = if directory == "" then t"$flat.class" else t"$directory/$flat.class"
 
         // A classfile found by joining nested names is the class asked for only if it is nested
         // in another, as its `InnerClasses` say. A top-level class may have a dollar in its own
@@ -1133,7 +1139,7 @@ class Universe(source: Universe.Source):
 
       case Tree.DefDef(address, name, clauses, returns, rhs, modifiers) =>
         val tpe = Universe.methodType(address, clauses, returns)
-        val abstractMethod = rhs.absent && name.text != t"<init>"
+        val abstractMethod = rhs.absent && name.text != "<init>"
         val flags = if abstractMethod then modifiers.flags + Flag.Abstract else modifiers.flags
         List(Member(name.spelled, Kind.Def, tpe, flags, address, Unset))
 
@@ -1147,7 +1153,7 @@ class Universe(source: Universe.Source):
       case _ => List()
 
     val valueParam: Optional[Type] =
-      val extendsAnyVal = parents.head.let(Universe.className).lay(false)(_ == t"scala.AnyVal")
+      val extendsAnyVal = parents.head.let(Universe.className).lay(false)(_ == "scala.AnyVal")
 
       if extendsAnyVal then template.params.head.let:
         case Tree.Param(_, _, tpt, _) => Universe.typeOf(tpt)
@@ -1172,14 +1178,14 @@ class Universe(source: Universe.Source):
 
     // `java.lang.Object` is the compiler's `AnyRef`: it extends `Any` and carries the members the
     // compiler gives every reference type.
-    val isObject = classfile.name == t"java.lang.Object"
+    val isObject = classfile.name == "java.lang.Object"
 
     // A Java interface derives from `Object`, as the compiler's classfile parser reads its
     // superclass entry (unlike a Scala trait), which is what lets `Interface | Null` erase to the
     // interface — except `Comparable`, `Cloneable` and `Serializable`, which the parser treats
     // as universal traits.
-    val universal = Set(t"java.lang.Comparable", t"java.lang.Cloneable", t"java.io.Serializable")
-    val any = Type.TypeRef(t"Any", Type.TermRefPkg(t"scala"))
+    val universal = Set("java.lang.Comparable", "java.lang.Cloneable", "java.io.Serializable")
+    val any = Type.TypeRef("Any", Type.TermRefPkg("scala"))
 
     val parents =
       if isObject then List(any)
@@ -1198,14 +1204,14 @@ class Universe(source: Universe.Source):
 
     val fields = classfile.fields.map: field =>
       val tpe = Classfile.Descriptor.field(field.descriptor)
-      Member(field.name, Kind.Val, tpe, flagsOf(field.flags), -1, t"()")
+      Member(field.name, Kind.Val, tpe, flagsOf(field.flags), -1, "()")
 
     // A class in a signature is spelled as the compiler names it, which for a nested class is
     // by the class it is nested in, or that class's module class if it is static there:
     // `java.lang.Thread$.Builder$.OfVirtual`. The classfile says how each nested class it names
     // is nested, so none of them has to be loaded to find out.
     def spelling(binary: Text): Text = classfile.nestings.at(binary).lay(binary): nesting =>
-      val simple = binary.s.substring(nesting.outer.s.length + 1).nn.tt
+      val simple = Primitive.substring(binary, nesting.outer.length + 1)
       val outer = spelling(nesting.outer)
       if nesting.static then t"$outer$$.$simple" else t"$outer.$simple"
 
@@ -1226,10 +1232,10 @@ class Universe(source: Universe.Source):
     val methods = classfile.methods.filter { method => (method.flags & 0x1040) == 0 }.map: method =>
       val params = Classfile.Descriptor.parameters(method.descriptor)
       val result = Classfile.Descriptor.result(method.descriptor)
-      val tpe = Type.Method(-1, params.map { _ => t"" }, params, result, Clause.Plain)
+      val tpe = Type.Method(-1, params.map { _ => "" }, params, result, Clause.Plain)
       // A constructor's signature names its class as the result, as a Scala constructor's does,
       // and its type parameters are its class's before its own.
-      val constructor = method.name == t"<init>"
+      val constructor = method.name == "<init>"
       val signatureResult = if constructor then Universe.classRef(classfile.name) else result
       val own = method.typeParams
       val typeParams = if constructor then classfile.typeParams + own else own
@@ -1238,11 +1244,11 @@ class Universe(source: Universe.Source):
 
     // The compiler gives `java.lang.String` a `+` of its own (`String_+`).
     val stringPlus =
-      if classfile.name == t"java.lang.String" then
-        val tpe = Type.Method(-1, List(t"x"), List(Universe.classRef(t"scala.Any")),
-            Universe.classRef(t"java.lang.String"), Clause.Plain)
+      if classfile.name == "java.lang.String" then
+        val tpe = Type.Method(-1, List("x"), List(Universe.classRef("scala.Any")),
+            Universe.classRef("java.lang.String"), Clause.Plain)
 
-        List(Member(t"+", Kind.Def, tpe, Set(), -1, t"(java.lang.Object)java.lang.String"))
+        List(Member("+", Kind.Def, tpe, Set(), -1, "(java.lang.Object)java.lang.String"))
 
       else
         Nil
@@ -1253,7 +1259,7 @@ class Universe(source: Universe.Source):
     // A nested class belongs to its outer class, or to the outer class's module class when it
     // is static, as the compiler's classfile parser places it.
     val fullName = classfile.outer.lay(classfile.name): outer =>
-      val simple = classfile.name.s.substring(outer.s.length + 1).nn.tt
+      val simple = Primitive.substring(classfile.name, outer.length + 1)
       val outerName = classOf(outer).let(_.fullName).or(outer)
       if classfile.static then t"$outerName$$.$simple" else t"$outerName.$simple"
 
@@ -1293,7 +1299,7 @@ class Universe(source: Universe.Source):
       | Type.TermRefLocal(_, _) | Type.AppliedTerms(_, _), _) =>
       val (applied, appliedScope) = applicationType(tpe, scope)
 
-      if applied == tpe then Resolution.Unknown(t"an unresolved type application")
+      if applied == tpe then Resolution.Unknown("an unresolved type application")
       else resolve(applied, appliedScope)
 
     case Type.Applied(constructor, arguments) =>
@@ -1331,7 +1337,7 @@ class Universe(source: Universe.Source):
     case Type.AppliedTerms(_, _) =>
       val (applied, appliedScope) = applicationType(tpe, scope)
 
-      if applied == tpe then Resolution.Unknown(t"an unresolved term application")
+      if applied == tpe then Resolution.Unknown("an unresolved term application")
       else resolve(applied, appliedScope)
 
     case Type.Annotated(underlying, _)   => resolve(underlying, scope)
@@ -1459,13 +1465,17 @@ class Universe(source: Universe.Source):
         case _ => Unset
 
     def tupleArity(name: Text): Int =
-      val suffix = if name.s.startsWith("scala.Tuple") then name.s.substring(11).nn else ""
-      if suffix.nonEmpty && suffix.forall(_.isDigit) then suffix.toInt else -1
+      val suffix =
+        if Primitive.startsWith(name, "scala.Tuple") then Primitive.substring(name, 11) else ""
 
-    def emptyTuple: Type = Type.TermRef(Name.Simple(t"EmptyTuple"), Type.TermRefPkg(t"scala"))
+      if !Primitive.isEmpty(suffix) && suffix.stdlib.forall(_.isDigit)
+      then Integer.parseInt(suffix)
+      else -1
+
+    def emptyTuple: Type = Type.TermRef(Name.Simple("EmptyTuple"), Type.TermRefPkg("scala"))
 
     def chain(elements: List[Type]): Type = elements match
-      case head :: tail => Type.Applied(Universe.classRef(t"scala.*:"), List(head, chain(tail)))
+      case head :: tail => Type.Applied(Universe.classRef("scala.*:"), List(head, chain(tail)))
       case Nil          => emptyTuple
 
     def all(patterns: List[Type], subjects: List[Type], binder: Type => Optional[Int]): Verdict =
@@ -1489,7 +1499,7 @@ class Universe(source: Universe.Source):
 
         // `S[n]` matches a positive integer literal, and `n` its predecessor.
         case Type.Applied(head, List(predecessor))
-          if Universe.className(head).lay(false)(_.s.endsWith(".ops.int$.S")) =>
+          if Universe.className(head).lay(false)(Primitive.endsWith(_, ".ops.int$.S")) =>
           literal(subject, scope, 0) match
             case Constant.IntValue(value) =>
               if value <= 0 then Verdict.Disjoint
@@ -1504,16 +1514,16 @@ class Universe(source: Universe.Source):
 
           (owner(pattern, scope), owner(subject, scope)) match
             case (Resolution.Class(expected, _, _), Resolution.Class(actual, arguments, _)) =>
-              val cons = expected.fullName == t"scala.*:"
-              val empty = expected.fullName == t"scala.EmptyTuple$$"
+              val cons = expected.fullName == "scala.*:"
+              val empty = expected.fullName == "scala.EmptyTuple$"
               val arity = tupleArity(actual.fullName)
 
               if cons && arity > 0 then arguments match
                 case head :: tail => all(patternArguments, List(head, chain(tail)), binder)
                 case Nil          => Verdict.Stuck
 
-              else if cons && actual.fullName == t"scala.EmptyTuple$$" then Verdict.Disjoint
-              else if empty && (arity > 0 || actual.fullName == t"scala.*:") then Verdict.Disjoint
+              else if cons && actual.fullName == "scala.EmptyTuple$" then Verdict.Disjoint
+              else if empty && (arity > 0 || actual.fullName == "scala.*:") then Verdict.Disjoint
               else
                 val same = expected.fullName == actual.fullName
                 val aligned = patternArguments.size == arguments.size
@@ -1570,7 +1580,7 @@ class Universe(source: Universe.Source):
     case Type.Bounds(low, Unset, _) => aliasOrAbstract(low, scope)
 
     case Type.Bounds(_, high, _) =>
-      high.lay(Resolution.Unknown(t"bounds without bounds")): high =>
+      high.lay(Resolution.Unknown("bounds without bounds")): high =>
         Resolution.Abstract(high, scope)
 
     // A parameterized opaque type is a lambda over an opaque body.
@@ -1600,7 +1610,7 @@ class Universe(source: Universe.Source):
     // the resolution's arguments are the parts, in the class's own order.
     case Type.Applied(_, first :: second :: Nil) => resolve(prefix, scope) match
       case Resolution.Class(info, resolved, _)
-        if info.fullName == t"scala.&" || info.fullName == t"scala.|" =>
+        if info.fullName == "scala.&" || info.fullName == "scala.|" =>
         resolved match
           case left :: right :: Nil => (left, right)
           case _                    => (first, second)
@@ -1628,7 +1638,7 @@ class Universe(source: Universe.Source):
         def nameOf(tree: Tree): Text = tree match
           case Tree.Param(_, name, _, _)     => name.text
           case Tree.TypeParam(_, name, _, _) => name
-          case _                             => t""
+          case _                             => ""
 
         def addressOf(tree: Tree): Int = tree match
           case Tree.Param(address, _, _, _)     => address
@@ -1798,8 +1808,8 @@ class Universe(source: Universe.Source):
 
         // `scala.AnyRef` and `<FromJavaObject>` are the compiler's own aliases of
         // `java.lang.Object`, in no file.
-        if fullName == t"scala.AnyRef" || fullName == Universe.fromJavaObject then
-          Resolution.Alias(0, _ => Type.TypeRef(t"Object", Type.TermRefPkg(t"java.lang")), Unset)
+        if fullName == "scala.AnyRef" || fullName == Universe.fromJavaObject then
+          Resolution.Alias(0, _ => Type.TypeRef("Object", Type.TermRefPkg("java.lang")), Unset)
 
         else
           Universe.impureFunction(fullName).or:
@@ -1808,7 +1818,9 @@ class Universe(source: Universe.Source):
               // has no class of its own; a type alias at package level lives in the package
               // object.
               val static =
-                if name.s.endsWith("$") then classOf(fullName.s.dropRight(1).nn.tt) else Unset
+                if Primitive.endsWith(name, "$")
+                then classOf(fullName.stdlib.dropRight(1))
+                else Unset
 
               static.let(Resolution.Class(_, List(), Unset)).or:
                 packageObjectMember(path, name, Set(Kind.Type, Kind.Class))
@@ -1829,7 +1841,7 @@ class Universe(source: Universe.Source):
         // own: `Thread.Builder`, as a prefix, is `Thread$.Builder$`.
         def javaNested: Optional[Resolution] =
           if info.java then
-            val simple = if name.s.endsWith("$") then name.s.dropRight(1).nn.tt else name
+            val simple = if Primitive.endsWith(name, "$") then name.stdlib.dropRight(1) else name
             classOf(t"${info.fullName}$$$simple").let(Resolution.Class(_, List(), Unset))
           else
             Unset
@@ -2012,12 +2024,14 @@ class Universe(source: Universe.Source):
     info.scope.lay(info.fullName): scope =>
       def flattened(names: List[Text]): Text = names match
         case last :: Nil  => last
-        case head :: tail => t"${head.s.stripSuffix("$").nn}$$${flattened(tail)}"
-        case Nil          => t""
+        case head :: tail => t"${head.stdlib.stripSuffix("$")}$$${flattened(tail)}"
+        case Nil          => ""
 
       def compiled(tree: Tree, name: Text): Text =
         targeted(Universe.modifiersOf(tree).annotations, scope).lay(name): target =>
-          if name.s.endsWith("$") && !target.s.endsWith("$") then t"$target$$" else target
+          if Primitive.endsWith(name, "$") && !Primitive.endsWith(target, "$")
+          then t"$target$$"
+          else target
 
       def climb(address: Int, inner: List[Text]): Text =
         val named: List[Text] = scope.definition(address) match
@@ -2061,7 +2075,7 @@ class Universe(source: Universe.Source):
         case Type.Applied(constructor, _) => constructor
         case other                        => other
 
-      classOf(head, scope).lay(false)(_.fullName == t"scala.annotation.targetName")
+      classOf(head, scope).lay(false)(_.fullName == "scala.annotation.targetName")
 
     annotations.seek(named).let: annotation => argument(annotation.tree)
 
@@ -2154,7 +2168,7 @@ class Universe(source: Universe.Source):
 
               // A constructor is declared to return `Unit`, but applying one yields an instance
               // of the type it was selected on.
-              if text == t"<init>"
+              if text == "<init>"
               then Resolution.Term(constructing(seen, path, owner.scope), owner.scope)
               else Resolution.Term(seenFrom(seen, path, owner), owner.scope)
 
@@ -2162,8 +2176,8 @@ class Universe(source: Universe.Source):
       // lambda `[linen] =>> Basket[linen]` — is that of the class the alias applies, whatever it
       // applies it to.
       case Resolution.Alias(arity, apply, aliasScope, _, false)
-        if arity > 0 && text == t"<init>" =>
-        val any: Type = Universe.classRef(t"scala.Any")
+        if arity > 0 && text == "<init>" =>
+        val any: Type = Universe.classRef("scala.Any")
         termMember(apply(List.fill(arity)(any)), name, aliasScope, path)
 
       case other => other
@@ -2243,7 +2257,7 @@ class Universe(source: Universe.Source):
 
   :   Optional[(Universe.ClassInfo, Member)] =
 
-    val packageObject = classOf(Universe.qualify(pkg, t"package$$")).let(memberIn(_, name, kinds))
+    val packageObject = classOf(Universe.qualify(pkg, "package$")).let(memberIn(_, name, kinds))
 
     // The carriers are tried in order, and no further than the first which has the member.
     def first(carriers: List[Text]): Optional[(Universe.ClassInfo, Member)] = carriers match
@@ -2256,10 +2270,10 @@ class Universe(source: Universe.Source):
 
   // The module classes of the top-level-definition carriers in a package, by full name.
   private def carriers(pkg: Text): List[Text] = carrierCache(_.at(pkg)).or:
-    val directory = if pkg == t"" || pkg == t"<empty>" then t"" else pkg.s.replace('.', '/').nn.tt
+    val directory = if pkg == "" || pkg == "<empty>" then "" else Primitive.replace(pkg, '.', '/')
 
-    val found = source.list(directory).filter(_.s.endsWith("$package.tasty")).map: entry =>
-      val stem = entry.s.dropRight(".tasty".length).nn.tt
+    val found = source.list(directory).filter(Primitive.endsWith(_, "$package.tasty")).map: entry =>
+      val stem = entry.stdlib.dropRight(".tasty".length)
       Universe.qualify(pkg, t"${Universe.decode(stem)}$$")
 
     carrierCache(_(pkg) = found)

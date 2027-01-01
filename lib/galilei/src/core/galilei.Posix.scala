@@ -34,7 +34,6 @@ package galilei
 
 import anticipation.*
 import contingency.*
-import gossamer.*
 import nomenclature.*
 import prepositional.*
 import rudiments.*
@@ -51,13 +50,13 @@ object Posix:
     type UniqueRoot = true
 
     val name: Text = "POSIX"
-    val separator: Text = t"/"
-    val self: Text = t"."
-    val parent: Text = t".."
+    val separator: Text = "/"
+    val self: Text = "."
+    val parent: Text = ".."
 
   given radical: %.type is Radical:
     type Plane = Posix
-    def encode(root: %.type): Text = t"/"
+    def encode(root: %.type): Text = "/"
 
   given eradicable: (tactic: Tactic[Path.Error]) => ((%.type is Eradicable on Posix)^{tactic}) =
     new Eradicable:
@@ -67,7 +66,7 @@ object Posix:
       def length(text: Text): Int = 1
 
       def decode(text: Text): %.type =
-        if text.starts(t"/") then % else abort(Path.Error(_.InvalidRoot, text))
+        if text.starts("/") then % else abort(Path.Error(_.InvalidRoot, text))
 
   given submissible: %.type is Submissible on Posix = _ => ()
 

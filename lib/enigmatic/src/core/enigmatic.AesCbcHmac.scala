@@ -54,7 +54,7 @@ object AesCbcHmac:
   given value: [bits <: 256 | 384 | 512: ValueOf] => (crypto: Crypto) => AesCbcHmac[bits] =
     AesCbcHmac(crypto.aes, crypto.hmac(t"HmacSHA${valueOf[bits]}"), crypto.random)
 
-  private val Transformation: Text = t"AES/CBC/PKCS5Padding"
+  private val Transformation: Text = "AES/CBC/PKCS5Padding"
   private val Block: Int = 16
 
   private def be64(value: Long): Data =

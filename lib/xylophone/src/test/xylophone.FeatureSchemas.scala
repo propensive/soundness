@@ -39,7 +39,7 @@ import strategies.throwUnsafely
 // Small schemas exercising one feature each, written as text and read through the provider's
 // `Text` conversion
 
-object Choices extends Xml.Provider(t"""
+object Choices extends Xml.Provider("""
   <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
     <xs:element name="shape">
       <xs:complexType>
@@ -51,7 +51,7 @@ object Choices extends Xml.Provider(t"""
     </xs:element>
   </xs:schema>""")
 
-object Clashes extends Xml.Provider(t"""
+object Clashes extends Xml.Provider("""
   <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
     <xs:element name="entry">
       <xs:complexType>
@@ -64,7 +64,7 @@ object Clashes extends Xml.Provider(t"""
     </xs:element>
   </xs:schema>""")
 
-object Prices extends Xml.Provider(t"""
+object Prices extends Xml.Provider("""
   <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
     <xs:element name="price">
       <xs:complexType>
@@ -78,7 +78,7 @@ object Prices extends Xml.Provider(t"""
     </xs:element>
   </xs:schema>""")
 
-object Facets extends Xml.Provider(t"""
+object Facets extends Xml.Provider("""
   <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
     <xs:simpleType name="Mode">
       <xs:restriction base="xs:string">
@@ -126,7 +126,7 @@ object Facets extends Xml.Provider(t"""
     </xs:element>
   </xs:schema>""")
 
-object Lists extends Xml.Provider(t"""
+object Lists extends Xml.Provider("""
   <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
     <xs:simpleType name="Numbers">
       <xs:list itemType="xs:int"/>
@@ -142,7 +142,7 @@ object Lists extends Xml.Provider(t"""
     </xs:element>
   </xs:schema>""")
 
-object Trees extends Xml.Provider(t"""
+object Trees extends Xml.Provider("""
   <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
     <xs:complexType name="Node">
       <xs:sequence>
@@ -153,7 +153,7 @@ object Trees extends Xml.Provider(t"""
     <xs:element name="tree" type="Node"/>
   </xs:schema>""")
 
-object DefaultPrefixed extends Xml.Provider(t"""
+object DefaultPrefixed extends Xml.Provider("""
   <schema xmlns="http://www.w3.org/2001/XMLSchema">
     <element name="root">
       <complexType>
@@ -165,7 +165,7 @@ object DefaultPrefixed extends Xml.Provider(t"""
     </element>
   </schema>""")
 
-object Unqualified extends Xml.Provider(t"""
+object Unqualified extends Xml.Provider("""
   <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:t">
     <xsd:element name="root">
       <xsd:complexType>
@@ -177,7 +177,7 @@ object Unqualified extends Xml.Provider(t"""
     </xsd:element>
   </xsd:schema>""")
 
-object Extensions extends Xml.Provider(t"""
+object Extensions extends Xml.Provider("""
   <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
     <xs:attributeGroup name="Identified">
       <xs:attribute name="id" type="xs:string" use="required"/>
@@ -207,13 +207,13 @@ object Extensions extends Xml.Provider(t"""
     <xs:element name="thing" type="Derived"/>
   </xs:schema>""")
 
-object Ambiguous extends Xml.Provider(t"""
+object Ambiguous extends Xml.Provider("""
   <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
     <xs:element name="one" type="xs:string"/>
     <xs:element name="two" type="xs:string"/>
   </xs:schema>""")
 
-object Chosen extends Xml.Provider(t"""
+object Chosen extends Xml.Provider("""
   <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
     <xs:element name="one">
       <xs:complexType><xs:sequence><xs:element name="x" type="xs:int"/></xs:sequence></xs:complexType>
@@ -221,4 +221,4 @@ object Chosen extends Xml.Provider(t"""
     <xs:element name="two">
       <xs:complexType><xs:sequence><xs:element name="y" type="xs:int"/></xs:sequence></xs:complexType>
     </xs:element>
-  </xs:schema>""", root = t"two")
+  </xs:schema>""", root = "two")

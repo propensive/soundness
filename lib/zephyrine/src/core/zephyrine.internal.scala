@@ -47,8 +47,8 @@ object internal:
     val text = text0.value.or(halt(m"the text to consume is not a literal"))
 
     def recur(index: Int, checks: Term of Unit): Term of Unit =
-      if index >= text.length then checks else
-        val char = text.charAt(index)
+      if index >= Primitive.length(text) then checks else
+        val char = Primitive.charAt(text, index)
 
         val checks2: Term of Unit =
           ' {

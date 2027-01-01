@@ -35,7 +35,6 @@ package punctuation
 import anticipation.*
 import denominative.*
 import gossamer.*
-import rudiments.*
 import vacuous.*
 
 // Inline parser. Two passes:
@@ -59,7 +58,7 @@ private[punctuation] object InlineParser:
     var i = 0
 
     while i < special.length do
-      arr(special.charAt(i).toInt) = true
+      arr(Primitive.charAt(special, i).toInt) = true
       i += 1
 
     Array.freeze(arr)
@@ -81,11 +80,13 @@ private[punctuation] object InlineParser:
       var active:      Boolean = true )
 
   def parse(text: Text, refs: LinkRefs): List[Prose] =
-    val s = text.s
+    val s = text
     val n = s.length
 
     var end = n
-    while end > 0 && (s.charAt(end - 1) == ' ' || s.charAt(end - 1) == '\t') do end -= 1
+
+    while end > 0 && (Primitive.charAt(s, end - 1) == ' ' || Primitive.charAt(s, end - 1) == '\t')
+    do end -= 1
 
     val list = InlineList()
     val pending = TextBuilder()
@@ -101,22 +102,24 @@ private[punctuation] object InlineParser:
 
     while i < end do
       val plainStart = i
-      while i < end && !isSpecial(s.charAt(i)) do i += 1
-      if i > plainStart then pending.append(s.tt, plainStart, i)
+      while i < end && !isSpecial(Primitive.charAt(s, i)) do i += 1
+      if i > plainStart then pending.append(s, plainStart, i)
 
       if i < end then
-        val c = s.charAt(i)
+        val c = Primitive.charAt(s, i)
 
         c match
           case '\\' =>
             if i + 1 < end then
-              val nextCh = s.charAt(i + 1)
+              val nextCh = Primitive.charAt(s, i + 1)
 
               if nextCh == '\n' then
                 flushPending()
                 list.append(LinebreakData)
                 i += 2
-                while i < end && (s.charAt(i) == ' ' || s.charAt(i) == '\t') do i += 1
+
+                while i < end && (Primitive.charAt(s, i) == ' ' || Primitive.charAt(s, i) == '\t')
+                do i += 1
               else if InlineSupport.isAsciiPunctuation(nextCh) then
                 pending.append(nextCh)
                 i += 2
@@ -130,7 +133,7 @@ private[punctuation] object InlineParser:
           case '&' =>
             InlineSupport.parseEntity(s, i, end) match
               case e: EntityMatch =>
-                pending.append(e.decoded.tt)
+                pending.append(e.decoded)
                 i = e.end
 
               case _ =>
@@ -148,7 +151,7 @@ private[punctuation] object InlineParser:
                 // No matching closer: emit the entire opening backtick run as
                 // literal text (per CommonMark §6.1) so the next iteration
                 // doesn't retry parsing inside the run.
-                while i < end && s.charAt(i) == '`' do
+                while i < end && Primitive.charAt(s, i) == '`' do
                   pending.append('`')
                   i += 1
 
@@ -166,7 +169,7 @@ private[punctuation] object InlineParser:
                     list.append(LinkData(link.destination, link.title, List(child)))
 
                   case _ =>
-                    list.append(TextData(Universal.toString(al.link).tt))
+                    list.append(TextData(Universal.toString(al.link)))
 
                 i = al.end
 
@@ -195,15 +198,17 @@ private[punctuation] object InlineParser:
             if spaces >= 2 then list.append(LinebreakData) else list.append(SoftbreakData)
 
             i += 1
-            while i < end && (s.charAt(i) == ' ' || s.charAt(i) == '\t') do i += 1
+
+            while i < end && (Primitive.charAt(s, i) == ' ' || Primitive.charAt(s, i) == '\t')
+            do i += 1
 
           case '*' | '_' =>
             var j = i
-            while j < end && s.charAt(j) == c do j += 1
+            while j < end && Primitive.charAt(s, j) == c do j += 1
             val length = j - i
 
-            val prevChar = if i == 0 then ' ' else s.charAt(i - 1)
-            val nextChar = if j >= end then ' ' else s.charAt(j)
+            val prevChar = if i == 0 then ' ' else Primitive.charAt(s, i - 1)
+            val nextChar = if j >= end then ' ' else Primitive.charAt(s, j)
             val flags = EmphasisProcessor.classifyDelim(c, prevChar, nextChar)
             val canOpen = EmphasisProcessor.hasOpen(flags)
             val canClose = EmphasisProcessor.hasClose(flags)
@@ -219,7 +224,7 @@ private[punctuation] object InlineParser:
             brackets.add(BracketEntry(node, isImage = false, sourceStart = i + 1))
             i += 1
 
-          case '!' if i + 1 < end && s.charAt(i + 1) == '[' =>
+          case '!' if i + 1 < end && Primitive.charAt(s, i + 1) == '[' =>
             flushPending()
             val node = list.append(BracketData(isImage = true))
             brackets.add(BracketEntry(node, isImage = true, sourceStart = i + 2))
@@ -251,7 +256,7 @@ private[punctuation] object InlineParser:
   :   Int =
 
     if brackets.size == 0 then
-      list.append(TextData(t"]"))
+      list.append(TextData("]"))
       return closePos + 1
 
     val entry = brackets.pull()
@@ -259,7 +264,7 @@ private[punctuation] object InlineParser:
     if !entry.active then
       // Inactive marker: leave bracket node (renders as literal `[`/`![`),
       // emit literal `]`
-      list.append(TextData(t"]"))
+      list.append(TextData("]"))
       return closePos + 1
 
     // Try to match link/image syntax starting at the character after `]`
@@ -298,7 +303,7 @@ private[punctuation] object InlineParser:
       case _ =>
         // No link match: leave bracket node in place (its data renders as the
         // literal `[` or `![`); emit `]` as text
-        list.append(TextData(t"]"))
+        list.append(TextData("]"))
         afterClose
 
 
@@ -315,15 +320,15 @@ private[punctuation] object InlineParser:
     // 1. Inline link: ( dest title? )  — if it parses, use it; if not, fall
     // through to reference forms (`[puck](bad](url)` may still resolve `[puck]`
     // as a shortcut reference if defined elsewhere).
-    if after < end && s.charAt(after) == '(' then
+    if after < end && Primitive.charAt(s, after) == '(' then
       InlineSupport.parseInlineLinkBody(s, after, end) match
         case b: InlineSupport.InlineLinkBody => return LinkResolution(b.dest, b.title, b.end)
         case _                               => ()  // fall through
 
     // 2. Reference forms
-    val bracketContent = s.substring(entry.sourceStart, after - 1).nn.tt
+    val bracketContent = Primitive.substring(s, entry.sourceStart, after - 1)
 
-    if after < end && s.charAt(after) == '[' then
+    if after < end && Primitive.charAt(s, after) == '[' then
       InlineSupport.parseRefLabel(s, after, end) match
         case r: InlineSupport.RefLabelMatch =>
           val label = if r.label.nil then bracketContent else r.label

@@ -62,28 +62,28 @@ extension (store: Acme.Store.type)
   def directory[path: Abstractable across Paths to Text](root: path)(using Diagnostics)
   :   Acme.Store =
 
-    val base: jnf.Path = jnf.Path.of(root.generic.s).nn
+    val base: jnf.Path = jnf.Path.of(root.generic).nn
 
     // A name for a file from a URL or a list of names: what is not a letter, a digit, a period
     // or a hyphen becomes an underscore.
     def slug(text: Text): Text =
       val builder = TextBuilder()
 
-      text.s.codePoints.nn.forEach: point =>
+      Primitive.codePoints(text).forEach: point =>
         val plain = java.lang.Character.isLetterOrDigit(point) || point == '.' || point == '-'
         builder.appendCodepoint(if plain then point else '_')
 
       builder()
 
     def recall(name: Text): Optional[Text] =
-      try String(jnf.Files.readAllBytes(base.resolve(name.s)), jnc.StandardCharsets.UTF_8).tt
+      try String(jnf.Files.readAllBytes(base.resolve(name)), jnc.StandardCharsets.UTF_8)
       catch case _: ji.IOException => Unset
 
     def keep(name: Text, content: Text)(using Tactic[Acme.Error]): Unit =
       try
         jnf.Files.createDirectories(base)
-        val target = base.resolve(name.s).nn
-        val partial = base.resolve(s"${name.s}.partial").nn
+        val target = base.resolve(name).nn
+        val partial = base.resolve(s"${name}.partial").nn
         jnf.Files.deleteIfExists(partial)
 
         // Made with its permissions, and not given them after, so that it is never readable
@@ -93,7 +93,7 @@ extension (store: Acme.Store.type)
           jnf.Files.createFile(partial, jnfa.PosixFilePermissions.asFileAttribute(owner))
         catch case _: UnsupportedOperationException => jnf.Files.createFile(partial)
 
-        jnf.Files.write(partial, content.s.getBytes(jnc.StandardCharsets.UTF_8))
+        jnf.Files.write(partial, Primitive.getBytes(content, jnc.StandardCharsets.UTF_8.nn))
         jnf.Files.move(partial, target, jnf.StandardCopyOption.REPLACE_EXISTING)
         ()
       catch case error: ji.IOException =>
@@ -113,11 +113,11 @@ extension (store: Acme.Store.type)
         keep(t"account.${slug(authority)}.url", enrolment.url)
 
       def holding(names: List[Text]): Optional[Acme.Store.Holding] =
-        recall(t"${slug(names.join(t"+"))}.chain").let: chain =>
-          recall(t"${slug(names.join(t"+"))}.key").let: key =>
+        recall(t"${slug(names.join("+"))}.chain").let: chain =>
+          recall(t"${slug(names.join("+"))}.key").let: key =>
             safely(key.read[Pem]).let: key =>
               safely(Acme.chain(chain)).let(Acme.Store.Holding(key, _))
 
       def hold(names: List[Text], holding: Acme.Store.Holding)(using Tactic[Acme.Error]): Unit =
-        keep(t"${slug(names.join(t"+"))}.key", holding.key.serialize)
-        keep(t"${slug(names.join(t"+"))}.chain", holding.chain.map(_.pem.serialize).join(t"\n"))
+        keep(t"${slug(names.join("+"))}.key", holding.key.serialize)
+        keep(t"${slug(names.join("+"))}.chain", holding.chain.map(_.pem.serialize).join("\n"))

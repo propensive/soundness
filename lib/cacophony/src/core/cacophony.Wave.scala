@@ -34,13 +34,12 @@ package cacophony
 
 import anticipation.*
 import gesticulate.*
-import gossamer.*
 
 object Wave:
   def apply(): Audible = audibility
 
   given audibility: Wave is Audible:
-    def name: Text           = t"WAVE"
+    def name: Text           = "WAVE"
     def mediaType: MediaType = media"audio/x-wav"
 
 sealed trait Wave

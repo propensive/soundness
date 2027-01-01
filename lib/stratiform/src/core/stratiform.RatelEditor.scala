@@ -40,7 +40,6 @@ import anticipation.*
 import contingency.*
 import denominative.*
 import fulminate.*
-import gossamer.*
 import rudiments.*
 import symbolism.*
 import vacuous.*
@@ -1195,7 +1194,7 @@ extends Ratel.Reader(opening):
   // The collection a record is one of, and its place in it.
   private def placed(table: Int, row: Long)(using Tactic[Ratel.Error]): Anchor =
     val start = address(table, row)
-    val found = arrangement.link(holding.u16(start + 4)).or(fail(Reason.Inapplicable(t"")))
+    val found = arrangement.link(holding.u16(start + 4)).or(fail(Reason.Inapplicable("")))
 
     found.slot.kind match
       case Kind.Children(inner, _) =>

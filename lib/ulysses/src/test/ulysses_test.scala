@@ -64,22 +64,22 @@ object Tests extends Suite("bloom", m"Ulysses tests"):
     . assert(_ == 1438)
 
     val bloom = test(m"Add an element to a Bloom filter"):
-      BloomFilter[Text](100, 0.001)[Blake3] + t"Hello world"
+      BloomFilter[Text](100, 0.001)[Blake3] + "Hello world"
 
-    . check(_.hits(t"Hello world"))
+    . check(_.hits("Hello world"))
 
     test(m"Check that Bloom filter does not contain other strings"):
-      !bloom.hits(t"hello")
+      !bloom.hits("hello")
 
     . check(identity(_))
 
     test(m"Add multiple elements to a Bloom filter"):
-      bloom ++ List(t"hello", t"world")
+      bloom ++ List("hello", "world")
 
-    . assert { b => b.hits(t"hello") && b.hits(t"world") }
+    . assert { b => b.hits("hello") && b.hits("world") }
 
-    val keys = List.tabulate(10_000) { index => ("key-"+index).tt }
-    val others = List.tabulate(10_000) { index => ("other-"+index).tt }
+    val keys = List.tabulate(10_000) { index => ("key-"+index) }
+    val others = List.tabulate(10_000) { index => ("other-"+index) }
 
     val filled = test(m"Fill a filter with ten thousand keys"):
       BloomFilter[Text](10_000, 0.01)[Blake3] ++ keys
@@ -116,7 +116,7 @@ object Tests extends Suite("bloom", m"Ulysses tests"):
     // A one-in-a-hundred-million filter needs 18 positions of 17 bits each — more than one
     // 256-bit digest supplies — so a single element must still land on 18 distinct positions.
     test(m"A demanding filter draws every position from fresh hash bits"):
-      val filter = BloomFilter[Text](5000, 0.00000001)[Blake3] + t"Hello world"
+      val filter = BloomFilter[Text](5000, 0.00000001)[Blake3] + "Hello world"
       filter.population == filter.hashCount
 
     . assert(identity(_))
@@ -129,9 +129,9 @@ object Tests extends Suite("bloom", m"Ulysses tests"):
 
     test(m"Adding in place then freezing equals adding by copying"):
       val filter = BloomFilter[Text](1000, 0.01)[Blake3]
-      filter.add(t"one")
+      filter.add("one")
       filter.addAll(keys.keep(500))
-      BloomFilter.freeze(filter) == BloomFilter[Text](1000, 0.01)[Blake3] + t"one" ++ keys.keep(500)
+      BloomFilter.freeze(filter) == BloomFilter[Text](1000, 0.01)[Blake3] + "one" ++ keys.keep(500)
 
     . check(identity(_))
 
@@ -139,7 +139,7 @@ object Tests extends Suite("bloom", m"Ulysses tests"):
       val filter = BloomFilter[Text](1000, 0.01)[Blake3]
       filter.addAll(keys.keep(500))
       val frozen = BloomFilter.freeze(filter)
-      keys.keep(500).all(frozen.hits(_)) && !frozen.hits(t"other-1")
+      keys.keep(500).all(frozen.hits(_)) && !frozen.hits("other-1")
 
     . check(identity(_))
 
@@ -148,7 +148,7 @@ object Tests extends Suite("bloom", m"Ulysses tests"):
       demilitarize:
         val filter = BloomFilter[Text](1000, 0.01)[Blake3]
         val frozen = BloomFilter.freeze(filter)
-        frozen.add(t"one")
+        frozen.add("one")
       . map(_.message)
     . assert(_.exists(_.contains("Cannot call update method add")))
 
@@ -159,12 +159,12 @@ object Tests extends Suite("bloom", m"Ulysses tests"):
     . assert(identity(_))
 
     test(m"A filter sized for no elements can still hold one"):
-      (BloomFilter[Text](0, 0.01)[Blake3] + t"x").hits(t"x")
+      (BloomFilter[Text](0, 0.01)[Blake3] + "x").hits("x")
 
     . assert(identity(_))
 
     test(m"A filter tolerating every false positive does not fail"):
-      (BloomFilter[Text](100, 1.0)[Blake3] + t"x").hits(t"x")
+      (BloomFilter[Text](100, 1.0)[Blake3] + "x").hits("x")
 
     . assert(identity(_))
 
@@ -187,23 +187,23 @@ object Tests extends Suite("bloom", m"Ulysses tests"):
       val filter = BloomFilter[Text](1000, 0.01)
       filter.addAll(keys.keep(500))
       val frozen = BloomFilter.freeze(filter)
-      frozen.hits(t"key-499") && frozen == BloomFilter[Text](1000, 0.01) ++ keys.keep(500)
+      frozen.hits("key-499") && frozen == BloomFilter[Text](1000, 0.01) ++ keys.keep(500)
 
     . check(identity(_))
 
     // With a hash in scope and none asked for, a filter still hashes by the instance.
     test(m"A filter which names no algorithm does not digest"):
-      val plain = BloomFilter[Text](100, 0.01) + t"Viola"
-      val digested = BloomFilter[Text](100, 0.01)[Blake3] + t"Viola"
-      (plain.hits(t"Viola"), digested.hits(t"Viola"), plain == digested)
+      val plain = BloomFilter[Text](100, 0.01) + "Viola"
+      val digested = BloomFilter[Text](100, 0.01)[Blake3] + "Viola"
+      (plain.hits("Viola"), digested.hits("Viola"), plain == digested)
 
     . assert(_ == (true, true, false))
 
     test(m"The type a filter is wanted as chooses how it hashes"):
       val digested: BloomFilter[Text, Murmur3]^ = BloomFilter[Text](100, 0.01)
-      digested.add(t"Viola")
+      digested.add("Viola")
       val frozen = BloomFilter.freeze(digested)
-      frozen == BloomFilter[Text](100, 0.01)[Murmur3] + t"Viola"
+      frozen == BloomFilter[Text](100, 0.01)[Murmur3] + "Viola"
 
     . check(identity(_))
 
@@ -214,13 +214,13 @@ object Tests extends Suite("bloom", m"Ulysses tests"):
     . assert(identity(_))
 
     test(m"A filter holds an element under the equality its instance defines"):
-      given Text is Discernible = Discernible.by[Text](_.s.toLowerCase.nn)
-      val filter = BloomFilter[Text](100, 0.01) + t"Viola"
-      (filter.hits(t"VIOLA"), filter.hits(t"viola"), filter.hits(t"Feste"))
+      given Text is Discernible = Discernible.by[Text](_.lower)
+      val filter = BloomFilter[Text](100, 0.01) + "Viola"
+      (filter.hits("VIOLA"), filter.hits("viola"), filter.hits("Feste"))
 
     . assert(_ == (true, true, false))
 
-    val numbers = List(t"one", t"two", t"three", t"four", t"five", t"six", t"seven", t"eight", t"9", t"10", t"11", t"12", t"13", t"14", t"15", t"16").map { n => n.digest[Blake3].data.segment(0.z till 12.z) }
+    val numbers = List("one", "two", "three", "four", "five", "six", "seven", "eight", "9", "10", "11", "12", "13", "14", "15", "16").map { n => n.digest[Blake3].data.segment(0.z till 12.z) }
     val numbers2 = (1 to 20).map(_.show.digest[Blake3].data)
 
     test(m"Encode a Palimpsest under the default Cadence"):
@@ -239,12 +239,12 @@ object Tests extends Suite("bloom", m"Ulysses tests"):
     test(m"A prefix lookup finds every hash sharing the prefix"):
       found(bytes(0x80))
 
-    . assert(_ == List(t"8000", t"8001"))
+    . assert(_ == List("8000", "8001"))
 
     test(m"A prefix lookup orders bytes as unsigned"):
       (found(bytes(0x7f)), found(bytes(0x81)))
 
-    . assert(_ == (List(t"7F09"), List(t"81")))
+    . assert(_ == (List("7F09"), List("81")))
 
     test(m"A prefix matching no hash finds nothing"):
       found(bytes(0x11))
@@ -259,9 +259,9 @@ object Tests extends Suite("bloom", m"Ulysses tests"):
     test(m"An empty prefix finds every hash"):
       found(bytes())
 
-    . assert(_ == List(t"1002", t"7F09", t"8000", t"8001", t"81"))
+    . assert(_ == List("1002", "7F09", "8000", "8001", "81"))
 
-    val letters = List(t"alpha", t"beta", t"gamma", t"delta").map(_.digest[Blake3].data)
+    val letters = List("alpha", "beta", "gamma", "delta").map(_.digest[Blake3].data)
 
     test(m"Round-trip a Palimpsest under an overridden Cadence"):
       given cadence: Cadence = Cadence(initial = 4, regular = 2, hashSize = 32)

@@ -131,7 +131,7 @@ package columnar:
           lines.each: line =>
             fitted.extend(Flow.chop(line, width))
 
-  case class Fixed(fixedWidth: Int, ellipsis: Text = t"…") extends Columnar:
+  case class Fixed(fixedWidth: Int, ellipsis: Text = "…") extends Columnar:
     def flex(metrics: Metrics, maxWidth: Int): Flex = Flex(Metrics(fixedWidth), 0.0, fixedWidth)
 
     // The width is the column's own, whatever its content: every cell is accommodated.
@@ -144,7 +144,7 @@ package columnar:
 
       lines.to[Sequence].map(Flow.shorten(_, width, ellipsis))
 
-  case class Shortened(fixedWidth: Int, ellipsis: Text = t"…") extends Columnar:
+  case class Shortened(fixedWidth: Int, ellipsis: Text = "…") extends Columnar:
     // Elastic between one cell and its natural width, truncating whatever exceeds the
     // settled width with an ellipsis.
     def flex(metrics: Metrics, maxWidth: Int): Flex =

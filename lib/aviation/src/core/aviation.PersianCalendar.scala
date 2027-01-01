@@ -35,7 +35,6 @@ package aviation
 import java.lang.Math.{floorDiv, floorMod}
 
 import anticipation.*
-import gossamer.*
 
 // The Persian (Solar Hijri) calendar, using the arithmetical 2820-year cycle (Birashk's algorithm)
 // as a deterministic approximation of the official, observational calendar (true vernal equinox at
@@ -45,7 +44,7 @@ class PersianCalendar() extends Enumerated[PersianMonth](PersianMonth.fromOrdina
   type MonthUnit = PersianMonth.type
 
   private val epoch: Int = 1948321
-  val name: Text = t"Persian"
+  val name: Text = "Persian"
   def monthsInYear(year: Year): Int = 12
 
   def leapYear(year: Year): Boolean = ((floorMod(year() - 474, 2820) + 512)*682)%2816 < 682

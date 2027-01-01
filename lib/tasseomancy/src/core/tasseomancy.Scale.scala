@@ -33,7 +33,6 @@
 package tasseomancy
 
 import anticipation.*
-import denominative.*
 import gossamer.*
 import hypotenuse.*
 import rudiments.*
@@ -69,7 +68,7 @@ object Scale:
   // which case the unit is appended to it.
   case class Notation
     ( spacing:   Spacing        = Spacing.Decimal,
-      labelling: Labelling      = Labelling.Number(t""),
+      labelling: Labelling      = Labelling.Number(""),
       name:      Optional[Text] = Unset,
       unit:      Optional[Text] = Unset ):
 
@@ -115,7 +114,7 @@ object Scale:
     val factor = 10.0 ** decimals.toDouble
     val scaled: Long = (value*factor).round
 
-    if scaled == 0L then t"0" else
+    if scaled == 0L then "0" else
       val negative = scaled < 0L
       var digits: Text = (if negative then -scaled else scaled).tt
       while digits.length < decimals + 1 do digits = t"0$digits"
@@ -140,7 +139,7 @@ object Scale:
 
   // An interval in the unit that keeps it short: `250ms`, `41s`, `2m30s`, `1h05m`, `3d02h`.
   def interval(seconds: Double): Text =
-    val sign = if seconds < 0.0 then t"-" else t""
+    val sign = if seconds < 0.0 then "-" else ""
     val abs = seconds.abs
 
     def pair(major: Double, majorUnit: Text, minor: Double, minorUnit: Text): Text =
@@ -150,20 +149,20 @@ object Scale:
       if minor < 0.5 then t"$sign${format(major, 0)}$majorUnit"
       else t"$sign${format(major, 0)}$majorUnit$padded$minorUnit"
 
-    if abs.coincides(0.0) then t"0s"
+    if abs.coincides(0.0) then "0s"
     else if abs < 0.000001 then t"$sign${trim(abs*1000000000.0)}ns"
     else if abs < 0.001 then t"$sign${trim(abs*1000000.0)}µs"
     else if abs < 1.0 then t"$sign${trim(abs*1000.0)}ms"
     else if abs < 60.0 then t"$sign${trim(abs)}s"
     else if abs < 3600.0 then
       val minutes = (abs/60.0).floor
-      pair(minutes, t"m", abs - minutes*60.0, t"s")
+      pair(minutes, "m", abs - minutes*60.0, "s")
     else if abs < 86400.0 then
       val hours = (abs/3600.0).floor
-      pair(hours, t"h", (abs - hours*3600.0)/60.0, t"m")
+      pair(hours, "h", (abs - hours*3600.0)/60.0, "m")
     else
       val days = (abs/86400.0).floor
-      pair(days, t"d", (abs - days*86400.0)/3600.0, t"h")
+      pair(days, "d", (abs - days*86400.0)/3600.0, "h")
 
   // A time of day, from seconds since the epoch, as `HH:MM:SS` in UTC.
   def clock(seconds: Double): Text =
@@ -261,7 +260,7 @@ extends Ruler:
 
         while multiple <= 9 do
           val minor = multiple*value
-          if minor > lower && minor < upper then marks = Gradation(unit(minor), t"", false) :: marks
+          if minor > lower && minor < upper then marks = Gradation(unit(minor), "", false) :: marks
           multiple += 1
 
       decade += stride

@@ -61,7 +61,7 @@ class Classloader(val java: ClassLoader):
     try thread.setContextClassLoader(java) yet block
     finally thread.setContextClassLoader(classloader0)
 
-  def on(name: Text): Optional[Class[?]] = Optional(Class.forName(name.s, true, java))
+  def on(name: Text): Optional[Class[?]] = Optional(Class.forName(name, true, java))
 
   // The bytes of a resource, or `Unset` if the classloader does not have it, read by a method
   // which takes no capability: a frozen array in a union result freshens to an `any.rd` as
@@ -70,7 +70,7 @@ class Classloader(val java: ClassLoader):
   // `inline` shell over this (which stays public: a private helper would be reached through
   // an inline accessor, reintroducing the fresh root).
   def resource(path: Text): Optional[Data] =
-    Optional(java.getResourceAsStream(path.s)).let: stream =>
+    Optional(java.getResourceAsStream(path)).let: stream =>
       try Array.unsafeFrozen(stream.readAllBytes().nn) finally stream.close()
 
   // Logged `if data.present`, not `data.let(…)`: a lambda over the frozen bytes freshens
@@ -86,6 +86,6 @@ class Classloader(val java: ClassLoader):
     ( using Tactic[Classpath.Error], (Classpath.Event is Loggable)^ )
   :   ji.InputStream =
 
-    Optional(java.getResourceAsStream(path.s)).lest:
+    Optional(java.getResourceAsStream(path)).lest:
       Log.warn(Classpath.Event.ResourceMissing(path))
       Classpath.Error(path)

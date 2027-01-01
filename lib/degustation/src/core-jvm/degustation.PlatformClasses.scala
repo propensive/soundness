@@ -41,7 +41,7 @@ private[degustation] object PlatformClasses:
 
   private object Loader extends Universe.Source:
     def read(path: Text): Optional[Data] =
-      Optional(ClassLoader.getSystemResourceAsStream(path.s)).let: stream =>
+      Optional(ClassLoader.getSystemResourceAsStream(path)).let: stream =>
         try
           val bytes = stream.readAllBytes().nn
 

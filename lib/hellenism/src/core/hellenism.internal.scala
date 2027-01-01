@@ -39,7 +39,6 @@ import contingency.*
 import distillate.*
 import fulminate.*
 import gigantism.*
-import murmuration.map
 import prepositional.*
 import serpentine.*
 import spectacular.*
@@ -55,7 +54,7 @@ object internal extends Hellenism2:
     // A `Class`'s own `toString` is `class java.lang.String`, which reads as two words rather
     // than one value; the rendering instead resembles the source which produces a `ClassRef`.
     given inspectable: [classRef <: ClassRef] => classRef is Inspectable = classRef =>
-      ("classOf["+classRef.getName.nn+"]").tt
+      ("classOf["+classRef.getName.nn+"]")
 
   extension (classRef: ClassRef)
     def classloader: Classloader = new Classloader(classRef.getClassLoader().nn)
@@ -64,7 +63,8 @@ object internal extends Hellenism2:
   // where a build tool sets one, or the classpath the macro itself was loaded from, which has
   // what the module is compiled against and so its requirements, which it does not run with.
   private def stream(name: String): Optional[java.io.InputStream] =
-    val relativeName = if name.startsWith("/") then name.substring(1).nn else name
+    val relativeName =
+      if Primitive.startsWith(name, "/") then Primitive.substring(name, 1) else name
 
     Optional(Thread.currentThread.nn.getContextClassLoader()).let: loader =>
       Optional(loader.getResourceAsStream(relativeName))
@@ -80,8 +80,8 @@ object internal extends Hellenism2:
   def locus(resource: Term of Resource)(using Quotes): Text =
     def recur(tpe: Type): Optional[Text] = tpe.dealias match
       case Type.Refinement(parent, name, member) =>
-        if name != "Locus".tt then recur(parent) else member match
-          case Type.Constant(path: String) => path.tt
+        if name != "Locus" then recur(parent) else member match
+          case Type.Constant(path: String) => path
           case _                           => Unset
 
       case _ =>
@@ -94,10 +94,10 @@ object internal extends Hellenism2:
   def content(resource: Term of Resource)(using Quotes): Text =
     val path = locus(resource)
 
-    val input = stream(path.s).or:
+    val input = stream(path).or:
       halt(m"there is no resource $path on the classpath of this compilation")
 
-    try String(input.readAllBytes(), "UTF-8").tt finally input.close()
+    try String(input.readAllBytes(), "UTF-8") finally input.close()
 
   // The value of a term which is a member of an object on the classpath of the compilation,
   // and takes nothing: a given which is already compiled, which a macro needs as a value.
@@ -106,10 +106,10 @@ object internal extends Hellenism2:
     def binaryName(symbol: Symbol): Optional[String] = symbol.owner.let: owner =>
       owner match
         case owner: Symbol.Package =>
-          if owner.root then symbol.name.s else owner.fullName.s+"."+symbol.name.s
+          if owner.root then symbol.name else owner.fullName+"."+symbol.name
 
         case owner: Symbol.Module =>
-          binaryName(owner).let(_+"$"+symbol.name.s)
+          binaryName(owner).let(_+"$"+symbol.name)
 
         case _ =>
           Unset
@@ -126,7 +126,7 @@ object internal extends Hellenism2:
               val loader = classOf[hellenism.internal.type].getClassLoader
               val module = Class.forName(name+"$", true, loader).nn
               val instance = module.getField("MODULE$").nn.get(null).nn
-              Optional(module.getMethod(symbol.name.s).nn.invoke(instance))
+              Optional(module.getMethod(symbol.name).nn.invoke(instance))
             catch case error: (ReflectiveOperationException | LinkageError) => Unset
 
           case _ =>
@@ -136,14 +136,14 @@ object internal extends Hellenism2:
   // given the resource's text and the type of the value, and what it makes is a `value`.
   def embed[target: Lucid](resource: Term of Resource): Macro[Any] =
     val (value: Type, format: Type) = Type[target].dealias match
-      case Type.Refinement(value, name, format) if name == "Form".tt =>
+      case Type.Refinement(value, name, format) if name == "Form" =>
         (value, format)
 
       case other =>
         halt(m"a resource is embedded as a value in a format, and ${other.show} names no format")
 
     val instance: Term =
-      Term.summon(Type.Refinement(Type[Embeddable], "Self".tt, format)).or:
+      Term.summon(Type.Refinement(Type[Embeddable], "Self", format)).or:
         halt(m"${format.show} is not a format a resource can be embedded in")
 
     val embeddable: Embeddable = compiled(instance) match
@@ -164,7 +164,7 @@ object internal extends Hellenism2:
   def classpath(context: Term of StringContext): Macro[Resource] =
     val name: String = context.value.or(halt(m"the path is not a literal")).parts.head
 
-    val path = safely(name.tt.as[Path on Classpath]).or:
+    val path = safely(name.as[Path on Classpath]).or:
       halt(m"the path $name is not a valid classpath path")
 
     if !present(name) then halt(m"the path $name is not on the classpath")
@@ -173,17 +173,17 @@ object internal extends Hellenism2:
     // splicing lifted opaque-`Text` trees into the `Path` descent. Under capture checking a spliced
     // `into opaque type Text` literal is rechecked into a spurious `Text^…` (which fails); building
     // the `Text`s at runtime from lifted `String`s keeps the opaque out of the rechecked tree.
-    val rootString: String = path.root.s
-    val descentStrings: List[String] = path.descent.map(_.s).to(List)
+    val rootString: String = path.root
+    val descentStrings: List[String] = path.descent.to(List)
 
     val resource =
       ' {
           Resource:
             Path[Classpath, Classpath.type, Tuple]
-              ( ${Term(rootString)}.tt, ${Term(descentStrings)}.map(_.tt) )
+              ( ${Term(rootString)}, ${Term(descentStrings)} )
         }
 
-    Type.Refinement(Type[Resource], "Locus".tt, Type.Constant(name)).absolve match
+    Type.Refinement(Type[Resource], "Locus", Type.Constant(name)).absolve match
       case '[type result <: Resource; result] => '{Universal.cast[result]($resource)}
 
 trait Hellenism2:
@@ -193,13 +193,13 @@ trait Hellenism2:
 
     // The JVM binary name: a nested member joins its owner with `$`, where `fullName` (the
     // source name) joins with `.`; a module class's own name already ends in `$`.
-    def binaryName(symbol: Symbol): String = symbol.owner.lay(symbol.name.s): owner =>
+    def binaryName(symbol: Symbol): String = symbol.owner.lay(symbol.name): owner =>
       owner match
         case owner: Symbol.Package =>
-          if owner.root then symbol.name.s else owner.fullName.s+"."+symbol.name.s
+          if owner.root then symbol.name else owner.fullName+"."+symbol.name
 
         case owner =>
-          binaryName(owner)+"$"+symbol.name.s
+          binaryName(owner)+"$"+symbol.name
 
     // A proper type is linked with `classOf`, binding the class the caller itself links
     // against; only an unapplied type constructor needs a lookup by name.

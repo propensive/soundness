@@ -461,11 +461,11 @@ private[stratiform] trait TelMutation:
           else if sourceSafe(value) then
             Tel.Atom.Source(value)
           else
-            Tel.Atom.Literal(literalDelimiter(value, t"---"), value)
+            Tel.Atom.Literal(literalDelimiter(value, "---"), value)
 
         case Tel.Atom.Source(_) =>
           if sourceSafe(value) then Tel.Atom.Source(value)
-          else Tel.Atom.Literal(literalDelimiter(value, t"---"), value)
+          else Tel.Atom.Literal(literalDelimiter(value, "---"), value)
 
         case Tel.Atom.Literal(delimiter, _) =>
           Tel.Atom.Literal(literalDelimiter(value, delimiter), value)
@@ -636,7 +636,7 @@ private[stratiform] trait TelMutation:
     // code points. (The parser records marker offsets in bytes and the
     // serializer pads in UTF-16 units, so the three agree only within
     // ASCII; the spec's unit is the most defensible of the three here.)
-    private def codePoints(text: Text): Int = text.s.codePointCount(0, text.length)
+    private def codePoints(text: Text): Int = Primitive.codePointCount(text, 0, text.length)
 
     // Column widths of an *existing* (parsed, column-aligned) row: column 0
     // is the keyword-and-pre-column portion, extended by soft-space atoms;
@@ -1117,7 +1117,7 @@ private[stratiform] trait TelMutation:
     private[stratiform] def chooseAtomForm(value: Text, sigil: Char): Tel.Atom =
       if inlineSafe(value, sigil) then Tel.Atom.Inline(value, inlinePrecedingSpaces(value))
       else if sourceSafe(value) then Tel.Atom.Source(value)
-      else Tel.Atom.Literal(literalDelimiter(value, t"---"), value)
+      else Tel.Atom.Literal(literalDelimiter(value, "---"), value)
 
     // §22.3: an inline atom whose value contains a space uses a two-space
     // (hard-space) separator so the parser keeps the soft spaces as content
@@ -1132,20 +1132,22 @@ private[stratiform] trait TelMutation:
     // mode, so the sigil is not at a phrase boundary. An empty value is
     // inline-safe (callers emit it as no atom, not an empty inline atom).
     private def inlineSafe(value: Text, sigil: Char): Boolean =
-      val s = value.s
+      val s = value
 
-      if s.isEmpty then true
-      else if s.charAt(0) == ' ' || s.charAt(s.length - 1) == ' ' then false
-      else if s.length >= 2 && s.charAt(0) == sigil && s.charAt(1) == ' ' then false
+      if Primitive.isEmpty(s) then true
+      else if Primitive.charAt(s, 0) == ' ' || Primitive.charAt(s, s.length - 1) == ' ' then false
+      else if s.length >= 2 && Primitive.charAt(s, 0) == sigil && Primitive.charAt(s, 1) == ' '
+      then false
+
       else
         var i = 0
         var ok = true
 
         while ok && i < s.length do
-          val c = s.charAt(i)
+          val c = Primitive.charAt(s, i)
 
           if c == '\n' then ok = false
-          else if c == ' ' && i + 1 < s.length && s.charAt(i + 1) == ' ' then ok = false
+          else if c == ' ' && i + 1 < s.length && Primitive.charAt(s, i + 1) == ' ' then ok = false
 
           i += 1
 
@@ -1158,19 +1160,22 @@ private[stratiform] trait TelMutation:
     // line does not begin with a space (the first line's indentation is
     // stripped, §14).
     private def sourceSafe(value: Text): Boolean =
-      val s = value.s
+      val s = value
 
-      if s.isEmpty then false
-      else if s.charAt(0) == '\n' || s.charAt(s.length - 1) == '\n' then false
-      else if s.charAt(0) == ' ' || whitespace(s.charAt(s.length - 1)) then false
+      if Primitive.isEmpty(s) then false
+      else if Primitive.charAt(s, 0) == '\n' || Primitive.charAt(s, s.length - 1) == '\n' then false
+      else if Primitive.charAt(s, 0) == ' ' || whitespace(Primitive.charAt(s, s.length - 1))
+      then false
+
       else
         var i = 0
         var ok = true
 
         while ok && i < s.length do
-          if s.charAt(i) == '\n' then
-            if whitespace(s.charAt(i - 1)) then ok = false   // trailing whitespace on a line
-            else if s.charAt(i + 1) == '\n' then ok = false  // empty interior line
+          if Primitive.charAt(s, i) == '\n' then
+            // trailing whitespace on a line
+            if whitespace(Primitive.charAt(s, i - 1)) then ok = false
+            else if Primitive.charAt(s, i + 1) == '\n' then ok = false  // empty interior line
 
           i += 1
 
@@ -1188,9 +1193,9 @@ private[stratiform] trait TelMutation:
     // indentation — a position-independent sufficient check for §22.2
     // literal-safety, since the actual serialization indent isn't known here.
     private def literalDelimiter(value: Text, initial: Text): Text =
-      var delimiter = initial.s
-      while collidesWithDelimiterLine(value.s, delimiter) do delimiter = delimiter+"-"
-      delimiter.tt
+      var delimiter = initial
+      while collidesWithDelimiterLine(value, delimiter) do delimiter = delimiter+"-"
+      delimiter
 
     // True if `s` contains a line consisting of zero-or-more spaces followed
     // exactly by `delimiter`. A trailing CR is stripped before the comparison
@@ -1202,12 +1207,15 @@ private[stratiform] trait TelMutation:
       var found = false
 
       while !found && start <= s.length do
-        val nl = s.indexOf('\n', start)
+        val nl = Primitive.indexOf(s, '\n', start)
         val lineEnd = if nl < 0 then s.length else nl
         var i = start
-        while i < lineEnd && s.charAt(i) == ' ' do i += 1
-        val end = if lineEnd > i && s.charAt(lineEnd - 1) == '\r' then lineEnd - 1 else lineEnd
-        if s.substring(i, end).nn == delimiter then found = true
+        while i < lineEnd && Primitive.charAt(s, i) == ' ' do i += 1
+
+        val end =
+          if lineEnd > i && Primitive.charAt(s, lineEnd - 1) == '\r' then lineEnd - 1 else lineEnd
+
+        if Primitive.substring(s, i, end) == delimiter then found = true
         start = if nl < 0 then s.length + 1 else nl + 1
 
       found

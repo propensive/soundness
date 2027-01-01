@@ -318,39 +318,39 @@ object Tests extends Suite("image", m"Hallucination Tests"):
     // Format recognition reads only the opening magic bytes, and only among the formats the
     // caller has linked and named.
     def recognise(data: Data): Text =
-      Raster.Formats(Bmp(), Gif(), Jpeg(), Png(), Webp()).recognise(data).lay(t"none")(_.name)
+      Raster.Formats(Bmp(), Gif(), Jpeg(), Png(), Webp()).recognise(data).lay("none")(_.name)
 
     test(m"a PNG is recognised by its signature"):
       recognise(png)
-    . assert(_ == t"PNG")
+    . assert(_ == "PNG")
 
     test(m"a JPEG is recognised by its signature"):
       recognise(jpeg)
-    . assert(_ == t"JPEG")
+    . assert(_ == "JPEG")
 
     test(m"a GIF is recognised by its signature"):
       recognise(png.read[Raster in Png].to[Gif].read[Data])
-    . assert(_ == t"GIF")
+    . assert(_ == "GIF")
 
     test(m"a BMP is recognised by its signature"):
       recognise(png.read[Raster in Png].to[Bmp].read[Data])
-    . assert(_ == t"BMP")
+    . assert(_ == "BMP")
 
     test(m"data in no known format is not recognised"):
       recognise(broken)
-    . assert(_ == t"none")
+    . assert(_ == "none")
 
     test(m"empty data is not recognised"):
       recognise(Data())
-    . assert(_ == t"none")
+    . assert(_ == "none")
 
     test(m"a format which was not named is not recognised"):
-      Raster.Formats(Jpeg(), Gif()).recognise(png).lay(t"none")(_.name)
-    . assert(_ == t"none")
+      Raster.Formats(Jpeg(), Gif()).recognise(png).lay("none")(_.name)
+    . assert(_ == "none")
 
     test(m"a WebP is recognised by its RIFF header"):
       recognise(hex"""524946462e000000574542505650384c220000002f0fc00200b93244f43f7651ffe8""")
-    . assert(_ == t"WEBP")
+    . assert(_ == "WEBP")
 
     test(m"sniffing is independent of decoding"):
       (Png().sniff(png), Png().sniff(jpeg), Jpeg().sniff(jpeg), Jpeg().sniff(png))
@@ -362,36 +362,36 @@ object Tests extends Suite("image", m"Hallucination Tests"):
       import detectables.webpDetectable
 
       Cursor(data) match
-        case Media["image/png", Likely](png)   => t"PNG"
-        case Media["image/jpeg", Likely](jpeg) => t"JPEG"
-        case Media["image/gif", Likely](gif)   => t"GIF"
-        case Media["image/bmp", Likely](bmp)   => t"BMP"
-        case Media["image/webp", Likely](webp) => t"WEBP"
-        case _                                 => t"none"
+        case Media["image/png", Likely](png)   => "PNG"
+        case Media["image/jpeg", Likely](jpeg) => "JPEG"
+        case Media["image/gif", Likely](gif)   => "GIF"
+        case Media["image/bmp", Likely](bmp)   => "BMP"
+        case Media["image/webp", Likely](webp) => "WEBP"
+        case _                                 => "none"
 
     test(m"a PNG stream is detected"):
       detect(png)
-    . assert(_ == t"PNG")
+    . assert(_ == "PNG")
 
     test(m"a JPEG stream is detected"):
       detect(jpeg)
-    . assert(_ == t"JPEG")
+    . assert(_ == "JPEG")
 
     test(m"a GIF stream is detected"):
       detect(png.read[Raster in Png].to[Gif].read[Data])
-    . assert(_ == t"GIF")
+    . assert(_ == "GIF")
 
     test(m"a BMP stream is detected"):
       detect(png.read[Raster in Png].to[Bmp].read[Data])
-    . assert(_ == t"BMP")
+    . assert(_ == "BMP")
 
     test(m"a WebP stream is detected"):
       detect(hex"""524946462e000000574542505650384c220000002f0fc00200b93244f43f7651ffe8""")
-    . assert(_ == t"WEBP")
+    . assert(_ == "WEBP")
 
     test(m"a stream in no known format is not detected"):
       detect(broken)
-    . assert(_ == t"none")
+    . assert(_ == "none")
 
     test(m"a detected stream is read as the raster its detection names"):
       import detectables.pngDetectable
@@ -956,7 +956,7 @@ object Tests extends Suite("image", m"Hallucination Tests"):
       ( encoded.segment(0.z till 4.z).utf8,
         encoded.segment(8.z till 12.z).utf8,
         encoded.segment(12.z till 16.z).utf8 )
-    . assert(_ == (t"RIFF", t"WEBP", t"VP8 "))
+    . assert(_ == ("RIFF", "WEBP", "VP8 "))
 
     test(m"a smaller image also lossy-encodes and round-trips"):
       val src = Raster(16, 16)((x, y) => Chroma(x*16, y*16, 128))
@@ -995,4 +995,4 @@ object Tests extends Suite("image", m"Hallucination Tests"):
       ( encoded.segment(0.z till 4.z).utf8,
         encoded.segment(8.z till 12.z).utf8,
         encoded.segment(12.z till 16.z).utf8 )
-    . assert(_ == (t"RIFF", t"WEBP", t"VP8L"))
+    . assert(_ == ("RIFF", "WEBP", "VP8L"))

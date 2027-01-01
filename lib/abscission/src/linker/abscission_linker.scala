@@ -87,7 +87,7 @@ object shrinkEdges:
   private case class ShrinkTool(initial: Shrink) extends Tool:
     type Settings = Shrink
 
-    def name: Text = t"shrink"
+    def name: Text = "shrink"
 
     def run
       ( settings:    Shrink,
@@ -123,8 +123,8 @@ object shrinkEdges:
   private object JarTool extends Tool:
     type Settings = Text
 
-    def name: Text = t"jar"
-    def initial: Text = t"main.jar"
+    def name: Text = "jar"
+    def initial: Text = "main.jar"
 
     def run
       ( settings:    Text,
@@ -143,7 +143,7 @@ object shrinkEdges:
         case _           => abort(Link.Error(Link.Error.Reason.ManyEntryPoints))
 
       try
-        jnf.Files.createDirectories(jnf.Paths.get(out.encode.s))
+        jnf.Files.createDirectories(jnf.Paths.get(out.encode))
         val entries = Classpath.Directory(directory) :: classpath.entries
 
         val jarfile =

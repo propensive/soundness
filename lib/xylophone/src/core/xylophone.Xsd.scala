@@ -49,8 +49,8 @@ import vacuous.*
 import zephyrine.*
 
 object Xsd:
-  val namespace: Text = t"http://www.w3.org/2001/XMLSchema"
-  val instance: Text = t"http://www.w3.org/2001/XMLSchema-instance"
+  val namespace: Text = "http://www.w3.org/2001/XMLSchema"
+  val instance: Text = "http://www.w3.org/2001/XMLSchema-instance"
 
   enum Form derives Discernible:
     case Qualified, Unqualified
@@ -66,58 +66,58 @@ object Xsd:
   object Builtin:
     private lazy val byName: Map[String, Builtin] =
       Map.build[String, Builtin]: map =>
-        values.foreach: builtin => map(builtin.local.s) = builtin
+        values.foreach: builtin => map(builtin.local) = builtin
 
-    def apply(local: Text): Optional[Builtin] = byName.at(local.s)
+    def apply(local: Text): Optional[Builtin] = byName.at(local)
 
   // The builtin datatypes of XML Schema Part 2, by their local names in the XSD namespace
   enum Builtin(val local: Text):
-    case String extends Builtin(t"string")
-    case Boolean extends Builtin(t"boolean")
-    case Decimal extends Builtin(t"decimal")
-    case Float extends Builtin(t"float")
-    case Double extends Builtin(t"double")
-    case Duration extends Builtin(t"duration")
-    case DateTime extends Builtin(t"dateTime")
-    case Time extends Builtin(t"time")
-    case Date extends Builtin(t"date")
-    case GYearMonth extends Builtin(t"gYearMonth")
-    case GYear extends Builtin(t"gYear")
-    case GMonthDay extends Builtin(t"gMonthDay")
-    case GDay extends Builtin(t"gDay")
-    case GMonth extends Builtin(t"gMonth")
-    case HexBinary extends Builtin(t"hexBinary")
-    case Base64Binary extends Builtin(t"base64Binary")
-    case AnyUri extends Builtin(t"anyURI")
-    case QName extends Builtin(t"QName")
-    case Notation extends Builtin(t"NOTATION")
-    case NormalizedString extends Builtin(t"normalizedString")
-    case Token extends Builtin(t"token")
-    case Language extends Builtin(t"language")
-    case NmToken extends Builtin(t"NMTOKEN")
-    case NmTokens extends Builtin(t"NMTOKENS")
-    case Name extends Builtin(t"Name")
-    case NcName extends Builtin(t"NCName")
-    case Id extends Builtin(t"ID")
-    case IdRef extends Builtin(t"IDREF")
-    case IdRefs extends Builtin(t"IDREFS")
-    case Entity extends Builtin(t"ENTITY")
-    case Entities extends Builtin(t"ENTITIES")
-    case Integer extends Builtin(t"integer")
-    case NonPositiveInteger extends Builtin(t"nonPositiveInteger")
-    case NegativeInteger extends Builtin(t"negativeInteger")
-    case Long extends Builtin(t"long")
-    case Int extends Builtin(t"int")
-    case Short extends Builtin(t"short")
-    case Byte extends Builtin(t"byte")
-    case NonNegativeInteger extends Builtin(t"nonNegativeInteger")
-    case UnsignedLong extends Builtin(t"unsignedLong")
-    case UnsignedInt extends Builtin(t"unsignedInt")
-    case UnsignedShort extends Builtin(t"unsignedShort")
-    case UnsignedByte extends Builtin(t"unsignedByte")
-    case PositiveInteger extends Builtin(t"positiveInteger")
-    case AnyType extends Builtin(t"anyType")
-    case AnySimpleType extends Builtin(t"anySimpleType")
+    case String extends Builtin("string")
+    case Boolean extends Builtin("boolean")
+    case Decimal extends Builtin("decimal")
+    case Float extends Builtin("float")
+    case Double extends Builtin("double")
+    case Duration extends Builtin("duration")
+    case DateTime extends Builtin("dateTime")
+    case Time extends Builtin("time")
+    case Date extends Builtin("date")
+    case GYearMonth extends Builtin("gYearMonth")
+    case GYear extends Builtin("gYear")
+    case GMonthDay extends Builtin("gMonthDay")
+    case GDay extends Builtin("gDay")
+    case GMonth extends Builtin("gMonth")
+    case HexBinary extends Builtin("hexBinary")
+    case Base64Binary extends Builtin("base64Binary")
+    case AnyUri extends Builtin("anyURI")
+    case QName extends Builtin("QName")
+    case Notation extends Builtin("NOTATION")
+    case NormalizedString extends Builtin("normalizedString")
+    case Token extends Builtin("token")
+    case Language extends Builtin("language")
+    case NmToken extends Builtin("NMTOKEN")
+    case NmTokens extends Builtin("NMTOKENS")
+    case Name extends Builtin("Name")
+    case NcName extends Builtin("NCName")
+    case Id extends Builtin("ID")
+    case IdRef extends Builtin("IDREF")
+    case IdRefs extends Builtin("IDREFS")
+    case Entity extends Builtin("ENTITY")
+    case Entities extends Builtin("ENTITIES")
+    case Integer extends Builtin("integer")
+    case NonPositiveInteger extends Builtin("nonPositiveInteger")
+    case NegativeInteger extends Builtin("negativeInteger")
+    case Long extends Builtin("long")
+    case Int extends Builtin("int")
+    case Short extends Builtin("short")
+    case Byte extends Builtin("byte")
+    case NonNegativeInteger extends Builtin("nonNegativeInteger")
+    case UnsignedLong extends Builtin("unsignedLong")
+    case UnsignedInt extends Builtin("unsignedInt")
+    case UnsignedShort extends Builtin("unsignedShort")
+    case UnsignedByte extends Builtin("unsignedByte")
+    case PositiveInteger extends Builtin("positiveInteger")
+    case AnyType extends Builtin("anyType")
+    case AnySimpleType extends Builtin("anySimpleType")
 
   // A `type="…"` attribute, or a definition written inline
   enum TypeRef:
@@ -260,17 +260,17 @@ object Xsd:
 
     case fragment: Xml.Fragment =>
       fragment.nodes.collectFirst { case element: Xml.Element => element }
-      . getOrElse(Xml.Element(t"", Attributes.empty, Array()))
+      . getOrElse(Xml.Element("", Attributes.empty, Array()))
 
     case _ =>
-      Xml.Element(t"", Attributes.empty, Array())
+      Xml.Element("", Attributes.empty, Array())
 
   // A single pass over the schema document, dispatching every element by its resolved name,
   // so `xs:`, `xsd:` and a default XSD namespace are all read alike
   private class Reader(document: Xml.Element)(using Tactic[Error]):
     private def fail(reason: Error.Reason): Nothing = abort(Error(reason))
 
-    private def name(local: String): Xml.Name = Xml.Name(namespace, local.tt)
+    private def name(local: String): Xml.Name = Xml.Name(namespace, local)
 
     private def children(element: Xml.Element): List[Xml.Element] =
       List.build[Xml.Element]: buffer =>
@@ -291,13 +291,13 @@ object Xsd:
       builder()
 
     private def attribute(element: Xml.Element, key: String): Optional[Text] =
-      element.attributes.fetch(key.tt)
+      element.attributes.fetch(key)
 
     private def required(element: Xml.Element, key: String): Text =
-      attribute(element, key).or(fail(Error.Reason.MissingAttribute(element.localName, key.tt)))
+      attribute(element, key).or(fail(Error.Reason.MissingAttribute(element.localName, key)))
 
     private def flag(element: Xml.Element, key: String): Boolean =
-      attribute(element, key).lay(false): value => value.s == "true" || value.s == "1"
+      attribute(element, key).lay(false): value => value == "true" || value == "1"
 
     // A QName-valued attribute, resolved through the element's bindings; an unprefixed name
     // takes the default namespace, as XML Schema reads it
@@ -310,7 +310,7 @@ object Xsd:
 
     private def form(element: Xml.Element, key: String): Optional[Form] =
       attribute(element, key).let: value =>
-        if value.s == "qualified" then Form.Qualified else Form.Unqualified
+        if value == "qualified" then Form.Qualified else Form.Unqualified
 
     private def occurs(element: Xml.Element): Occurs =
       def count(value: Text): Int =
@@ -320,14 +320,14 @@ object Xsd:
 
       val max: Optional[Int] = attribute(element, "maxOccurs").absolve match
         case Unset       => 1
-        case value: Text => if value.s == "unbounded" then Unset else count(value)
+        case value: Text => if value == "unbounded" then Unset else count(value)
 
       Occurs(min, max)
 
     private def integer(element: Xml.Element, facet: String): Int =
       val value = required(element, "value")
 
-      Numerals.int(value)(fail(Error.Reason.BadFacet(facet.tt, value)))
+      Numerals.int(value)(fail(Error.Reason.BadFacet(facet, value)))
 
     private def documentation(element: Xml.Element): List[Text] =
       children(element).bind: child =>
@@ -336,7 +336,7 @@ object Xsd:
         else Nil
 
     private def unexpected(child: Xml.Element, within: String): Nothing =
-      fail(Error.Reason.Unexpected(child.qualified, within.tt))
+      fail(Error.Reason.Unexpected(child.qualified, within))
 
     private def isAnnotation(child: Xml.Element): Boolean = child.qualified == name("annotation")
 
@@ -355,10 +355,10 @@ object Xsd:
       def declare[value](map: Register[Text, value]^, kind: String, key: Text, value: value)
       :   Unit =
 
-        if !map.claim(key, value) then fail(Error.Reason.Duplicate(kind.tt, key))
+        if !map.claim(key, value) then fail(Error.Reason.Duplicate(kind, key))
 
       children(document).each: child =>
-        child.qualified.local.s match
+        child.qualified.local match
           case _ if !isXsd(child) => unexpected(child, "schema")
           case "annotation"       => ()
           case "notation"         => ()
@@ -421,7 +421,7 @@ object Xsd:
       var inline: Optional[TypeRef] = Unset
 
       children(element).each: child =>
-        child.qualified.local.s match
+        child.qualified.local match
           case _ if !isXsd(child)          => unexpected(child, "element")
           case "annotation"                => ()
           case "complexType"               => inline = TypeRef.Inline(complexType(child))
@@ -448,7 +448,7 @@ object Xsd:
       var inline: Optional[TypeRef] = Unset
 
       children(element).each: child =>
-        child.qualified.local.s match
+        child.qualified.local match
           case _ if !isXsd(child) => unexpected(child, "attribute")
           case "annotation"       => ()
           case "simpleType"       => inline = TypeRef.Inline(simpleDecl(child).definition)
@@ -458,7 +458,7 @@ object Xsd:
         TypeRef.Named(qname(element, value))
 
       val use = attribute(element, "use").lay(Use.Optional): value =>
-        value.s match
+        value match
           case "required"   => Use.Required
           case "prohibited" => Use.Prohibited
           case _            => Use.Optional
@@ -476,7 +476,7 @@ object Xsd:
     // and `anyAttribute`
     private def attributeUses(element: Xml.Element): List[AttributeUse] =
       children(element).bind: child =>
-        child.qualified.local.s match
+        child.qualified.local match
           case "attribute" if isXsd(child)    => List(AttributeUse.Attribute(attributeDecl(child)))
           case "anyAttribute" if isXsd(child) => List(AttributeUse.Any)
 
@@ -487,11 +487,11 @@ object Xsd:
             Nil
 
     private def isAttributeUse(child: Xml.Element): Boolean =
-      isXsd(child) && (child.qualified.local.s match
+      isXsd(child) && (child.qualified.local match
         case "attribute" | "attributeGroup" | "anyAttribute" => true
         case _                                               => false)
 
-    private def compositor(child: Xml.Element): Optional[Particle] = child.qualified.local.s match
+    private def compositor(child: Xml.Element): Optional[Particle] = child.qualified.local match
       case "sequence" if isXsd(child) => Particle.Sequence(particles(child), occurs(child))
       case "choice" if isXsd(child)   => Particle.Choice(particles(child), occurs(child))
       case "all" if isXsd(child)      => Particle.All(particles(child), occurs(child))
@@ -503,7 +503,7 @@ object Xsd:
     private def particles(element: Xml.Element): List[Particle] =
       children(element).bind: child =>
         if isAnnotation(child) then Nil
-        else compositor(child).lay(unexpected(child, element.localName.s))(List(_))
+        else compositor(child).lay(unexpected(child, element.localName))(List(_))
 
     // A `group`: a reference, or a named definition whose single compositor is the particle
     private def groupParticle(element: Xml.Element): Particle =
@@ -516,7 +516,7 @@ object Xsd:
       var anyAttribute = false
 
       children(element).each: child =>
-        child.qualified.local.s match
+        child.qualified.local match
           case _ if !isXsd(child)      => unexpected(child, "complexType")
           case "annotation"            => ()
           case "attribute"             => ()
@@ -541,7 +541,7 @@ object Xsd:
     // The `extension` or `restriction` inside `simpleContent` or `complexContent`
     private def derivedContent(element: Xml.Element, simple: Boolean): Content =
       val derivation = children(element).filter(!isAnnotation(_)).head.or:
-        unexpected(element, element.localName.s)
+        unexpected(element, element.localName)
 
       val base = TypeRef.Named(qname(derivation, required(derivation, "base")))
       val attributes = attributeUses(derivation)
@@ -551,9 +551,9 @@ object Xsd:
           !isAnnotation(child) && !isAttributeUse(child)
 
         content.head.let: child =>
-          compositor(child).or(if simple then Unset else unexpected(child, derivation.localName.s))
+          compositor(child).or(if simple then Unset else unexpected(child, derivation.localName))
 
-      derivation.qualified.local.s match
+      derivation.qualified.local match
         case "extension" if isXsd(derivation) =>
           if simple then Content.SimpleExtension(base, attributes)
           else Content.ComplexExtension(base, particle, attributes)
@@ -563,7 +563,7 @@ object Xsd:
           else Content.ComplexRestriction(base, particle, attributes)
 
         case _ =>
-          unexpected(derivation, element.localName.s)
+          unexpected(derivation, element.localName)
 
     private def facets(element: Xml.Element): List[Facet] =
       val enumeration: Buffer[Text]^ = Buffer()
@@ -576,7 +576,7 @@ object Xsd:
           local == "attributeGroup" || local == "anyAttribute"
 
       children(element).each: child =>
-        child.qualified.local.s match
+        child.qualified.local match
           case _ if !isXsd(child)      => unexpected(child, "restriction")
           case local if ignored(local) => ()
           case "enumeration"           => enumeration.add(required(child, "value"))
@@ -612,7 +612,7 @@ object Xsd:
 
       SimpleDecl(attribute(element, "name"), definition, documentation(element))
 
-    private def simpleType(child: Xml.Element): SimpleType = child.qualified.local.s match
+    private def simpleType(child: Xml.Element): SimpleType = child.qualified.local match
       case "restriction" if isXsd(child) =>
         val base: TypeRef = attribute(child, "base").lay(inlineType(child, "restriction")): value =>
           TypeRef.Named(qname(child, value))
@@ -627,7 +627,7 @@ object Xsd:
 
       case "union" if isXsd(child) =>
         val named: List[TypeRef] = attribute(child, "memberTypes").lay(Nil): value =>
-          value.cut(t" ").filter(!_.nil).map: member => TypeRef.Named(qname(child, member))
+          value.cut(" ").filter(!_.nil).map: member => TypeRef.Named(qname(child, member))
 
         val inline: List[TypeRef] = children(child).bind: member =>
           if member.qualified == name("simpleType")

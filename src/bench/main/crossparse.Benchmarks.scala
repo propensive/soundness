@@ -120,7 +120,7 @@ object Benchmarks extends Suite("crossparse", m"Cross-format direct-parsing benc
         taxed       = (order + item) % 2 == 0 )
 
   def order(index: Int): Order =
-    val regions = List(t"north", t"south", t"east", t"west")
+    val regions = List("north", "south", "east", "west")
 
     val payment: Payment =
       if index % 2 == 0
@@ -151,8 +151,8 @@ object Benchmarks extends Suite("crossparse", m"Cross-format direct-parsing benc
   lazy val xmlText: Text = corpus.in[Xml].show
   lazy val yamlText: Text = corpus.in[Yaml].show
 
-  lazy val jsonData: Data = Array.unsafeFrozen(jsonText.s.getBytes("UTF-8").nn)
-  lazy val telData: Data = Array.unsafeFrozen(telText.s.getBytes("UTF-8").nn)
+  lazy val jsonData: Data = Array.unsafeFrozen(Primitive.getBytes(jsonText, "UTF-8"))
+  lazy val telData: Data = Array.unsafeFrozen(Primitive.getBytes(telText, "UTF-8"))
   lazy val cborData: Data = Cbor.Ast.encodable.encoded(Cbor.unseal(corpus.in[Cbor]))
   lazy val protobufData: Data = corpus.in[Protobuf].encode
 
@@ -249,26 +249,26 @@ object Benchmarks extends Suite("crossparse", m"Cross-format direct-parsing benc
     JsoniterOrders
       ( orders.orders.map { order =>
           JsoniterOrder
-            ( order.reference.s,
+            ( order.reference,
               JsoniterCustomer
-                ( order.customer.id, order.customer.name.s, order.customer.email.s,
-                  order.customer.region.s ),
+                ( order.customer.id, order.customer.name, order.customer.email,
+                  order.customer.region ),
               order.items.map { item =>
                 JsoniterLineItem
-                  (item.sku.s, item.description.s, item.quantity, item.price, item.taxed)
+                  (item.sku, item.description, item.quantity, item.price, item.taxed)
               }.stdlib,
               order.payment match
                 case Payment.Card(number, expiry, secure) =>
-                  JsoniterPayment.Card(number.s, expiry.s, secure)
+                  JsoniterPayment.Card(number, expiry, secure)
 
                 case Payment.Transfer(iban, reference) =>
-                  JsoniterPayment.Transfer(iban.s, reference),
+                  JsoniterPayment.Transfer(iban, reference),
               order.priority,
               order.discount ) }.stdlib )
 
   def run(): Unit =
-    println(s"Corpus sizes (bytes): JSON=${jsonText.s.length} TEL=${telText.s.length} "
-        + s"XML=${xmlText.s.length} YAML=${yamlText.s.length} CBOR=${cborData.length} "
+    println(s"Corpus sizes (bytes): JSON=${Primitive.length(jsonText)} TEL=${Primitive.length(telText)} "
+        + s"XML=${Primitive.length(xmlText)} YAML=${Primitive.length(yamlText)} CBOR=${cborData.length} "
         + s"Protobuf=${protobufData.length}")
 
     // The correctness gate: every arm must reproduce the original value

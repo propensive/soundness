@@ -34,7 +34,6 @@ package stratiform
 
 import scala.caps
 import scala.collection.Factory
-import scala.collection.immutable.Vector
 import scala.compiletime.*
 
 import adversaria.*
@@ -43,7 +42,6 @@ import contextual.*
 import contingency.*
 import denominative.*
 import distillate.*
-import gossamer.*
 import prepositional.*
 import rudiments.*
 import turbulence.*
@@ -66,7 +64,7 @@ import murmuration.to
 // empty `Tel` (the historical absent-field fallback, and `Tel.empty`) is
 // excluded, so absence keeps raising `Absent`.
 private[stratiform] def bareCompound(tel: Tel): Boolean = tel.subtree match
-  case c: Tel.Compound => c.keyword != t"" && tel.childCompounds.nil
+  case c: Tel.Compound => c.keyword != "" && tel.childCompounds.nil
   case _               => false
 
 // Register a decode error and continue with `sentinel` instead of aborting, so
@@ -260,7 +258,7 @@ trait Tel2 extends Tel3:
 
             contexts[derivation]():
               [field] => context =>
-                ( renames(label).or(Tel.camelToKebab(label.s)).s,
+                ( renames(label).or(Tel.camelToKebab(label)),
                   context: Tel.Parsing,
                   default[Optional[field]]: Any )
           },
@@ -398,7 +396,7 @@ trait Tel2 extends Tel3:
             // so the skip rule may pass over it — which the canonical
             // encoder relies on when it elides a false flag from a run.
             Positional.Profile
-              ( renames(label).or(Tel.camelToKebab(label.s)),
+              ( renames(label).or(Tel.camelToKebab(label)),
                 context.nature,
                 context.repeatable,
                 required = context.nature != Tel.Nature.Flag &&
@@ -446,7 +444,7 @@ trait Tel2 extends Tel3:
               val slots: Array[Venture[Any]]^{} =
                 contexts[derivation]()[Venture[Any]]: [field] =>
                   ctx =>
-                    val keyword: Text = renames(label).or(Tel.camelToKebab(label.s))
+                    val keyword: Text = renames(label).or(Tel.camelToKebab(label))
 
                     val positional: List[Tel.Atom] =
                       if assigned.length == 0 then Nil else assigned.readUnchecked(index)
@@ -493,7 +491,7 @@ trait Tel2 extends Tel3:
       // lookups, per occurrence) — jacinta's map hoist.
       val labels: Map[Text, Text] =
 
-        variantLabels.map: label => Tel.camelToKebab(label.s) -> label
+        variantLabels.map: label => Tel.camelToKebab(label) -> label
         . to[Map]
 
       Tel.Decodable({ () => Morphology.Any }):
@@ -558,7 +556,7 @@ trait Tel2 extends Tel3:
           fields(value): [field] =>
             fieldValue =>
               val encoded = contextual.encode(fieldValue)
-              val keyword = renames(label).or(Tel.camelToKebab(label.s))
+              val keyword = renames(label).or(Tel.camelToKebab(label))
 
               encoded.subtree match
                 case c: Tel.Compound =>
@@ -570,7 +568,7 @@ trait Tel2 extends Tel3:
                 case d: Tel.Document =>
                   compounds ++= Positional.rekeyed(d, keyword)
 
-          Tel.compound(t"", Array.empty, Array.from(compounds))
+          Tel.compound("", Array.empty, Array.from(compounds))
 
         // The §22.2 member description of a value, in field order — the
         // input to `Tel.Mutation.construct` for the canonical forms below.
@@ -581,7 +579,7 @@ trait Tel2 extends Tel3:
 
           fields(value): [field] =>
             fieldValue =>
-              val keyword: Text = renames(label).or(Tel.camelToKebab(label.s))
+              val keyword: Text = renames(label).or(Tel.camelToKebab(label))
 
               contextual.nature match
                 case Tel.Nature.Flag =>
@@ -590,7 +588,7 @@ trait Tel2 extends Tel3:
                   // may be: `true` is the bare keyword, `false` is elided.
                   val encoded = contextual.encode(fieldValue)
 
-                  if encoded.primaryAtom == t"true"
+                  if encoded.primaryAtom == "true"
                   then members += Tel.Mutation.Member.Flag(keyword)
                   else members += Tel.Mutation.Member.Break
 
@@ -619,7 +617,7 @@ trait Tel2 extends Tel3:
         // The canonical child form: this record's compound with its §22.2
         // leading inline run, for embedding under a keyword.
         override def constructed(value: derivation^{}): Tel =
-          Tel.make(Tel.Mutation.construct(t"", membersOf(value).to(List), '#'))
+          Tel.make(Tel.Mutation.construct("", membersOf(value).to(List), '#'))
 
         // The canonical document form: the root carries no atoms (§20.2),
         // so a leading `Break` suppresses the root's own run while nested
@@ -627,7 +625,7 @@ trait Tel2 extends Tel3:
         override def canonicalized(value: derivation^{}): Tel =
           val compound =
             Tel.Mutation.construct
-              ( t"", (Tel.Mutation.Member.Break :: membersOf(value)).to(List), '#' )
+              ( "", (Tel.Mutation.Member.Break :: membersOf(value)).to(List), '#' )
 
           Tel.make(Tel.Document(Unset, Unset, Tel.LineEndings.Lf, 0, compound.children))
 
@@ -647,11 +645,11 @@ trait Tel2 extends Tel3:
         def encoded(value: derivation^{}): Tel =
           variant(value): [variant <: derivation] =>
             v =>
-              val keyword: Text = Tel.camelToKebab(label.s)
+              val keyword: Text = Tel.camelToKebab(label)
 
               contextual.encode(v).subtree match
                 case compound: Tel.Compound =>
-                  Tel.compound(t"", Array.empty, Array(compound.copy(keyword = keyword)))
+                  Tel.compound("", Array.empty, Array(compound.copy(keyword = keyword)))
 
                 case other =>
                   Tel.make(other)
@@ -661,11 +659,11 @@ trait Tel2 extends Tel3:
         override def constructed(value: derivation^{}): Tel =
           variant(value): [variant <: derivation] =>
             v =>
-              val keyword: Text = Tel.camelToKebab(label.s)
+              val keyword: Text = Tel.camelToKebab(label)
 
               contextual.constructed(v).subtree match
                 case compound: Tel.Compound =>
-                  Tel.compound(t"", Array.empty, Array(compound.copy(keyword = keyword)))
+                  Tel.compound("", Array.empty, Array(compound.copy(keyword = keyword)))
 
                 case other =>
                   Tel.make(other)
@@ -680,25 +678,20 @@ trait Tel2 extends Tel3:
   // absent-field fallback — still raises `Absent`.
   given textDecodable: (tactic: Tactic[Tel.Error]) => ((Text is Tel.Decodable)^{tactic}) =
     Tel.Decodable(() => Morphology.Str, Tel.Nature.Scalar): tel =>
-      if tel.atomTexts.nil && bareCompound(tel) then t""
-      else primitiveFault(tel, t"Text", t""): atom => atom
-
-  given stringDecodable: (tactic: Tactic[Tel.Error]) => ((String is Tel.Decodable)^{tactic}) =
-    Tel.Decodable(() => Morphology.Str, Tel.Nature.Scalar): tel =>
       if tel.atomTexts.nil && bareCompound(tel) then ""
-      else primitiveFault(tel, t"String", ""): atom => atom.s
+      else primitiveFault(tel, "Text", ""): atom => atom
 
   given intDecodable: (tactic: Tactic[Tel.Error]) => ((Int is Tel.Decodable)^{tactic}) =
     Tel.Decodable(() => Morphology.Whole, Tel.Nature.Scalar): tel =>
-      primitiveFault(tel, t"Int", 0): atom => safely(atom.as[Int])
+      primitiveFault(tel, "Int", 0): atom => safely(atom.as[Int])
 
   given longDecodable: (tactic: Tactic[Tel.Error]) => ((Long is Tel.Decodable)^{tactic}) =
     Tel.Decodable(() => Morphology.Whole, Tel.Nature.Scalar): tel =>
-      primitiveFault(tel, t"Long", 0L): atom => safely(atom.as[Long])
+      primitiveFault(tel, "Long", 0L): atom => safely(atom.as[Long])
 
   given doubleDecodable: (tactic: Tactic[Tel.Error]) => ((Double is Tel.Decodable)^{tactic}) =
     Tel.Decodable(() => Morphology.Real, Tel.Nature.Scalar): tel =>
-      primitiveFault(tel, t"Double", 0.0): atom => safely(atom.as[Double])
+      primitiveFault(tel, "Double", 0.0): atom => safely(atom.as[Double])
 
   // A Scala `Boolean` is a value, not a TEL flag (§20 flags are keyword
   // presence alone), so it reads and writes the explicit `true`/`false` atom
@@ -707,8 +700,8 @@ trait Tel2 extends Tel3:
   // flag-shaped type.
   given booleanDecodable: (tactic: Tactic[Tel.Error]) => ((Boolean is Tel.Decodable)^{tactic}) =
     Tel.Decodable(() => Morphology.Bool, Tel.Nature.Scalar): tel =>
-      primitiveFault(tel, t"Boolean", false): atom =>
-        atom.s match
+      primitiveFault(tel, "Boolean", false): atom =>
+        atom match
           case "true"  => true
           case "false" => false
           case _       => Unset
@@ -728,9 +721,6 @@ trait Tel2 extends Tel3:
 
   given textEncodable: Text is Tel.Encodable =
     Tel.Encodable(() => Morphology.Str, Tel.Nature.Scalar): text => Tel.scalar(text)
-
-  given stringEncodable: String is Tel.Encodable =
-    Tel.Encodable(() => Morphology.Str, Tel.Nature.Scalar): s => Tel.scalar(s.tt)
 
   given intEncodable: Int is Tel.Encodable =
     Tel.Encodable(() => Morphology.Whole, Tel.Nature.Scalar): i => Tel.scalar(i.tt)
@@ -853,11 +843,11 @@ trait Tel2 extends Tel3:
   =>  Map[key, value] is Tel.Encodable =
     Tel.Encodable({ () => Morphology.Dict(key.shape(), value.shape()) }): map =>
       val entryList: List[Tel.Compound] = map.remap: (k, v) =>
-        val keyChild   = reKey(key.encoded(k), t"key")
-        val valueChild = reKey(value.encoded(v), t"value")
-        reKey(Tel.compound(t"", Array.empty, Array(keyChild, valueChild)), t"entries")
+        val keyChild   = reKey(key.encoded(k), "key")
+        val valueChild = reKey(value.encoded(v), "value")
+        reKey(Tel.compound("", Array.empty, Array(keyChild, valueChild)), "entries")
 
-      Tel.compound(t"", Array.empty, entryList.to[Array])
+      Tel.compound("", Array.empty, entryList.to[Array])
 
   given mapDecodable: [key: Discernible, value]
   =>  ( keyCodec:   (key is Tel.Decodable)^,
@@ -870,12 +860,12 @@ trait Tel2 extends Tel3:
 
     Tel.Decodable({ () => shape }): telVal =>
       Map.build[key, value]: accumulator =>
-        for entry <- telVal.fields(t"entries") do
+        for entry <- telVal.fields("entries") do
           // A missing `key`/`value` child routes through `absent()` rather
           // than decoding an empty node, so flag-natured values report their
           // absent form (`false`) instead of misreading emptiness.
-          val k = entry.field(t"key").lay(keyCodec.absent())(keyCodec.decoded(_))
-          val v = entry.field(t"value").lay(valueCodec.absent())(valueCodec.decoded(_))
+          val k = entry.field("key").lay(keyCodec.absent())(keyCodec.decoded(_))
+          val v = entry.field("value").lay(valueCodec.absent())(valueCodec.decoded(_))
           accumulator(k) = v
 
   // Helpers used by encoders to construct Tel values.
@@ -887,7 +877,7 @@ trait Tel2 extends Tel3:
   // text stays an empty inline atom: presentationally it serializes as no
   // atom, but the value level distinguishes present-empty from absent.
   def scalar(text: Text): Tel =
-    Tel.make(Tel.Compound(t"", Array(Tel.Mutation.chooseAtomForm(text, '#')), Unset, Array.empty))
+    Tel.make(Tel.Compound("", Array(Tel.Mutation.chooseAtomForm(text, '#')), Unset, Array.empty))
 
   def compound
     ( keyword: Text, atoms: Array[Tel.Atom]^{}, compounds: Array[Tel.Compound]^{} )
@@ -899,7 +889,7 @@ trait Tel2 extends Tel3:
 
     Tel.make(Tel.Compound(keyword, atoms, Unset, children))
 
-  def empty: Tel = Tel.make(Tel.Compound(t"", Array.empty, Unset, Array.empty))
+  def empty: Tel = Tel.make(Tel.Compound("", Array.empty, Unset, Array.empty))
 
 // `value.encode` (provided by the Encodable typeclass extension defined in
 // anticipation) is the idiomatic call site producing a Tel from any

@@ -71,7 +71,7 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
     case Foreign.Expression.Select(target, member, owner) => t"${sketch(target)}.$member:$owner"
     case Foreign.Expression.Apply(target, _)              => t"${sketch(target)}(…)"
     case Foreign.Expression.Index(target, _)              => t"${sketch(target)}[…]"
-    case Foreign.Expression.Literal(_)                    => t"literal"
+    case Foreign.Expression.Literal(_)                    => "literal"
 
   def run(): Unit =
     suite(m"Kotlin ecosystem"):
@@ -108,54 +108,54 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
       test(m"a call with a wrongly-typed argument is rejected"):
         demilitarize:
           Foreign["kotlin.internal.ProgressionUtilKt", Kotlin]
-          . getProgressionLastElement(t"one", 10, 2)
+          . getProgressionLastElement("one", 10, 2)
       . assert(!_.nil)
 
     suite(m"Kotlin facades"):
-      val pair = make[kotlin.Pair[Text, Text]](t"a", t"b")
+      val pair = make[kotlin.Pair[Text, Text]]("a", "b")
 
       test(m"a Kotlin class constructs through its facade"):
-        Universal.toString(pair.k).tt
-      . assert(_ == t"(a, b)")
+        Universal.toString(pair.k)
+      . assert(_ == "(a, b)")
 
       test(m"a property substitutes the facade's type arguments"):
         val first: Text = pair.first
         first
-      . assert(_ == t"a")
+      . assert(_ == "a")
 
       test(m"the second component reads likewise"):
         val second: Text = pair.second
         second
-      . assert(_ == t"b")
+      . assert(_ == "b")
 
-      val regex = make[kotlin.text.Regex](t"[0-9]+")
+      val regex = make[kotlin.text.Regex]("[0-9]+")
 
       test(m"an instance method accepts Text for a CharSequence parameter"):
-        val matches: Boolean = regex.matches(t"123")
+        val matches: Boolean = regex.matches("123")
         matches
       . assert(_ == true)
 
       test(m"a non-matching input reports false"):
-        val matches: Boolean = regex.matches(t"abc")
+        val matches: Boolean = regex.matches("abc")
         matches
       . assert(_ == false)
 
       test(m"a nullable result is an Optional, absent on no match"):
-        regex.find(t"abc", 0).absent
+        regex.find("abc", 0).absent
       . assert(_ == true)
 
       test(m"a nullable result is present on a match, as a facade"):
-        regex.find(t"a1b2", 0).let { result => result.value: Text }
-      . assert(_ == t"1")
+        regex.find("a1b2", 0).let { result => result.value: Text }
+      . assert(_ == "1")
 
       test(m"a Kotlin String property reads as Text"):
         val pattern: Text = regex.pattern
         pattern
-      . assert(_ == t"[0-9]+")
+      . assert(_ == "[0-9]+")
 
       test(m"an unknown property is rejected"):
         demilitarize:
-          make[kotlin.Pair[Text, Text]](t"a", t"b").third
+          make[kotlin.Pair[Text, Text]]("a", "b").third
       . assert(!_.nil)
 
       test(m"a wrongly-typed constructor argument is rejected"):
@@ -164,13 +164,13 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
       . assert(!_.nil)
 
       test(m"a companion object's members are reachable"):
-        val escaped: Text = companion[kotlin.text.Regex].escape(t"a.b")
+        val escaped: Text = companion[kotlin.text.Regex].escape("a.b")
         escaped
-      . assert(_ == t"\\Qa.b\\E")
+      . assert(_ == "\\Qa.b\\E")
 
       test(m"an unknown member's error suggests near misses in Kotlin syntax"):
         demilitarize:
-          make[kotlin.text.Regex](t"x").matchez(t"y")
+          make[kotlin.text.Regex]("x").matchez("y")
         . map(_.message)
       . assert(_.exists(_.contains("did you mean")))
 
@@ -180,29 +180,29 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
       . assert(!_.nil)
 
       test(m"a Scala lambda satisfies a Kotlin function-type parameter"):
-        val replaced: Text = regex.replace(t"a1b2",
+        val replaced: Text = regex.replace("a1b2",
             (m: Facade over kotlin.text.MatchResult) => t"<${m.value}>")
 
         replaced
-      . assert(_ == t"a<1>b<2>")
+      . assert(_ == "a<1>b<2>")
 
       test(m"a lambda's facade parameter navigates the Kotlin type inside"):
-        val upper: Text = regex.replace(t"3x4", (m: Facade over kotlin.text.MatchResult) =>
+        val upper: Text = regex.replace("3x4", (m: Facade over kotlin.text.MatchResult) =>
             t"${m.value}${m.value}")
 
         upper
-      . assert(_ == t"33x44")
+      . assert(_ == "33x44")
 
       test(m"a var property accepts assignment through its setter"):
-        val parameter = make[kotlin.metadata.KmValueParameter](t"x")
-        parameter.name = t"y"
+        val parameter = make[kotlin.metadata.KmValueParameter]("x")
+        parameter.name = "y"
         val name: Text = parameter.name
         name
-      . assert(_ == t"y")
+      . assert(_ == "y")
 
       test(m"assignment to a val property is rejected"):
         demilitarize:
-          make[kotlin.Pair[Text, Text]](t"a", t"b").first = t"z"
+          make[kotlin.Pair[Text, Text]]("a", "b").first = "z"
       . assert(!_.nil)
 
       test(m"an object singleton's constant properties are reachable"):
@@ -216,24 +216,24 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
       . assert(!_.nil)
 
       test(m"omitted trailing parameters fall back to Kotlin defaults"):
-        regex.find(t"a7b").let(_.value)
-      . assert(_ == t"7")
+        regex.find("a7b").let(_.value)
+      . assert(_ == "7")
 
       test(m"operator get is reachable as apply"):
-        regex.find(t"a1b").let(_.groups(0)).let(_.value)
-      . assert(_ == t"1")
+        regex.find("a1b").let(_.groups(0)).let(_.value)
+      . assert(_ == "1")
 
       // Note `unwrap.toString`: `toString`/`equals`/`hashCode` are real members of the facade
       // wrapper itself, so `Dynamic` cannot intercept them.
       test(m"a plain Java class resolves through the reflection fallback"):
-        Universal.toString(make[java.lang.StringBuilder](t"ab").reverse().k).tt
-      . assert(_ == t"ba")
+        Universal.toString(make[java.lang.StringBuilder]("ab").reverse().k)
+      . assert(_ == "ba")
 
       test(m"an enum entry is reachable by name, and usable as an argument"):
         val relaxed = make[kotlin.text.Regex]
-          ( t"[a-z]+", xenophile.enumEntry[kotlin.text.RegexOption]("IGNORE_CASE") )
+          ( "[a-z]+", xenophile.enumEntry[kotlin.text.RegexOption]("IGNORE_CASE") )
 
-        val matches: Boolean = relaxed.matches(t"ABC")
+        val matches: Boolean = relaxed.matches("ABC")
         matches
       . assert(_ == true)
 
@@ -244,66 +244,66 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
       . assert(_.exists(_.contains("IGNORE_CASE")))
 
       test(m"a data class destructures into a typed tuple"):
-        make[kotlin.Pair[Text, Text]](t"a", t"b").tuple
-      . assert(_ == (t"a", t"b"))
+        make[kotlin.Pair[Text, Text]]("a", "b").tuple
+      . assert(_ == ("a", "b"))
 
       test(m"a Kotlin list result copies out as a Scala List of Text"):
-        val parts: List[Text] = regex.split(t"a1b2").scala
+        val parts: List[Text] = regex.split("a1b2").scala
         parts
-      . assert(_ == List(t"a", t"b", t""))
+      . assert(_ == List("a", "b", ""))
 
       test(m"a named argument selects its declared parameter"):
-        regex.find(input = t"a5b").let(_.value)
-      . assert(_ == t"5")
+        regex.find(input = "a5b").let(_.value)
+      . assert(_ == "5")
 
       test(m"named arguments reorder to their declared positions"):
-        regex.find(startIndex = 2, input = t"1a2b").let(_.value)
-      . assert(_ == t"2")
+        regex.find(startIndex = 2, input = "1a2b").let(_.value)
+      . assert(_ == "2")
 
       test(m"an unknown parameter name lists the declared ones"):
         demilitarize:
-          regex.find(inpit = t"a5b")
+          regex.find(inpit = "a5b")
         . map(_.message)
       . assert(_.exists(_.contains("input")))
 
       test(m"a Scala List argument satisfies a Java collection parameter"):
-        val wrapped = make[java.util.ArrayList[Text]](List(t"a", t"b").stdlib)
+        val wrapped = make[java.util.ArrayList[Text]](List("a", "b").stdlib)
         val size: Int = wrapped.size()
         size
       . assert(_ == 2)
 
       test(m"surplus arguments collect into a vararg tail"):
-        Universal.toString(make[java.util.Formatter]().format(t"[%s:%s]", t"x", t"y").k).tt
-      . assert(_ == t"[x:y]")
+        Universal.toString(make[java.util.Formatter]().format("[%s:%s]", "x", "y").k)
+      . assert(_ == "[x:y]")
 
       test(m"a value-class member is rejected with a clear diagnostic"):
         demilitarize:
-          companion[kotlin.time.Duration].parse(t"1s")
+          companion[kotlin.time.Duration].parse("1s")
         . map(_.message)
       . assert(_.exists(_.contains("value class")))
 
       test(m"a typed lambda satisfies a Java functional-interface parameter"):
-        val list = make[java.util.ArrayList[Text]](List(t"a", t"bb", t"ccc").stdlib)
+        val list = make[java.util.ArrayList[Text]](List("a", "bb", "ccc").stdlib)
         val _ = list.removeIf((text: Text) => text.length > 1)
         val size: Int = list.size()
         size
       . assert(_ == 1)
 
       test(m"an UNTYPED lambda infers against a functional-interface method"):
-        val list = make[java.util.ArrayList[Text]](List(t"a", t"bb", t"ccc").stdlib)
+        val list = make[java.util.ArrayList[Text]](List("a", "bb", "ccc").stdlib)
         val _ = list.removeIf(text => text.length > 1)   // no ascription on `text`
         val size: Int = list.size()
         size
       . assert(_ == 1)
 
       test(m"an UNTYPED multi-argument lambda infers (an arity-2 interface)"):
-        val list = make[java.util.ArrayList[Text]](List(t"ccc", t"a", t"bb").stdlib)
+        val list = make[java.util.ArrayList[Text]](List("ccc", "a", "bb").stdlib)
         val _ = list.sort((left, right) => left.length - right.length)   // no ascriptions
-        Universal.toString(list.get(0).k).tt
-      . assert(_ == t"a")
+        Universal.toString(list.get(0).k)
+      . assert(_ == "a")
 
       test(m"an UNTYPED lambda infers on a facade RETURNED from a method"):
-        val list = make[java.util.ArrayList[Text]](List(t"a", t"bb", t"ccc", t"d").stdlib)
+        val list = make[java.util.ArrayList[Text]](List("a", "bb", "ccc", "d").stdlib)
         val sub = list.subList(0, 3)             // a facade returned from a call
         val _ = sub.removeIf(text => text.length > 1)    // untyped lambda on the returned facade
         sub.size()
@@ -321,24 +321,24 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
         // `ArrayList.add(E)` expects a `Text`; pass an `Int`, fitted by the conversion.
         val list = make[java.util.ArrayList[Text]](List().stdlib)
         val _ = list.add(42)
-        Universal.toString(list.get(0).k).tt
-      . assert(_ == t"42")
+        Universal.toString(list.get(0).k)
+      . assert(_ == "42")
 
       test(m"a Java bean getter reads as a short property name"):
-        val entry: Text = make[java.util.zip.ZipEntry](t"file.txt").name   // getName() -> .name
+        val entry: Text = make[java.util.zip.ZipEntry]("file.txt").name   // getName() -> .name
         entry
-      . assert(_ == t"file.txt")
+      . assert(_ == "file.txt")
 
       test(m"a Java bean setter writes via assignment"):
-        val entry = make[java.util.zip.ZipEntry](t"e")
-        entry.comment = t"hello"            // setComment(String) via `.comment = …`
+        val entry = make[java.util.zip.ZipEntry]("e")
+        entry.comment = "hello"            // setComment(String) via `.comment = …`
         val comment: Text = entry.comment   // getComment() -> .comment
         comment
-      . assert(_ == t"hello")
+      . assert(_ == "hello")
 
       test(m"a Scala array bridges to a Java array parameter (element conversion)"):
         // The `E[]` constructor wants `CharSequence[]`; a Scala `Array[Text]` bridges to it.
-        val strings: scala.Array[Text] = scala.Array(t"a", t"bb")
+        val strings: scala.Array[Text] = scala.Array("a", "bb")
         val list = make[java.util.concurrent.CopyOnWriteArrayList[CharSequence]](strings)
         list.size()
       . assert(_ == 2)
@@ -378,22 +378,22 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
         val scene: Foreign of "Scene" from Typescript = play.scene
         scene.expr
       . assert:
-          sketch(_) == t"Play.scene:Play"
+          sketch(_) == "Play.scene:Play"
 
       test(m"navigate a cyclic foreign type graph"):
         val cyclic: Foreign of "Play" from Typescript = play.scene.play
         cyclic.expr
       . assert: expr =>
-          val root = Foreign.Expression.Reference(t"Play")
-          val inner = Foreign.Expression.Select(root, t"scene", t"Play")
-          sketch(expr) == sketch(Foreign.Expression.Select(inner, t"play", t"Scene"))
+          val root = Foreign.Expression.Reference("Play")
+          val inner = Foreign.Expression.Select(root, "scene", "Play")
+          sketch(expr) == sketch(Foreign.Expression.Select(inner, "play", "Scene"))
 
     suite(m"Function application"):
       test(m"applyDynamic builds an `Apply` node typed by the method's result"):
-        val greeting: Foreign of "string" from Typescript = play.greet(t"hello")
+        val greeting: Foreign of "string" from Typescript = play.greet("hello")
         greeting.expr
       . assert:
-          case Foreign.Expression.Apply(Foreign.Expression.Select(_, m, _), args) if args.length == 1 => m == t"greet"
+          case Foreign.Expression.Apply(Foreign.Expression.Select(_, m, _), args) if args.length == 1 => m == "greet"
           case _                                                                      => false
 
       test(m"a Foreign argument of the declared parameter type is accepted"):
@@ -402,20 +402,20 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
       . assert:
           case Foreign.Expression.Apply(_, args__) if args__.length == 1 =>
             args__.head match
-              case Foreign.Expression.Select(_, b, _) => b == t"scene"
+              case Foreign.Expression.Select(_, b, _) => b == "scene"
               case _                                  => false
           case _                                                                      => false
 
     suite(m"Conversion of Scala values to Foreign"):
       test(m"a Scala value converts into a `Foreign` literal"):
-        val text: Foreign of "string" from Typescript = t"hello"
+        val text: Foreign of "string" from Typescript = "hello"
         text.expr
       . assert:
           case Foreign.Expression.Literal(_) => true
           case _                             => false
 
       test(m"a Scala argument is converted to a `Foreign` literal upon application"):
-        play.greet(t"hi").expr
+        play.greet("hi").expr
       . assert:
           case Foreign.Expression.Apply(_, args__) if args__.length == 1 =>
             args__.head match
@@ -424,7 +424,7 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
           case _                                                                 => false
 
       test(m"an Optional value converts to a `Foreign` literal (optional instance)"):
-        val opt: Foreign of ("string" | "undefined") from Typescript = t"hi": Optional[Text]
+        val opt: Foreign of ("string" | "undefined") from Typescript = "hi": Optional[Text]
         opt.expr
       . assert:
           case Foreign.Expression.Literal(_) => true
@@ -435,7 +435,7 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
         val tags: Foreign of ("Array" over "string") from Typescript = play.tags
         tags.expr
       . assert:
-          sketch(_) == t"Play.tags:Play"
+          sketch(_) == "Play.tags:Play"
 
       test(m"indexing an array value yields the element's foreign type"):
         val tags: Foreign of ("Array" over "string") from Typescript = play.tags
@@ -449,44 +449,44 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
         val nickname: Foreign of ("string" | "undefined") from Typescript = play.nickname
         nickname.expr
       . assert:
-          case Foreign.Expression.Select(_, m, _) => m == t"nickname"
+          case Foreign.Expression.Select(_, m, _) => m == "nickname"
           case _                                   => false
 
       test(m"a union field has a bare-union foreign type"):
         val id: Foreign of ("string" | "number") from Typescript = play.id
         id.expr
       . assert:
-          case Foreign.Expression.Select(_, m, _) => m == t"id"
+          case Foreign.Expression.Select(_, m, _) => m == "id"
           case _                                   => false
 
       test(m"a generic field has an `over` foreign type"):
         val lookup: Foreign of ("Map" over ("number", "string")) from Typescript = play.lookup
         lookup.expr
       . assert:
-          case Foreign.Expression.Select(_, m, _) => m == t"lookup"
+          case Foreign.Expression.Select(_, m, _) => m == "lookup"
           case _                                   => false
 
     suite(m"Compile-time safety"):
       test(m"selecting an undefined member is a compile error"):
-        demilitarize(play.nonexistent).map(_.message.tt)
-      . assert(_ == List(t"the foreign type Play has no member nonexistent"))
+        demilitarize(play.nonexistent).map(_.message)
+      . assert(_ == List("the foreign type Play has no member nonexistent"))
 
       test(m"calling a method with the wrong arity is a compile error"):
-        demilitarize(play.greet(t"a", t"b")).map(_.message.tt)
-      . assert(_ == List(t"greet expects 1 arguments, not 2"))
+        demilitarize(play.greet("a", "b")).map(_.message)
+      . assert(_ == List("greet expects 1 arguments, not 2"))
 
       test(m"passing an argument of the wrong foreign type is a compile error"):
-        demilitarize(play.greet(42)).map(_.message.tt)
-      . assert(_ == List(t"greet expects an argument of foreign type string"))
+        demilitarize(play.greet(42)).map(_.message)
+      . assert(_ == List("greet expects an argument of foreign type string"))
 
     suite(m"Native (C headers)"):
       val library: Foreign of "library" from Native = Foreign["library", Native]
 
       test(m"FFM: call libc strlen through a parsed C header"):
         val arena = java.lang.foreign.Arena.global().nn
-        val libc = ForeignLibrary.system(t"long strlen(const char* s);")
+        val libc = ForeignLibrary.system("long strlen(const char* s);")
         val text = arena.allocateFrom("hello, world").nn
-        Universal.cast[Long](libc.handle(t"strlen").invokeWithArguments(text).nn)
+        Universal.cast[Long](libc.handle("strlen").invokeWithArguments(text).nn)
       . assert(_ == 12L)
 
       // The bare `invoke`, on a module that also depends on the Wasm, JS, Kotlin and Scala Native
@@ -500,44 +500,44 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
       test(m"a C struct field has the field's foreign type"):
         val point: Foreign of "Point" from Native = Foreign["Point", Native]
         point.x.expr
-      . assert(sketch(_) == t"Point.x:Point")
+      . assert(sketch(_) == "Point.x:Point")
 
       test(m"applying a C function builds an `Apply` node typed by its result"):
         val absolute: Foreign of "int" from Native = library.abs(5)
         absolute.expr
       . assert:
-          case Foreign.Expression.Apply(Foreign.Expression.Select(_, m, _), args__) if args__.length == 1 => m == t"abs"
+          case Foreign.Expression.Apply(Foreign.Expression.Select(_, m, _), args__) if args__.length == 1 => m == "abs"
           case _                                                                      => false
 
       test(m"a function returning `const char*` has the C-string foreign type"):
         val version: Foreign of "string" from Native = library.version()
         version.expr
       . assert:
-          case Foreign.Expression.Apply(Foreign.Expression.Select(_, m, _), Nil) => m == t"version"
+          case Foreign.Expression.Apply(Foreign.Expression.Select(_, m, _), Nil) => m == "version"
           case _                                                                  => false
 
       test(m"a `union` field has the field's foreign type"):
         val number: Foreign of "Number" from Native = Foreign["Number", Native]
         number.f.expr
-      . assert(sketch(_) == t"Number.f:Number")
+      . assert(sketch(_) == "Number.f:Number")
 
       test(m"a `typedef` alias resolves to its underlying foreign type"):
         val counter: Foreign of "int" from Native = library.increment(1)
         counter.expr
       . assert:
-          case Foreign.Expression.Apply(Foreign.Expression.Select(_, m, _), args__) if args__.length == 1 => m == t"increment"
+          case Foreign.Expression.Apply(Foreign.Expression.Select(_, m, _), args__) if args__.length == 1 => m == "increment"
           case _                                                                      => false
 
       test(m"a fixed-width `int32_t` is canonicalised to `int`"):
         val value: Foreign of "int" from Native = library.identity(42)
         value.expr
       . assert:
-          case Foreign.Expression.Apply(Foreign.Expression.Select(_, m, _), args__) if args__.length == 1 => m == t"identity"
+          case Foreign.Expression.Apply(Foreign.Expression.Select(_, m, _), args__) if args__.length == 1 => m == "identity"
           case _                                                                      => false
 
       test(m"passing a C argument of the wrong foreign type is a compile error"):
-        demilitarize(library.abs(t"five")).map(_.message.tt)
-      . assert(_ == List(t"abs expects an argument of foreign type int"))
+        demilitarize(library.abs("five")).map(_.message)
+      . assert(_ == List("abs expects an argument of foreign type int"))
 
     suite(m"Wit (WebAssembly Interface Types)"):
       val api: Foreign of "api" from Wit = Foreign["api", Wit]
@@ -545,57 +545,57 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
       test(m"a WIT record field keeps its faithful (Hypotenuse-backed) type"):
         val point: Foreign of "point" from Wit = Foreign["point", Wit]
         point.x.expr
-      . assert(sketch(_) == t"point.x:point")
+      . assert(sketch(_) == "point.x:point")
 
       // `greet` is declared after a `resource { … }` in the interface, so this also checks that the
       // resource's braces are skipped and the functions following it are still parsed.
       test(m"a function declared after a `resource` is typed by its result"):
-        val greeting: Foreign of "string" from Wit = api.greet(t"hi")
+        val greeting: Foreign of "string" from Wit = api.greet("hi")
         greeting.expr
       . assert:
-          case Foreign.Expression.Apply(Foreign.Expression.Select(_, m, _), args__) if args__.length == 1 => m == t"greet"
+          case Foreign.Expression.Apply(Foreign.Expression.Select(_, m, _), args__) if args__.length == 1 => m == "greet"
           case _                                                                      => false
 
       test(m"an `enum` is the unsigned discriminant sized to its cases"):
         val shade: Foreign of "u8" from Wit = api.shade()
         shade.expr
       . assert:
-          case Foreign.Expression.Apply(Foreign.Expression.Select(_, m, _), Nil) => m == t"shade"
+          case Foreign.Expression.Apply(Foreign.Expression.Select(_, m, _), Nil) => m == "shade"
           case _                                                                  => false
 
       test(m"a `flags` type is a Hypotenuse bit-vector sized to its members"):
         val caps: Foreign of "b8" from Wit = api.caps()
         caps.expr
       . assert:
-          case Foreign.Expression.Apply(Foreign.Expression.Select(_, m, _), Nil) => m == t"caps"
+          case Foreign.Expression.Apply(Foreign.Expression.Select(_, m, _), Nil) => m == "caps"
           case _                                                                  => false
 
       test(m"a WIT `list<T>` result has an `over` foreign type"):
         val tags: Foreign of ("list" over "string") from Wit = api.tags()
         tags.expr
       . assert:
-          case Foreign.Expression.Apply(Foreign.Expression.Select(_, m, _), Nil) => m == t"tags"
+          case Foreign.Expression.Apply(Foreign.Expression.Select(_, m, _), Nil) => m == "tags"
           case _                                                                  => false
 
       test(m"a WIT `option<T>` result is a union with `none`"):
-        val found: Foreign of ("string" | "none") from Wit = api.lookup(t"k")
+        val found: Foreign of ("string" | "none") from Wit = api.lookup("k")
         found.expr
       . assert:
-          case Foreign.Expression.Apply(Foreign.Expression.Select(_, m, _), args__) if args__.length == 1 => m == t"lookup"
+          case Foreign.Expression.Apply(Foreign.Expression.Select(_, m, _), args__) if args__.length == 1 => m == "lookup"
           case _                                                                      => false
 
       test(m"passing a WIT argument of the wrong foreign type is a compile error"):
-        demilitarize(api.add(t"two", t"three")).map(_.message.tt)
-      . assert(_ == List(t"add expects an argument of foreign type s32"))
+        demilitarize(api.add("two", "three")).map(_.message)
+      . assert(_ == List("add expects an argument of foreign type s32"))
 
       test(m"an interface function is qualified with its package's module id"):
-        val wit = t"package wasi:random@0.2.0; interface random { get-random-u64: func() -> u64; }"
-        Wit.Dialect.parse(wit).at(t"random").let(_.at(t"get-random-u64")).let(_.module).or(t"")
-      . assert(_ == t"wasi:random/random@0.2.0")
+        val wit = "package wasi:random@0.2.0; interface random { get-random-u64: func() -> u64; }"
+        Wit.Dialect.parse(wit).at("random").let(_.at("get-random-u64")).let(_.module).or("")
+      . assert(_ == "wasi:random/random@0.2.0")
 
     suite(m"Wit worlds"):
       val source =
-        t"""package test:demo@1.0.0;
+        """package test:demo@1.0.0;
             world service {
               import wasi:io/streams@0.2.0;
               import wasi:clocks/monotonic-clock@0.2.0;
@@ -603,37 +603,37 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
             }"""
 
       test(m"a world's imports are read in order, as Component Model ids"):
-        unsafely(Wit.Dialect.worlds(source)).at(t"service").lay(Nil)(_.imports)
-      . assert(_ == List(t"wasi:io/streams@0.2.0", t"wasi:clocks/monotonic-clock@0.2.0"))
+        unsafely(Wit.Dialect.worlds(source)).at("service").lay(Nil)(_.imports)
+      . assert(_ == List("wasi:io/streams@0.2.0", "wasi:clocks/monotonic-clock@0.2.0"))
 
       test(m"a world's exports are read separately from its imports"):
-        unsafely(Wit.Dialect.worlds(source)).at(t"service").lay(Nil)(_.exports)
-      . assert(_ == List(t"wasi:http/incoming-handler@0.2.0"))
+        unsafely(Wit.Dialect.worlds(source)).at("service").lay(Nil)(_.exports)
+      . assert(_ == List("wasi:http/incoming-handler@0.2.0"))
 
       test(m"a bare interface name is qualified with the package id"):
-        val wit = t"package test:demo@1.0.0; world w { import helper; }"
-        unsafely(Wit.Dialect.worlds(wit)).at(t"w").lay(Nil)(_.imports)
-      . assert(_ == List(t"test:demo/helper@1.0.0"))
+        val wit = "package test:demo@1.0.0; world w { import helper; }"
+        unsafely(Wit.Dialect.worlds(wit)).at("w").lay(Nil)(_.imports)
+      . assert(_ == List("test:demo/helper@1.0.0"))
 
       test(m"an inline function import references no interface"):
-        val wit = t"package test:demo@1.0.0; world w { import log: func(message: string); }"
-        unsafely(Wit.Dialect.worlds(wit)).at(t"w").lay(Nil)(_.imports)
+        val wit = "package test:demo@1.0.0; world w { import log: func(message: string); }"
+        unsafely(Wit.Dialect.worlds(wit)).at("w").lay(Nil)(_.imports)
       . assert(_ == List())
 
       test(m"an inline interface export references no interface"):
-        val wit = t"package test:demo@1.0.0; world w { export handler: interface { go: func(); } }"
-        unsafely(Wit.Dialect.worlds(wit)).at(t"w").lay(Nil)(_.exports)
+        val wit = "package test:demo@1.0.0; world w { export handler: interface { go: func(); } }"
+        unsafely(Wit.Dialect.worlds(wit)).at("w").lay(Nil)(_.exports)
       . assert(_ == List())
 
       test(m"a world does not capture items from an interface beside it"):
-        val wit = t"package test:demo@1.0.0; interface i { go: func(); } world w { import wasi:io/streams@0.2.0; }"
-        unsafely(Wit.Dialect.worlds(wit)).at(t"w").lay(Nil)(_.imports)
-      . assert(_ == List(t"wasi:io/streams@0.2.0"))
+        val wit = "package test:demo@1.0.0; interface i { go: func(); } world w { import wasi:io/streams@0.2.0; }"
+        unsafely(Wit.Dialect.worlds(wit)).at("w").lay(Nil)(_.imports)
+      . assert(_ == List("wasi:io/streams@0.2.0"))
 
       test(m"every world in a source is read"):
-        val wit = t"package test:demo@1.0.0; world a { export x:y/z@1.0.0; } world b { import p:q/r@1.0.0; }"
+        val wit = "package test:demo@1.0.0; world a { export x:y/z@1.0.0; } world b { import p:q/r@1.0.0; }"
         unsafely(Wit.Dialect.worlds(wit)).keys.to[List].sort
-      . assert(_ == List(t"a", t"b"))
+      . assert(_ == List("a", "b"))
 
     suite(m"WebIDL (synthetic sample)"):
       val shape: Foreign of "Shape" from WebIdl = Foreign["Shape", WebIdl]
@@ -642,69 +642,69 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
       test(m"an attribute is read as a field of its declared foreign type"):
         val name: Foreign of "string" from WebIdl = shape.name
         name.expr
-      . assert(sketch(_) == t"Shape.name:Shape")
+      . assert(sketch(_) == "Shape.name:Shape")
 
       test(m"`octet` canonicalises to the Hypotenuse-backed `u8`"):
         val sides: Foreign of "u8" from WebIdl = shape.sides
         sides.expr
       . assert:
-          case Foreign.Expression.Select(_, m, _) => m == t"sides"
+          case Foreign.Expression.Select(_, m, _) => m == "sides"
           case _                                   => false
 
       test(m"`unsigned long` canonicalises to `u32`"):
         val area: Foreign of "u32" from WebIdl = shape.area
         area.expr
       . assert:
-          case Foreign.Expression.Select(_, m, _) => m == t"area"
+          case Foreign.Expression.Select(_, m, _) => m == "area"
           case _                                   => false
 
       test(m"a `sequence<T>` operation has an `over` foreign type"):
         val labels: Foreign of ("sequence" over "string") from WebIdl = shape.labels()
         labels.expr
       . assert:
-          case Foreign.Expression.Apply(Foreign.Expression.Select(_, m, _), Nil) => m == t"labels"
+          case Foreign.Expression.Apply(Foreign.Expression.Select(_, m, _), Nil) => m == "labels"
           case _                                                                  => false
 
       test(m"a nullable `T?` result is a union with `null`"):
-        val described: Foreign of Optional["string"] from WebIdl = shape.describe(t"the ")
+        val described: Foreign of Optional["string"] from WebIdl = shape.describe("the ")
         described.expr
       . assert:
-          case Foreign.Expression.Apply(Foreign.Expression.Select(_, m, _), args__) if args__.length == 1 => m == t"describe"
+          case Foreign.Expression.Apply(Foreign.Expression.Select(_, m, _), args__) if args__.length == 1 => m == "describe"
           case _                                                                      => false
 
       test(m"an `enum` reference resolves to `string`"):
         val style: Foreign of "string" from WebIdl = shape.style
         style.expr
       . assert:
-          case Foreign.Expression.Select(_, m, _) => m == t"style"
+          case Foreign.Expression.Select(_, m, _) => m == "style"
           case _                                   => false
 
       test(m"a `typedef` to a union resolves transitively"):
         val id: Foreign of ("string" | "s32") from WebIdl = shape.id
         id.expr
       . assert:
-          case Foreign.Expression.Select(_, m, _) => m == t"id"
+          case Foreign.Expression.Select(_, m, _) => m == "id"
           case _                                   => false
 
       test(m"a `partial interface` member is merged into the interface"):
         val order: Foreign of "s32" from WebIdl = shape.order
         order.expr
       . assert:
-          case Foreign.Expression.Select(_, m, _) => m == t"order"
+          case Foreign.Expression.Select(_, m, _) => m == "order"
           case _                                   => false
 
       test(m"an inherited attribute resolves on the derived interface"):
         val area: Foreign of "u32" from WebIdl = circle.area
         area.expr
       . assert:
-          case Foreign.Expression.Select(_, m, _) => m == t"area"
+          case Foreign.Expression.Select(_, m, _) => m == "area"
           case _                                   => false
 
       test(m"a mixin member applied with `includes` resolves"):
         val visible: Foreign of "boolean" from WebIdl = circle.visible
         visible.expr
       . assert:
-          case Foreign.Expression.Select(_, m, _) => m == t"visible"
+          case Foreign.Expression.Select(_, m, _) => m == "visible"
           case _                                   => false
 
       test(m"a `dictionary` field is read as a field of its foreign type"):
@@ -712,54 +712,54 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
         val color: Foreign of "string" from WebIdl = options.color
         color.expr
       . assert:
-          case Foreign.Expression.Select(_, m, _) => m == t"color"
+          case Foreign.Expression.Select(_, m, _) => m == "color"
           case _                                   => false
 
       test(m"a constructor is read apart from the members of its type"):
-        val source = t"interface Play { constructor(DOMString title, optional long acts); };"
-        WebIdl.Dialect.constructors(source).at(t"Play").let: prototype =>
+        val source = "interface Play { constructor(DOMString title, optional long acts); };"
+        WebIdl.Dialect.constructors(source).at("Play").let: prototype =>
           (prototype.parameters.let(_.map(_.text)), prototype.result.text, prototype.optional)
-      . assert(_ == (List(t"string", t"s32"), t"Play", 1))
+      . assert(_ == (List("string", "s32"), "Play", 1))
 
       test(m"a type with no constructor has none"):
-        WebIdl.Dialect.constructors(t"interface Play { attribute DOMString title; };").at(t"Play")
+        WebIdl.Dialect.constructors("interface Play { attribute DOMString title; };").at("Play")
         . absent
       . assert(_ == true)
 
       test(m"the last arguments of an operation which may be left out are counted"):
         val source =
-          t"interface Play { undefined stage(optional long act, long scene, optional long line); };"
+          "interface Play { undefined stage(optional long act, long scene, optional long line); };"
 
-        WebIdl.Dialect.parse(source).at(t"Play").let(_.at(t"stage")).let(_.optional)
+        WebIdl.Dialect.parse(source).at("Play").let(_.at("stage")).let(_.optional)
       . assert(_ == 1)
 
       test(m"a default value which is a fraction is passed over"):
-        val source = t"dictionary Storm { double thunder = 0.5; long lightning = 3; };"
-        WebIdl.Dialect.parse(source).at(t"Storm").let(_.at(t"lightning")).let(_.result.text)
-      . assert(_ == t"s32")
+        val source = "dictionary Storm { double thunder = 0.5; long lightning = 3; };"
+        WebIdl.Dialect.parse(source).at("Storm").let(_.at("lightning")).let(_.result.text)
+      . assert(_ == "s32")
 
       test(m"the prototypes of an overloaded operation are kept together"):
         val source =
-          t"interface Play { undefined stage(long act); undefined stage(DOMString scene); };"
+          "interface Play { undefined stage(long act); undefined stage(DOMString scene); };"
 
-        WebIdl.Dialect.parse(source).at(t"Play").let(_.at(t"stage")).let: prototype =>
+        WebIdl.Dialect.parse(source).at("Play").let(_.at("stage")).let: prototype =>
           (prototype :: prototype.alternatives).map(_.parameters.let(_.map(_.text)))
-      . assert(_ == List(List(t"s32"), List(t"string")))
+      . assert(_ == List(List("s32"), List("string")))
 
       test(m"the static members of an interface are those of its object"):
-        val source = t"interface Play { static Play revive(); attribute DOMString title; };"
+        val source = "interface Play { static Play revive(); attribute DOMString title; };"
         val types = WebIdl.Dialect.parse(source)
-        (types.at(t"Play").let(_.at(t"revive")).absent, types.at(t"typeof Play").absent)
+        (types.at("Play").let(_.at("revive")).absent, types.at("typeof Play").absent)
       . assert(_ == (true, false))
 
       test(m"an indexed getter is how a value of an interface is indexed"):
-        val source = t"interface Cast { getter Player? item(unsigned long index); };"
-        WebIdl.Dialect.parse(source).at(t"Cast").let(_.at(Dialect.Index)).let(_.result.text)
-      . assert(_ == t"Player|null")
+        val source = "interface Cast { getter Player? item(unsigned long index); };"
+        WebIdl.Dialect.parse(source).at("Cast").let(_.at(Dialect.Index)).let(_.result.text)
+      . assert(_ == "Player|null")
 
       test(m"a special operation with a name is an operation of that name"):
         val source =
-          t"""
+          """
             interface Storage {
               getter DOMString? getItem(DOMString key);
               setter undefined setItem(DOMString key, DOMString value);
@@ -768,50 +768,50 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
             };
           """
 
-        val storage = WebIdl.Dialect.parse(source).at(t"Storage")
+        val storage = WebIdl.Dialect.parse(source).at("Storage")
 
-        List(t"getItem", t"setItem", t"removeItem", t"clear").map: name =>
-          storage.let(_.at(name)).let(_.result.text).or(t"absent")
-      . assert(_ == List(t"string|null", t"undefined", t"undefined", t"undefined"))
+        List("getItem", "setItem", "removeItem", "clear").map: name =>
+          storage.let(_.at(name)).let(_.result.text).or("absent")
+      . assert(_ == List("string|null", "undefined", "undefined", "undefined"))
 
       test(m"a getter by name is not how a value is indexed"):
-        val source = t"interface Storage { getter DOMString? getItem(DOMString key); };"
-        WebIdl.Dialect.parse(source).at(t"Storage").let(_.at(Dialect.Index)).absent
+        val source = "interface Storage { getter DOMString? getItem(DOMString key); };"
+        WebIdl.Dialect.parse(source).at("Storage").let(_.at(Dialect.Index)).absent
       . assert(_ == true)
 
       test(m"a special operation without a name is no operation"):
-        val source = t"interface Cast { getter Player (DOMString name); undefined exit(); };"
-        WebIdl.Dialect.parse(source).at(t"Cast").let(_.size)
+        val source = "interface Cast { getter Player (DOMString name); undefined exit(); };"
+        WebIdl.Dialect.parse(source).at("Cast").let(_.size)
       . assert(_ == 1)
 
       test(m"an interface is found in the scopes it is exposed in"):
-        val source = t"[Exposed=(Window,Worker)] interface Play {}; dictionary Scene {};"
+        val source = "[Exposed=(Window,Worker)] interface Play {}; dictionary Scene {};"
         val scopes = WebIdl.Dialect.exposure(source)
-        (scopes.at(t"Play"), scopes.at(t"Scene").absent)
-      . assert(_ == (List(t"Window", t"Worker"), true))
+        (scopes.at("Play"), scopes.at("Scene").absent)
+      . assert(_ == (List("Window", "Worker"), true))
 
       test(m"a dictionary requires the members those it inherits from do"):
         val source =
-          t"""
+          """
             dictionary Scene { required long act; long scene; };
             dictionary Speech : Scene { required DOMString line; DOMString aside; };
           """
 
-        WebIdl.Dialect.records(source).at(t"Speech")
-      . assert(_ == List(t"line", t"act"))
+        WebIdl.Dialect.records(source).at("Speech")
+      . assert(_ == List("line", "act"))
 
       test(m"the length of a sequence is read as a number"):
         val length: Foreign of "u32" from WebIdl = shape.labels().length
         length.expr
       . assert:
           case Foreign.Expression.Select(_, member, owner) =>
-            member == t"length" && owner == t"sequence"
+            member == "length" && owner == "sequence"
 
           case _ =>
             false
 
       test(m"a sequence is indexed by a number which is not a constant"):
-        val index: Int = t"sea".length
+        val index: Int = "sea".length
         val label: Foreign of "string" from WebIdl = shape.labels()(index)
         label.expr
       . assert:
@@ -826,24 +826,24 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
           case _                                                                   => false
 
       test(m"a sequence has no member but its length"):
-        demilitarize(shape.labels().size).map(_.message.tt)
+        demilitarize(shape.labels().size).map(_.message)
       . assert:
-          _ == List(t"a foreign sequence has a length, and is indexed, but has no member size")
+          _ == List("a foreign sequence has a length, and is indexed, but has no member size")
 
       test(m"a call whose result has no type is a compile error"):
-        demilitarize(shape.area.call()).map(_.message.tt).map(_.cut(t";").head)
-      . assert(_ == List(t"the type of what call yields is not known here"))
+        demilitarize(shape.area.call()).map(_.message).map(_.cut(";").head)
+      . assert(_ == List("the type of what call yields is not known here"))
 
       test(m"a call whose expected type is its only type is a compile error"):
         demilitarize:
           val area: Int = shape.area.call()
 
-        . map(_.message.tt).map(_.cut(t";").head)
-      . assert(_ == List(t"the type of what call yields is not known here"))
+        . map(_.message).map(_.cut(";").head)
+      . assert(_ == List("the type of what call yields is not known here"))
 
       test(m"passing a WebIDL argument of the wrong foreign type is a compile error"):
-        demilitarize(shape.scale(t"large")).map(_.message.tt)
-      . assert(_ == List(t"scale expects an argument of foreign type f64"))
+        demilitarize(shape.scale("large")).map(_.message)
+      . assert(_ == List("scale expects an argument of foreign type f64"))
 
     suite(m"WebIDL (real DOM from webref)"):
       val node: Foreign of "Node" from WebIdlDom = Foreign["Node", WebIdlDom]
@@ -852,27 +852,27 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
       test(m"a DOM attribute is read as a field of its foreign type"):
         val nodeName: Foreign of "string" from WebIdlDom = node.nodeName
         nodeName.expr
-      . assert(sketch(_) == t"Node.nodeName:Node")
+      . assert(sketch(_) == "Node.nodeName:Node")
 
       test(m"`unsigned short` canonicalises to `u16`"):
         val nodeType: Foreign of "u16" from WebIdlDom = node.nodeType
         nodeType.expr
       . assert:
-          case Foreign.Expression.Select(_, m, _) => m == t"nodeType"
+          case Foreign.Expression.Select(_, m, _) => m == "nodeType"
           case _                                   => false
 
       test(m"an inherited attribute resolves up the chain (HTMLElement → Element)"):
         val tagName: Foreign of "string" from WebIdlDom = element.tagName
         tagName.expr
       . assert:
-          case Foreign.Expression.Select(_, m, _) => m == t"tagName"
+          case Foreign.Expression.Select(_, m, _) => m == "tagName"
           case _                                   => false
 
       test(m"a member inherited from the root (HTMLElement → … → Node) resolves"):
         val nodeName: Foreign of "string" from WebIdlDom = element.nodeName
         nodeName.expr
       . assert:
-          case Foreign.Expression.Select(_, m, _) => m == t"nodeName"
+          case Foreign.Expression.Select(_, m, _) => m == "nodeName"
           case _                                   => false
 
       test(m"an operation inherited from EventTarget resolves on HTMLElement"):
@@ -882,7 +882,7 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
         dispatched.expr
       . assert:
           case Foreign.Expression.Apply(Foreign.Expression.Select(_, m, _), args__) if args__.length == 1 =>
-            m == t"dispatchEvent"
+            m == "dispatchEvent"
 
           case _ =>
             false
@@ -892,14 +892,14 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
         appended.expr
       . assert:
           case Foreign.Expression.Apply(Foreign.Expression.Select(_, m, _), args__) if args__.length == 1 =>
-            m == t"appendChild"
+            m == "appendChild"
 
           case _ =>
             false
 
       test(m"passing a DOM argument of the wrong foreign type is a compile error"):
-        demilitarize(node.appendChild(Foreign["Event", WebIdlDom])).map(_.message.tt)
-      . assert(_ == List(t"appendChild expects an argument of foreign type Node"))
+        demilitarize(node.appendChild(Foreign["Event", WebIdlDom])).map(_.message)
+      . assert(_ == List("appendChild expects an argument of foreign type Node"))
 
     // The end-to-end dynamic-completions route: Harlequin's typechecked pipeline finds the
     // `Foreign` companion through `Completable`, which enumerates the receiver's foreign type's
@@ -914,23 +914,23 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
       def completionsAt(source: Text): List[prophesy.Completion] =
         Scala.highlight(source, caret = source.length.z).completions.lay(Nil)(_.items)
 
-      val header = t"import xenophile.*\nimport xenophile.tsInterface\n"
+      val header = "import xenophile.*\nimport xenophile.tsInterface\n"
 
       test(m"a partial member on a Foreign receiver completes from the definitions"):
         completionsAt(t"${header}val play = Foreign[\"Play\", Typescript]\nval x = play.sc")
         . map(_.name)
-      . assert(_ == List(t"scene", t"script"))
+      . assert(_ == List("scene", "script"))
 
       test(m"a method member completes as a method with its signature"):
         completionsAt(t"${header}val play = Foreign[\"Play\", Typescript]\nval x = play.gre")
       . assert: items =>
           items.map { item => (item.name, item.kind) } ==
-            List((t"greet", prophesy.Completion.Kind.Method))
+            List(("greet", prophesy.Completion.Kind.Method))
 
       test(m"completion works on a navigated (non-root) receiver"):
         completionsAt(t"${header}val play = Foreign[\"Play\", Typescript]\nval x = play.scene.pl")
         . map(_.name)
-      . assert(_ == List(t"play"))
+      . assert(_ == List("play"))
 
     typescriptParserTests()
 
@@ -948,105 +948,105 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
     // replaced; each test names the shape rather than the mechanism.
 
     test(m"a generic interface is read, not dropped"):
-      names(t"interface Box<T> { value: T; }")
-    . assert(_ == List(t"Box"))
+      names("interface Box<T> { value: T; }")
+    . assert(_ == List("Box"))
 
     test(m"an interface's extends clause is recorded"):
-      declarations(t"interface A { x: number; }\ninterface B extends A { y: number; }")
+      declarations("interface A { x: number; }\ninterface B extends A { y: number; }")
       . sift[Typescript.Declaration.Interface]
       . bind(_.extending.map(_.text))
-    . assert(_ == List(t"A"))
+    . assert(_ == List("A"))
 
     test(m"a type alias is a declaration"):
-      names(t"type Id = string | number;")
-    . assert(_ == List(t"Id"))
+      names("type Id = string | number;")
+    . assert(_ == List("Id"))
 
     test(m"a class, an enum, a function and a const are declarations"):
-      names(t"""|declare class C { m(): void; }
+      names("""|declare class C { m(): void; }
                 |declare enum E { A, B }
                 |declare function f(x: number): string;
                 |declare const k: number;
-                |""".s.stripMargin.tt)
-    . assert(_ == List(t"C", t"E", t"f", t"k"))
+                |""".stripMargin)
+    . assert(_ == List("C", "E", "f", "k"))
 
     test(m"a namespace qualifies the declarations it encloses"):
-      names(t"declare namespace a { namespace b { interface X { y: number; } } }")
-    . assert(_ == List(t"a.b.X"))
+      names("declare namespace a { namespace b { interface X { y: number; } } }")
+    . assert(_ == List("a.b.X"))
 
     test(m"only exported declarations are exported in a module"):
-      declarations(t"export interface A { x: number; }\ninterface B { y: number; }").stdlib
+      declarations("export interface A { x: number; }\ninterface B { y: number; }").stdlib
       . map { declaration => (declaration.key, declaration.exported) }
-    . assert(_ == scala.List((t"A", true), (t"B", false)))
+    . assert(_ == scala.List(("A", true), ("B", false)))
 
     test(m"every top-level declaration is exported in a global script"):
-      declarations(t"interface A { x: number; }").map(_.exported)
+      declarations("interface A { x: number; }").map(_.exported)
     . assert(_ == List(true))
 
     test(m"a comment does not start a declaration"):
-      names(t"// interface Ghost { x: number; }\ninterface Real { x: number; }")
-    . assert(_ == List(t"Real"))
+      names("// interface Ghost { x: number; }\ninterface Real { x: number; }")
+    . assert(_ == List("Real"))
 
     test(m"a block comment is skipped entirely"):
-      names(t"/* interface Ghost {\n x: number; } */\ninterface Real { x: number; }")
-    . assert(_ == List(t"Real"))
+      names("/* interface Ghost {\n x: number; } */\ninterface Real { x: number; }")
+    . assert(_ == List("Real"))
 
     test(m"an index signature is a member of its own kind"):
-      members(t"interface A { [key: string]: number; }")
-    . assert(_ == List(t"[]"))
+      members("interface A { [key: string]: number; }")
+    . assert(_ == List("[]"))
 
     test(m"a call signature and a construct signature are distinct members"):
-      members(t"interface A { (x: number): string; new (y: string): A; }")
-    . assert(_ == List(t"()", t"new()"))
+      members("interface A { (x: number): string; new (y: string): A; }")
+    . assert(_ == List("()", "new()"))
 
     test(m"a getter and a setter do not collide with a property"):
-      members(t"interface A { get x(): number; set x(value: number); }")
-    . assert(_ == List(t"get x", t"set x"))
+      members("interface A { get x(): number; set x(value: number); }")
+    . assert(_ == List("get x", "set x"))
 
     test(m"overloads accumulate under one member rather than overwriting"):
-      declarations(t"interface A { f(x: number): string; f(x: string): number; }").flatMap(_.declaredMembers.stdlib).map(_.signatures.size)
+      declarations("interface A { f(x: number): string; f(x: string): number; }").flatMap(_.declaredMembers.stdlib).map(_.signatures.size)
     . assert(_ == List(2))
 
     test(m"an inline object type does not terminate the enclosing interface"):
-      members(t"interface A { config: { host: string; port: number }; after: number; }")
-    . assert(_ == List(t"config", t"after"))
+      members("interface A { config: { host: string; port: number }; after: number; }")
+    . assert(_ == List("config", "after"))
 
     test(m"a function type is read as a function, not as a stray parenthesis"):
-      declarations(t"interface A { handler: (event: string) => void; }").flatMap(_.declaredMembers.stdlib).flatMap(_.signatures.stdlib).map(_.text)
-    . assert(_ == List(t"(event: string) => void"))
+      declarations("interface A { handler: (event: string) => void; }").flatMap(_.declaredMembers.stdlib).flatMap(_.signatures.stdlib).map(_.text)
+    . assert(_ == List("(event: string) => void"))
 
     test(m"an intersection is not truncated to its first member"):
-      declarations(t"type T = A & B;").stdlib
+      declarations("type T = A & B;").stdlib
       . collect { case alias: Typescript.Declaration.Alias => alias.target.text }
-    . assert(_ == scala.List(t"A & B"))
+    . assert(_ == scala.List("A & B"))
 
     test(m"a tuple type is read"):
-      declarations(t"type T = [string, number];").stdlib
+      declarations("type T = [string, number];").stdlib
       . collect { case alias: Typescript.Declaration.Alias => alias.target.text }
-    . assert(_ == scala.List(t"[string, number]"))
+    . assert(_ == scala.List("[string, number]"))
 
     test(m"a string literal type keeps its value and is not confused with a name"):
-      declarations(t"""type T = "a" | "b";""").stdlib
+      declarations("""type T = "a" | "b";""").stdlib
       . collect { case alias: Typescript.Declaration.Alias => alias.target.text }
-    . assert(_ == scala.List(t"a | b"))
+    . assert(_ == scala.List("a | b"))
 
     test(m"a negative numeric literal type keeps its sign"):
-      declarations(t"type T = -1;").stdlib
+      declarations("type T = -1;").stdlib
       . collect { case alias: Typescript.Declaration.Alias => alias.target.text }
-    . assert(_ == scala.List(t"-1"))
+    . assert(_ == scala.List("-1"))
 
     test(m"a nested array type is read to the right depth"):
-      declarations(t"type T = string[][];").stdlib
+      declarations("type T = string[][];").stdlib
       . collect { case alias: Typescript.Declaration.Alias => alias.target.text }
-    . assert(_ == scala.List(t"string[][]"))
+    . assert(_ == scala.List("string[][]"))
 
     test(m"a type predicate is read"):
-      declarations(t"declare function isPlay(x: unknown): x is Play;").stdlib
+      declarations("declare function isPlay(x: unknown): x is Play;").stdlib
       . collect { case function: Typescript.Declaration.Function => function }
       . flatMap(_.signatures.stdlib).map(_.text)
-    . assert(_ == scala.List(t"(x: unknown) => x is Play"))
+    . assert(_ == scala.List("(x: unknown) => x is Play"))
 
     test(m"a rest parameter is marked as such"):
-      declarations(t"declare function f(...args: string[]): void;").stdlib
+      declarations("declare function f(...args: string[]): void;").stdlib
       . collect { case function: Typescript.Declaration.Function => function }
       . flatMap(_.signatures.stdlib)
       . collect { case Typescript.Type.Function(parameters, _, _, _) => parameters.map(_.rest) }
@@ -1061,44 +1061,44 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
       capture[Typescript.Error](Typescript.Parser.parse(source)).reason
 
     test(m"a conditional type is refused"):
-      refuses(t"type T<A> = A extends string ? number : boolean;")
-    . assert(_ == Typescript.Error.Reason.Unsupported(t"a conditional type"))
+      refuses("type T<A> = A extends string ? number : boolean;")
+    . assert(_ == Typescript.Error.Reason.Unsupported("a conditional type"))
 
     test(m"a template literal type is refused"):
       refuses(t"type T = `a${'$'}{B}c`;")
-    . assert(_ == Typescript.Error.Reason.Unsupported(t"a template literal type"))
+    . assert(_ == Typescript.Error.Reason.Unsupported("a template literal type"))
 
     test(m"an infer binder is refused"):
-      refuses(t"type T<A> = Array<infer B>;")
-    . assert(_ == Typescript.Error.Reason.Unsupported(t"an `infer` binder"))
+      refuses("type T<A> = Array<infer B>;")
+    . assert(_ == Typescript.Error.Reason.Unsupported("an `infer` binder"))
 
     test(m"a mapped type is refused under its own name"):
-      refuses(t"interface A { [K in B]: number; }")
-    . assert(_ == Typescript.Error.Reason.Unsupported(t"a mapped type"))
+      refuses("interface A { [K in B]: number; }")
+    . assert(_ == Typescript.Error.Reason.Unsupported("a mapped type"))
 
     test(m"an unterminated string literal is a syntax error"):
-      refuses(t"""type T = "unterminated;""").let:
+      refuses("""type T = "unterminated;""").let:
         case Typescript.Error.Reason.Syntax(_, _) => true
         case _                                   => false
     . assert(_ == true)
 
     test(m"a duplicated class declaration is refused"):
-      refuses(t"declare class A {}\ndeclare class A {}")
-    . assert(_ == Typescript.Error.Reason.Duplicate(t"A"))
+      refuses("declare class A {}\ndeclare class A {}")
+    . assert(_ == Typescript.Error.Reason.Duplicate("A"))
 
     test(m"interfaces merge, so a repeated interface name is accepted"):
-      names(t"interface A { x: number; }\ninterface A { y: number; }")
-    . assert(_ == List(t"A", t"A"))
+      names("interface A { x: number; }\ninterface A { y: number; }")
+    . assert(_ == List("A", "A"))
 
     // The dialect projection, which the foreign-function macro reads.
 
     test(m"the dialect resolves a member inherited through extends"):
-      Typescript.Dialect.parse(t"interface A { x: number; }\ninterface B extends A { y: number; }")
-      . at(t"B").lay(scala.Nil) { members => members.stdlib.keys.toList }
-      . sortBy(_.s)
-    . assert(_ == scala.List(t"x", t"y"))
+      Typescript.Dialect.parse("interface A { x: number; }\ninterface B extends A { y: number; }")
+      . at("B").lay(scala.Nil) { members => members.stdlib.keys.toList }
+      . sorted
+    . assert(_ == scala.List("x", "y"))
 
     test(m"the dialect reads a generic interface the old grammar dropped"):
-      Typescript.Dialect.parse(t"interface Box<T> { value: T; }")
-      . at(t"Box").lay(scala.Nil) { members => members.stdlib.keys.toList }
-    . assert(_ == scala.List(t"value"))
+      Typescript.Dialect.parse("interface Box<T> { value: T; }")
+      . at("Box").lay(scala.Nil) { members => members.stdlib.keys.toList }
+    . assert(_ == scala.List("value"))

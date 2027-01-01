@@ -60,12 +60,12 @@ object Payment:
   // mirroring the discriminator key the JSON and YAML corpora carry. The
   // named `DiscriminantAttribute` shape also lets the inlined XML parser
   // dispatch on the attribute straight off the open tag.
-  given xmlDiscriminable: Payment is Discriminable in Xml = Xml.DiscriminantAttribute(t"type")
+  given xmlDiscriminable: Payment is Discriminable in Xml = Xml.DiscriminantAttribute("type")
 
   // The CBOR corpus carries the same `type` discriminator as a map entry;
   // the named `DiscriminantKey` shape lets the inlined CBOR parser dispatch
   // on a scan-ahead of that entry.
-  given cborDiscriminable: Payment is Discriminable in Cbor = Cbor.DiscriminantKey(t"type")
+  given cborDiscriminable: Payment is Discriminable in Cbor = Cbor.DiscriminantKey("type")
 
 enum Payment:
   case Card(number: Text, expiry: Text, secure: Boolean)

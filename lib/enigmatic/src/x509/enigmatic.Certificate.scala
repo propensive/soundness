@@ -252,12 +252,12 @@ object Certificate:
   :   Boolean =
 
     val scheme: Optional[Crypto.SignatureScheme] =
-      if algorithm == RsaSha256 then crypto.rsaSignature(t"SHA256")
-      else if algorithm == RsaSha384 then crypto.rsaSignature(t"SHA384")
-      else if algorithm == RsaSha512 then crypto.rsaSignature(t"SHA512")
-      else if algorithm == EcdsaSha256 then crypto.ecdsa(t"SHA256")
-      else if algorithm == EcdsaSha384 then crypto.ecdsa(t"SHA384")
-      else if algorithm == EcdsaSha512 then crypto.ecdsa(t"SHA512")
+      if algorithm == RsaSha256 then crypto.rsaSignature("SHA256")
+      else if algorithm == RsaSha384 then crypto.rsaSignature("SHA384")
+      else if algorithm == RsaSha512 then crypto.rsaSignature("SHA512")
+      else if algorithm == EcdsaSha256 then crypto.ecdsa("SHA256")
+      else if algorithm == EcdsaSha384 then crypto.ecdsa("SHA384")
+      else if algorithm == EcdsaSha512 then crypto.ecdsa("SHA512")
       else if algorithm == Ed25519Signature then crypto.ed25519
       else Unset
 
@@ -354,7 +354,7 @@ object Certificate:
     :   PublicKey[cipher] =
 
       val document = publicKey.or:
-        abort(PublicKey.Error(PublicKey.Error.Reason.Malformed(t"the request carries no key")))
+        abort(PublicKey.Error(PublicKey.Error.Reason.Malformed("the request carries no key")))
 
       PublicKey.adopt[cipher](document)
 
@@ -609,7 +609,7 @@ case class Certificate(asn1: Asn1):
   :   PublicKey[cipher] =
 
     val document = publicKey.or:
-      abort(PublicKey.Error(PublicKey.Error.Reason.Malformed(t"the certificate carries no key")))
+      abort(PublicKey.Error(PublicKey.Error.Reason.Malformed("the certificate carries no key")))
 
     PublicKey.adopt[cipher](document)
 

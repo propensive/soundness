@@ -40,6 +40,14 @@ import prepositional.*
 // for the textual types, not extensions of its own, as it does for `Reversible`; that is what
 // lets one name serve a `Data` and a `Text` wherever both packages are imported.
 object Affixable:
+  // Whether a string begins or ends with another, by its own test.
+  given string: [string <: String] => (string is Affixable by String) =
+    new Affixable:
+      type Self = string
+      type Operand = String
+      def starts(self: string, prefix: String): Boolean = Primitive.startsWith(self, prefix)
+      def ends(self: string, suffix: String): Boolean = Primitive.endsWith(self, suffix)
+
   // The frozen array of bytes, `Data`: compared in place over the range, with nothing copied
   // or boxed.
   given data: ((Array[Byte]^{}) is Affixable by (Array[Byte]^{})) =

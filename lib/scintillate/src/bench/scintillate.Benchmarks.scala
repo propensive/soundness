@@ -70,17 +70,17 @@ extends Suite("httpd-bench", m"Scintillate socket-server benchmarks"):
   // A representative GET request with a handful of headers.
   lazy val getRequest: Data =
     List
-      ( t"GET /path/to/resource HTTP/1.1",
-        t"Host: example.com",
-        t"Accept: text/html",
-        t"User-Agent: bench" )
+      ( "GET /path/to/resource HTTP/1.1",
+        "Host: example.com",
+        "Accept: text/html",
+        "User-Agent: bench" )
 
-    . join(t"", t"\r\n", t"\r\n\r\n")
+    . join("", "\r\n", "\r\n\r\n")
     . in[Data]
 
   lazy val getRequestBytes: scala.Array[Byte] = Array.unsafeJvm(getRequest)
 
-  lazy val okResponse: Http.Response = Http.Response(Http.Ok)(t"Hello, World!")
+  lazy val okResponse: Http.Response = Http.Response(Http.Ok)("Hello, World!")
 
   val handler: Http.Connection ?=> Http.Response = okResponse
 
@@ -147,8 +147,8 @@ extends Suite("httpd-bench", m"Scintillate socket-server benchmarks"):
     // The real-socket rows: 2 GB heap, all cores (the machine itself is the resource under
     // test), and G1 rather than the harness's default Serial collector, whose single-threaded
     // stop-the-world pauses would dominate p99 latency in a saturated server workload.
-    val stress = Stress(heap = t"2g", gc = t"G1")
-    val profile = Profile(heap = t"2g")
+    val stress = Stress(heap = "2g", gc = "G1")
+    val profile = Profile(heap = "2g")
 
     val requestSize  = getRequest.length*Byte
     val responseSize = Http.Response.serialize(okResponse).memoize.length*Byte

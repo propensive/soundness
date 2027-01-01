@@ -40,10 +40,10 @@ import symbolism.*
 object Communicable:
   given text: Text is Communicable = text =>
     Message:
-      if text.s.length == 0 || text.s(0) == ' ' || text.s.last == ' ' then ("“"+text+"”").tt
+      if Primitive.length(text) == 0 || Primitive.charAt(text, 0) == ' ' || text.stdlib.last == ' '
+      then "“"+text+"”"
       else text
 
-  given string: String is Communicable = text.contramap(_.tt)
   given char: Char is Communicable = char => Message(char.tt)
   given int: Int is Communicable = int => Message(int.tt)
   given long: Long is Communicable = long => Message(long.tt)
@@ -56,14 +56,15 @@ object Communicable:
 
   given specializable: Specializable is Communicable = value =>
     val name = runtimeClass(value).getName.nn
-    Message(name.substring(name.lastIndexOf('.') + 1).nn.dropRight(1).toLowerCase.nn.tt)
+    val last = Primitive.substring(name, Primitive.lastIndexOf(name, '.') + 1)
+    Message(Primitive.toLowerCase(last.stdlib.dropRight(1)))
 
   given listMessage: List[Message] is Communicable =
     messages =>
       // The `List.concat` primitive rather than symbolism's `+`: plain list plumbing needs no
       // typeclass here.
-      val bullets = List.fill(List.size(messages))("\n - ".tt)
-      Message(bullets + List("".tt), messages)
+      val bullets = List.fill(List.size(messages))("\n - ")
+      Message(bullets + List(""), messages)
 
 // A `Communicable` is a `Transcribable to Message`: converting a value to a `Message` is exactly
 // how a loggable event is transcribed onto the common carrier. This lets `Loggable.fanOut` resolve

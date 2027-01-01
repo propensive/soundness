@@ -49,13 +49,13 @@ object Error:
 
   object Unchecked:
     def describe(message: Text): Message =
-      if message == "".tt then m"unchecked error with no message"
+      if message == "" then m"unchecked error with no message"
       else m"unchecked error with message, $message"
 
     def apply(throwable: Throwable): Unchecked =
       val message: Text = throwable.getMessage() match
-        case null    => "".tt
-        case message => message.tt
+        case null    => ""
+        case message => message
 
       new Unchecked(message, throwable.getStackTrace)
 
@@ -78,7 +78,7 @@ transparent abstract class Error(val module: Int, val number: Int, val variant: 
 // arrives with its captures erased), so purity here guarantees that no error —
 // raised, recorded, aborted or thrown — can smuggle a capability out of the
 // scope that confines it.
-extends Exception(message.text.s, cause, false, diagnostics.captureStack), caps.Pure:
+extends Exception(message.text, cause, false, diagnostics.captureStack), caps.Pure:
   this: Error =>
 
   def this(module: Int, number: Int, variant: Int)(message: Message)(using Diagnostics) =
@@ -93,11 +93,11 @@ extends Exception(message.text.s, cause, false, diagnostics.captureStack), caps.
     val name = runtimeClass(this).getName.nn
 
     def recur(end: Int, parts: List[Text]): List[Text] =
-      val index = name.lastIndexOf('.', end - 1)
-      val part = Text(name.substring(index + 1, end).nn)
+      val index = Primitive.lastIndexOf(name, '.', end - 1)
+      val part = Text(Primitive.substring(name, index + 1, end))
       if index < 0 then part :: parts else recur(index, part :: parts)
 
-    recur(name.length, Nil)
+    recur(Primitive.length(name), Nil)
 
   def className: Text = List.last(fullClass)
   def component: Text = List.head(fullClass)
@@ -115,6 +115,6 @@ extends Exception(message.text.s, cause, false, diagnostics.captureStack), caps.
     if !bolt.coded then message else m"${bolt.label} $message"
 
   override def getMessage: String =
-    if !bolt.coded then message.text.s else bolt.label.s+" "+message.text
+    if !bolt.coded then message.text else bolt.label+" "+message.text
 
   override def getCause: Throwable | Null = cause

@@ -42,7 +42,6 @@ import coaxial.*
 import contingency.*
 import fulminate.*
 import gigantism.*
-import gossamer.*
 import guillotine.*
 import hieroglyph.*
 import jacinta.*
@@ -143,8 +142,8 @@ object Dap:
           ( "seq"         -> seq.in[Json],
             "request_seq" -> request.seq.or(0).in[Json],
             "success"     -> true.in[Json],
-            "command"     -> request.command.or(t"").in[Json],
-            "type"        -> t"response".in[Json] ),
+            "command"     -> request.command.or("").in[Json],
+            "type"        -> "response".in[Json] ),
         body )
 
   def failure(seq: Int, request: Envelope, message: Text): Json =
@@ -152,13 +151,13 @@ object Dap:
       ( "seq"         -> seq.in[Json],
         "request_seq" -> request.seq.or(0).in[Json],
         "success"     -> false.in[Json],
-        "command"     -> request.command.or(t"").in[Json],
+        "command"     -> request.command.or("").in[Json],
         "message"     -> message.in[Json],
-        "type"        -> t"response".in[Json] )
+        "type"        -> "response".in[Json] )
 
   def event(seq: Int, name: Text, body: Optional[Json]): Json =
     message
-      ( List("seq" -> seq.in[Json], "event" -> name.in[Json], "type" -> t"event".in[Json]), body )
+      ( List("seq" -> seq.in[Json], "event" -> name.in[Json], "type" -> "event".in[Json]), body )
 
   object ExceptionFilter:
     given encodable: ExceptionFilter is Json.Encodable = Json.EncodableDerivation.derived
@@ -167,8 +166,8 @@ object Dap:
 
   val exceptionFilters: List[ExceptionFilter] =
     List
-      ( ExceptionFilter(t"uncaught", t"Uncaught exceptions", true),
-        ExceptionFilter(t"caught", t"Caught exceptions") )
+      ( ExceptionFilter("uncaught", "Uncaught exceptions", true),
+        ExceptionFilter("caught", "Caught exceptions") )
 
   object Capabilities:
     given encodable: Capabilities is Json.Encodable = Json.EncodableDerivation.derived
@@ -184,7 +183,7 @@ object Dap:
       supportsRestartFrame:             Boolean = true,
       supportsCompletionsRequest:       Boolean = true,
       supportsEvaluateForHovers:        Boolean = true,
-      completionTriggerCharacters:      List[Text] = List(t"."),
+      completionTriggerCharacters:      List[Text] = List("."),
       exceptionBreakpointFilters:       List[ExceptionFilter] = Dap.exceptionFilters )
 
   object LaunchArguments:

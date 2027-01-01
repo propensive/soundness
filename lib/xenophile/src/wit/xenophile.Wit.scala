@@ -89,7 +89,7 @@ object Wit:
         val pkg = packageOf(document)
 
         def qualify(id: Text): Text =
-          if id.s.contains(":") then id else moduleId(pkg, id).or(id)
+          if id.contains(":") then id else moduleId(pkg, id).or(id)
 
         document.worlds.map: world =>
           world.name ->
@@ -117,8 +117,8 @@ object Wit:
 
           Prototype
             ( fn.parameters.map { (_, typed) => project(typed) },
-              if fn.constructor then Foreign.Type.Named(resource.or(t""))
-              else result0.let(project(_)).or(Foreign.Type.Named(t"unit")),
+              if fn.constructor then Foreign.Type.Named(resource.or(""))
+              else result0.let(project(_)).or(Foreign.Type.Named("unit")),
               module,
               resource,
               fn.static || fn.constructor )
@@ -136,15 +136,15 @@ object Wit:
           // to the bit-vector that holds its members, so the FFM layouts stay correct.
           case Wit.Item.Enumeration(name, cases) =>
             val count = cases.size
-            val topic = if count <= 256 then t"u8" else if count <= 65536 then t"u16" else t"u32"
+            val topic = if count <= 256 then "u8" else if count <= 65536 then "u16" else "u32"
             typedefs(name) = Foreign.Type.Named(topic)
 
           case Wit.Item.Flags(name, names) =>
             val count = names.size
 
             val topic =
-              if count <= 8 then t"b8" else if count <= 16 then t"b16"
-              else if count <= 32 then t"b32" else t"b64"
+              if count <= 8 then "b8" else if count <= 16 then "b16"
+              else if count <= 32 then "b32" else "b64"
 
             typedefs(name) = Foreign.Type.Named(topic)
 
@@ -180,7 +180,7 @@ object Wit:
     // union `T | none` (an `Optional`), and a `result` always carries exactly two arms.
     private def project(typed: Foreign.Type): Foreign.Type = typed match
       case Foreign.Type.Named(name) =>
-        if name == t"result" then padded(Nil) else typed
+        if name == "result" then padded(Nil) else typed
 
       case applied: Foreign.Type.Applied =>
         val arguments: List[Foreign.Type] = applied.arguments.map(project(_))
@@ -189,22 +189,22 @@ object Wit:
         // before it is read (`wildApprox`), and anything else falls through unchanged, as before.
         val single: Optional[Foreign.Type] = if arguments.size == 1 then arguments.head else Unset
 
-        if applied.constructor == t"option"
+        if applied.constructor == "option"
         then single.lay(Foreign.Type.Applied(applied.constructor, arguments)): inner =>
-          Foreign.Type.Union(List(inner, Foreign.Type.Named(t"none")))
-        else if applied.constructor == t"result" then padded(arguments)
+          Foreign.Type.Union(List(inner, Foreign.Type.Named("none")))
+        else if applied.constructor == "result" then padded(arguments)
         else Foreign.Type.Applied(applied.constructor, arguments)
 
       case Foreign.Type.Union(members) =>
         Foreign.Type.Union(members.map(project(_)))
 
     private def padded(args: List[Foreign.Type]): Foreign.Type =
-      val unit = Foreign.Type.Named(t"_")
-      Foreign.Type.Applied(t"result", (args + List(unit, unit)).keep(2))
+      val unit = Foreign.Type.Named("_")
+      Foreign.Type.Applied("result", (args + List(unit, unit)).keep(2))
 
     // The pseudo-member recording, for a memberless type declaration, the module that defines it.
     private def declaration(name: Text, module: Optional[Text]): Map[Text, Prototype] =
-      Map(t"" -> Prototype(Unset, Foreign.Type.Named(name), module))
+      Map("" -> Prototype(Unset, Foreign.Type.Named(name), module))
 
     // Resolves every `type` alias appearing in a type, transitively.
     private def resolve
@@ -237,7 +237,7 @@ object Wit:
     // interface name is spliced in before the `@version`. `Unset` when there is no `package`
     // declaration.
     private def moduleId(pkg: Optional[Text], iface: Text): Optional[Text] = pkg.let: id =>
-      id.cut(t"@") match
+      id.cut("@") match
         case base :: version :: _ => t"$base/$iface@$version"
         case _                    => t"$id/$iface"
 
@@ -382,11 +382,11 @@ object Wit:
     // (the WASI subsets the backends carry do), and every interface and world belongs to the
     // package declared above it.
     def parse(source: Text): List[Document] raises Error =
-      (documents(tokenize(source.s))).to(List)
+      (documents(tokenize(source))).to(List)
 
     private def fail(detail: Text, tokens: SList[String]): Nothing raises Error =
       val near = Text(tokens.take(5).mkString(" "))
-      abort(Error(Reason.Syntax(detail, if near.s.isEmpty then t"the end" else near)))
+      abort(Error(Reason.Syntax(detail, if Primitive.isEmpty(near) then "the end" else near)))
 
     private def unsupported(construct: Text): Nothing raises Error =
       abort(Error(Reason.Unsupported(construct)))
@@ -398,12 +398,13 @@ object Wit:
     // one token carries one reference.
     private def tokenize(source: String): SList[String] =
       def skipLine(index: Int): Int =
-        if index >= source.length || source.charAt(index) == '\n' then index + 1
+        if index >= source.length || Primitive.charAt(source, index) == '\n' then index + 1
         else skipLine(index + 1)
 
       def skipBlock(index: Int): Int =
         if index + 1 >= source.length then source.length
-        else if source.charAt(index) == '*' && source.charAt(index + 1) == '/' then index + 2
+        else if Primitive.charAt(source, index) == '*' && Primitive.charAt(source, index + 1) == '/'
+        then index + 2
         else skipBlock(index + 1)
 
       def ident(char: Char): Boolean =
@@ -416,23 +417,23 @@ object Wit:
         char == ':' || char == '/' || char == '@' || char == '.'
 
       def recur(index: Int, current: String, tokens: SList[String]): SList[String] =
-        val flushed = if current.isEmpty then tokens else current :: tokens
+        val flushed = if Primitive.isEmpty(current) then tokens else current :: tokens
 
         if index >= source.length then flushed.reverse else
-          val char = source.charAt(index)
-          val next = if index + 1 < source.length then source.charAt(index + 1) else ' '
+          val char = Primitive.charAt(source, index)
+          val next = if index + 1 < source.length then Primitive.charAt(source, index + 1) else ' '
 
           if char == '/' && next == '/' then recur(skipLine(index), "", flushed)
           else if char == '/' && next == '*' then recur(skipBlock(index + 2), "", flushed)
           else if ident(char) then recur(index + 1, current + char, tokens)
-          else if glue(char) && current.nonEmpty && ident(next) then
+          else if glue(char) && !Primitive.isEmpty(current) && ident(next) then
             recur(index + 1, current + char, tokens)
-          else if char == '@' && current.isEmpty && ident(next) then
+          else if char == '@' && Primitive.isEmpty(current) && ident(next) then
             recur(index + 1, "@", tokens)
           else if char.isWhitespace then
             recur(index + 1, "", flushed)
           else
-            recur(index + 1, "", char.tt.s :: flushed)
+            recur(index + 1, "", char.tt :: flushed)
 
       recur(0, "", SList())
 
@@ -442,9 +443,9 @@ object Wit:
       case "@since" :: "(" :: rest =>
         rest.dropWhile(_ != ")") match
           case ")" :: more => gates(more)
-          case other       => fail(t"an unterminated @since gate", other)
+          case other       => fail("an unterminated @since gate", other)
 
-      case "@unstable" :: _ => unsupported(t"an @unstable item")
+      case "@unstable" :: _ => unsupported("an @unstable item")
       case _                => tokens
 
     // --- types ----------------------------------------------------------------------------------
@@ -455,28 +456,30 @@ object Wit:
 
     private def typeOf(tokens: SList[String]): (Foreign.Type, SList[String]) raises Error =
       tokens match
-        case ("stream" | "future") :: _ => unsupported(t"a stream or future type")
+        case ("stream" | "future") :: _ => unsupported("a stream or future type")
 
         case name :: "<" :: rest =>
           def arguments(tokens: SList[String], acc: SList[Foreign.Type])
           :   (SList[Foreign.Type], SList[String]) raises Error =
 
             val (arg, after) = tokens match
-              case "_" :: more => (Foreign.Type.Named(t"_"), more)
+              case "_" :: more => (Foreign.Type.Named("_"), more)
               case _           => typeOf(tokens)
 
             after match
               case "," :: more => arguments(more, arg :: acc)
               case ">" :: more => ((arg :: acc).reverse, more)
-              case _           => fail(t"a type argument must be followed by `,` or `>`", after)
+              case _           => fail("a type argument must be followed by `,` or `>`", after)
 
           val (args, after) = arguments(rest, SList())
-          (Foreign.Type.Applied(name.tt, args.to(List)), after)
+          (Foreign.Type.Applied(name, args.to(List)), after)
 
-        case name :: rest if name.headOption.exists { char => char.isLetter || char == '%' } =>
-          (Foreign.Type.Named(Text(name.stripPrefix("%").nn)), rest)
+        case name :: rest
+            if name.stdlib.headOption.exists { char => char.isLetter || char == '%' } =>
 
-        case _ => fail(t"a type was expected", tokens)
+          (Foreign.Type.Named(Text(name.stdlib.stripPrefix("%"))), rest)
+
+        case _ => fail("a type was expected", tokens)
 
     // --- functions ------------------------------------------------------------------------------
 
@@ -492,19 +495,19 @@ object Wit:
 
           case name :: ":" :: rest =>
             val (typed, after) = typeOf(rest)
-            recur(after, (Text(name.stripPrefix("%").nn), typed) :: acc)
+            recur(after, (Text(name.stdlib.stripPrefix("%")), typed) :: acc)
 
-          case _ => fail(t"a parameter was expected", tokens)
+          case _ => fail("a parameter was expected", tokens)
 
       tokens match
         case "(" :: rest => recur(rest, SList())
-        case _           => fail(t"a parameter list was expected", tokens)
+        case _           => fail("a parameter list was expected", tokens)
 
     private def functionType(name: Text, tokens: SList[String], static: Boolean)
     :   (Function, SList[String]) raises Error =
 
       val afterAsync = tokens match
-        case "async" :: rest => unsupported(t"an async function")
+        case "async" :: rest => unsupported("an async function")
         case _               => tokens
 
       afterAsync match
@@ -520,9 +523,9 @@ object Wit:
 
           afterResult match
             case ";" :: more => (Function(name, params, result, static), more)
-            case _           => fail(t"a `;` was expected", afterResult)
+            case _           => fail("a `;` was expected", afterResult)
 
-        case _ => fail(t"`func` was expected", afterAsync)
+        case _ => fail("`func` was expected", afterAsync)
 
     // --- interface items ------------------------------------------------------------------------
 
@@ -537,14 +540,14 @@ object Wit:
           case "," :: rest => recur(rest, acc)
 
           case name :: "as" :: alias :: rest =>
-            recur(rest, (name.tt, alias.tt) :: acc)
+            recur(rest, (name, alias) :: acc)
 
-          case name :: rest => recur(rest, (name.tt, name.tt) :: acc)
-          case SNil         => fail(t"a use list is unterminated", tokens)
+          case name :: rest => recur(rest, (name, name) :: acc)
+          case SNil         => fail("a use list is unterminated", tokens)
 
       tokens match
         case "{" :: rest => recur(rest, SList())
-        case _           => fail(t"a `{` was expected", tokens)
+        case _           => fail("a `{` was expected", tokens)
 
     private def fieldList(tokens: SList[String], closer: Text)
     :   (List[(Text, Foreign.Type)], SList[String]) raises Error =
@@ -558,9 +561,9 @@ object Wit:
 
           case name :: ":" :: rest =>
             val (typed, after) = typeOf(rest)
-            recur(after, (Text(name.stripPrefix("%").nn), typed) :: acc)
+            recur(after, (Text(name.stdlib.stripPrefix("%")), typed) :: acc)
 
-          case _ => fail(t"a field was expected", tokens)
+          case _ => fail("a field was expected", tokens)
 
       recur(tokens, SList())
 
@@ -578,11 +581,11 @@ object Wit:
             val (typed, after) = typeOf(rest)
 
             after match
-              case ")" :: more => recur(more, (name.tt, Optional(typed)) :: acc)
-              case _           => fail(t"a `)` was expected", after)
+              case ")" :: more => recur(more, (name, Optional(typed)) :: acc)
+              case _           => fail("a `)` was expected", after)
 
-          case name :: rest => recur(rest, (name.tt, Unset) :: acc)
-          case SNil         => fail(t"a case list is unterminated", tokens)
+          case name :: rest => recur(rest, (name, Unset) :: acc)
+          case SNil         => fail("a case list is unterminated", tokens)
 
       recur(tokens, SList())
 
@@ -595,8 +598,8 @@ object Wit:
         gates(tokens) match
           case "}" :: rest  => (acc.reverse.to(List), rest)
           case "," :: rest  => recur(rest, acc)
-          case name :: rest => recur(rest, name.tt :: acc)
-          case SNil         => fail(t"a name list is unterminated", tokens)
+          case name :: rest => recur(rest, name :: acc)
+          case SNil         => fail("a name list is unterminated", tokens)
 
       recur(tokens, SList())
 
@@ -614,19 +617,19 @@ object Wit:
 
             afterParams match
               case ";" :: more =>
-                recur(more, Function(t"constructor", params, constructor = true) :: acc)
+                recur(more, Function("constructor", params, constructor = true) :: acc)
 
-              case _ => fail(t"a `;` was expected", afterParams)
+              case _ => fail("a `;` was expected", afterParams)
 
           case name :: ":" :: "static" :: rest =>
-            val (function, after) = functionType(Text(name.stripPrefix("%").nn), rest, true)
+            val (function, after) = functionType(Text(name.stdlib.stripPrefix("%")), rest, true)
             recur(after, function :: acc)
 
           case name :: ":" :: rest =>
-            val (function, after) = functionType(Text(name.stripPrefix("%").nn), rest, false)
+            val (function, after) = functionType(Text(name.stdlib.stripPrefix("%")), rest, false)
             recur(after, function :: acc)
 
-          case _ => fail(t"a resource member was expected", tokens)
+          case _ => fail("a resource member was expected", tokens)
 
       recur(tokens, SList())
 
@@ -643,45 +646,45 @@ object Wit:
             val (names, after) = nameList(rest)
 
             after match
-              case ";" :: more => recur(more, Item.Use(from.tt, names) :: acc)
-              case _           => fail(t"a `;` was expected", after)
+              case ";" :: more => recur(more, Item.Use(from, names) :: acc)
+              case _           => fail("a `;` was expected", after)
 
           case "type" :: name :: "=" :: rest =>
             val (typed, after) = typeOf(rest)
 
             after match
-              case ";" :: more => recur(more, Item.Alias(name.tt, typed) :: acc)
-              case _           => fail(t"a `;` was expected", after)
+              case ";" :: more => recur(more, Item.Alias(name, typed) :: acc)
+              case _           => fail("a `;` was expected", after)
 
           case "record" :: name :: "{" :: rest =>
-            val (fields, after) = fieldList(rest, t"}")
-            recur(after, Item.Record(name.tt, fields) :: acc)
+            val (fields, after) = fieldList(rest, "}")
+            recur(after, Item.Record(name, fields) :: acc)
 
           case "variant" :: name :: "{" :: rest =>
             val (cases, after) = caseList(rest)
-            recur(after, Item.Variant(name.tt, cases) :: acc)
+            recur(after, Item.Variant(name, cases) :: acc)
 
           case "enum" :: name :: "{" :: rest =>
             val (cases, after) = bareList(rest)
-            recur(after, Item.Enumeration(name.tt, cases) :: acc)
+            recur(after, Item.Enumeration(name, cases) :: acc)
 
           case "flags" :: name :: "{" :: rest =>
             val (names, after) = bareList(rest)
-            recur(after, Item.Flags(name.tt, names) :: acc)
+            recur(after, Item.Flags(name, names) :: acc)
 
           case "resource" :: name :: "{" :: rest =>
             val (methods, after) = resourceBody(rest)
-            recur(after, Item.Resource(name.tt, methods) :: acc)
+            recur(after, Item.Resource(name, methods) :: acc)
 
           case "resource" :: name :: ";" :: rest =>
-            recur(rest, Item.Resource(name.tt, List()) :: acc)
+            recur(rest, Item.Resource(name, List()) :: acc)
 
           case name :: ":" :: rest =>
-            val (function, after) = functionType(Text(name.stripPrefix("%").nn), rest, false)
+            val (function, after) = functionType(Text(name.stdlib.stripPrefix("%")), rest, false)
             recur(after, Item.Function(function) :: acc)
 
-          case construct :: _ => unsupported(construct.tt)
-          case SNil           => fail(t"an interface body is unterminated", tokens)
+          case construct :: _ => unsupported(construct)
+          case SNil           => fail("an interface body is unterminated", tokens)
 
       recur(tokens, SList())
 
@@ -703,7 +706,9 @@ object Wit:
 
           tokens match
             case "func" :: _ =>
-              val (function, after) = functionType(Text(name.stripPrefix("%").nn), tokens, false)
+              val (function, after) =
+                functionType(Text(name.stdlib.stripPrefix("%")), tokens, false)
+
               (Optional(function), after)
 
             // An inline interface's body is parsed — so its vocabulary is still checked — but
@@ -712,7 +717,7 @@ object Wit:
               val (_, after) = interfaceBody(body)
               (Unset, after)
 
-            case _ => fail(t"`func` or `interface` was expected", tokens)
+            case _ => fail("`func` or `interface` was expected", tokens)
 
         gates(tokens) match
           case "}" :: rest =>
@@ -728,21 +733,21 @@ object Wit:
 
           case "import" :: name :: ":" :: rest =>
             val (function, after) = inlineItem(name, rest)
-            recur(after, imports, exports, (name.tt, function) :: inlineImports, inlineExports)
+            recur(after, imports, exports, (name, function) :: inlineImports, inlineExports)
 
           case "export" :: name :: ":" :: rest =>
             val (function, after) = inlineItem(name, rest)
-            recur(after, imports, exports, inlineImports, (name.tt, function) :: inlineExports)
+            recur(after, imports, exports, inlineImports, (name, function) :: inlineExports)
 
           case "import" :: name :: ";" :: rest =>
-            recur(rest, name.tt :: imports, exports, inlineImports, inlineExports)
+            recur(rest, name :: imports, exports, inlineImports, inlineExports)
 
           case "export" :: name :: ";" :: rest =>
-            recur(rest, imports, name.tt :: exports, inlineImports, inlineExports)
+            recur(rest, imports, name :: exports, inlineImports, inlineExports)
 
-          case "include" :: _ => unsupported(t"a world include")
-          case construct :: _ => unsupported(construct.tt)
-          case SNil           => fail(t"a world body is unterminated", tokens)
+          case "include" :: _ => unsupported("a world include")
+          case construct :: _ => unsupported(construct)
+          case SNil           => fail("a world body is unterminated", tokens)
 
       recur(tokens, SList(), SList(), SList(), SList())
 
@@ -775,24 +780,24 @@ object Wit:
             flush(pkg, version, interfaces, worlds, acc).reverse
 
           case "package" :: name :: ";" :: rest =>
-            val at = name.indexOf('@')
+            val at = Primitive.indexOf(name, '@')
 
             val (bare, declared) =
-              if at < 0 then (name.tt, Unset)
-              else (name.substring(0, at).nn.tt, Optional(name.substring(at + 1).nn.tt))
+              if at < 0 then (name, Unset)
+              else (Primitive.substring(name, 0, at), Optional(Primitive.substring(name, at + 1)))
 
             recur(rest, bare, declared, SList(), SList(),
                 flush(pkg, version, interfaces, worlds, acc))
 
           case "interface" :: name :: "{" :: rest =>
             val (items, after) = interfaceBody(rest)
-            recur(after, pkg, version, Interface(name.tt, items) :: interfaces, worlds, acc)
+            recur(after, pkg, version, Interface(name, items) :: interfaces, worlds, acc)
 
           case "world" :: name :: "{" :: rest =>
-            val (world, after) = worldBody(name.tt, rest)
+            val (world, after) = worldBody(name, rest)
             recur(after, pkg, version, interfaces, world :: worlds, acc)
 
-          case construct :: _ => unsupported(construct.tt)
+          case construct :: _ => unsupported(construct)
 
       recur(tokens, Unset, Unset, SList(), SList(), SList())
 

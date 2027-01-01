@@ -25,7 +25,7 @@ SETS = ['lib/*/src/core', 'lib/*/src/core-portable']
 
 COLUMNS = [
   ('regex',   r'java\.util\.regex|scala\.util\.matching|\bjur\.|\.replaceAll\(|\.replaceFirst\('
-              r'|\.split\(""|\.matches\(""|""\.r\b'),
+              r'|\.split\(""|\.matches\(""|\bPrimitive\.(?:split|matches)\(|""\.r\b'),
   ('charset', r'java\.nio\.charset|\bjnc\.|\.getBytes\b|new String\('),
   ('bignum',  r'java\.math\b|\bBigDecimal\b|\bBigInteger\b|\bBigInt\b'),
   ('format',  r'\bString\.format\(|\.formatted\(|\.format\(""|(?<![\w])f""'),

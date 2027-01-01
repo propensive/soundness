@@ -141,10 +141,10 @@ object Specification:
 
     // The object's binary name: `pkg.Outer$Inner$`
     def binaryName(symbol: Symbol): String =
-      val simple = symbol.name.s.stripSuffix("$")
+      val simple = symbol.name.stdlib.stripSuffix("$")
 
       symbol.owner match
-        case Symbol.Package(owner) => s"${owner.fullName.s}.$simple"
+        case Symbol.Package(owner) => s"${owner.fullName}.$simple"
         case owner: Symbol         => s"${binaryName(owner)}$$$simple"
         case _                     => simple
 
@@ -261,7 +261,7 @@ object Specification:
       :   Term of Any =
 
         val cases: List[Term.Case] = members.map: field =>
-          Term.Case(Pattern.Value(Term(field.name.s)), read(field.reading, data, context, tactic))
+          Term.Case(Pattern.Value(Term(field.name)), read(field.reading, data, context, tactic))
 
         // Unreachable through a refined record, whose fields are exactly the cases; reachable
         // through `selectDynamic` with an undeclared name
@@ -295,7 +295,7 @@ object Specification:
     // A tuple, nested or not, read from a value under the tactic in hand
     private def expandTuple(fields: List[(Text, Member)]): (Type, Reading) =
       val members: List[Field] = fields.map(expand(_, expandTuple))
-      val names = Type.tuple(members.map[Type] { field => Type.Constant(field.name.s) }*)
+      val names = Type.tuple(members.map[Type] { field => Type.Constant(field.name) }*)
       val values = Type.tuple(members.map(_.tpe)*)
       val tuple = Type.Applied(Type[NamedTuple.NamedTuple], names, values)
 
@@ -340,7 +340,7 @@ object Specification:
 
           val value: Term of origin =
             if !contextual then '{$target.access($field, $data)(using $tactic)} else
-              hook("accessWith".tt, Nil, List(field, data))(context, tactic).narrow[origin]
+              hook("accessWith", Nil, List(field, data))(context, tactic).narrow[origin]
 
           if required then '{$target.required($field, $value)(using $tactic)} else value
 
@@ -358,7 +358,7 @@ object Specification:
 
         case Source.Named(name) =>
           if !contextual then '{$target.repeated(${Term(name)}, $data)(using $tactic)} else
-            hook("repeatedWith".tt, Nil, List(Term(name), data))(context, tactic)
+            hook("repeatedWith", Nil, List(Term(name), data))(context, tactic)
             . narrow[List[origin]]
 
     private def fetchKeyed
@@ -373,7 +373,7 @@ object Specification:
 
         case Source.Named(name) =>
           if !contextual then '{$target.entries(${Term(name)}, $data)(using $tactic)} else
-            hook("entriesWith".tt, Nil, List(Term(name), data))(context, tactic)
+            hook("entriesWith", Nil, List(Term(name), data))(context, tactic)
             . narrow[List[(Text, origin)]]
 
     // Expands one field to its value's type and its reading from the enclosing value. `nested`
@@ -401,7 +401,7 @@ object Specification:
 
       member match
         case Member.Value(label, params, _) =>
-          (Type.Constant(label.s): Type).absolve match
+          (Type.Constant(label): Type).absolve match
             case '[type label <: Label; label] =>
               val paramsExpr: Term of List[Text] = Term.list[Text](params.map(Term(_)))
 
@@ -470,7 +470,7 @@ object Specification:
           :   Term of Any =
 
             val cases: List[Term.Case] = readings.map: (kind, _, reading) =>
-              Term.Case(Pattern.Value(Term(kind.s)), read(reading, value, context, tactic))
+              Term.Case(Pattern.Value(Term(kind)), read(reading, value, context, tactic))
 
             val unknown: Term of Nothing =
               '{$target.unoffered($target.kind($value), $kinds)(using $tactic)}
@@ -561,7 +561,7 @@ object Specification:
 
             val series =
               Type.Applied
-                ( target.tpe.typeMember("Series".tt).or(halt(m"the specification has no Series")),
+                ( target.tpe.typeMember("Series").or(halt(m"the specification has no Series")),
                   Type[context],
                   result )
 
@@ -570,7 +570,7 @@ object Specification:
                   (data, context, tactic) =>
                     $ {
                         hook
-                          ( "series".tt,
+                          ( "series",
                             List(Type[context], result),
                             List(Term(name), 'data.term, each.term) )
                           ( 'context, 'tactic )
@@ -585,11 +585,11 @@ object Specification:
     // its expansion names a context function over a capability, which a `Type` cannot carry
     // across a quote.
     private def alias(name: Text): Type =
-      Symbol.Module.named("polyvinyl.Record".tt).let(_.typeMember(name)).let(_.reference)
+      Symbol.Module.named("polyvinyl.Record").let(_.typeMember(name)).let(_.reference)
       . or(halt(m"polyvinyl.Record.$name was not found"))
 
-    private val fieldAlias: Type = alias("Field".tt)
-    private val boundAlias: Type = alias("Bound".tt)
+    private val fieldAlias: Type = alias("Field")
+    private val boundAlias: Type = alias("Bound")
 
     private def raising(result: Type, error: Type): Type =
       if contextual then Type.Applied(boundAlias, result, Type[context], error)

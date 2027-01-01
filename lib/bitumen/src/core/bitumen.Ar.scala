@@ -56,7 +56,7 @@ import zephyrine.*
 // marker, so EOF ends the archive and a member whose recorded size overruns the file is the only
 // corruption signal the format offers.
 object Ar:
-  val magic: Text = t"!<arch>\n"
+  val magic: Text = "!<arch>\n"
   val magicSize: Int = 8
   val headerSize: Int = 60
 
@@ -189,8 +189,8 @@ object Ar:
       // `/SYM64/` is the 64-bit symbol table GNU writes when member offsets outgrow 32 bits; it
       // occurs in real `.a` files (one in sixty of libxml2's) and, beginning with a slash, would
       // otherwise be mistaken for a long-name reference.
-      if rawName == t"/" || rawName == t"/SYM64/" then Ar.Role.SymbolTable
-      else if rawName == t"//" then Ar.Role.NameTable
+      if rawName == "/" || rawName == "/SYM64/" then Ar.Role.SymbolTable
+      else if rawName == "//" then Ar.Role.NameTable
       else Ar.Role.Regular
 
     def size: Long = data.size
@@ -212,8 +212,8 @@ object Ar:
 
   object Header:
     val headerSize: Int = 60
-    val terminator: Text = t"`\n"
-    val padByte: Data = t"\n".in[Data]
+    val terminator: Text = "`\n"
+    val padByte: Data = "\n".in[Data]
 
     def parse(block: Data): Header raises Ar.Error =
       // Unlike a TAR header, a short `ar` header cannot be parsed best-effort: there is no checksum

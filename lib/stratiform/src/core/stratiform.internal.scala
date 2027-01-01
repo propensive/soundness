@@ -161,7 +161,7 @@ object internal:
       val fields = listed(classSymbol.fields)
 
       listed(classSymbol.constructor.parameters).flatMap(listed(_)).map: parameter =>
-        (parameter, parameter :: fields.filter(_.name.s == parameter.name.s).take(1))
+        (parameter, parameter :: fields.filter(_.name == parameter.name).take(1))
 
   // The identity of the definition `derivation` derives to: its simple name, as wisteria names the
   // definition, and the names of the packages, objects and classes enclosing it, innermost first.
@@ -191,26 +191,27 @@ object internal:
           Nil
 
         case _ =>
-          scope.name.s.stripSuffix("$") :: enclosing(scope.owner)
+          scope.name.stdlib.stripSuffix("$") :: enclosing(scope.owner)
 
-    val name: Term of String = Term(symbol.lay("<none>")(_.name.s.stripSuffix("$")))
+    val name: Term of String =
+      Term(symbol.lay("<none>") { value => value.name.stdlib.stripSuffix("$") })
 
     val segments = enclosing(symbol.let(_.owner)).map[Term of Text]: segment =>
-      '{${Term(segment)}.tt}
+      Term(segment)
 
     ' {
         Tels.Schematic.Identity
-          ( $name.tt, proscenium.List(${Term.variadic[Text](segments.to(proscenium.List))}*) )
+          ( $name, proscenium.List(${Term.variadic[Text](segments.to(proscenium.List))}*) )
       }
 
   // The `@assign` layer of each field of `product` that has one, as (field, layer) pairs.
   def assignments[product: Lucid]: Macro[scala.List[(Text, Text)]] =
     val pairs = parameters(productClass(Type[product])).flatMap: (parameter, symbols) =>
       annotated(symbols, Type[assign]).map(layerName(_)).distinct.map: layer =>
-        (parameter.name.s, layer)
+        (parameter.name, layer)
 
     paired[Text]:
-      pairs.map[Term of (Text, Text)]: (field, layer) => '{(${Term(field)}.tt, ${Term(layer)}.tt)}
+      pairs.map[Term of (Text, Text)]: (field, layer) => '{(${Term(field)}, ${Term(layer)})}
 
   // The layout annotations of each field of `product` which carries any -- `@key`, `@index`,
   // `@encoding`, `@width` and `@intern` -- as (field, storage) pairs. Their arguments are read
@@ -240,7 +241,7 @@ object internal:
         // An annotation may sit on the constructor parameter and on the field alike; a symbol
         // gives its annotations last first, and they are wanted in the order they are written.
         def all(annotation: Type): List[Term] =
-          annotated(symbols, annotation).distinctBy(_.show.s).reverse
+          annotated(symbols, annotation).distinctBy(_.show).reverse
 
         val keys = all(Type[key])
         val interns = all(Type[intern])
@@ -266,7 +267,7 @@ object internal:
             case _            => halt(m"a width is a literal number of bytes", annotation.position)
 
         val scalars = all(Type[encoding]) ::: all(Type[width]) ::: interns
-        val label = parameter.name.s
+        val label = parameter.name
 
         scalars.headOption.foreach: annotation =>
           if structural(parameter.info)
@@ -294,11 +295,11 @@ object internal:
 
         if keys.isEmpty && indexes.isEmpty && scalars.isEmpty then Nil else
           val paths = indexes.map[Term of proscenium.List[Text]]: index =>
-            val texts = index.map[Term of Text]: path => '{${Term(path)}.tt}
+            val texts = index.map[Term of Text]: path => Term(path)
             '{proscenium.List(${Term.variadic[Text](texts.to(proscenium.List))}*)}
 
           val encoding: Term of (? <: Optional[Text]) = encodings.headOption match
-            case Some(name) => '{${Term(name)}.tt}
+            case Some(name) => Term(name)
             case None       => '{Unset}
 
           val width: Term of (? <: Optional[Int]) = widths.headOption match
@@ -323,7 +324,7 @@ object internal:
 
     paired[Tels.Schematic.Storage]:
       pairs.map[Term of (Text, Tels.Schematic.Storage)]: (field, storage) =>
-        '{(${Term(field)}.tt, $storage)}
+        '{(${Term(field)}, $storage)}
 
   // The `@retract` layers of each case of the sum `sum`, as (case, layer) pairs. Retracting every
   // case of a sum from one layer would leave its `select` empty under that layer, so that a
@@ -331,7 +332,7 @@ object internal:
   // last such annotation.
   def retractions[sum: Lucid]: Macro[scala.List[(Text, Text)]] =
     val sum: Optional[Symbol] = Type[sum].symbol
-    val name: String = sum.lay("<none>")(_.name.s)
+    val name: String = sum.lay("<none>")(_.name)
 
     val cases: List[Symbol] = sum match
       case Symbol.Class(sum) => listed(sum.children)
@@ -344,7 +345,7 @@ object internal:
       case other                 => List(other)
 
     val annotations: List[(String, Term)] = cases.flatMap: child =>
-      annotated(symbols(child), Type[retract]).map(child.name.s.stripSuffix("$") -> _)
+      annotated(symbols(child), Type[retract]).map(child.name.stdlib.stripSuffix("$") -> _)
 
     val pairs = annotations.map { (label, annotation) => (label, layerName(annotation)) }.distinct
 
@@ -360,13 +361,13 @@ object internal:
             last.position )
 
     paired[Text]:
-      pairs.map[Term of (Text, Text)]: (label, layer) => '{(${Term(label)}.tt, ${Term(layer)}.tt)}
+      pairs.map[Term of (Text, Text)]: (label, layer) => '{(${Term(label)}, ${Term(layer)})}
 
   // The marker character interleaved between the static parts. Chosen so
   // it never appears in legitimate TEL source (U+0001 SOH is not a valid
   // sigil and is unlikely to occur in human-authored TEL).
   private final val Marker: Char = '\u0001'
-  private final val MarkerString: String = Marker.tt.s
+  private final val MarkerString: String = Marker.tt
 
   private def hasMarker(text: Text): Boolean =
     text.spot { index => text(index) == Marker }.present
@@ -380,8 +381,8 @@ object internal:
     ( using Quotes )
   :   Position =
 
-    val utf8 = java.nio.charset.StandardCharsets.UTF_8
-    val bytes = source.getBytes(utf8).nn
+    val utf8 = java.nio.charset.StandardCharsets.UTF_8.nn
+    val bytes = Primitive.getBytes(source, utf8)
     val line = error.span.startLine.lay(0)(_.n0)
     val column = error.span.startColumn.lay(0)(_.n0)
     val spanLength = error.span.length.or(1).max(1)
@@ -419,13 +420,13 @@ object internal:
     // when the delimiter itself is missing or invalid, else the character
     // after the `index`th further occurrence of the delimiter.
     def offsetOf(index: Int): Int =
-      val delimiter: String = raw.take(1)
+      val delimiter: String = raw.stdlib.take(1)
 
-      if raw.isEmpty || !Telp.delimiters.contains(delimiter) then 0 else
+      if Primitive.isEmpty(raw) || !Telp.delimiters.contains(delimiter) then 0 else
         @annotation.tailrec
         def advance(remaining: Int, from: Int): Int =
           if remaining == 0 then from else
-            val next = raw.indexOf(delimiter, from)
+            val next = Primitive.indexOf(raw, delimiter, from)
             if next < 0 then raw.length else advance(remaining - 1, next + 1)
 
         advance(index, 1).min(raw.length - 1)
@@ -442,11 +443,11 @@ object internal:
         // Every fault the parser finds in a path's text is one kind of failure (telp.md §7), so
         // which rule of the syntax was broken is said here, where the text is at hand.
         val rule: Message =
-          if raw.isEmpty then m"a path cannot be empty"
-          else if !Telp.delimiters.contains(raw.take(1)) then
+          if Primitive.isEmpty(raw) then m"a path cannot be empty"
+          else if !Telp.delimiters.contains(raw.stdlib.take(1)) then
             m"""
               its first character must be the delimiter which separates its components, one of
-              ${Telp.delimiters}, and ${raw.take(1).tt} is not
+              ${Telp.delimiters}, and ${raw.stdlib.take(1)} is not
             """
           else if raw.contains("\n") || raw.contains("\r") then
             m"a component cannot contain a line break"
@@ -455,9 +456,9 @@ object internal:
 
         halt(error, m"${error.message}: $rule", position)
 
-    . protect(Telp.parse(raw.tt))
+    . protect(Telp.parse(raw))
 
-    '{Telp.unsafeParse(${Term(raw)}.tt)(using Unsafe)}
+    '{Telp.unsafeParse(${Term(raw)})(using Unsafe)}
 
   def interpolator[parts <: Tuple: Lucid, origins <: Tuple: Lucid]
     ( insertions0: Term of Variadic[Any] )
@@ -465,7 +466,7 @@ object internal:
 
     val parts: List[String] = listed(contextual.Interpolation.decodeParts[parts])
     val source: String = parts.mkString(MarkerString)
-    val data: Data = Array.from(source.getBytes("UTF-8").nn.iterator)
+    val data: Data = Array.from(Primitive.getBytes(source, "UTF-8").iterator)
 
     val insertions: Seq[Term of Any] = insertions0.absolve match
       case Term.Variadic(insertions) => proscenium.List.iterator(insertions).toVector
@@ -510,20 +511,20 @@ object internal:
       // encoded value of the corresponding hole. The hole's encoded form
       // is the first inline atom's text of the produced Tel.
       def substituteMarker(text: Text): Term of Text =
-        if !hasMarker(text) then '{${Term(text.s)}.tt}
+        if !hasMarker(text) then Term(text)
         else
-          val s = text.s
-          val pieces = s.split(MarkerString, -1).nn
+          val s = text
+          val pieces = Primitive.split(s, MarkerString, -1)
           var result: Term of String = Term(pieces(0).nn)
           var i = 1
 
           while i < pieces.length do
             val fragment = encodeAtomText(consumeHole())
             val partExpr: Term of String = Term(pieces(i).nn)
-            result = '{$result + $fragment.s + $partExpr}
+            result = '{$result + $fragment + $partExpr}
             i += 1
 
-          '{$result.tt}
+          result
 
       def emitAtom(atom: Tel.Atom): Expr[Tel.Atom] = atom match
         case Tel.Atom.Inline(text, precedingSpaces) =>
@@ -536,9 +537,9 @@ object internal:
           '{Tel.Atom.Source($textExpr): Tel.Atom}
 
         case Tel.Atom.Literal(delimiter, text) =>
-          val delimExpr: Term of String = Term(delimiter.s)
+          val delimExpr: Term of String = Term(delimiter)
           val textExpr = substituteMarker(text)
-          '{Tel.Atom.Literal($delimExpr.tt, $textExpr): Tel.Atom}
+          '{Tel.Atom.Literal($delimExpr, $textExpr): Tel.Atom}
 
       // The casts happen on the `Expr`s, outside the quotes: any frozen-array-typed term
       // inside a quote picks up a fresh `any.rd` capability that cannot flow into `^{}`.
@@ -547,7 +548,7 @@ object internal:
         Term.array[Tel.Atom](atoms.map(emitAtom(_).term)*).expr
 
       def emitComment(c: Tel.Comment): Expr[Tel.Comment] =
-        '{Tel.Comment(${Term(c.text.s)}.tt)}
+        '{Tel.Comment(${Term(c.text)})}
 
       def emitTabulation(t: Tel.Tabulation): Term of Tel.Tabulation =
         val markers = Term.array[Int](t.markerOffsets.map(Term[Int, Int](_))*)
@@ -555,15 +556,15 @@ object internal:
         '{Tel.Tabulation($markers, $headings)}
 
       def emitCompound(c: Tel.Compound): Expr[Tel.Compound] =
-        val keywordExpr: Term of String = Term(c.keyword.s)
+        val keywordExpr: Term of String = Term(c.keyword)
         val atomsExpr = emitAtomsArray(c.atoms)
 
         val remarkExpr: Term of (? <: Optional[Text]) = c.remark match
-          case text: Text => '{${Term(text.s)}.tt: Optional[Text]}
+          case text: Text => '{${Term(text)}: Optional[Text]}
           case _          => '{Unset}
 
         val childrenExpr = emitBlocks(c.children)
-        '{Tel.Compound(${keywordExpr}.tt, $atomsExpr, $remarkExpr, $childrenExpr)}
+        '{Tel.Compound(${keywordExpr}, $atomsExpr, $remarkExpr, $childrenExpr)}
 
       def emitBlock(b: Tel.Block): Expr[Tel.Block] =
         val comments = Term.array[Tel.Comment](b.comments.map(emitComment(_).term)*)
@@ -581,7 +582,7 @@ object internal:
         Term.array[Tel.Block](blocks.map(emitBlock(_).term)*).expr
 
       val directiveExpr: Term of (? <: Optional[Text]) = document.interpreterDirective match
-        case text: Text => '{${Term(text.s)}.tt: Optional[Text]}
+        case text: Text => '{${Term(text)}: Optional[Text]}
         case _          => '{Unset}
 
       val pragmaExpr: Term of (? <: Optional[Tel.Pragma]) = document.pragma match
@@ -603,7 +604,7 @@ object internal:
 
                   case Tel.Pragma.Reference.Selector.Tag(name) =>
                     val tag: Term of Tel.Pragma.Reference.Selector =
-                      '{Tel.Pragma.Reference.Selector.Tag(${Term(name.s)}.tt)}
+                      '{Tel.Pragma.Reference.Selector.Tag(${Term(name)})}
 
                     '{$tag: Optional[Tel.Pragma.Reference.Selector]}
 
@@ -611,7 +612,7 @@ object internal:
                     '{Unset}
 
               val ref: Term of Tel.Pragma.Reference =
-                '{Tel.Pragma.Reference(${Term(r.domain.s)}.tt, ${Term(r.name.s)}.tt, $selectorExpr)}
+                '{Tel.Pragma.Reference(${Term(r.domain)}, ${Term(r.name)}, $selectorExpr)}
 
               '{$ref: Optional[Tel.Pragma.Reference]}
 
@@ -620,13 +621,13 @@ object internal:
 
           // Hoisted from the `map` below: a quote inside a combinator lambda in a macro
           // risks the `wildApprox` crash.
-          def liftText(s: String): Term of Text = '{${Term(s)}.tt}
+          def liftText(s: String): Term of Text = Term(s)
 
           val layersExpr: Term of proscenium.List[Text] =
-            Term.list[Text](p.layers.map { layer => liftText(layer.s) })
+            Term.list[Text](p.layers.map { layer => liftText(layer) })
 
           val signatureExpr: Term of (? <: Optional[Text]) = p.signature match
-            case text: Text => '{${Term(text.s)}.tt: Optional[Text]}
+            case text: Text => '{${Term(text)}: Optional[Text]}
             case _          => '{Unset}
 
           val sigilExpr: Term of (? <: Optional[Char]) = p.sigil match
@@ -691,7 +692,7 @@ object internal:
         override def record(error: Diagnostics ?=> Tel.Error): Unit = fail(error)
         override def abort(error: Diagnostics ?=> Tel.Error): Nothing = fail(error)
 
-      Tel.Parser.parse(Array.from(source.getBytes("UTF-8").nn.iterator))
+      Tel.Parser.parse(Array.from(Primitive.getBytes(source, "UTF-8").iterator))
 
     // At runtime the matcher re-parses the assembled pattern source from
     // an embedded byte literal. We could emit the pre-parsed AST as an
@@ -699,7 +700,7 @@ object internal:
     // match-site invocation is cheap enough for the macro's purpose.
     val patternBytes =
       Term.variadic[Byte]:
-        proscenium.List.from(source.getBytes("UTF-8").nn.iterator.map(Term[Byte, Byte](_)))
+        proscenium.List.from(Primitive.getBytes(source, "UTF-8").iterator.map(Term[Byte, Byte](_)))
 
     val patternBytesExpr: Expr[Data] =
       Universal.cast[Expr[Data]]:
@@ -831,8 +832,8 @@ object internal:
   :   Boolean =
 
     import scala.language.unsafeNulls
-    val p: String = pattern.s
-    val s: String = input.s
+    val p: String = pattern
+    val s: String = input
 
     // Split pattern at every marker; pieces.length == markerCount + 1.
     val pieces = scala.collection.mutable.ArrayBuffer.empty[String]
@@ -840,21 +841,21 @@ object internal:
     var i = 0
 
     while i < p.length do
-      if p.charAt(i) == marker then
-        pieces += p.substring(start, i).nn
+      if Primitive.charAt(p, i) == marker then
+        pieces += Primitive.substring(p, start, i)
         start = i + 1
 
       i += 1
 
-    pieces += p.substring(start).nn
+    pieces += Primitive.substring(p, start)
 
     if pieces.length == 1 then p == s
     else
       val prefix = pieces(0)
       val suffix = pieces(pieces.length - 1)
 
-      if !s.startsWith(prefix) then false
-      else if !s.endsWith(suffix) then false
+      if !Primitive.startsWith(s, prefix) then false
+      else if !Primitive.endsWith(s, suffix) then false
       else if s.length < prefix.length + suffix.length then false
       else
         // Left-to-right scan the interior segments. The captures
@@ -871,17 +872,17 @@ object internal:
           val seg = pieces(idx)
 
           val found =
-            if seg.isEmpty then pos else s.indexOf(seg, pos)
+            if Primitive.isEmpty(seg) then pos else Primitive.indexOf(s, seg, pos)
 
           if found < 0 || found > end then ok = false
           else
-            local += Tel.scalar(s.substring(pos, found).nn.tt)
+            local += Tel.scalar(Primitive.substring(s, pos, found))
             pos = found + seg.length
             idx += 1
 
         if !ok then false
         else
-          local += Tel.scalar(s.substring(pos, end).nn.tt)
+          local += Tel.scalar(Primitive.substring(s, pos, end))
           out ++= local
           true
 
@@ -901,7 +902,7 @@ object internal:
   // unpicklable.
 
   private enum StagedKind derives Discernible:
-    case IntK, LongK, BooleanK, TextK, StringK, InstanceK
+    case IntK, LongK, BooleanK, TextK, InstanceK
 
   def stagedParsable[value: Lucid](renames: Term of Map[Text, Text]): Macro[value is Tel.Parsable] =
     import StagedKind.*
@@ -937,7 +938,6 @@ object internal:
       else if fieldType =:= Type[Long] then LongK
       else if fieldType =:= Type[Boolean] then BooleanK
       else if fieldType =:= Type[Text] then TextK
-      else if fieldType =:= Type[String] then StringK
       else InstanceK
 
     // Keywords compile to literal packed-word comparisons when no `@name`
@@ -956,14 +956,15 @@ object internal:
     def packedKeyword(name: String): Option[Long] =
       val length = name.length
 
-      val packs = length > 0 && length <= 8 && name.forall: char => char >= '!' && char <= '~'
+      val packs =
+        length > 0 && length <= 8 && name.stdlib.forall: char => char >= '!' && char <= '~'
 
       if !packs then None else
         var word = 0L
         var position = 0
 
         while position < length do
-          word |= (name.charAt(position).toLong & 0xFF) << (position*8)
+          word |= (Primitive.charAt(name, position).toLong & 0xFF) << (position*8)
           position += 1
 
         Some(word)
@@ -981,8 +982,8 @@ object internal:
 
     val fields: List[Field] = listed(classSymbol.fields).zipWithIndex.map: (symbol, index) =>
       val fieldType = tpe.memberType(symbol).dealias
-      val name = symbol.name.s
-      Field(index, name, fieldType, kindOf(fieldType), packedKeyword(Tel.camelToKebab(name).s))
+      val name = symbol.name
+      Field(index, name, fieldType, kindOf(fieldType), packedKeyword(Tel.camelToKebab(name)))
 
     def summonField(field: Field): Term of (? <: Tel.Field | Null) =
       if field.kind != InstanceK then '{null}
@@ -1035,7 +1036,7 @@ object internal:
 
       val locals: List[Local] = fields.map: field =>
         def local(prefix: String, tpe: Type, initial: Term): Definition.Val =
-          Definition.Var((prefix+field.index).tt, tpe, initial)
+          Definition.Var((prefix+field.index), tpe, initial)
 
         val buffer =
           if field.kind != InstanceK then None else Some(local("gather", bufferType, '{null}))
@@ -1056,7 +1057,7 @@ object internal:
       val arms: List[Term.Case] = locals.map: local =>
         val index = local.field.index
 
-        val keyText: Term of Text = '{$keys.readUnchecked(${Term(index)}).tt}
+        val keyText: Term of Text = '{$keys.readUnchecked(${Term(index)})}
 
         def firstWins(read: Term): Term =
           Term.If
@@ -1078,14 +1079,14 @@ object internal:
                 firstWins:
                   ' {
                       Tel.Parsable.focusing($foci, $reader, $keyText):
-                        $reader.int().lay(Tel.Parsable.scalarFault($reader, t"Int", 0))(identity)
+                        $reader.int().lay(Tel.Parsable.scalarFault($reader, "Int", 0))(identity)
                     }
 
               case LongK =>
                 firstWins:
                   ' {
                       Tel.Parsable.focusing($foci, $reader, $keyText):
-                        $reader.long().lay(Tel.Parsable.scalarFault($reader, t"Long", 0L))(identity)
+                        $reader.long().lay(Tel.Parsable.scalarFault($reader, "Long", 0L))(identity)
                     }
 
               case BooleanK =>
@@ -1093,7 +1094,7 @@ object internal:
                   ' {
                       Tel.Parsable.focusing($foci, $reader, $keyText):
                         $reader.boolean()
-                        . lay(Tel.Parsable.scalarFault($reader, t"Boolean", false))(identity)
+                        . lay(Tel.Parsable.scalarFault($reader, "Boolean", false))(identity)
                     }
 
               case TextK =>
@@ -1101,15 +1102,7 @@ object internal:
                   ' {
                       Tel.Parsable.focusing($foci, $reader, $keyText):
                         $reader.atom()
-                        . lay { $reader.fault(Tel.Error.Reason.Absent); t"" } (identity)
-                    }
-
-              case StringK =>
-                firstWins:
-                  ' {
-                      Tel.Parsable.focusing($foci, $reader, $keyText):
-                        $reader.atom()
-                        . lay { $reader.fault(Tel.Error.Reason.Absent); "" } (_.s)
+                        . lay { $reader.fault(Tel.Error.Reason.Absent); "" } (identity)
                     }
 
               case InstanceK =>
@@ -1161,7 +1154,7 @@ object internal:
       val prepass: List[Statement] = lineAtoms.toList.map[Statement]: atoms =>
         val assignment =
           Definition.Val
-            ( t"positional",
+            ( "positional",
               Type[AnyRef],
               '{Tel.Parsable.positionalAssign($table, $atoms)(using $tactic)} )
 
@@ -1170,7 +1163,7 @@ object internal:
         val deliveries: List[Statement] = locals.map[Statement]: local =>
           val index = local.field.index
 
-          val keyText: Term of Text = '{$keys.readUnchecked(${Term(index)}).tt}
+          val keyText: Term of Text = '{$keys.readUnchecked(${Term(index)})}
 
           val count: Term of Int =
             '{Tel.Parsable.positionalCount($assignmentExpr, ${Term(index)})}
@@ -1214,7 +1207,6 @@ object internal:
 
                 case TextK => fill(first)
 
-                case StringK => fill('{$first.s})
 
                 case InstanceK =>
                   val bufferRef = local.buffer.get.ref
@@ -1277,8 +1269,8 @@ object internal:
       // packed word against the wire keywords as immediate constants,
       // resolving an opaque keyword through the linear text step; otherwise
       // (runtime renames) every keyword resolves through the text step.
-      val run = Definition.Var(t"run", Type[Boolean], Term(true))
-      val word = Definition.Val(t"word", Type[Long], '{$reader.keywordWord($indent)})
+      val run = Definition.Var("run", Type[Boolean], Term(true))
+      val word = Definition.Val("word", Type[Long], '{$reader.keywordWord($indent)})
       val wordRef = word.ref.narrow[Long]
 
       def chain(remaining: List[Field]): Term = remaining match
@@ -1314,7 +1306,7 @@ object internal:
         else
           textStep
 
-      val found = Definition.Val(t"found", Type[Int], resolve)
+      val found = Definition.Val("found", Type[Int], resolve)
 
       val step: Term =
         block(word):
@@ -1334,7 +1326,7 @@ object internal:
 
         local.field.fieldType.absolve match
           case '[fieldType] =>
-            val keyText: Term of Text = '{$keys.readUnchecked(${Term(index)}).tt}
+            val keyText: Term of Text = '{$keys.readUnchecked(${Term(index)})}
 
             val onAbsent: Term of fieldType = local.field.kind match
               case InstanceK =>
@@ -1350,10 +1342,7 @@ object internal:
                 '{Tel.Parsable.missing[Long](0L)(using $tactic)}.term.narrow[fieldType]
 
               case TextK =>
-                '{Tel.Parsable.missing[Text](t"")(using $tactic)}.term.narrow[fieldType]
-
-              case StringK =>
-                '{Tel.Parsable.missing[String]("")(using $tactic)}.term.narrow[fieldType]
+                '{Tel.Parsable.missing[Text]("")(using $tactic)}.term.narrow[fieldType]
 
               case BooleanK =>
                 '{Tel.Parsable.missing[Boolean](false)(using $tactic)}.term.narrow[fieldType]

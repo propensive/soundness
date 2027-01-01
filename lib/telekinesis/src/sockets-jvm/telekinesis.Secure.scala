@@ -66,7 +66,7 @@ private[telekinesis] object Secure:
     val duplex: Duplex = secureConnect(host, port)
 
     duplex.alpnProtocol match
-      case t"h2" =>
+      case "h2" =>
         import threads.virtualThreads
         import probates.cancelProbate
 
@@ -75,7 +75,7 @@ private[telekinesis] object Secure:
 
         // RFC 7540 §8.1.2.2: connection-specific headers must not appear in h2.
         val headers2: List[Http.Header] =
-          headers.filter: header => header.key.lower != t"connection"
+          headers.filter: header => header.key.lower != "connection"
 
         val httpRequest = Http.Request(method, 1.1, host, target, headers2, body)
 
@@ -92,7 +92,7 @@ private[telekinesis] object Secure:
 
             try
               connection.start()
-              val (stream, response) = connection.fetch(httpRequest, t"https", authority)
+              val (stream, response) = connection.fetch(httpRequest, "https", authority)
               repackage(response, response.body.stream.memoize)
 
             finally connection.close()
@@ -101,8 +101,8 @@ private[telekinesis] object Secure:
         // One-shot HTTP/1.1 over the negotiated connection. `Connection: close`
         // is sent so a body without framing headers is still delimited.
         val headers2: List[Http.Header] =
-          if headers.exists(_.key.lower == t"connection") then headers
-          else Http.Header(t"connection", t"close") :: headers
+          if headers.exists(_.key.lower == "connection") then headers
+          else Http.Header("connection", "close") :: headers
 
         val httpRequest = Http.Request(method, 1.1, host, target, headers2, body)
 

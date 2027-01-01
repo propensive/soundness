@@ -67,8 +67,10 @@ object Uuid extends Extractor[Text, Uuid]:
   // `UUID.fromString` reads each group as a number, so it accepts one with digits missing; the
   // canonical 8-4-4-4-12 shape is checked first.
   def extract(text: Text): Optional[Uuid] =
-    if !text.s.matches("\\p{XDigit}{8}(-\\p{XDigit}{4}){3}-\\p{XDigit}{12}") then Unset else safely:
-      ju.UUID.fromString(text.s).nn.pipe: uuid =>
+    if !Primitive.matches(text, "\\p{XDigit}{8}(-\\p{XDigit}{4}){3}-\\p{XDigit}{12}")
+    then Unset
+    else safely:
+      ju.UUID.fromString(text).nn.pipe: uuid =>
         Uuid(uuid.getMostSignificantBits, uuid.getLeastSignificantBits)
 
   // A random (version 4) UUID, from the `Random` in scope: 122 bits drawn from it, with the
@@ -98,7 +100,7 @@ object Uuid extends Extractor[Text, Uuid]:
 
 case class Uuid(msb: Long, lsb: Long) derives Discernible:
   def java: ju.UUID = ju.UUID(msb, lsb)
-  def text: Text = Universal.toString(this.java).tt
+  def text: Text = Universal.toString(this.java)
 
   @targetName("invert")
   def `unary_~`: Uuid = Uuid(~msb, ~lsb)

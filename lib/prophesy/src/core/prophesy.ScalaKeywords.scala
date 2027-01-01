@@ -33,7 +33,6 @@
 package prophesy
 
 import anticipation.*
-import gossamer.*
 import rudiments.*
 import symbolism.*
 import vacuous.*
@@ -60,52 +59,52 @@ import Lexeme.Bracket
 object ScalaKeywords:
   // The alphanumeric hard keywords of Scala 3: reserved everywhere, so never an identifier.
   val hard: Set[Text] =
-    Set(t"abstract", t"case", t"catch", t"class", t"def", t"do", t"else", t"enum", t"export",
-        t"extends", t"false", t"final", t"finally", t"for", t"given", t"if", t"implicit",
-        t"import", t"lazy", t"macro", t"match", t"new", t"null", t"object", t"override",
-        t"package", t"private", t"protected", t"return", t"sealed", t"super", t"then", t"this",
-        t"throw", t"trait", t"true", t"try", t"type", t"val", t"var", t"while", t"with",
-        t"yield")
+    Set("abstract", "case", "catch", "class", "def", "do", "else", "enum", "export",
+        "extends", "false", "final", "finally", "for", "given", "if", "implicit",
+        "import", "lazy", "macro", "match", "new", "null", "object", "override",
+        "package", "private", "protected", "return", "sealed", "super", "then", "this",
+        "throw", "trait", "true", "try", "type", "val", "var", "while", "with",
+        "yield")
 
   // The alphanumeric soft keywords: identifiers the parser reads as keywords in particular
   // positions (`inline def`, `extension (x: T)`, `import a.b as c`, …), which a lexer without
   // that lookahead tags as plain identifiers. A completion host that must decide whether a
   // word is a name — a binding to mint, an infix receiver — needs them alongside the hard set.
   val soft: Set[Text] =
-    Set(t"as", t"derives", t"end", t"erased", t"extension", t"infix", t"inline", t"opaque",
-        t"open", t"throws", t"tracked", t"transparent", t"using")
+    Set("as", "derives", "end", "erased", "extension", "infix", "inline", "opaque",
+        "open", "throws", "tracked", "transparent", "using")
 
   // Every Scala 3 keyword, hard and soft. The one copy shared by harlequin's `Fragment` and
   // any host that rejects a keyword as a fresh name.
   val all: Set[Text] = hard + soft
 
   private val expression: Set[Text] =
-    Set(t"new", t"if", t"for", t"while", t"try", t"throw", t"return", t"super", t"this",
-        t"true", t"false", t"null")
+    Set("new", "if", "for", "while", "try", "throw", "return", "super", "this",
+        "true", "false", "null")
 
   private val modifiers: Set[Text] =
-    Set(t"final", t"sealed", t"abstract", t"private", t"protected", t"override", t"lazy",
-        t"inline", t"transparent", t"opaque", t"open", t"infix")
+    Set("final", "sealed", "abstract", "private", "protected", "override", "lazy",
+        "inline", "transparent", "opaque", "open", "infix")
 
   private val definition: Set[Text] =
-    Set(t"val", t"var", t"def", t"given", t"type", t"class", t"object", t"trait", t"enum",
-        t"case", t"case class", t"case object", t"extension", t"import", t"export",
-        t"package") +
+    Set("val", "var", "def", "given", "type", "class", "object", "trait", "enum",
+        "case", "case class", "case object", "extension", "import", "export",
+        "package") +
       modifiers
 
   private val statement: Set[Text] = definition + expression
 
   // Keywords continuing a completed expression or definition on the same line.
   private val continuation: Set[Text] =
-    Set(t"match", t"with", t"then", t"else", t"do", t"yield", t"if", t"catch", t"finally",
-        t"extends")
+    Set("match", "with", "then", "else", "do", "yield", "if", "catch", "finally",
+        "extends")
 
   // Modifiers valid at the head of a parameter (a `(` whose preceding tokens name a
   // definition), including `case class` member visibility.
   private val parameter: Keywords =
     Keywords
-      ( Set(t"using", t"erased", t"inline", t"tracked", t"val", t"var", t"private",
-            t"protected", t"final", t"override"),
+      ( Set("using", "erased", "inline", "tracked", "val", "var", "private",
+            "protected", "final", "override"),
         Expectation.TermBinding )
 
   private def leaf(keywords: Set[Text]): KeywordPattern = KeywordPattern(Keywords(keywords))
@@ -119,7 +118,7 @@ object ScalaKeywords:
   // A definition head introducing a parameter list: `def f(`, `given (`, `extension (`,
   // `class C(` and friends. Reversed order: the `(`'s branch on `Term` then the keyword.
   private val parameterHeads: List[(Element, KeywordPattern)] =
-    List(t"def", t"given", t"extension", t"class", t"trait", t"enum", t"case class")
+    List("def", "given", "extension", "class", "trait", "enum", "case class")
     . map: keyword => word(keyword) -> KeywordPattern(parameter)
 
   val pattern: KeywordPattern =
@@ -128,29 +127,29 @@ object ScalaKeywords:
         List
          ( // Statement boundaries: everything that can begin a statement, plus the
            // continuations that may lawfully start a fresh line (`else`, `catch`, `end`…).
-           Element.Exact(Lexeme.Break) -> leaf(statement + continuation + Set(t"end", t"case")),
+           Element.Exact(Lexeme.Break) -> leaf(statement + continuation + Set("end", "case")),
 
            Element.Exact(Lexeme.Start) -> leaf(statement),
-           glyph(t";") -> leaf(statement),
-           Element.Exact(Lexeme.Open(Bracket.Brace)) -> leaf(statement + Set(t"case")),
+           glyph(";") -> leaf(statement),
+           Element.Exact(Lexeme.Open(Bracket.Brace)) -> leaf(statement + Set("case")),
 
            // A definition or lambda right-hand side; an indented block after `=`/`=>` also
            // reaches here, since a more deeply indented line is not a `Break`.
-           glyph(t"=") -> leaf(statement),
-           glyph(t"=>") -> leaf(statement + Set(t"case")),
-           glyph(t"?=>") -> leaf(statement),
-           glyph(t"<-") -> leaf(expression),
+           glyph("=") -> leaf(statement),
+           glyph("=>") -> leaf(statement + Set("case")),
+           glyph("?=>") -> leaf(statement),
+           glyph("<-") -> leaf(expression),
 
            // A member selection: keywords are impossible apart from postfix `match`,
            // singleton `.type` and import/export `.given`; member completions remain valid.
-           glyph(t".") -> leaf(Set(t"match", t"type", t"given"), Expectation.Nothing),
+           glyph(".") -> leaf(Set("match", "type", "given"), Expectation.Nothing),
 
            // After `:`, a pure type position is recognized where the preceding tokens make
            // it unambiguous — a context bound (`[T: `), a parameter or member ascription
            // (`(x: `, `val x: `, `def x: `) — and offers no keywords at all; elsewhere the
            // union with an indented template body's definition keywords is offered, since
            // the lexeme stream cannot separate `class Play:` from an ascription.
-           glyph(t":") ->
+           glyph(":") ->
              KeywordPattern
                ( Keywords(definition, Expectation.TypeIdentifier),
                  List
@@ -160,20 +159,20 @@ object ScalaKeywords:
                         List
                          ( Element.Exact(Lexeme.Open(Bracket.Square)) ->
                            leaf(Set(), Expectation.TypeIdentifier),
-                           glyph(t",") -> leaf(Set(), Expectation.TypeIdentifier) ) ),
+                           glyph(",") -> leaf(Set(), Expectation.TypeIdentifier) ) ),
                     Element.Exact(Lexeme.Term) ->
                       KeywordPattern
                         ( Unset,
                           List
                            ( Element.Exact(Lexeme.Open(Bracket.Round)) ->
                              leaf(Set(), Expectation.TypeIdentifier),
-                             glyph(t",") -> leaf(Set(), Expectation.TypeIdentifier),
-                             word(t"val") -> leaf(Set(), Expectation.TypeIdentifier),
-                             word(t"var") -> leaf(Set(), Expectation.TypeIdentifier),
-                             word(t"def") -> leaf(Set(), Expectation.TypeIdentifier) ) ) ) ),
-           glyph(t"@") -> leaf(Set(t"inline"), Expectation.TypeIdentifier),
-           glyph(t"<:") -> leaf(Set(), Expectation.TypeIdentifier),
-           glyph(t">:") -> leaf(Set(), Expectation.TypeIdentifier),
+                             glyph(",") -> leaf(Set(), Expectation.TypeIdentifier),
+                             word("val") -> leaf(Set(), Expectation.TypeIdentifier),
+                             word("var") -> leaf(Set(), Expectation.TypeIdentifier),
+                             word("def") -> leaf(Set(), Expectation.TypeIdentifier) ) ) ) ),
+           glyph("@") -> leaf(Set("inline"), Expectation.TypeIdentifier),
+           glyph("<:") -> leaf(Set(), Expectation.TypeIdentifier),
+           glyph(">:") -> leaf(Set(), Expectation.TypeIdentifier),
 
            // In an argument list, an expression (or a `(using …)` given argument) may
            // begin; in a parameter list — recognized one lexeme deeper by the definition
@@ -181,10 +180,10 @@ object ScalaKeywords:
            // modifier or fresh binding is expected instead.
            Element.Exact(Lexeme.Open(Bracket.Round)) ->
              KeywordPattern
-               ( Keywords(expression + Set(t"using", t"erased", t"inline")),
+               ( Keywords(expression + Set("using", "erased", "inline")),
                  List
                   ( Element.Exact(Lexeme.Term) ->
-                    KeywordPattern(Keywords(expression + Set(t"using")), parameterHeads),
+                    KeywordPattern(Keywords(expression + Set("using")), parameterHeads),
                     // A class/trait name lexes as a *type* identifier, so `class Play(` finds
                     // its parameter position through a `Typal` branch.
                     Element.Exact(Lexeme.Typal) ->
@@ -194,11 +193,11 @@ object ScalaKeywords:
 
            Element.Exact(Lexeme.Open(Bracket.Square)) -> leaf(Set(), Expectation.TypeIdentifier),
 
-           glyph(t",") ->
+           glyph(",") ->
              leaf
                ( expression +
-                 Set(t"using", t"erased", t"inline", t"val", t"var", t"final", t"private",
-                     t"protected", t"override", t"given") ),
+                 Set("using", "erased", "inline", "val", "var", "final", "private",
+                     "protected", "override", "given") ),
 
            // A completed expression, type or bracketed group: same-line continuations, plus
            // the definition keywords an indented body (after `extension (…)`, `package x`)
@@ -207,17 +206,17 @@ object ScalaKeywords:
              KeywordPattern
                ( Keywords(continuation),
                  List
-                  ( word(t"package") -> leaf(statement),
+                  ( word("package") -> leaf(statement),
                     // An annotation: `@attribute` is followed by the annotated definition.
-                    glyph(t"@") -> leaf(statement) ) ),
+                    glyph("@") -> leaf(statement) ) ),
 
            Element.Exact(Lexeme.Typal) ->
              KeywordPattern
-               ( Keywords(continuation + Set(t"val", t"def", t"type", t"case", t"class",
-                   t"private", t"protected")),
+               ( Keywords(continuation + Set("val", "def", "type", "case", "class",
+                   "private", "protected")),
                  // An annotation name lexes as a type: `@tailrec` is followed by the
                  // annotated definition, exactly as in the `Term` branch.
-                 List(glyph(t"@") -> leaf(statement)) ),
+                 List(glyph("@") -> leaf(statement)) ),
 
            Element.Exact(Lexeme.Literal) -> leaf(continuation),
            Element.Exact(Lexeme.Close(Bracket.Round)) -> leaf(continuation + definition),
@@ -225,84 +224,84 @@ object ScalaKeywords:
            Element.Exact(Lexeme.Close(Bracket.Brace)) -> leaf(continuation + definition),
 
            // Modifier follow-sets, from the corpus with identifier noise pruned.
-           word(t"private") ->
-             leaf(Set(t"val", t"var", t"def", t"given", t"type", t"class", t"object",
-                 t"trait", t"enum", t"case class", t"case object", t"final", t"sealed",
-                 t"abstract", t"lazy", t"inline", t"transparent", t"opaque")),
+           word("private") ->
+             leaf(Set("val", "var", "def", "given", "type", "class", "object",
+                 "trait", "enum", "case class", "case object", "final", "sealed",
+                 "abstract", "lazy", "inline", "transparent", "opaque")),
 
-           word(t"protected") ->
-             leaf(Set(t"val", t"var", t"def", t"given", t"type", t"class", t"object",
-                 t"trait", t"final", t"abstract", t"lazy", t"inline", t"override")),
+           word("protected") ->
+             leaf(Set("val", "var", "def", "given", "type", "class", "object",
+                 "trait", "final", "abstract", "lazy", "inline", "override")),
 
-           word(t"final") ->
-             leaf(Set(t"val", t"var", t"def", t"given", t"type", t"class", t"object",
-                 t"case class", t"abstract", t"lazy", t"inline", t"override", t"private",
-                 t"protected")),
+           word("final") ->
+             leaf(Set("val", "var", "def", "given", "type", "class", "object",
+                 "case class", "abstract", "lazy", "inline", "override", "private",
+                 "protected")),
 
-           word(t"override") ->
-             leaf(Set(t"val", t"var", t"def", t"given", t"type", t"lazy", t"inline",
-                 t"transparent", t"opaque", t"final", t"private", t"protected",
-                 t"abstract")),
+           word("override") ->
+             leaf(Set("val", "var", "def", "given", "type", "lazy", "inline",
+                 "transparent", "opaque", "final", "private", "protected",
+                 "abstract")),
 
-           word(t"sealed") -> leaf(Set(t"trait", t"class", t"abstract", t"case class")),
-           word(t"abstract") -> leaf(Set(t"class", t"trait", t"override")),
-           word(t"lazy") -> leaf(Set(t"val")),
-           word(t"open") -> leaf(Set(t"class")),
-           word(t"opaque") -> leaf(Set(t"type", t"infix")),
-           word(t"infix") -> leaf(Set(t"def", t"type", t"class", t"trait", t"enum", t"abstract")),
+           word("sealed") -> leaf(Set("trait", "class", "abstract", "case class")),
+           word("abstract") -> leaf(Set("class", "trait", "override")),
+           word("lazy") -> leaf(Set("val")),
+           word("open") -> leaf(Set("class")),
+           word("opaque") -> leaf(Set("type", "infix")),
+           word("infix") -> leaf(Set("def", "type", "class", "trait", "enum", "abstract")),
 
            // After bare `inline`, a definition or an inline conditional may follow; after
            // `transparent inline`, only a definition can.
-           word(t"inline") ->
+           word("inline") ->
              KeywordPattern
-               ( Keywords(Set(t"def", t"given", t"val", t"if", t"match", t"infix")),
-                 List(word(t"transparent") -> leaf(Set(t"def", t"given"))) ),
-           word(t"transparent") -> leaf(Set(t"inline", t"trait", t"def", t"class")),
-           word(t"implicit") -> leaf(Set(t"val", t"def", t"class", t"object", t"lazy", t"final")),
+               ( Keywords(Set("def", "given", "val", "if", "match", "infix")),
+                 List(word("transparent") -> leaf(Set("def", "given"))) ),
+           word("transparent") -> leaf(Set("inline", "trait", "def", "class")),
+           word("implicit") -> leaf(Set("val", "def", "class", "object", "lazy", "final")),
 
-           word(t"using") -> leaf(Set(t"erased", t"inline", t"val", t"var")),
-           word(t"erased") -> leaf(Set(t"given", t"val", t"inline")),
-           word(t"tracked") -> leaf(Set(t"val")),
-           word(t"update") -> leaf(Set(t"def", t"inline", t"private", t"protected")),
+           word("using") -> leaf(Set("erased", "inline", "val", "var")),
+           word("erased") -> leaf(Set("given", "val", "inline")),
+           word("tracked") -> leaf(Set("val")),
+           word("update") -> leaf(Set("def", "inline", "private", "protected")),
 
            // Definition heads: a fresh name is expected, so member completions are
            // suppressed and no keywords offered.
-           word(t"def") -> leaf(Set(), Expectation.TermBinding),
-           word(t"val") -> leaf(Set(), Expectation.TermBinding),
-           word(t"var") -> leaf(Set(), Expectation.TermBinding),
-           word(t"object") -> leaf(Set(), Expectation.TermBinding),
-           word(t"type") -> leaf(Set(), Expectation.TypeBinding),
-           word(t"class") -> leaf(Set(), Expectation.TypeBinding),
-           word(t"trait") -> leaf(Set(), Expectation.TypeBinding),
-           word(t"enum") -> leaf(Set(), Expectation.TypeBinding),
-           word(t"given") -> leaf(Set()),
-           word(t"package") -> leaf(Set(t"object")),
+           word("def") -> leaf(Set(), Expectation.TermBinding),
+           word("val") -> leaf(Set(), Expectation.TermBinding),
+           word("var") -> leaf(Set(), Expectation.TermBinding),
+           word("object") -> leaf(Set(), Expectation.TermBinding),
+           word("type") -> leaf(Set(), Expectation.TypeBinding),
+           word("class") -> leaf(Set(), Expectation.TypeBinding),
+           word("trait") -> leaf(Set(), Expectation.TypeBinding),
+           word("enum") -> leaf(Set(), Expectation.TypeBinding),
+           word("given") -> leaf(Set()),
+           word("package") -> leaf(Set("object")),
 
            // Selections and references.
-           word(t"import") -> leaf(Set()),
-           word(t"export") -> leaf(Set()),
-           word(t"new") -> leaf(Set(), Expectation.TypeIdentifier),
-           word(t"extends") -> leaf(Set(), Expectation.TypeIdentifier),
+           word("import") -> leaf(Set()),
+           word("export") -> leaf(Set()),
+           word("new") -> leaf(Set(), Expectation.TypeIdentifier),
+           word("extends") -> leaf(Set(), Expectation.TypeIdentifier),
 
            // Expression positions after control keywords.
-           word(t"if") -> leaf(expression),
-           word(t"else") -> leaf(statement),
-           word(t"then") -> leaf(statement),
-           word(t"do") -> leaf(statement),
-           word(t"try") -> leaf(statement),
-           word(t"finally") -> leaf(expression),
-           word(t"yield") -> leaf(expression),
-           word(t"return") -> leaf(expression),
-           word(t"throw") -> leaf(expression),
-           word(t"while") -> leaf(expression),
+           word("if") -> leaf(expression),
+           word("else") -> leaf(statement),
+           word("then") -> leaf(statement),
+           word("do") -> leaf(statement),
+           word("try") -> leaf(statement),
+           word("finally") -> leaf(expression),
+           word("yield") -> leaf(expression),
+           word("return") -> leaf(expression),
+           word("throw") -> leaf(expression),
+           word("while") -> leaf(expression),
 
-           word(t"match") -> leaf(Set(t"case")),
-           word(t"catch") -> leaf(Set(t"case")),
-           word(t"for") -> leaf(Set(t"case", t"given")),
-           word(t"case") -> leaf(Set(t"class", t"object", t"given")),
-           word(t"with") -> leaf(Set(t"def", t"val", t"type", t"override", t"given")),
-           word(t"end") -> leaf(Set(t"if", t"match", t"for", t"while", t"try", t"given",
-               t"extension")),
+           word("match") -> leaf(Set("case")),
+           word("catch") -> leaf(Set("case")),
+           word("for") -> leaf(Set("case", "given")),
+           word("case") -> leaf(Set("class", "object", "given")),
+           word("with") -> leaf(Set("def", "val", "type", "override", "given")),
+           word("end") -> leaf(Set("if", "match", "for", "while", "try", "given",
+               "extension")),
 
            // The open class of operators the exact branches above do not enumerate: an
            // expression continues after `+`, `::`, `++` and their kin.

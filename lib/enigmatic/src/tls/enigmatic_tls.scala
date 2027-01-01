@@ -41,7 +41,6 @@ import coaxial.*
 import contingency.*
 import distillate.*
 import fulminate.*
-import gossamer.*
 import rudiments.*
 import vacuous.*
 
@@ -81,7 +80,7 @@ extension (identity: Tls.Identity.type)
         certificate => certificate.getPublicKey.nn.getAlgorithm.nn
 
     if leaf.publicKey.let(Der(_)) != Der(key.public.bytes) then
-      val reason = PrivateKey.Error.Reason.Mismatch(t"the certified", t"another")
+      val reason = PrivateKey.Error.Reason.Mismatch("the certified", "another")
       abort(PrivateKey.Error(reason))
 
     // An Ed25519 or ML-DSA key is held with its public half embedded as a fourth element of
@@ -102,6 +101,6 @@ extension (identity: Tls.Identity.type)
 
       try factory.generatePrivate(js.spec.PKCS8EncodedKeySpec(document)).nn
       catch case _: js.GeneralSecurityException =>
-        abort(PrivateKey.Error(PrivateKey.Error.Reason.Unsupported(algorithm.tt)))
+        abort(PrivateKey.Error(PrivateKey.Error.Reason.Unsupported(algorithm)))
 
     Tls.Identity.of(secret, certificates)

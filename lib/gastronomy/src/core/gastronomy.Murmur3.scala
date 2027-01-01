@@ -40,7 +40,6 @@ import scala.reflect.Selectable.reflectiveSelectable
 
 import anticipation.*
 import corpuscular.*
-import gossamer.*
 import prepositional.*
 import proscenium.*
 
@@ -51,7 +50,7 @@ import proscenium.*
 // Guava's `murmur3_128()` produce.
 object Murmur3:
   given hash: (hashing: Hashing { def murmur3: Hashing.Function }) => Hash in Murmur3 =
-    Hash(t"Murmur3-128", t"HMAC-Murmur3-128", hashing.murmur3)
+    Hash("Murmur3-128", "HMAC-Murmur3-128", hashing.murmur3)
 
   private val C1: Long = 0x87c37b91114253d5L
   private val C2: Long = 0x4cf5ad432745937fL

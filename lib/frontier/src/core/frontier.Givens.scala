@@ -54,8 +54,8 @@ object Givens:
   // The givens of a classpath, which is the whole of what a compiler would be given: the
   // classes of the standard library are needed to read the others.
   def apply[path: Abstractable across Paths to Text](classpath: List[path]): Givens =
-    val separator: Text = java.io.File.pathSeparator.nn.tt
-    new Givens(Indexer.index(classpath.map(_.generic).join(separator).s))
+    val separator: Text = java.io.File.pathSeparator.nn
+    new Givens(Indexer.index(classpath.map(_.generic).join(separator)))
 
   // The givens of the classpath a compiler was given, which are read once for each of its
   // runs: for a tool which drives the compiler itself.
@@ -65,13 +65,13 @@ object Givens:
   // name; the classes it is an instance of; and the class its `Self` is, if it has one and it
   // is a class. An anonymous given has the name the compiler gave it.
   final class Instance private[frontier] (private val entry: Indexer.Entry):
-    val scope: Text = entry.scope.tt
-    val name: Text = entry.label.tt
-    val typeclasses: List[Text] = entry.keys.to(List).map(_.tt)
-    val self: Optional[Text] = if entry.self.isEmpty then Unset else entry.self.tt
+    val scope: Text = entry.scope
+    val name: Text = entry.label
+    val typeclasses: List[Text] = entry.keys.to(List)
+    val self: Optional[Text] = if Primitive.isEmpty(entry.self) then Unset else entry.self
 
     // What an `import` of the given names.
-    def path: Text = if entry.scope.isEmpty then name else t"$scope.$name"
+    def path: Text = if Primitive.isEmpty(entry.scope) then name else t"$scope.$name"
 
     // The given as a compiler has it: a reference to it as a member of the object it is
     // imported from, which is not the one it is defined in where the object inherits it. There
@@ -87,10 +87,10 @@ final class Givens private[frontier] (private val index: Indexer.Index):
   // The givens which are instances of a typeclass, named by the path it is written with
   // (`gossamer.Decimalizer`), and which are for a `Self` of another class, if one is named. A
   // class or an opaque type is named where it is defined, and not by an alias or an export of
-  // it: `Text` is `anticipation.internal.Text`. A given whose `Self` is no class — a type
+  // it: `Text` is `java.lang.String`. A given whose `Self` is no class — a type
   // parameter, above all — is for any.
   def apply(typeclass: Text, self: Optional[Text] = Unset): List[Givens.Instance] =
-    index(typeclass.s, self.or(t"").s).to(List).map(Givens.Instance(_))
+    index(typeclass, self.or("")).to(List).map(Givens.Instance(_))
 
   // The givens which are for a type as a compiler has it: the instances of its class, for its
   // `Self` if it has one.

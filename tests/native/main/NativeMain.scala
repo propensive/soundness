@@ -1,6 +1,5 @@
 package nativemain
 
-import anticipation.*
 
 // A `Suite` has no `main`: fume drives suites through `Suite#invoke` and renders their event
 // stream, but fume runs JVM classpaths only, so a native binary needs an entry point of its own.
@@ -21,5 +20,5 @@ object NativeMain:
       index += 1
 
     val terms: String = new String(builder)
-    val status: Int = suite.invoke(terms.tt, { (event: probably.TestEvent) => () })
+    val status: Int = suite.invoke(terms, { (event: probably.TestEvent) => () })
     java.lang.System.exit(status)

@@ -82,11 +82,11 @@ object Git:
 
       // The command-line flag git knows this mode by.
       def flag: Text = this match
-        case Mode.Soft  => t"--soft"
-        case Mode.Mixed => t"--mixed"
-        case Mode.Hard  => t"--hard"
-        case Mode.Merge => t"--merge"
-        case Mode.Keep  => t"--keep"
+        case Mode.Soft  => "--soft"
+        case Mode.Mixed => "--mixed"
+        case Mode.Hard  => "--hard"
+        case Mode.Merge => "--merge"
+        case Mode.Keep  => "--keep"
 
   // A fully-qualified reference path, `refs/heads/main`, `refs/notes/commits`, …
   type Ref = Path on Git.Refs
@@ -137,7 +137,7 @@ object Git:
       case Locked(ref: Text)                                                extends Reason(34)
       case Busy(path: Text)                                                 extends Reason(35)
 
-    private def hash(hash: Optional[Git.Hash]): Text = hash.lay(t"nothing")(_.text)
+    private def hash(hash: Optional[Git.Hash]): Text = hash.lay("nothing")(_.text)
 
     given communicable: Reason is Communicable =
       case Reason.CannotExecuteGit   => m"the `git` command could not be executed"
@@ -147,16 +147,16 @@ object Git:
       case Reason.Moved(ref, expected, actual) =>
         m"$ref was ${hash(expected)} when read but is now ${hash(actual)}"
 
-      case Reason.NoSuchRef(ref)           => m"the reference $ref does not exist"
-      case Reason.NoSuchObject(hash)       => m"the object $hash does not exist"
-      case Reason.RefExists(ref)           => m"the reference $ref already exists"
-      case Reason.Unmerged(branch, tip)    => m"the branch $branch at $tip is not fully merged"
-      case Reason.Conflict(paths)          => m"there are conflicts in ${paths.join(t", ")}"
-      case Reason.NothingToCommit          => m"there is nothing to commit"
-      case Reason.Detached                 => m"HEAD is detached"
+      case Reason.NoSuchRef(ref)        => m"the reference $ref does not exist"
+      case Reason.NoSuchObject(hash)    => m"the object $hash does not exist"
+      case Reason.RefExists(ref)        => m"the reference $ref already exists"
+      case Reason.Unmerged(branch, tip) => m"the branch $branch at $tip is not fully merged"
+      case Reason.Conflict(paths)       => m"there are conflicts in ${paths.join(", ")}"
+      case Reason.NothingToCommit       => m"there is nothing to commit"
+      case Reason.Detached              => m"HEAD is detached"
 
       case Reason.Dirty(paths) =>
-        m"local changes would be overwritten in ${paths.join(t", ")}"
+        m"local changes would be overwritten in ${paths.join(", ")}"
 
       case Reason.NotFastForward           => m"the update is not a fast-forward"
       case Reason.OutsideWorktree(path)    => m"$path is outside the working tree"
@@ -224,32 +224,32 @@ object Git:
 
   // The Serpentine path scheme for fully-qualified Git references, rooted at `refs/`. Component
   // validation reproduces `git check-ref-format`.
-  object Refs extends Root(t"refs/"):
+  object Refs extends Root("refs/"):
     type Plane = Git.Refs
 
     def notes(namespace: Text)(using Tactic[Git.RefError]): Git.Ref =
       validateSegment(namespace)
-      Git.Refs / t"notes" / namespace
+      Git.Refs / "notes" / namespace
 
     def heads(branch: Text)(using Tactic[Git.RefError]): Git.Ref =
       validateSegment(branch)
-      Git.Refs / t"heads" / branch
+      Git.Refs / "heads" / branch
 
     def tags(tag: Text)(using Tactic[Git.RefError]): Git.Ref =
       validateSegment(tag)
-      Git.Refs / t"tags" / tag
+      Git.Refs / "tags" / tag
 
     def remotes(remote: Text, branch: Text)(using Tactic[Git.RefError]): Git.Ref =
       validateSegment(remote)
       validateSegment(branch)
-      Git.Refs / t"remotes" / remote / branch
+      Git.Refs / "remotes" / remote / branch
 
-    val defaultNotes: Git.Ref = Git.Refs / t"notes" / t"commits"
-    val stash: Git.Ref = Git.Refs / t"stash"
+    val defaultNotes: Git.Ref = Git.Refs / "notes" / "commits"
+    val stash: Git.Ref = Git.Refs / "stash"
 
     // Decodes a fully-qualified name such as `refs/heads/main`.
     def parse(text: Text)(using Tactic[Git.RefError]): Git.Ref =
-      if !text.starts(t"refs/") then abort(Git.RefError(text, Git.RefError.Reason.InvalidCharacter))
+      if !text.starts("refs/") then abort(Git.RefError(text, Git.RefError.Reason.InvalidCharacter))
 
       def recur(path: Git.Ref, segments: List[Text]): Git.Ref = segments match
         case segment :: rest =>
@@ -258,16 +258,16 @@ object Git:
 
         case _ => path
 
-      recur(Git.Refs, text.skip(5).cut(t"/"))
+      recur(Git.Refs, text.skip(5).cut("/"))
 
     def validateSegment(segment: Text)(using Tactic[Git.RefError]): Unit =
       def fail(reason: Git.RefError.Reason) = abort(Git.RefError(segment, reason))
       if segment.length == 0     then fail(Git.RefError.Reason.EmptySegment)
-      if segment.starts(t".")    then fail(Git.RefError.Reason.LeadingOrTrailingDot)
-      if segment.ends(t".")      then fail(Git.RefError.Reason.LeadingOrTrailingDot)
-      if segment.ends(t".lock")  then fail(Git.RefError.Reason.ReservedSuffix)
-      if segment.contains(t"@{") then fail(Git.RefError.Reason.ReservedSequence)
-      if segment.contains(t"..") then fail(Git.RefError.Reason.DoubleDot)
+      if segment.starts(".")    then fail(Git.RefError.Reason.LeadingOrTrailingDot)
+      if segment.ends(".")      then fail(Git.RefError.Reason.LeadingOrTrailingDot)
+      if segment.ends(".lock")  then fail(Git.RefError.Reason.ReservedSuffix)
+      if segment.contains("@{") then fail(Git.RefError.Reason.ReservedSequence)
+      if segment.contains("..") then fail(Git.RefError.Reason.DoubleDot)
 
       List('*', '[', '\\', ' ', '^', '~', ':', '?', '/').each: ch =>
         if segment.contains(ch) then fail(Git.RefError.Reason.InvalidCharacter)
@@ -275,10 +275,10 @@ object Git:
     given admissible: [text <: Text] => text is Admissible on Git.Refs = _ => ()
 
     given filesystem: Git.Refs is Filesystem:
-      val name: Text = t"Git.Refs"
-      val separator: Text = t"/"
-      val self: Text = t"@"
-      val parent: Text = t".."
+      val name: Text = "Git.Refs"
+      val separator: Text = "/"
+      val self: Text = "@"
+      val parent: Text = ".."
 
     // A validated ref path satisfies every rule git enforces, so it is a revision as it stands.
     given pathIsRevision: Conversion[Git.Ref, Git.Revision] =
@@ -292,18 +292,18 @@ object Git:
   // tag, `HEAD~2`, `main..feature`. `Git.Hash`, `Git.Branch` and `Git.Tag` are revisions; other
   // expressions are constructed by `Revision.head` or, without validation, `Revision.unsafe`.
   object Revision:
-    def head(n: Int = 0): Revision = if n == 0 then unsafe(t"HEAD") else unsafe(t"HEAD~$n")
+    def head(n: Int = 0): Revision = if n == 0 then unsafe("HEAD") else unsafe(t"HEAD~$n")
     def unsafe(text: Text): Revision = Expression(text)
 
     // Validates a reference *name* (not an expression) against `check-ref-format`.
     def parse(text: Text)(using Tactic[Git.RefError]): Text =
       def fail(reason: Git.RefError.Reason): Text = abort(Git.RefError(text, reason))
 
-      text.cut(t"/").each: part =>
-        if part.starts(t".") || part.ends(t".") then fail(Git.RefError.Reason.LeadingOrTrailingDot)
-        if part.ends(t".lock")                  then fail(Git.RefError.Reason.ReservedSuffix)
-        if part.contains(t"@{")                 then fail(Git.RefError.Reason.ReservedSequence)
-        if part.contains(t"..")                 then fail(Git.RefError.Reason.DoubleDot)
+      text.cut("/").each: part =>
+        if part.starts(".") || part.ends(".") then fail(Git.RefError.Reason.LeadingOrTrailingDot)
+        if part.ends(".lock")                  then fail(Git.RefError.Reason.ReservedSuffix)
+        if part.contains("@{")                 then fail(Git.RefError.Reason.ReservedSequence)
+        if part.contains("..")                 then fail(Git.RefError.Reason.DoubleDot)
         if part.length == 0                     then fail(Git.RefError.Reason.EmptySegment)
 
         for char <- List('*', '[', '\\', ' ', '^', '~', ':', '?')
@@ -326,12 +326,12 @@ object Git:
   // and a destination deletes the destination on push.
   object Refspec:
     def parse(text: Text)(using Tactic[Git.RefError]): Refspec =
-      val force = text.starts(t"+")
+      val force = text.starts("+")
       val body = if force then text.skip(1) else text
 
-      body.cut(t":") match
+      body.cut(":") match
         case List(source)              => Refspec(source, Unset, force)
-        case List(t"", destination)    => Refspec(Unset, destination, force)
+        case List("", destination)     => Refspec(Unset, destination, force)
         case List(source, destination) => Refspec(source, destination, force)
         case _                         => abort(Git.RefError(text, Git.RefError.Reason.BadRefspec))
 
@@ -346,10 +346,10 @@ object Git:
   case class Refspec(source: Optional[Text], destination: Optional[Text], force: Boolean = false)
   derives Discernible:
     def text: Text =
-      val prefix = if force then t"+" else t""
+      val prefix = if force then "+" else ""
 
-      destination.lay(t"$prefix${source.or(t"")}"): destination =>
-        t"$prefix${source.or(t"")}:$destination"
+      destination.lay(t"$prefix${source.or("")}"): destination =>
+        t"$prefix${source.or("")}:$destination"
 
   // ───────────────────────────────────────── Typed references ─────────────────────────────────
 
@@ -386,7 +386,7 @@ object Git:
         signature: Optional[Text] )
 
   case class Tag(text: Text) extends Git.Revision derives Discernible:
-    def ref: Git.Ref = Git.Refs / t"tags" / text
+    def ref: Git.Ref = Git.Refs / "tags" / text
 
   object Branch:
     def unsafe(text: Text): Git.Branch = new Git.Branch(text)
@@ -403,7 +403,7 @@ object Git:
       t"Branch(${branch.text})"
 
   case class Branch(text: Text) extends Git.Revision derives Discernible:
-    def ref: Git.Ref = Git.Refs / t"heads" / text
+    def ref: Git.Ref = Git.Refs / "heads" / text
 
   // `Git.Hash` extends Serpentine's `Root`, so a hash is the root of a notes path:
   // `hash / t"lear" / t"kent"` is a `NoteRef`. Equality is by hash text.
@@ -415,7 +415,7 @@ object Git:
     def unsafe(text: Text): Git.Hash = new Git.Hash(text)
 
     // The all-zero hash, which git uses to mean "no object".
-    val zero: Git.Hash = unsafe(t"0000000000000000000000000000000000000000")
+    val zero: Git.Hash = unsafe("0000000000000000000000000000000000000000")
 
     given decoder: (tactic: Tactic[Git.RefError]) => ((Git.Hash is Decodable in Text)^{tactic}) =
       apply(_)
@@ -446,7 +446,7 @@ object Git:
 
         case r"$sign([+-])$hours([0-9][0-9])$minutes([0-9][0-9])" =>
           val magnitude = safely(hours.as[Int]).or(0)*60 + safely(minutes.as[Int]).or(0)
-          val signed = if sign == t"-" then -magnitude else magnitude
+          val signed = if sign == "-" then -magnitude else magnitude
           epoch.let(Timestamp(_, signed))
 
         case _ =>
@@ -454,7 +454,7 @@ object Git:
 
   case class Timestamp(seconds: Long, offsetMinutes: Int) derives Discernible:
     def offset: Text =
-      val sign = if offsetMinutes < 0 then t"-" else t"+"
+      val sign = if offsetMinutes < 0 then "-" else "+"
       val magnitude = if offsetMinutes < 0 then -offsetMinutes else offsetMinutes
       val hours = magnitude/60
       val minutes = magnitude%60
@@ -483,37 +483,37 @@ object Git:
   object Object:
     object Kind:
       def parse(text: Text): Optional[Kind] = text match
-        case t"blob"   => Kind.Blob
-        case t"tree"   => Kind.Tree
-        case t"commit" => Kind.Commit
-        case t"tag"    => Kind.Tag
-        case _         => Unset
+        case "blob"   => Kind.Blob
+        case "tree"   => Kind.Tree
+        case "commit" => Kind.Commit
+        case "tag"    => Kind.Tag
+        case _        => Unset
 
     enum Kind derives Discernible:
       case Blob, Tree, Commit, Tag
 
       def text: Text = this match
-        case Kind.Blob   => t"blob"
-        case Kind.Tree   => t"tree"
-        case Kind.Commit => t"commit"
-        case Kind.Tag    => t"tag"
+        case Kind.Blob   => "blob"
+        case Kind.Tree   => "tree"
+        case Kind.Commit => "commit"
+        case Kind.Tag    => "tag"
 
     object Tree:
       object Mode:
         def parse(text: Text): Optional[Mode] = text match
-          case t"100644" | t"100664" => Regular
-          case t"100755"             => Executable
-          case t"120000"             => Symlink
-          case t"160000"             => Gitlink
-          case t"40000" | t"040000"  => Directory
-          case _                     => Unset
+          case "100644" | "100664" => Regular
+          case "100755"            => Executable
+          case "120000"            => Symlink
+          case "160000"            => Gitlink
+          case "40000" | "040000"  => Directory
+          case _                   => Unset
 
       enum Mode(val octal: Text) derives Discernible:
-        case Regular    extends Mode(t"100644")
-        case Executable extends Mode(t"100755")
-        case Symlink    extends Mode(t"120000")
-        case Gitlink    extends Mode(t"160000")
-        case Directory  extends Mode(t"40000")
+        case Regular    extends Mode("100644")
+        case Executable extends Mode("100755")
+        case Symlink    extends Mode("120000")
+        case Gitlink    extends Mode("160000")
+        case Directory  extends Mode("40000")
 
       case class Entry(mode: Mode, name: Text, hash: Git.Hash):
         def kind: Kind = mode match
@@ -588,15 +588,15 @@ object Git:
 
     object Phase:
       def parse(text: Text): Optional[Phase] = text match
-        case t"Enumerating objects" => Enumerating
-        case t"Counting objects"    => Counting
-        case t"Compressing objects" => Compressing
-        case t"Writing objects"     => Writing
-        case t"Receiving objects"   => Receiving
-        case t"Resolving deltas"    => Resolving
-        case t"Unpacking objects"   => Unpacking
-        case t"Updating files"      => Checkout
-        case _                      => Unset
+        case "Enumerating objects" => Enumerating
+        case "Counting objects"    => Counting
+        case "Compressing objects" => Compressing
+        case "Writing objects"     => Writing
+        case "Receiving objects"   => Receiving
+        case "Resolving deltas"    => Resolving
+        case "Unpacking objects"   => Unpacking
+        case "Updating files"      => Checkout
+        case _                     => Unset
 
     enum Phase derives Discernible:
       case Idle, Enumerating, Counting, Compressing, Writing, Receiving, Resolving, Unpacking
@@ -681,15 +681,15 @@ object Git:
 
     object Key:
       def parse(text: Text)(using Tactic[Git.Error]): Key =
-        val first = text.s.indexOf('.')
-        val last = text.s.lastIndexOf('.')
+        val first = Primitive.indexOf(text, '.')
+        val last = Primitive.lastIndexOf(text, '.')
         val valid = first >= 1 && last < text.length - 1
-        if !valid then abort(Git.Error(Git.Error.Reason.InvalidConfig(text, t"")))
+        if !valid then abort(Git.Error(Git.Error.Reason.InvalidConfig(text, "")))
         val section = text.keep(first).lower
         val name = text.skip(last + 1).lower
 
         val subsection: Optional[Text] =
-          if first == last then Unset else text.s.substring(first + 1, last).nn.tt
+          if first == last then Unset else Primitive.substring(text, first + 1, last)
 
         Key(section, subsection, name)
 
@@ -1224,7 +1224,7 @@ object Git:
           Stale(repo.backend.resolve(repo.gitDir, revision.text))
 
         def branches()(using Tactic[Git.Error]): Stale[Map[Git.Branch, Git.Hash]] =
-          val prefix = t"refs/heads/"
+          val prefix = "refs/heads/"
 
           Stale:
             repo.backend.listRefs(repo.gitDir, prefix).sweep:
@@ -1233,7 +1233,7 @@ object Git:
             . to[Map]
 
         def tags()(using Tactic[Git.Error]): Stale[Map[Git.Tag, Git.Hash]] =
-          val prefix = t"refs/tags/"
+          val prefix = "refs/tags/"
 
           Stale:
             repo.backend.listRefs(repo.gitDir, prefix).sweep:
@@ -1328,7 +1328,7 @@ object Git:
           val (kind, data) = Operations.readObject(repo.backend, repo.gitDir, hash)
           if kind != Git.Object.Kind.Commit then abort(Git.Error(Reason.NoSuchObject(hash.text)))
 
-          val unsigned = Git.Verification.Unknown(t"the commit is not signed")
+          val unsigned = Git.Verification.Unknown("the commit is not signed")
 
           Objects.commitSignature(data).lay(unsigned): (payload, signature) =>
             verifier.verify(payload, signature)
@@ -1344,13 +1344,13 @@ object Git:
 
               case Git.Tag.Target.Annotated(hash, _) =>
                 val (_, data) = Operations.readObject(repo.backend, repo.gitDir, hash)
-                val unsigned = Git.Verification.Unknown(t"the tag is not signed")
+                val unsigned = Git.Verification.Unknown("the tag is not signed")
 
                 Objects.tagSignature(data).lay(unsigned): (payload, signature) =>
                   verifier.verify(payload, signature)
 
               case _ =>
-                Git.Verification.Unknown(t"the tag is not annotated")
+                Git.Verification.Unknown("the tag is not annotated")
 
         // Lends the repository's own configuration for the block, read-only. Global and system
         // configuration are opened on their files: `(Home / ".gitconfig").open[Git.Config](Read)`.
@@ -1486,7 +1486,7 @@ object Git:
           repo.backend.head(repo.gitDir) match
 
             case Git.Head.Attached(`from`, _) =>
-              repo.backend.updateSymbolicRef(repo.gitDir, t"HEAD", to.ref.encode)
+              repo.backend.updateSymbolicRef(repo.gitDir, "HEAD", to.ref.encode)
 
             case _                            => ()
 
@@ -1882,7 +1882,7 @@ object Git:
               author.let(Git.Signature(_, Git.Timestamp.now())),
               signer,
               allowEmpty,
-              t"commit" )
+              "commit" )
 
         def amend
           ( message: Optional[Text] = Unset,
@@ -1891,7 +1891,7 @@ object Git:
           ( using Tactic[Git.Error] )
         :   Git.Hash =
 
-          val current = head.value.commit.or(abort(Git.Error(Reason.NoSuchRef(t"HEAD"))))
+          val current = head.value.commit.or(abort(Git.Error(Reason.NoSuchRef("HEAD"))))
 
           val data = Operations.readObject(worktree.backend, worktree.gitDir, current)(1)
           val previous = Objects.parseCommit(current, data)
@@ -1906,7 +1906,7 @@ object Git:
               previous.author,
               signer,
               true,
-              t"commit (amend)" )
+              "commit (amend)" )
 
         def reset(mode: Git.Reset.Mode, to: Git.Revision, head: Stale[Git.Head])
           ( using Tactic[Git.Error] )
@@ -1917,7 +1917,7 @@ object Git:
 
           worktree.backend.updateRef
             ( worktree.gitDir,
-              t"HEAD",
+              "HEAD",
               target,
               Git.Backend.Expectation(head.value.commit),
               t"reset: moving to ${to.text}" )
@@ -1999,15 +1999,15 @@ object Git:
 
             case Git.Pull.Mode.Merge =>
               worktree.backend.merge
-                ( worktree.gitDir, worktree.root, t"FETCH_HEAD", FastForward.Auto, Unset, false )
+                ( worktree.gitDir, worktree.root, "FETCH_HEAD", FastForward.Auto, Unset, false )
 
             case Git.Pull.Mode.FastForwardOnly =>
               worktree.backend.merge
-                ( worktree.gitDir, worktree.root, t"FETCH_HEAD", FastForward.Only, Unset, false )
+                ( worktree.gitDir, worktree.root, "FETCH_HEAD", FastForward.Only, Unset, false )
 
             case Git.Pull.Mode.Rebase =>
               val outcome =
-                worktree.backend.rebase(worktree.gitDir, worktree.root, t"FETCH_HEAD", Unset, Nil)
+                worktree.backend.rebase(worktree.gitDir, worktree.root, "FETCH_HEAD", Unset, Nil)
 
               outcome match
                 case Git.Sequence.Outcome.Completed(hash)    => Git.Merge.Outcome.Merged(hash)
@@ -2185,7 +2185,7 @@ object Git:
     // Common cases (modify, add, delete, rename, copy) are handled. Binary
     // diffs and mode-only changes produce a Delta with no hunks.
     def parse(lines: List[Text]): List[Delta] =
-      val prefix = t"diff --git "
+      val prefix = "diff --git "
 
       def recur(remaining: List[Text], files: List[Delta]): List[Delta] = remaining match
         case Nil => files.reverse
@@ -2205,7 +2205,7 @@ object Git:
     def asDiff(file: Delta): Diff[Text] & Retained =
       Diff(file.hunks.bind(_.edits)*).retained
 
-    private def parseHunkRange(text: Text): (Int, Int) = text.cut(t",") match
+    private def parseHunkRange(text: Text): (Int, Int) = text.cut(",") match
       case List(start)        => (safely(start.as[Int]).or(0), 1)
       case List(start, count) => (safely(start.as[Int]).or(0), safely(count.as[Int]).or(0))
       case _                  => (0, 0)
@@ -2236,7 +2236,7 @@ object Git:
           State()
 
       def step(state: State, line: Text): State = line match
-        case t"--- /dev/null" =>
+        case "--- /dev/null" =>
           state.copy(oldPath = Unset, status = Delta.Status.Added)
 
         case r"--- a/$path(.*)" =>
@@ -2274,13 +2274,13 @@ object Git:
           flushed.copy(hunk = hunk, oldLine = oldStart, newLine = newStart)
 
         case other if state.hunk.present =>
-          if other.starts(t"+") then
+          if other.starts("+") then
             val text = other.skip(1)
             state.push(Ins(state.newLine, text).retained).copy(newLine = state.newLine + 1)
-          else if other.starts(t"-") then
+          else if other.starts("-") then
             val text = other.skip(1)
             state.push(Del(state.oldLine, text).retained).copy(oldLine = state.oldLine + 1)
-          else if other.starts(t" ") then
+          else if other.starts(" ") then
             val text = other.skip(1)
             val advanced = state.copy(oldLine = state.oldLine + 1, newLine = state.newLine + 1)
             advanced.push(Par(state.oldLine, state.newLine, text).retained)

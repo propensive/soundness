@@ -87,16 +87,16 @@ object Tests extends Suite("markdown", m"Punctuation tests"):
                 . assert(_ == html.show)
 
                 test(m"Commonmark test case ${testcase.example}, streamed in single chars"):
-                  Parser.parse(Iterator.from(testcase.markdown.s.grouped(1).map(_.tt)).stream).html
+                  Parser.parse(Iterator(testcase.markdown.slices(1)*).stream).html
                   . show
                 . assert(_ == html.show)
 
     suite(m"Streaming reads"):
       test(m"markdown reads from a fragmented stream through the Aggregable given"):
-        val md = t"# Title\n\nA [link][ref] here.\n\n[ref]: https://example.org\n"
+        val md = "# Title\n\nA [link][ref] here.\n\n[ref]: https://example.org\n"
 
         summon[(Markdown of Layout) is Aggregable by Text]
-        . accept(Iterator.from(md.s.grouped(3).map(_.tt)).stream)
+        . accept(Iterator(md.slices(3)*).stream)
         . children.size
       . assert(_ == 2)
 
@@ -106,27 +106,27 @@ object Tests extends Suite("markdown", m"Punctuation tests"):
     suite(m"Native-rendering coverage"):
       test(m"punctuation's types inspect natively"):
         Inspectable.fallbacks
-         ( Parser.parse(t"# Title\n\nA *word*.\n").inspect,
-           Parser.parse(t"- one\n- two\n\n> quoted\n\n```scala\nval x = 1\n```\n").inspect )
+         ( Parser.parse("# Title\n\nA *word*.\n").inspect,
+           Parser.parse("- one\n- two\n\n> quoted\n\n```scala\nval x = 1\n```\n").inspect )
       . assert(_ == Nil)
 
       test(m"a document inspects as its parsed tree"):
-        Parser.parse(t"# Title\n").inspect
+        Parser.parse("# Title\n").inspect
       . assert:
-          _ == Text("Markdown(linkRefs:[] ╱ children:[Heading(1ˢᵗ ╱ 1 ╱ [Textual(t\"Title\")])])")
+          _ == Text("Markdown(linkRefs:[] ╱ children:[Heading(1ˢᵗ ╱ 1 ╱ [Textual(\"Title\")])])")
 
     suite(m"Serializer round-trip"):
       def roundTrip(markdown: Text): Markdown of Layout =
         Parser.parse(Parser.parse(markdown).show)
 
       test(m"simple heading"):
-        roundTrip(t"# Title\n").children.head
+        roundTrip("# Title\n").children.head
       . assert:
-          case Layout.Heading(_, 1, Prose.Textual(t"Title")) => true
+          case Layout.Heading(_, 1, Prose.Textual("Title")) => true
           case _                                             => false
 
       test(m"emphasis and strong"):
-        roundTrip(t"Hello **bold** and *em* here.\n").children.head
+        roundTrip("Hello **bold** and *em* here.\n").children.head
       . assert:
           case Layout.Paragraph(_, prose*) =>
             prose.exists:
@@ -139,7 +139,7 @@ object Tests extends Suite("markdown", m"Punctuation tests"):
           case _ => false
 
       test(m"fenced code block preserves content"):
-        val src = t"```scala\nval x = 1\n```\n"
+        val src = "```scala\nval x = 1\n```\n"
         val first = Parser.parse(src).children.head
         val again = Parser.parse(Parser.parse(src).show).children.head
 
@@ -149,28 +149,28 @@ object Tests extends Suite("markdown", m"Punctuation tests"):
       . assert(_ == true)
 
       test(m"link with title"):
-        val src = t"See [docs](https://example.org \"Docs\") here.\n"
+        val src = "See [docs](https://example.org \"Docs\") here.\n"
         Parser.parse(Parser.parse(src).show).children.head
       . assert:
-          case Layout.Paragraph(_, _, Prose.Link(t"https://example.org", t"Docs", _*), _*) => true
+          case Layout.Paragraph(_, _, Prose.Link("https://example.org", "Docs", _*), _*) => true
           case _                                                                          => false
 
       test(m"blockquote nests paragraph"):
-        val src = t"> hello\n"
+        val src = "> hello\n"
         Parser.parse(Parser.parse(src).show).children.head
       . assert:
-          case Layout.BlockQuote(_, Layout.Paragraph(_, Prose.Textual(t"hello"))) => true
+          case Layout.BlockQuote(_, Layout.Paragraph(_, Prose.Textual("hello"))) => true
           case _                                                                  => false
 
       test(m"bullet list with two items"):
-        val src = t"- one\n- two\n"
+        val src = "- one\n- two\n"
         Parser.parse(Parser.parse(src).show).children.head
       . assert:
           case Layout.BulletList(_, true, items*) if items.size == 2 => true
           case _                                                     => false
 
       test(m"ordered list with two items"):
-        val src = t"1. one\n2. two\n"
+        val src = "1. one\n2. two\n"
         Parser.parse(Parser.parse(src).show).children.head
       . assert:
           case Layout.OrderedList(_, 1, true, _, items*) if items.size == 2 => true
@@ -179,20 +179,20 @@ object Tests extends Suite("markdown", m"Punctuation tests"):
       // An inline construct which opens a paragraph or a heading is not the start of a block,
       // and is written as it stands.
       test(m"a paragraph may open with emphasis"):
-        Parser.parse(t"*Exit* pursued by a bear.\n").show
-      . assert(_ == t"*Exit* pursued by a bear.\n")
+        Parser.parse("*Exit* pursued by a bear.\n").show
+      . assert(_ == "*Exit* pursued by a bear.\n")
 
       test(m"a paragraph may open with a code span"):
-        Parser.parse(t"`exeunt` ends the scene.\n").show
-      . assert(_ == t"`exeunt` ends the scene.\n")
+        Parser.parse("`exeunt` ends the scene.\n").show
+      . assert(_ == "`exeunt` ends the scene.\n")
 
       test(m"a heading may open with emphasis"):
-        Parser.parse(t"# *Hamlet*, Prince of Denmark\n").show
-      . assert(_ == t"# *Hamlet*, Prince of Denmark\n")
+        Parser.parse("# *Hamlet*, Prince of Denmark\n").show
+      . assert(_ == "# *Hamlet*, Prince of Denmark\n")
 
       test(m"a paragraph which opens with a block marker is escaped"):
-        Parser.parse(t"\\# not a heading\n").show
-      . assert(_ == t"\\# not a heading\n")
+        Parser.parse("\\# not a heading\n").show
+      . assert(_ == "\\# not a heading\n")
 
     // Whatever the serializer writes must read back as the document it was written from. The
     // two are compared as the HTML they render to, which leaves out the line each block began
@@ -218,45 +218,45 @@ object Tests extends Suite("markdown", m"Punctuation tests"):
     // back the same may still differ in where a prefix or a blank line falls.
     suite(m"Serializer nesting"):
       test(m"a quote of two paragraphs keeps its marker on the line between"):
-        Parser.parse(t"> To be\n>\n> or not to be\n").show
-      . assert(_ == t"> To be\n>\n> or not to be\n")
+        Parser.parse("> To be\n>\n> or not to be\n").show
+      . assert(_ == "> To be\n>\n> or not to be\n")
 
       test(m"a quote in a quote"):
-        Parser.parse(t"> > Lear\n> >\n> > Fool\n").show
-      . assert(_ == t"> > Lear\n> >\n> > Fool\n")
+        Parser.parse("> > Lear\n> >\n> > Fool\n").show
+      . assert(_ == "> > Lear\n> >\n> > Fool\n")
 
       test(m"a list item holds a quote and a code block behind its indent"):
-        Parser.parse(t"- Exit\n\n  > pursued by\n\n  ```\n  a bear\n  ```\n- Enter\n").show
-      . assert(_ == t"- Exit\n  \n  > pursued by\n  \n  ```\n  a bear\n  ```\n\n- Enter\n")
+        Parser.parse("- Exit\n\n  > pursued by\n\n  ```\n  a bear\n  ```\n- Enter\n").show
+      . assert(_ == "- Exit\n  \n  > pursued by\n  \n  ```\n  a bear\n  ```\n\n- Enter\n")
 
       test(m"a list which opens an item shares the line with its marker"):
-        Parser.parse(t"1. - Rosencrantz\n   - Guildenstern\n2. Hamlet\n").show
-      . assert(_ == t"1. - Rosencrantz\n   - Guildenstern\n2. Hamlet\n")
+        Parser.parse("1. - Rosencrantz\n   - Guildenstern\n2. Hamlet\n").show
+      . assert(_ == "1. - Rosencrantz\n   - Guildenstern\n2. Hamlet\n")
 
       test(m"a list in a quote"):
-        Parser.parse(t"> - Goneril\n> - Regan\n>\n> Cordelia\n").show
-      . assert(_ == t"> - Goneril\n> - Regan\n>\n> Cordelia\n")
+        Parser.parse("> - Goneril\n> - Regan\n>\n> Cordelia\n").show
+      . assert(_ == "> - Goneril\n> - Regan\n>\n> Cordelia\n")
 
       test(m"a paragraph in a quote wraps behind the marker"):
         given Markdown.Formatting = Markdown.Formatting.bounded(20)
-        Parser.parse(t"> alpha beta gamma delta epsilon zeta\n").show
-      . assert(_ == t"> alpha beta gamma\n> delta epsilon zeta\n")
+        Parser.parse("> alpha beta gamma delta epsilon zeta\n").show
+      . assert(_ == "> alpha beta gamma\n> delta epsilon zeta\n")
 
     suite(m"Serializer wrapping"):
-      def squash(text: Text): Text = text.cut(t"\n").join(t"").cut(t" ").join(t"")
-      val src = t"alpha beta gamma delta epsilon zeta eta theta iota kappa"
-      val document = Parser.parse(src+t"\n")
+      def squash(text: Text): Text = text.cut("\n").join("").cut(" ").join("")
+      val src = "alpha beta gamma delta epsilon zeta eta theta iota kappa"
+      val document = Parser.parse(src+"\n")
 
       test(m"bounded width keeps every line within the limit"):
         given Markdown.Formatting = Markdown.Formatting.bounded(20)
         val wrapped = document.show
-        wrapped.cut(t"\n").filter(_ != t"").all(_.length <= 20)
+        wrapped.cut("\n").filter(_ != "").all(_.length <= 20)
       . assert(_ == true)
 
       test(m"wrapping actually breaks the paragraph onto several lines"):
         given Markdown.Formatting = Markdown.Formatting.bounded(20)
         val wrapped = document.show
-        wrapped.cut(t"\n").filter(_ != t"").size
+        wrapped.cut("\n").filter(_ != "").size
       . assert(_ > 1)
 
       test(m"wrapping preserves the words and their order"):
@@ -266,7 +266,7 @@ object Tests extends Suite("markdown", m"Punctuation tests"):
       . assert(_ == squash(src))
 
       test(m"the default width never wraps"):
-        document.show.cut(t"\n").filter(_ != t"").size
+        document.show.cut("\n").filter(_ != "").size
       . assert(_ == 1)
 
     suite(m"Terminal renderer"):
@@ -274,23 +274,23 @@ object Tests extends Suite("markdown", m"Punctuation tests"):
       import termcapDefinitions.xtermTrueColorTermcap
 
       test(m"heading is styled and followed by a rule"):
-        val md = Parser.parse(t"# Hello\n")
+        val md = Parser.parse("# Hello\n")
         md.terminal(width = 20).plain
-      . assert(_.s.contains("Hello"))
+      . assert(_.contains("Hello"))
 
       test(m"link content carries an OSC 8 escape"):
-        val md = Parser.parse(t"See [home](https://example.org/) here.\n")
-        md.terminal(width = 60).render(xtermTrueColorTermcap).s
+        val md = Parser.parse("See [home](https://example.org/) here.\n")
+        md.terminal(width = 60).render(xtermTrueColorTermcap)
       . assert(_.contains("\u001B]8;;https://example.org/"))
 
       test(m"long word hyphenates at width 20"):
-        val md = Parser.parse(t"supercalifragilisticexpialidocious is a word.\n")
-        md.terminal(width = 20).plain.s
+        val md = Parser.parse("supercalifragilisticexpialidocious is a word.\n")
+        md.terminal(width = 20).plain
       . assert(_.contains("‐"))
 
       test(m"thematic break is a horizontal rule of the requested width"):
-        val md = Parser.parse(t"---\n")
-        md.terminal(width = 10).plain.s
+        val md = Parser.parse("---\n")
+        md.terminal(width = 10).plain
       . assert(_.contains("──────────"))
 
       test(m"Printable reads width from Termcap"):
@@ -299,6 +299,6 @@ object Tests extends Suite("markdown", m"Punctuation tests"):
           def color = ColorDepth.NoColor
           override def width = 12
 
-        val md = Parser.parse(t"---\n")
-        summon[(Markdown of Layout) is Printable].print(md, summon[Termcap]).s
+        val md = Parser.parse("---\n")
+        summon[(Markdown of Layout) is Printable].print(md, summon[Termcap])
       . assert(_.contains("────────────"))

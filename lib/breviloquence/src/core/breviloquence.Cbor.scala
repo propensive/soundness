@@ -97,7 +97,7 @@ trait Cbor2:
 
   inline given decodable: [value] => value is Decodable in Cbor = summonFrom:
     case given (`value` is Decodable in Text) =>
-      provide[Tactic[Cbor.Error]](_.root.string.tt.as[value])
+      provide[Tactic[Cbor.Error]](_.root.string.as[value])
 
     case given Reflection[`value`] =>
       DecodableDerivation.derived
@@ -126,7 +126,7 @@ trait Cbor2:
       Universal.cast[Data over Cbor](Cbor.Ast.encodable.encoded(encodable.encode(value).root))
 
   inline given encodable: [value] => value is Encodable in Cbor = summonFrom:
-    case given (`value` is Encodable in Text) => value => ast(Ast(value.encode.s))
+    case given (`value` is Encodable in Text) => value => ast(Ast(value.encode))
     case given Reflection[`value`]            => EncodableDerivation.derived
 
     case _ =>
@@ -233,7 +233,7 @@ trait Cbor2:
             val key: Text = renames(label).or(label)
 
             def decodeNow(): field =
-              values.at(key.s).lay(default.or(context.decoded(new Cbor(Ast(Unset))))): value =>
+              values.at(key).lay(default.or(context.decoded(new Cbor(Ast(Unset))))): value =>
                 context.decoded(new Cbor(value))
 
             if !active then Venture(decodeNow())
@@ -292,7 +292,7 @@ trait Cbor2:
             val encoded = contextual.encode(field).root
 
             if !encoded.unset then
-              labels += mapping(label).or(label).s
+              labels += mapping(label).or(label)
               values += encoded
 
         ast(Ast.map(Array.from(labels), Array.from(values)))
@@ -609,9 +609,9 @@ object Cbor extends Cbor1, Dynamic:
         else if cbor.isFloat then
           val double = Universal.cast[Double](cbor)
 
-          if double.nan then builder.append(t"NaN")
-          else if double.coincides(Double.PositiveInfinity) then builder.append(t"Infinity")
-          else if double.coincides(Double.NegativeInfinity) then builder.append(t"-Infinity")
+          if double.nan then builder.append("NaN")
+          else if double.coincides(Double.PositiveInfinity) then builder.append("Infinity")
+          else if double.coincides(Double.NegativeInfinity) then builder.append("-Infinity")
           else builder.append(Text(double))
 
         else if cbor.isTextString then
@@ -622,28 +622,31 @@ object Cbor extends Cbor1, Dynamic:
           // The escaped form is bound before it is appended: written as the block argument of
           // `append`, the increment was the block's value, and `()` was appended instead.
           while index < text.length do
-            val escaped: String = text.charAt(index) match
+            val escaped: String = scala.Primitive.charAt(text, index) match
               case '"'                 => "\\\""
               case '\\'                => "\\\\"
               case '\n'                => "\\n"
               case '\r'                => "\\r"
               case '\t'                => "\\t"
               case char                =>
-                if char >= 0x20 then char.tt.s
-                else "\\u"+Integer.toHexString(char.toInt | 0x10000).nn.substring(1)
+                if char >= 0x20 then char.tt
+                else
+                  "\\u"+scala.Primitive.substring(Integer.toHexString(char.toInt | 0x10000).nn, 1)
 
-            builder.append(escaped.tt)
+            builder.append(escaped)
             index += 1
 
           builder.append('"')
 
         else if cbor.isByteString then
           val bytes = Universal.cast[scala.Array[Byte]](cbor)
-          builder.append(t"h'")
+          builder.append("h'")
           var index = 0
 
           while index < bytes.length do
-            builder.append(Integer.toHexString(bytes(index) & 0xff | 0x100).nn.substring(1).nn.tt)
+            builder.append
+              ( scala.Primitive.substring(Integer.toHexString(bytes(index) & 0xff | 0x100).nn, 1) )
+
             index += 1
 
           builder.append('\'')
@@ -651,9 +654,9 @@ object Cbor extends Cbor1, Dynamic:
         else if cbor.isBoolean then
           builder.append((Universal.cast[Boolean](cbor)).tt)
         else if cbor.nullary then
-          builder.append(t"null")
+          builder.append("null")
         else if cbor.unset then
-          builder.append(t"undefined")
+          builder.append("undefined")
 
         else if cbor.isTag then
           val tag = Universal.cast[Cbor.Tag](cbor)
@@ -668,7 +671,7 @@ object Cbor extends Cbor1, Dynamic:
           var index = 0
 
           while index < count do
-            if index > 0 then builder.append(t", ")
+            if index > 0 then builder.append(", ")
             append(builder, cbor.element(index))
             index += 1
 
@@ -680,9 +683,9 @@ object Cbor extends Cbor1, Dynamic:
           var index = 0
 
           while index < count do
-            if index > 0 then builder.append(t", ")
+            if index > 0 then builder.append(", ")
             append(builder, cbor.key(index))
-            builder.append(t": ")
+            builder.append(": ")
             append(builder, cbor.value(index))
             index += 1
 
@@ -1067,9 +1070,7 @@ object Cbor extends Cbor1, Dynamic:
   given int: (tactic: Tactic[Cbor.Error])
   =>  ( (Int is Decodable in Cbor)^{tactic} ) = _.root.long.toInt
   given text: (tactic: Tactic[Cbor.Error])
-  =>  ( (Text is Decodable in Cbor)^{tactic} ) = _.root.string.tt
-  given string: (tactic: Tactic[Cbor.Error])
-  =>  ( (String is Decodable in Cbor)^{tactic} ) = _.root.string
+  =>  ( (Text is Decodable in Cbor)^{tactic} ) = _.root.string
   given byteString: (tactic: Tactic[Cbor.Error])
   =>  ( ((Array[Byte]^{}) is Decodable in Cbor)^{tactic} ) = _.root.byteString
   given cbor: Cbor is Decodable in Cbor = identity(_)
@@ -1089,7 +1090,7 @@ object Cbor extends Cbor1, Dynamic:
       type Result = HttpStreams.Content
 
       def genericize(value: Cbor): HttpStreams.Content =
-        (t"application/cbor", HttpStreams.Body(Ast.encodable.encoded(Cbor.unseal(value))))
+        ("application/cbor", HttpStreams.Body(Ast.encodable.encoded(Cbor.unseal(value))))
 
   object Parsable extends Parsable2:
     def apply[value](parser: (reader: Cbor.Reader^) => value)
@@ -1262,8 +1263,7 @@ object Cbor extends Cbor1, Dynamic:
   given integralEncodable: [integral: Integral] => integral is Encodable in Cbor =
     int => ast(Ast(integral.toLong(int)))
 
-  given textEncodable: Text is Encodable in Cbor = text => ast(Ast(text.s))
-  given stringEncodable: String is Encodable in Cbor = string => ast(Ast(string))
+  given textEncodable: Text is Encodable in Cbor = text => ast(Ast(text))
   given doubleEncodable: Double is Encodable in Cbor = double => ast(Ast(double))
   given floatEncodable: Float is Encodable in Cbor = float => ast(Ast(float.toDouble))
   given intEncodable: Int is Encodable in Cbor = int => ast(Ast(int.toLong))
@@ -1364,7 +1364,7 @@ object Cbor extends Cbor1, Dynamic:
           val key = root.key(index)
 
           if key.isTextString
-          then entries(key.string.tt.as) = decodable.decoded(ast(root.value(index)))
+          then entries(key.string.as) = decodable.decoded(ast(root.value(index)))
           else abort(Cbor.Error(Reason.NonStringKey))
 
           index += 1
@@ -1376,7 +1376,7 @@ object Cbor extends Cbor1, Dynamic:
     map =>
       val keys: List[key] = map.keys.to[List]
       val values: Array[Any]^{} = keys.map { key => map(key).encode.root: Any }.to[Array]
-      val names: Array[Any]^{} = keys.map { key => key.encode.s: Any }.to[Array]
+      val names: Array[Any]^{} = keys.map { key => key.encode: Any }.to[Array]
       ast(Ast.map(names, values))
 
   def applyDynamicNamed(methodName: "make")(elements: (String, Cbor)*): Cbor =
@@ -1397,12 +1397,12 @@ object Cbor extends Cbor1, Dynamic:
 
     import dynamicAccess.dynamicCbor
 
-    def rewrite(kind: Text, cbor: Cbor): Cbor = unsafely(cbor.updateDynamic(key.s)(kind))
+    def rewrite(kind: Text, cbor: Cbor): Cbor = unsafely(cbor.updateDynamic(key)(kind))
     def discriminate(cbor: Cbor): Optional[Text] =
       // The optional tactic is created and consumed here; no aliased writer.
-      safely(cbor.selectDynamic(key.s).as[Text])
+      safely(cbor.selectDynamic(key).as[Text])
 
-    def variant(cbor: Cbor): Cbor = unsafely(cbor.updateDynamic(key.s)(Unset))
+    def variant(cbor: Cbor): Cbor = unsafely(cbor.updateDynamic(key)(Unset))
 
   def discriminatedUnion[value](label: Text): value is Discriminable in Cbor =
     DiscriminantKey[value](label)
@@ -1501,7 +1501,7 @@ object Cbor extends Cbor1, Dynamic:
     update def int(): Int = parser.directLong()(using tactic).toInt
     update def double(): Double = parser.directDouble()(using tactic)
     update def boolean(): Boolean = parser.directBoolean()(using tactic)
-    update def text(): Text = parser.directString()(using tactic).tt
+    update def text(): Text = parser.directString()(using tactic)
     update def string(): String = parser.directString()(using tactic)
     update def byteString(): Array[Byte]^{} = parser.directBytes()(using tactic)
 
@@ -1544,9 +1544,9 @@ object Cbor extends Cbor1, Dynamic:
     // sum's discriminant entry, which may appear anywhere in the map. `Unset`
     // when the item has no such key or its value is not text.
     update def discriminant(key: Text): Optional[Text] =
-      parser.directDiscriminant(key.s)(using tactic) match
+      parser.directDiscriminant(key)(using tactic) match
         case null        => Unset
-        case tag: String => tag.tt
+        case tag: String => tag
 
 class Cbor(private[breviloquence] val root: Cbor.Ast) extends Dynamic:
   def apply(index: Int): Cbor raises Cbor.Error = Cbor(root.array.readUnchecked(index))
@@ -1554,13 +1554,13 @@ class Cbor(private[breviloquence] val root: Cbor.Ast) extends Dynamic:
   def selectDynamic(field: String)(using erased dynamical: (? >: Cbor) is Dynamical)
   :   Cbor raises Cbor.Error =
 
-    apply(field.tt)
+    apply(field)
 
 
   def applyDynamic(field: String)(index: Int)(using erased dynamical: (? >: Cbor) is Dynamical)
   :   Cbor raises Cbor.Error =
 
-    apply(field.tt)(index)
+    apply(field)(index)
 
 
   def updateDynamic(field: String)[value: Encodable in Cbor](value: value)
@@ -1614,7 +1614,7 @@ class Cbor(private[breviloquence] val root: Cbor.Ast) extends Dynamic:
   def apply(field: Text): Cbor raises Cbor.Error =
     if root.unset then Cbor.ast(Cbor.Ast(Unset))
     else if !root.isMap then abort(Cbor.Error(Reason.NotType(root.primitive, Primitive.Map)))
-    else root.index(field.s) match
+    else root.index(field) match
       case -1    => Cbor.ast(Cbor.Ast(Unset))
       case index => Cbor(root.value(index))
 

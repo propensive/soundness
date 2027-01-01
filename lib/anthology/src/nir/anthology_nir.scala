@@ -91,13 +91,13 @@ object nativeEdges:
   def apply(triples: Triple*)(using WorkingDirectory, Environment)
   :   List[Edge] raises Toolchain.Error =
 
-    val clang = probe(t"clang")
-    val clangpp = probe(t"clang++")
+    val clang = probe("clang")
+    val clangpp = probe("clang++")
 
     val targets: List[Triple] =
       // An unrecognized build host cannot name its own triple, and in any case has no Scala
       // Native runtime; report it as the C toolchain's absence.
-      if triples.nil then List(Triple.host.or(abort(Toolchain.Error(t"clang")))) else List(triples*)
+      if triples.nil then List(Triple.host.or(abort(Toolchain.Error("clang")))) else List(triples*)
 
     targets.map: triple => Edge(Universe.Nir, Binary(triple), NativeTool(triple, clang, clangpp))
 
@@ -112,13 +112,13 @@ object nativeEdges:
 
     def initial: NativeConfig =
       NativeConfig.empty
-      . withClang(jnf.Paths.get(clang.s).nn)
-      . withClangPP(jnf.Paths.get(clangpp.s).nn)
+      . withClang(jnf.Paths.get(clang).nn)
+      . withClangPP(jnf.Paths.get(clangpp).nn)
       . withGC(GC.immix)
       . withMode(Mode.debug)
       . withLTO(LTO.none)
       . withBaseName("main")
-      . withTargetTriple(Some(triple.text.s))
+      . withTargetTriple(Some(triple.text))
 
     def run
       ( settings:    NativeConfig,
@@ -136,14 +136,14 @@ object nativeEdges:
       val (directory, classpath) = input.emission(Binary(triple))
 
       val entries: List[jnf.Path] =
-        jnf.Paths.get(directory.encode.s).nn ::
+        jnf.Paths.get(directory.encode).nn ::
           classpath.entries.bind:
-            case Classpath.Entry.Directory(directory) => List(jnf.Paths.get(directory.s).nn)
-            case Classpath.Entry.Jar(jar)             => List(jnf.Paths.get(jar.s).nn)
+            case Classpath.Entry.Directory(directory) => List(jnf.Paths.get(directory).nn)
+            case Classpath.Entry.Jar(jar)             => List(jnf.Paths.get(jar).nn)
             case _                                    => Nil
 
       try
-        val outPath = jnf.Paths.get(out.encode.s).nn
+        val outPath = jnf.Paths.get(out.encode).nn
         jnf.Files.createDirectories(outPath)
         given Scope = Scope.forever
 
@@ -152,16 +152,16 @@ object nativeEdges:
         val logger: Logger =
           Logger
             ( error => Log.warn(Link.Event.Message(error.gist)),
-              message => Log.fine(Link.Event.Message(message.tt)),
-              message => Log.info(Link.Event.Message(message.tt)),
-              message => Log.warn(Link.Event.Message(message.tt)),
-              message => Log.warn(Link.Event.Message(message.tt)) )
+              message => Log.fine(Link.Event.Message(message)),
+              message => Log.info(Link.Event.Message(message)),
+              message => Log.warn(Link.Event.Message(message)),
+              message => Log.warn(Link.Event.Message(message)) )
 
         val config =
           Config.empty
           . withLogger(logger)
           . withBaseDir(outPath.toAbsolutePath.nn)
-          . withMainClass(Some(main.s))
+          . withMainClass(Some(main))
           // stdlib bridge: Scala Native's `Config.withClassPath` takes a stdlib `Seq`.
           . withClassPath(entries.stdlib)
           . withModuleName("main")

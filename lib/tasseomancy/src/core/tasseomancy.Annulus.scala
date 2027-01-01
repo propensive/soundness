@@ -66,7 +66,7 @@ object Annulus:
   // compared with a graph's own layout.
   case class Fit[node](bands: List[Band[node]], edges: Optional[Set[(node, node)]] = Unset)
 
-  private val evenOdd: Css.Style = Css.Style.of(List(t"fill-rule" -> t"evenodd"))
+  private val evenOdd: Css.Style = Css.Style.of(List("fill-rule" -> "evenodd"))
 
   // The components of an annulus: each node's sector, given as the path operations of the part
   // completed and of the remainder, in a colour shaded by where the sector lies and a subdued

@@ -59,13 +59,13 @@ class Namer(classpath: LocalClasspath):
       if !tasty.compiledFrom(path) then Unset else
         tasty.covering(line).head.let: definition =>
           val owners: List[Text] = definition.owners.reverse.map(display(_))
-          val owner: Text = owners.filter(_ != t"").join(t".")
+          val owner: Text = owners.filter(_ != "").join(".")
           val name = display(definition.name)
-          if owner == t"" then name else t"$owner.$name"
+          if owner == "" then name else t"$owner.$name"
 
   private def load(name: Text): Optional[Tasty.File] =
     if files(_.defines(name)) then files(_.fetch(name, Unset)) else
-      val file = fetch(name.s)
+      val file = fetch(name)
       files(_(name) = file)
       file
 
@@ -73,15 +73,15 @@ class Namer(classpath: LocalClasspath):
   // are part of the file name on the classpath — and a miss walks outwards through `$`-joined
   // enclosing classes, as nested and module classes pickle under their top-level class.
   private def fetch(name: String): Optional[Tasty.File] =
-    val resource = (name.replace('.', '/').nn+".tasty").tt
+    val resource = Primitive.replace(name, '.', '/')+".tasty"
     val loaded: Optional[Tasty.File] = classloader(resource).lay(Unset)(Tasty.parse(_))
 
     loaded.or:
-      name.lastIndexOf('$') match
+      Primitive.lastIndexOf(name, '$') match
         case -1 | 0 => Unset
-        case index  => fetch(name.substring(0, index).nn)
+        case index  => fetch(Primitive.substring(name, 0, index))
 
   // As `hyperbole.StackResolver.display`: drop a module class's trailing `$` and demangle
   // compiler-derived names, so resolved and raw frames read alike.
   private def display(name: Text): Text =
-    StackTrace.rewrite(if name.s.endsWith("$") then name.s.dropRight(1).nn else name.s)
+    StackTrace.rewrite(if Primitive.endsWith(name, "$") then name.stdlib.dropRight(1) else name)

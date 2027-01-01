@@ -107,7 +107,7 @@ object inlining:
   private def rootFor[fieldType: Lucid](roots: scm.HashMap[String, Term])(using Quotes)
   :   Option[Term] =
 
-    roots.get(Type[fieldType].dealias.show.s)
+    roots.get(Type[fieldType].dealias.show)
 
   // Whether two types refer to the same definition.
   private def alike(left: Type, right: Type)(using Quotes): Boolean =
@@ -123,7 +123,7 @@ object inlining:
 
     case other =>
       other.symbol.lay(false): symbol =>
-        symbol.name.s == "generated" && symbol.owner.let(_.reference).lay(false): owner =>
+        symbol.name == "generated" && symbol.owner.let(_.reference).lay(false): owner =>
           alike(owner, Type[Xml.Parsable2]) || alike(owner, Type[Xml.Printable2])
 
   // A given which is in scope, unless it is the blanket one.
@@ -133,8 +133,8 @@ object inlining:
   // A type with any `Form` refinement removed: a read of `Play in Xml` infers the instance's
   // type as `Play { type Form = Xml }`, whose codec is `Play`'s.
   private def formless(tpe: Type)(using Quotes): Type = tpe.dealias match
-    case Type.Refinement(parent, name, _) if name.s == "Form" => formless(parent)
-    case other                                                => other
+    case Type.Refinement(parent, name, _) if name == "Form" => formless(parent)
+    case other                                              => other
 
   // A record that encodes as text, which the derived encoding writes as a leaf, ahead of its
   // structure; or one in a namespace, whose scopes the generator does not write.
@@ -151,7 +151,7 @@ object inlining:
     val tpe = Type[field].dealias
 
     builtinFor(tpe).orElse:
-      cache.instances.getOrElseUpdate(tpe.show.s, Inlinable.Stager.summon[field].map(unwrap))
+      cache.instances.getOrElseUpdate(tpe.show, Inlinable.Stager.summon[field].map(unwrap))
       . orElse(structuralFor[field](cache))
       . orElse(runtimeFor[field])
 
@@ -171,7 +171,7 @@ object inlining:
   // `summonInline` nor a `using` parameter works for these from inside the
   // generated parser's inline context.
   private def runtimeFor[field: Lucid](using Quotes): Option[Inlinable] =
-    val root = ongoing.value.flatMap(_.roots.get(Type[field].dealias.show.s))
+    val root = ongoing.value.flatMap(_.roots.get(Type[field].dealias.show))
 
     root.orElse(searched(Type[field is Xml.Parsable]))
     . map(RuntimeInlinable[field](_))
@@ -200,7 +200,6 @@ object inlining:
     else if tpe =:= Type[Float] then Some(Inlinable.float)
     else if tpe =:= Type[Boolean] then Some(Inlinable.boolean)
     else if tpe =:= Type[Text] then Some(Inlinable.text)
-    else if tpe =:= Type[String] then Some(Inlinable.string)
     else None
 
   // The opaque prelude `List`/`Set`/`Sequence` map to their underlying stdlib
@@ -253,7 +252,7 @@ object inlining:
         None
     // A recursive occurrence degrades to the runtime seam, whose
     // derivation is lazy.
-    else if cache.active.contains(tpe.show.s) then None
+    else if cache.active.contains(tpe.show) then None
     else if productSupported(tpe) then Some(Inlinable.ProductInlinable[field]())
     else sumFor[field](cache)
 
@@ -284,7 +283,7 @@ object inlining:
 
       val variants = children.collect:
         case Symbol.Class(child) if child.caseClass && !hasAnnotations(child) =>
-          (child.name.s, child.tpe)
+          (child.name, child.tpe)
 
       val supported =
         !applied(tpe) && classSymbol.sealedClass && children.nonEmpty &&
@@ -393,7 +392,7 @@ object inlining:
     ( using Quotes )
   :   Term of product =
 
-    val name = Type[product].dealias.show.s
+    val name = Type[product].dealias.show
     cache.active += name
 
     try productFields0[product](reader, cache) finally cache.active -= name
@@ -464,7 +463,7 @@ object inlining:
 
     val fields = caseFields(recordClass(tpe))
     val arity = fields.length
-    val fieldNames: List[String] = fields.map(_.name.s)
+    val fieldNames: List[String] = fields.map(_.name)
     val (fieldTypes, plans) = plansFor[product](cache)
 
     // Names compile to literal packed-word comparisons using the same
@@ -473,9 +472,10 @@ object inlining:
     // step, which matches all fields by string.
     def packedName(index: Int): Option[(Long, Long)] =
       val name = fieldNames(index)
-      val length = name.length
+      val length = Primitive.length(name)
 
-      val packs = length > 0 && length <= 16 && name.forall: char => char >= '!' && char < 127
+      val packs =
+        length > 0 && length <= 16 && name.stdlib.forall: char => char >= '!' && char < 127
 
       if !packs then None else
         var low = 0L
@@ -483,7 +483,7 @@ object inlining:
         var position = 0
 
         while position < length do
-          val byte = name.charAt(position).toLong & 0xFF
+          val byte = Primitive.charAt(name, position).toLong & 0xFF
           if position < 8 then low |= byte << (position*8) else high |= byte << ((position - 8)*8)
           position += 1
 
@@ -505,20 +505,20 @@ object inlining:
 
     // A slot, its definition and its reference are one value.
     val slots: List[Definition.Val] = List.range(0, arity).map: index =>
-      Definition.Var(("slot"+index).tt, fieldTypes(index), zero(fieldTypes(index)))
+      Definition.Var(("slot"+index), fieldTypes(index), zero(fieldTypes(index)))
 
     val seens: List[Definition.Val] = List.range(0, arity).map: index =>
-      Definition.Var(("seen"+index).tt, Type[Boolean], Term(false))
+      Definition.Var(("seen"+index), Type[Boolean], Term(false))
 
     def keyText(index: Int): Term of Text =
       val key: Term of String = Term(fieldNames(index))
-      '{$key.tt}
+      key
 
     def block(statements: Statement*)(result: Term): Term =
       Term.Block(statements, result)
 
     def method(name: String, result: Type)(body: Term): Definition.Method =
-      Definition.Method(name.tt, Nil.to(proscenium.List), result)(_ => body)
+      Definition.Method(name, Nil.to(proscenium.List), result)(_ => body)
 
     // The element type of a gathered field.
     def elementOf(index: Int): Type = fieldTypes(index) match
@@ -556,7 +556,7 @@ object inlining:
 
                 val builder =
                   Definition.Val
-                    ( ("gather"+index).tt, Type[scm.Builder[element, fieldType]], made )
+                    ( ("gather"+index), Type[scm.Builder[element, fieldType]], made )
 
                 val parseElement =
                   method("parseElement"+index, Type[element])(instance.parse(reader))
@@ -578,7 +578,7 @@ object inlining:
             case '[fieldType] =>
               val instance =
                 Definition.Val
-                  ( ("instance"+index).tt,
+                  ( ("instance"+index),
                     Type[fieldType is Xml.Parsing],
                     '{inlining.fieldInstance[fieldType]} )
 
@@ -586,10 +586,10 @@ object inlining:
 
               val repeats =
                 Definition.Val
-                  ( ("repeats"+index).tt, Type[Boolean], '{Xml.Parsable.repeats($instanceRef)} )
+                  ( ("repeats"+index), Type[Boolean], '{Xml.Parsable.repeats($instanceRef)} )
 
               val buffer =
-                Definition.Var(("buffer"+index).tt, Type[scm.ListBuffer[Any] | Null], '{null})
+                Definition.Var(("buffer"+index), Type[scm.ListBuffer[Any] | Null], '{null})
 
               Some(SeamState(instance, repeats, buffer))
 
@@ -684,9 +684,9 @@ object inlining:
     // ── The child loop: packed two-word dispatch with a literal text step
     // for opaque names, mirroring the staged parser's step protocol. ──
 
-    val run = Definition.Var("run".tt, Type[Boolean], Term(true))
-    val word = Definition.Val("word".tt, Type[Long], '{$reader.childWord()})
-    val high = Definition.Val("high".tt, Type[Long], '{$reader.childWordHigh})
+    val run = Definition.Var("run", Type[Boolean], Term(true))
+    val word = Definition.Val("word", Type[Long], '{$reader.childWord()})
+    val high = Definition.Val("high", Type[Long], '{$reader.childWordHigh})
     val wordRef = word.ref.narrow[Long]
     val highRef = high.ref.narrow[Long]
 
@@ -712,7 +712,7 @@ object inlining:
       if hashed == null then packedChain(0) else hashed.nn.term
 
     val textStep: Term =
-      val name = Definition.Val("name".tt, Type[String], '{$reader.childLabel.s})
+      val name = Definition.Val("name", Type[String], '{$reader.childLabel})
       val nameRef = name.ref.narrow[String]
 
       def stringChain(index: Int): Term =
@@ -726,7 +726,7 @@ object inlining:
     val resolveStep: Term =
       Term.If('{$wordRef == Xml.Reader.NameOpaque}, textStep, block(high)(packedDispatch))
 
-    val found = Definition.Val("found".tt, Type[Int], resolveStep)
+    val found = Definition.Val("found", Type[Int], resolveStep)
 
     val step: Term =
       block(word):
@@ -837,7 +837,7 @@ object inlining:
     val tpe = Type[product].dealias
     val fields = caseFields(recordClass(tpe))
     val arity = fields.length
-    val fieldNames: List[String] = fields.map(_.name.s)
+    val fieldNames: List[String] = fields.map(_.name)
     val (fieldTypes, plans) = plansFor[product](cache)
 
     def build(): Term of product =
@@ -845,7 +845,7 @@ object inlining:
         fieldTypes(index).absolve match
           case '[fieldType] =>
             val key: Term of String = Term(fieldNames(index))
-            val keyText: Term of Text = '{$key.tt}
+            val keyText: Term of Text = key
             val position: Term of Int = Term(index)
 
             def declared(onAbsent: Term of fieldType): Term of fieldType =
@@ -888,8 +888,8 @@ object inlining:
 
     // A user-supplied `Default[product]` collapses a missing nested value
     // to a single error, exactly as the derived engine's `fallback` does.
-    val name: Term of String = Term(Type[product].show.s)
-    val productName: Term of Text = '{$name.tt}
+    val name: Term of String = Term(Type[product].show)
+    val productName: Term of Text = name
 
     def built: Term of product =
       ' {
@@ -921,7 +921,7 @@ object inlining:
     ( using Quotes )
   :   Term of sum =
 
-    val name = Type[sum].dealias.show.s
+    val name = Type[sum].dealias.show
     cache.active += name
 
     try sumBody0[sum](reader, attribute, cache) finally cache.active -= name
@@ -939,15 +939,15 @@ object inlining:
         """
 
     val arity = variants.length
-    val name: Term of String = Term(Type[sum].show.s)
-    val sumName: Term of Text = '{$name.tt}
+    val name: Term of String = Term(Type[sum].show)
+    val sumName: Term of Text = name
     val attributeName: Term of String = Term(attribute)
 
     // `wire` is threaded in so the failure can name the discriminant it did not recognise. A
     // sum with no `Default` aborts: a quote of `Nothing`, which is a term of any type wanted.
     def fallback(wire: Term of String, tactic: Term of (? <: Tactic[Xml.Error])): Term of sum =
       val reason: Term of Xml.Error.Reason =
-        '{Xml.Error.Reason.UnknownVariant($wire.tt, $sumName)}
+        '{Xml.Error.Reason.UnknownVariant($wire, $sumName)}
 
       Term.summon[Default[sum]].lay[Term of sum]('{abort(Xml.Error($reason))(using $tactic)}):
         default =>
@@ -981,7 +981,7 @@ object inlining:
         val tactic = $reader.errorTactic
 
         val wire: String =
-          Attributes.fetch($reader.attributes())($attributeName.tt).let(_.s).or("")
+          Attributes.fetch($reader.attributes())($attributeName).or("")
 
         ${dispatch(0, 'wire, 'tactic)}
       }
@@ -993,8 +993,8 @@ object inlining:
     ( using Quotes )
   :   Term of sum =
 
-    val name: Term of String = Term(Type[sum].show.s)
-    val sumName: Term of Text = '{$name.tt}
+    val name: Term of String = Term(Type[sum].show)
+    val sumName: Term of Text = name
 
     Term.summon[Default[sum]].lay[Term of sum]
       ( '{abort(Xml.Error(Xml.Error.Reason.AbsentVariant($sumName)))(using $tactic)} ): default =>
@@ -1019,14 +1019,12 @@ object inlining:
 
     val tpe = Type[value].dealias
 
-    if tpe =:= Type[Int] then Some('{anticipation.Text(Universal.cast[Int]($value)).s})
-    else if tpe =:= Type[Long] then Some('{anticipation.Text(Universal.cast[Long]($value)).s})
+    if tpe =:= Type[Int] then Some('{anticipation.Text(Universal.cast[Int]($value))})
+    else if tpe =:= Type[Long] then Some('{anticipation.Text(Universal.cast[Long]($value))})
     else if tpe =:= Type[Double] then
-      Some('{anticipation.Text(Universal.cast[Double]($value)).s})
+      Some('{anticipation.Text(Universal.cast[Double]($value))})
     else if tpe =:= Type[Text] then
-      Some('{Universal.cast[Text]($value).s})
-    else if tpe =:= Type[String] then
-      Some('{Universal.cast[String]($value)})
+      Some('{Universal.cast[Text]($value)})
     else if tpe =:= Type[Boolean] then
       Some('{if Universal.cast[Boolean]($value) then "true" else "false"})
     else
@@ -1072,7 +1070,7 @@ object inlining:
   :   Macro[Unit] =
 
     val tpe = Type[value].dealias
-    val name = tpe.show.s
+    val name = tpe.show
 
     // An item of a collection or an `Optional` the printer writes as an element of its own: a
     // leaf or a record. Anything else — a nested collection — leaves the field to its seam.
@@ -1145,7 +1143,7 @@ object inlining:
   :   Macro[Unit] =
 
     val tpe = Type[product].dealias
-    val name = tpe.show.s
+    val name = tpe.show
     state.active += name
 
     try
@@ -1169,7 +1167,7 @@ object inlining:
                 tpe.memberType(field).dealias.absolve match
                   case '[fieldType] =>
                     val fieldValue = value.select(field).narrow[fieldType]
-                    element[fieldType](fieldValue, Term(field.name.s), out, open, state)
+                    element[fieldType](fieldValue, Term(field.name), out, open, state)
 
               Term.Block(children.to(proscenium.List), '{()}).narrow[Unit]
             }
@@ -1214,8 +1212,8 @@ object inlining:
         """
 
     val state = PrintState(scm.HashMap(), scm.Set())
-    val name = tpe.show.s
-    val root: Term of String = Term(recordClass(tpe).name.s)
+    val name = tpe.show
+    val root: Term of String = Term(recordClass(tpe).name)
 
     ' {
         lazy val self: Xml.Printable.Direct[value] =
@@ -1253,7 +1251,7 @@ object inlining:
           annotations); use `Xml.Parsable.staged` or `derived`
         """
 
-    val name = Type[value].dealias.show.s
+    val name = Type[value].dealias.show
 
     ' {
         lazy val self: Xml.Parsable.Direct[value] =

@@ -53,6 +53,7 @@ import xylophone.*
 
 import Mathml.*
 import archimedes.Mathml.Display
+import gossamer.collationComparable, gossamer.collations.codepointCollation
 import honeycomb.Renderable
 import murmuration.to
 import rudiments.sortingAlgorithms.timsort
@@ -115,7 +116,7 @@ object Math extends Mathml.Container(new Math(_)):
 
   given showable: [doc <: Document[Math]] => doc is Showable =
     document =>
-      val header = Xml.Header(t"1.0", document.metadata.name, Unset)
+      val header = Xml.Header("1.0", document.metadata.name, Unset)
 
       val full: Xml = document.root.in[Xml].absolve match
         case node: Xml.Node       => Xml.Fragment(header, node)
@@ -127,7 +128,7 @@ object Math extends Mathml.Container(new Math(_)):
   // `self`, the identity `Encodable in Math`.
   given encodableInXml: Math is Encodable in Xml = math =>
     val children: Array[Xml.Node]^{} = math.contents.map(_.in[Xml]).nodes
-    Xml.Element(t"math", Attributes(math.attributePairs*), children)
+    Xml.Element("math", Attributes(math.attributePairs*), children)
 
   given renderable: (Math is Renderable { type Form = "math" }) = math =>
     val children = math.contents.map(Mathml.renderable.render(_))
@@ -149,7 +150,7 @@ object Math extends Mathml.Container(new Math(_)):
   // expanded to an anonymous class whose parameter acquires a capture variable that `Self` does
   // not carry (soundness#1892, proscala#46). Inline this again once the fork accepts it.
   private def optional[value: Inspectable](value: Optional[value]): Text =
-    value.let { present => t"｢${present.inspect}｣" }.or(t"○")
+    value.let { present => t"｢${present.inspect}｣" }.or("○")
 
   given inspectable: [math <: Math] => math is Inspectable = math =>
     val attributes = math.attributes.map { pair => t" ${pair(0)}=${pair(1).inspect}" }.join
@@ -168,10 +169,10 @@ object Math extends Mathml.Container(new Math(_)):
   given float:      Float is Encodable in Math      = value => Math(Mn(Text(value)))
 
   given bigInt: BigInt is Encodable in Math =
-    value => Math(Mn(Universal.toString(value).tt))
+    value => Math(Mn(Universal.toString(value)))
 
   given bigDecimal: BigDecimal is Encodable in Math =
-    value => Math(Mn(Universal.toString(value).tt))
+    value => Math(Mn(Universal.toString(value)))
 
   given text:       Text is Encodable in Math       = value => Math(Mtext(value))
   given identical:  Mathml is Encodable in Math     = node => Math(List(node))
@@ -183,12 +184,12 @@ object Math extends Mathml.Container(new Math(_)):
   given q32: Q32 is Encodable in Math = value => rationalMathml(value.numerator, value.denominator)
 
   private def rationalMathml(numerator: Long, denominator: Long): Math =
-    if denominator == 0L then Math(Mtext(t"NaR")) else
+    if denominator == 0L then Math(Mtext("NaR")) else
       val body =
         if denominator == 1L then Mn(math.abs(numerator).show)
         else Mfrac(Mn(math.abs(numerator).show), Mn(denominator.show))
 
-      if numerator < 0L then Math(Mrow(List(Mo(t"−"), body))) else Math(body)
+      if numerator < 0L then Math(Mrow(List(Mo("−"), body))) else Math(body)
 
   // Wraps the encoder lambda in a class (rather than an inline function value) to
   // avoid inline-given code bloat, mirroring quantitative's `ShowableQuantity`. It
@@ -208,12 +209,12 @@ object Math extends Mathml.Container(new Math(_)):
       Math(quantityMathml(quantity.value, quantity.units.to[Map]))
 
   given complex: [component: Encodable in Math] => Complex[component] is Encodable in Math =
-    value => Math(Mrow(List(value.real.mathml, Mo(t"+"), value.imaginary.mathml, Mi(t"i"))))
+    value => Math(Mrow(List(value.real.mathml, Mo("+"), value.imaginary.mathml, Mi("i"))))
 
   given vector: [element: Encodable in Math, size <: Int]
   =>  Vector[element, size] is Encodable in Math =
     vector =>
-      Math(fenced(Mtable(vector.list.map { element => Mtr(Mtd(element.mathml)) }*), t"(", t")"))
+      Math(fenced(Mtable(vector.list.map { element => Mtr(Mtd(element.mathml)) }*), "(", ")"))
 
   given matrix: [element: Encodable in Math, height <: Int, width <: Int]
   =>  Matrix[element, height, width] is Encodable in Math =
@@ -221,11 +222,11 @@ object Math extends Mathml.Container(new Math(_)):
       val rows = (0 until matrix.rows).toList.map: row =>
         Mtr((0 until matrix.columns).toList.map { column => Mtd(matrix(row, column).mathml) }*)
 
-      Math(fenced(Mtable(rows*), t"[", t"]"))
+      Math(fenced(Mtable(rows*), "[", "]"))
 
   private def quantityMathml(value: Double, units: Map[Text, Int]): Mathml =
     val unitNodes: List[Mathml] =
-      units.order(_(0).s).remap: (symbol, power) =>
+      units.order(_(0)).remap: (symbol, power) =>
         if power == 1 then Mi(symbol) else Msup(Mi(symbol), Mn(power.show))
 
     product(Mn(Text(value)) :: unitNodes)
@@ -234,12 +235,12 @@ object Math extends Mathml.Container(new Math(_)):
     case one :: Nil   => one
 
     case head :: tail =>
-      Mrow(head :: tail.flatMap { node => List(Mo(t"⁢"), node) })
+      Mrow(head :: tail.flatMap { node => List(Mo("⁢"), node) })
 
     case Nil          => Mrow(Nil)
 
   private def fenced(inner: Mathml, open: Text, close: Text): Mathml =
-    val stretchy = List(t"stretchy" -> t"true")
+    val stretchy = List("stretchy" -> "true")
     Mrow(List(Mo(open, stretchy), inner, Mo(close, stretchy)))
 
   // The `ergo""` interpolator: `ergo"(x↗y)"` parses an ergo shorthand literal into
@@ -263,6 +264,6 @@ extends Documentary:
 
   def attributePairs: List[(Text, Text)] =
     val displayPairs: List[(Text, Text)] = display.lay(Nil): value =>
-      List(t"display" -> value.encode)
+      List("display" -> value.encode)
 
-    (t"xmlns" -> mathmlNamespace) :: displayPairs + attributes
+    ("xmlns" -> mathmlNamespace) :: displayPairs + attributes

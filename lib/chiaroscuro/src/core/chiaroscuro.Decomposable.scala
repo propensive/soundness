@@ -32,11 +32,9 @@
                                                                                                   */
 package chiaroscuro
 
-import scala.caps
 import scala.compiletime.*
 
 import anticipation.*
-import gossamer.*
 import kaleidoscope.*
 import prepositional.*
 import rudiments.*
@@ -48,13 +46,10 @@ import murmuration.to
 object Decomposable extends Decomposable2:
   object Base:
     given text: Text is Base =
-      value => Decomposition.Primitive(t"Text", value, value)
+      value => Decomposition.Primitive("Text", value, value)
 
     given int: Int is Base =
-      value => Decomposition.Primitive(t"Int", value.show, value)
-
-    given string: String is Base =
-      value => Decomposition.Primitive("String", value, value)
+      value => Decomposition.Primitive("Int", value.show, value)
 
     given decomposition: Decomposition is Base = identity(_)
 
@@ -68,7 +63,7 @@ object Decomposable extends Decomposable2:
   =>  collection is Decomposable =
 
     list =>
-      Decomposition.Sequence(t"List", list.map(decomposable.decomposition(_)), list)
+      Decomposition.Sequence("List", list.map(decomposable.decomposition(_)), list)
 
   given sequence: [element, collection <: Sequence[element]]
   =>  ( decomposable: -> element is Decomposable )
@@ -76,7 +71,7 @@ object Decomposable extends Decomposable2:
 
     sequence =>
       val values: Sequence[Decomposition] = sequence.map(decomposable.decomposition(_))
-      Decomposition.Sequence(t"Sequence", values.to[List], sequence)
+      Decomposition.Sequence("Sequence", values.to[List], sequence)
 
   given frozenArray: [element]
   =>  ( decomposable: -> element is Decomposable )
@@ -84,7 +79,7 @@ object Decomposable extends Decomposable2:
 
     array =>
       Decomposition.Sequence
-        ( t"Array",
+        ( "Array",
           array.to[List].map(decomposable.decomposition(_)),
           array )
 
@@ -109,10 +104,10 @@ trait Decomposable2 extends Decomposable3:
           case decomposable: (`inner` is Decomposable) =>
             value =>
               val inside = value match
-                case Unset => Decomposition.Primitive(t"Unset", t"∅", Unset)
+                case Unset => Decomposition.Primitive("Unset", "∅", Unset)
                 case other => decomposable.decomposition(Universal.cast[inner](other))
 
-              Decomposition.Sum(t"Optional", inside, value)
+              Decomposition.Sum("Optional", inside, value)
 
     // Every remaining leaf is rendered by `Inspectable`, which is the typeclass for showing a
     // value to a programmer — which is what a test failure does. Previously this tail summoned
@@ -126,10 +121,10 @@ trait Decomposable2 extends Decomposable3:
       value => Decomposition.Primitive(shortName[entity], inspectable.text(value), value)
 
   def primitive[value](name: Text): value is Decomposable =
-    value => Decomposition.Primitive(name, Universal.toString(value).tt, value)
+    value => Decomposition.Primitive(name, Universal.toString(value), value)
 
   def any[value]: value is Decomposable =
-    value => Decomposition.Primitive(t"Any", Universal.toString(value).tt, value)
+    value => Decomposition.Primitive("Any", Universal.toString(value), value)
 
   object Derivation extends Derivable[Decomposable]:
     inline def conjunction[derivation <: Product: ProductReflection]: derivation is Decomposable =
@@ -155,4 +150,4 @@ trait Decomposable2 extends Decomposable3:
 
 trait Decomposable3:
   given fallback: [value] => value is Decomposable =
-    value => Decomposition.Primitive(t"Any", Universal.toString(value).tt, value)
+    value => Decomposition.Primitive("Any", Universal.toString(value), value)

@@ -62,10 +62,10 @@ object Fahrenheit:
     type Self = Fahrenheit
 
     def read(input: Term of String): Macro[Fahrenheit] =
-      '{ Fahrenheit(java.lang.Integer.parseInt($input.trim.nn)) }
+      '{ Fahrenheit(java.lang.Integer.parseInt(Primitive.trim($input))) }
 
     def readRuntime(input: String): Fahrenheit =
-      Fahrenheit(java.lang.Integer.parseInt(input.trim.nn))
+      Fahrenheit(java.lang.Integer.parseInt(Primitive.trim(input)))
 
 object Tests extends Suite("staging", m"Prescience tests"):
   def run(): Unit =
@@ -90,10 +90,10 @@ object Tests extends Suite("staging", m"Prescience tests"):
           type Self = Rank
 
           def read(input: Term of String): Macro[Rank] =
-            '{ Rank(java.lang.Integer.parseInt($input.trim.nn)) }
+            '{ Rank(java.lang.Integer.parseInt(Primitive.trim($input))) }
 
           def readRuntime(input: String): Rank =
-            Rank(java.lang.Integer.parseInt(input.trim.nn))
+            Rank(java.lang.Integer.parseInt(Primitive.trim(input)))
 
         Prescience.read[Rank]("42")
       . assert(_ == Rank(42))

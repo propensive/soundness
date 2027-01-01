@@ -93,50 +93,51 @@ object Embeddable:
     case Entries(List(Words(text)), _) => text
     case _                             => Unset
 
-  private def integer(text: Text): Optional[Long] = safely(text.s.trim.nn.toLong)
-  private def number(text: Text): Optional[Double] = safely(text.s.trim.nn.toDouble)
+  private def integer(text: Text): Optional[Long] =
+    safely(java.lang.Long.parseLong(Primitive.trim(text)))
+
+  private def number(text: Text): Optional[Double] =
+    safely(java.lang.Double.parseDouble(Primitive.trim(text)))
 
   private def describe(datum: Datum): Text = datum match
-    case Words(_)      => t"text"
-    case Whole(_)      => t"an integer"
-    case Real(_)       => t"a number"
-    case Flag(_)       => t"a boolean"
-    case Items(_)      => t"a sequence"
-    case Entries(_, _) => t"a structure"
-    case Absent        => t"nothing"
+    case Words(_)      => "text"
+    case Whole(_)      => "an integer"
+    case Real(_)       => "a number"
+    case Flag(_)       => "a boolean"
+    case Items(_)      => "a sequence"
+    case Entries(_, _) => "a structure"
+    case Absent        => "nothing"
 
   private def made(tpe: Type, datum: Datum, place: Text)(using Quotes): Term =
     def wrong(expected: Text): Nothing =
       halt(m"$place is ${describe(datum)} and not $expected, which ${tpe.show} needs")
 
     def words: Text = datum match
-      case Whole(value) => java.lang.Long.toString(value).nn.tt
-      case Real(value)  => java.lang.Double.toString(value).nn.tt
-      case Flag(value)  => (if value then "true" else "false").tt
-      case other        => scalar(other).or(wrong(t"text"))
+      case Whole(value) => java.lang.Long.toString(value).nn
+      case Real(value)  => java.lang.Double.toString(value).nn
+      case Flag(value)  => if value then "true" else "false"
+      case other        => scalar(other).or(wrong("text"))
 
     def whole: Long = datum match
       case Whole(value) => value
-      case other        => scalar(other).let(integer(_)).or(wrong(t"an integer"))
+      case other        => scalar(other).let(integer(_)).or(wrong("an integer"))
 
     def real: Double = datum match
       case Whole(value) => value.toDouble
       case Real(value)  => value
-      case other        => scalar(other).let(number(_)).or(wrong(t"a number"))
+      case other        => scalar(other).let(number(_)).or(wrong("a number"))
 
     def flag: Boolean = datum match
       case Flag(value) => value
 
-      case other => scalar(other).let(_.s.trim.nn) match
+      case other => scalar(other).let(Primitive.trim(_)) match
         case "true"  => true
         case "false" => false
-        case _       => wrong(t"a boolean")
+        case _       => wrong("a boolean")
 
     if admits[Text](tpe) then
-      val text: Term of String = Term(words.s)
-      '{$text.tt}
-    else if tpe =:= Type[String] then
-      Term(words.s)
+      val text: Term of String = Term(words)
+      text
     else if tpe =:= Type[Boolean] then
       Term(flag)
     else if tpe =:= Type[Int] then
@@ -170,7 +171,7 @@ object Embeddable:
                     values.indexed.map: (item, index) => made(element, item, t"$place[${index.n0}]")
 
             case _ =>
-              wrong(t"a sequence")
+              wrong("a sequence")
 
         case key :: member :: Nil if mapOf(tpe, key, member) =>
           datum match
@@ -180,7 +181,7 @@ object Embeddable:
                   '{${Term.listed[(Text, member)](pairs[member](members, place))}.to[Map]}
 
             case _ =>
-              wrong(t"a structure")
+              wrong("a structure")
 
         case _ =>
           product(tpe, datum, place)
@@ -190,9 +191,9 @@ object Embeddable:
   :   List[Term] =
 
     members.map: (name, item) =>
-      val label: Term of String = Term(name.s)
+      val label: Term of String = Term(name)
       val entry: Term of member = made(Type[member], item, t"$place.$name").narrow[member]
-      '{($label.tt, $entry)}
+      '{($label, $entry)}
 
   private def pairOf(tpe: Type, key: Type, member: Type)(using Quotes): Boolean =
     key =:= Type[Text] && member.absolve.match

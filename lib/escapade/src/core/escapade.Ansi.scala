@@ -43,10 +43,8 @@ import denominative.*
 import fulminate.*
 import gossamer.*
 import hieroglyph.*
-import prepositional.*
 import rudiments.*
 import spectacular.*
-import symbolism.*
 import vacuous.*
 
 trait Ansi2:
@@ -64,7 +62,7 @@ trait Ansi2:
 object Ansi extends Ansi2:
   type Transform = TextStyle -> TextStyle
 
-  def strip(txt: Text): Text = txt.sub(t"""\e\\[?.*?[\\@-~]""", t"")
+  def strip(txt: Text): Text = txt.sub(t"""\e\\[?.*?[\\@-~]""", "")
 
   given escape: Stylize[Escape] = identity(_)
 
@@ -131,10 +129,10 @@ object Ansi extends Ansi2:
 
     update def appendChars(text: Text): Unit =
       var i = 0
-      val s = text.s
+      val s = text
 
       while i < s.length do
-        appendChar(s.charAt(i))
+        appendChar(Primitive.charAt(s, i))
         i += 1
 
     update def appendTeletype(text: Teletype): Unit =
@@ -144,7 +142,7 @@ object Ansi extends Ansi2:
       val triggerLink = linkArmed
 
       while i < text.plain.length do
-        plain.append(text.plain.s.charAt(i))
+        plain.append(Primitive.charAt(text.plain, i))
         var combined = StyleWord.combine(outer, text.styleAt(i))
         if i == 0 && triggerLink then combined = combined | StyleWord.HyperlinkChange
         styles.append(combined)
@@ -336,7 +334,7 @@ object Ansi extends Ansi2:
           newBoundaries )
 
   case class Error(detail: Message)
-  extends Exception(detail.text.s)
+  extends Exception(detail.text)
 
   // TerminalEscapes → Ansi.Escapes, StandardEscapes → Ansi.Escapes.Standard
   object Escapes:

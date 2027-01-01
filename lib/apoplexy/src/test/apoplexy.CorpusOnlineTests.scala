@@ -47,20 +47,20 @@ object CorpusOnlineTests extends Suite("openapi-online", m"OpenAPI online corpus
 
   val remotes: List[Remote] = List
     ( Remote
-        ( t"GitHub",
+        ( "GitHub",
           url"https://raw.githubusercontent.com/github/rest-api-description/c6721f32a17a71397ae46be21be90d7f1a173b6e/descriptions/api.github.com/api.github.com.json",
           800 ),
       Remote
-        ( t"OpenAI",
+        ( "OpenAI",
           url"https://raw.githubusercontent.com/openai/openai-openapi/bafb6ade833cc313d354c64644996537f5db5af5/openapi.json",
           30 ),
       Remote
-        ( t"Cloudflare",
+        ( "Cloudflare",
           url"https://raw.githubusercontent.com/cloudflare/api-schemas/6b0fb3cd63aca815f1667a8fa908114886867dc6/openapi.json",
           1000 ) )
 
   def run(): Unit =
-    if DaemonEnvironment.variable(t"SOUNDNESS_CI_ONLINE") == t"1" then
+    if DaemonEnvironment.variable("SOUNDNESS_CI_ONLINE") == "1" then
       import httpBackends.javaNetHttp
 
       remotes.each: remote =>

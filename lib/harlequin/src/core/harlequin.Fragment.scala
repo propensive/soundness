@@ -56,7 +56,7 @@ object Fragment:
   // The offset at which the partial identifier ending at `offset` begins.
   def identifierStart(code: Text, offset: Int): Int =
     var start: Int = offset
-    while start > 0 && identifierChar(code.s.charAt(start - 1)) do start -= 1
+    while start > 0 && identifierChar(Primitive.charAt(code, start - 1)) do start -= 1
     start
 
   // Splits `code` at the cursor into the member-selection base — everything up to and
@@ -67,14 +67,14 @@ object Fragment:
     val start: Int = identifierStart(code, offset)
     val prefix: Text = code.keep(offset).skip(start)
 
-    if start > 0 && code.s.charAt(start - 1) == '.' then (code.keep(start), prefix)
+    if start > 0 && Primitive.charAt(code, start - 1) == '.' then (code.keep(start), prefix)
     else (Unset, prefix)
 
   // Keywords that make a following identifier a name, type or path rather than a value, so it
   // is not an infix receiver (`val x`, `def f`, `import p`, `case P`, `new T`, …).
   val introducers: Set[Text] =
-    Set(t"val", t"var", t"def", t"type", t"class", t"object", t"trait", t"enum", t"given",
-        t"package", t"import", t"export", t"case", t"extension", t"new")
+    Set("val", "var", "def", "type", "class", "object", "trait", "enum", "given",
+        "package", "import", "export", "case", "extension", "new")
 
   private val valueAccents: Set[Accent] =
     Set(Accent.Term, Accent.Number, Accent.String, Accent.Typal)
@@ -83,7 +83,8 @@ object Fragment:
   // treats it, and a closing bracket as a symbol — so accent alone cannot tell an operator
   // (after which an expression is expected) from a value; text distinguishes them.
   private def symbolic(text: Text): Boolean =
-    text.length > 0 && text.s.forall: char => !identifierChar(char) && !char.isWhitespace
+    Primitive.length(text) > 0 && text.stdlib.forall: char =>
+      !identifierChar(char) && !char.isWhitespace
 
   // The standalone lexer's view of the fragment, flattened and stripped of noise.
   private def tokens(text: Text): List[Token] =
@@ -104,30 +105,30 @@ object Fragment:
   // (hard or soft: the standalone lexer tags `inline`, `using`, … as identifiers, as Scala
   // does), an operator, comma or open bracket, or a name in a definition or import position.
   def infixBase(code: Text, offset: Int): (Optional[Text], Text) =
-    val s = code.s
+    val s = code
     val start: Int = identifierStart(code, offset)
     val prefix: Text = code.keep(offset).skip(start)
 
-    if start == 0 || !s.charAt(start - 1).isWhitespace then (Unset, prefix) else
+    if start == 0 || !Primitive.charAt(s, start - 1).isWhitespace then (Unset, prefix) else
       val before: Text = code.keep(start)
       val sig = tokens(before)
 
       sig.last.lay((Unset, prefix)): last =>
         val text = last.text
-        val closeBracket = text == t")" || text == t"]" || text == t"}"
+        val closeBracket = text == ")" || text == "]" || text == "}"
 
         val valueEnding =
           !ScalaKeywords.all.has(text) &&
-            (closeBracket || text == t"_" || (valueAccents.has(last.accent) && !symbolic(text)))
+            (closeBracket || text == "_" || (valueAccents.has(last.accent) && !symbolic(text)))
 
         if !valueEnding then (Unset, prefix) else
           var end = start
-          while end > 0 && s.charAt(end - 1).isWhitespace do end -= 1
+          while end > 0 && Primitive.charAt(s, end - 1).isWhitespace do end -= 1
           val baseStart = expressionStart(code.keep(end))
           val base: Text = code.keep(end).skip(baseStart)
 
           val preceding: Text =
-            tokens(code.keep(baseStart)).last.let(_.text).or(t"")
+            tokens(code.keep(baseStart)).last.let(_.text).or("")
 
           if introducers.has(preceding) then (Unset, prefix) else (t"$base.", prefix)
 
@@ -135,13 +136,13 @@ object Fragment:
   // begins: scans back over identifiers, `.` and balanced bracket groups, stopping at an
   // operator, a space, or a boundary at depth zero.
   def expressionStart(text: Text): Int =
-    val str = text.s
-    var i = str.length - 1
+    val str = text
+    var i = Primitive.length(str) - 1
     var depth = 0
     var scanning = true
 
     while i >= 0 && scanning do
-      val c = str.charAt(i)
+      val c = Primitive.charAt(str, i)
 
       if c == ')' || c == ']' || c == '}' then { depth += 1; i -= 1 }
       else if c == '(' || c == '[' || c == '{' then
@@ -175,7 +176,7 @@ object Fragment:
     ( step: (state, Int, Char, Int) => state )
   :   state =
 
-    val length: Int = code.length
+    val length: Int = Primitive.length(code)
 
     // NUL for a read past the end, which no clause below matches, so every lookahead is total.
     def at(offset: Int): Char = code(Ordinal.zerary(offset)).or('\u0000')

@@ -71,13 +71,13 @@ object AccrualTests extends Suite("tel-accrual", m"Stratiform multi-error accrua
     Validate[Issues, [r] =>> r raises Tel.Error, Tel.Focus]
       ( Issues(),
         { case error: Tel.Error =>
-            accrual + (prior.let(_.pointer.encode).or(t"/"), error) } )
+            accrual + (prior.let(_.pointer.encode).or("/"), error) } )
     . protect(decode(tel))
 
   private def validateAssign(tel: Tel, schema: Tels): Issues =
     validate[Tel.Focus](Issues()):
       case error: Tel.Error =>
-        accrual + (prior.let(_.pointer.encode).or(t"/"), error)
+        accrual + (prior.let(_.pointer.encode).or("/"), error)
     . protect(Tel.Type.assign(tel, schema))
 
   case class Located(items: List[(Text, Span)] = Nil)(using Diagnostics)
@@ -93,7 +93,7 @@ object AccrualTests extends Suite("tel-accrual", m"Stratiform multi-error accrua
 
     validate[Tel.Focus](Located()):
       case error: Tel.Error =>
-        accrual + (prior.let(_.pointer.encode).or(t"/"), prior.lay(Span.empty)(_.span))
+        accrual + (prior.let(_.pointer.encode).or("/"), prior.lay(Span.empty)(_.span))
     . protect(Tel.Type.assign(tel, schema))
 
   case class Rejected(items: List[(Text, Span, Tel.Error.Reason)] = Nil)(using Diagnostics)
@@ -110,7 +110,7 @@ object AccrualTests extends Suite("tel-accrual", m"Stratiform multi-error accrua
 
     validate[Tel.Focus](Rejected()):
       case error: Tel.Error =>
-        accrual + (prior.let(_.pointer.encode).or(t"/"),
+        accrual + (prior.let(_.pointer.encode).or("/"),
                    prior.lay(Span.empty)(_.span),
                    error.reason)
     . protect(Tel.Type.assign(tel, schema, Tel.Validator.Registry.builtins))
@@ -126,7 +126,7 @@ object AccrualTests extends Suite("tel-accrual", m"Stratiform multi-error accrua
     Validate[Located, [r] =>> r raises Tel.Error, Tel.Focus]
       ( Located(),
         { case error: Tel.Error =>
-            accrual + (prior.let(_.pointer.encode).or(t"/"),
+            accrual + (prior.let(_.pointer.encode).or("/"),
                        prior.lay(Span.empty)(_.span)) } )
     . protect(decode(tel))
 
@@ -149,7 +149,7 @@ object AccrualTests extends Suite("tel-accrual", m"Stratiform multi-error accrua
     Validate[Located, [r] =>> r raises Tel.Error, Tel.Focus]
       ( Located(),
         { case error: Tel.Error =>
-            accrual + (prior.let(_.pointer.encode).or(t"/"),
+            accrual + (prior.let(_.pointer.encode).or("/"),
                        prior.lay(Span.empty)(_.span)) } )
     . protect:
         given APerson is Tel.Parsable = Tel.Parsable.derived
@@ -161,7 +161,7 @@ object AccrualTests extends Suite("tel-accrual", m"Stratiform multi-error accrua
     Validate[Located, [r] =>> r raises Tel.Error, Tel.Focus]
       ( Located(),
         { case error: Tel.Error =>
-            accrual + (prior.let(_.pointer.encode).or(t"/"),
+            accrual + (prior.let(_.pointer.encode).or("/"),
                        prior.lay(Span.empty)(_.span)) } )
     . protect:
         given APerson is Tel.Parsable = Tel.Parsable.derived
@@ -174,15 +174,15 @@ object AccrualTests extends Suite("tel-accrual", m"Stratiform multi-error accrua
   private def validateRead(text: Text): Issues =
     validate[Tel.Focus](Issues()):
       case error: Tel.Error =>
-        accrual + (prior.let(_.pointer.encode).or(t"/"), error)
+        accrual + (prior.let(_.pointer.encode).or("/"), error)
     . protect(text.read[Tel])
 
   // A document, and the documents of a stream, as the parser recovers them
   // (§19.5) when their recoverable defects accrue rather than abort.
   private def recoveredRead(text: Text): Tel =
-    val read = java.util.concurrent.atomic.AtomicReference[Tel](t"".read[Tel])
+    val read = java.util.concurrent.atomic.AtomicReference[Tel]("".read[Tel])
 
-    validate[Tel.Focus](Issues()) { case error: Tel.Error => accrual + (t"/", error) }
+    validate[Tel.Focus](Issues()) { case error: Tel.Error => accrual + ("/", error) }
     . protect(read.set(text.read[Tel]))
 
     read.get.nn
@@ -190,7 +190,7 @@ object AccrualTests extends Suite("tel-accrual", m"Stratiform multi-error accrua
   private def recoveredStream(text: Text): List[Tel] =
     val read = java.util.concurrent.atomic.AtomicReference[List[Tel]](List())
 
-    validate[Tel.Focus](Issues()) { case error: Tel.Error => accrual + (t"/", error) }
+    validate[Tel.Focus](Issues()) { case error: Tel.Error => accrual + ("/", error) }
     . protect(read.set(text.read[List[Tel]]))
 
     read.get.nn
@@ -199,32 +199,32 @@ object AccrualTests extends Suite("tel-accrual", m"Stratiform multi-error accrua
   // parser's, each with the reason recorded here and in the corpus
   // DIVERGENCES note.
   private val recoveryDivergences: List[Text] = List
-    ( t"e109-comment-without-blank-line",   // we begin a block at the comment; it does not
-      t"e115-unclosed-literal",             // we count the final line ending as a blank line
-      t"e119-hard-space-not-before-marker", // a malformed tabulation heading aborts here
-      t"e119-heading-contains-sigil",       // likewise
-      t"e119-non-space-after-marker",       // likewise
-      t"e120-bare-cr" )                     // a CR with no LF aborts here
+    ( "e109-comment-without-blank-line",   // we begin a block at the comment; it does not
+      "e115-unclosed-literal",             // we count the final line ending as a blank line
+      "e119-hard-space-not-before-marker", // a malformed tabulation heading aborts here
+      "e119-heading-contains-sigil",       // likewise
+      "e119-non-space-after-marker",       // likewise
+      "e120-bare-cr" )                     // a CR with no LF aborts here
 
   // Negative-corpus fixtures whose accrued diagnostics legitimately differ
   // from the reference parser's report, each with the reason recorded here.
   // Keep this list small: every entry weakens the no-silent-truncation
   // guarantee below for that fixture.
   private val strictExemptions: List[Text] = List
-    ( t"e119-non-space-after-marker" ) // we report per heading; reference reports per marker
+    ( "e119-non-space-after-marker" ) // we report per heading; reference reports per marker
 
   // A document schema with two required scalar fields and no defaults: a document
   // omitting both yields two `RequiredMemberAbsent` violations.
   private val twoRequiredSchema: Tels = Tels(
-    name     = t"pair",
+    name     = "pair",
     document = Tels.Struct(
       members = Array(
         Tels.Field
          ( Tels.Polarity.Implicit, Tels.Polarity.Implicit,
-           t"name", Tels.Scalar(Array(t"string")), Unset ),
+           "name", Tels.Scalar(Array("string")), Unset ),
         Tels.Field
          ( Tels.Polarity.Implicit, Tels.Polarity.Implicit,
-           t"email", Tels.Scalar(Array(t"string")), Unset )),
+           "email", Tels.Scalar(Array("string")), Unset )),
       validators = Array.empty),
     layers   = Array.empty,
     sigil    = Unset,
@@ -235,12 +235,12 @@ object AccrualTests extends Suite("tel-accrual", m"Stratiform multi-error accrua
   // A document schema with a single optional field: unrecognised keywords yield
   // `UnknownKeyword` violations without any required-member errors.
   private val optionalFieldSchema: Tels = Tels(
-    name     = t"loose",
+    name     = "loose",
     document = Tels.Struct(
       members = Array(
         Tels.Field
          ( Tels.Polarity.Loose, Tels.Polarity.Implicit,
-           t"name", Tels.Scalar(Array(t"string")), Unset )),
+           "name", Tels.Scalar(Array("string")), Unset )),
       validators = Array.empty),
     layers   = Array.empty,
     sigil    = Unset,
@@ -254,25 +254,25 @@ object AccrualTests extends Suite("tel-accrual", m"Stratiform multi-error accrua
   // apart from the first (#2068), and a validator's rejection of a `name`
   // must say which module and why (#2067).
   private val repeatedRecordSchema: Tels = Tels(
-    name     = t"build",
+    name     = "build",
     document = Tels.Struct(
       members = Array(
         Tels.Field
          ( Tels.Polarity.Loose, Tels.Polarity.Loose,
-           t"module", Tels.Reference(t"Module"), Unset )),
+           "module", Tels.Reference("Module"), Unset )),
       validators = Array.empty),
     layers   = Array.empty,
     sigil    = Unset,
     records  = Array(
       Tels.RecordDefinition
-       ( t"Module",
+       ( "Module",
          Array
           ( Tels.Field
              ( Tels.Polarity.Implicit, Tels.Polarity.Implicit,
-               t"name", Tels.Scalar(Array(t"identifier")), Unset ),
+               "name", Tels.Scalar(Array("identifier")), Unset ),
             Tels.Field
              ( Tels.Polarity.Loose, Tels.Polarity.Loose,
-               t"source", Tels.Scalar(Array(t"string")), Unset ) ),
+               "source", Tels.Scalar(Array("string")), Unset ) ),
          Array.empty )),
     scalars  = Array.empty,
     selects  = Array.empty)
@@ -280,13 +280,13 @@ object AccrualTests extends Suite("tel-accrual", m"Stratiform multi-error accrua
   // A document whose root struct names a validator the built-in registry
   // cannot apply to a struct: every assignment under it rejects the root.
   private val structValidatorSchema: Tels = Tels(
-    name     = t"checked",
+    name     = "checked",
     document = Tels.Struct(
       members = Array(
         Tels.Field
          ( Tels.Polarity.Loose, Tels.Polarity.Implicit,
-           t"name", Tels.Scalar(Array(t"string")), Unset )),
-      validators = Array(t"identifier")),
+           "name", Tels.Scalar(Array("string")), Unset )),
+      validators = Array("identifier")),
     layers   = Array.empty,
     sigil    = Unset,
     records  = Array.empty,
@@ -297,23 +297,23 @@ object AccrualTests extends Suite("tel-accrual", m"Stratiform multi-error accrua
   // `name` scalar: an atom-phase defect inside `item` must accrue alongside
   // the missing-member defect at the root rather than aborting.
   private val atomAccrualSchema: Tels = Tels(
-    name     = t"atoms",
+    name     = "atoms",
     document = Tels.Struct(
       members = Array(
         Tels.Field
          ( Tels.Polarity.Loose, Tels.Polarity.Implicit,
-           t"item", Tels.Reference(t"Item"), Unset ),
+           "item", Tels.Reference("Item"), Unset ),
         Tels.Field
          ( Tels.Polarity.Implicit, Tels.Polarity.Implicit,
-           t"name", Tels.Scalar(Array(t"string")), Unset )),
+           "name", Tels.Scalar(Array("string")), Unset )),
       validators = Array.empty),
     layers   = Array.empty,
     sigil    = Unset,
     records  = Array(Tels.RecordDefinition(
-      t"Item",
+      "Item",
       Array(Tels.Field
        ( Tels.Polarity.Implicit, Tels.Polarity.Implicit,
-         t"only", Tels.Scalar(Array(t"string")), Unset )),
+         "only", Tels.Scalar(Array("string")), Unset )),
       Array.empty)),
     scalars  = Array.empty,
     selects  = Array.empty)
@@ -321,21 +321,21 @@ object AccrualTests extends Suite("tel-accrual", m"Stratiform multi-error accrua
   // Like `atomAccrualSchema`, but `Item` carries a single required Flag: a
   // mismatched atom is E305 and the flag then also reports absent (E307).
   private val flagAccrualSchema: Tels = Tels(
-    name     = t"flags",
+    name     = "flags",
     document = Tels.Struct(
       members = Array(
         Tels.Field
          ( Tels.Polarity.Loose, Tels.Polarity.Implicit,
-           t"item", Tels.Reference(t"Item"), Unset ),
+           "item", Tels.Reference("Item"), Unset ),
         Tels.Field
          ( Tels.Polarity.Implicit, Tels.Polarity.Implicit,
-           t"name", Tels.Scalar(Array(t"string")), Unset )),
+           "name", Tels.Scalar(Array("string")), Unset )),
       validators = Array.empty),
     layers   = Array.empty,
     sigil    = Unset,
     records  = Array(Tels.RecordDefinition(
-      t"Item",
-      Array(Tels.Field(Tels.Polarity.Implicit, Tels.Polarity.Implicit, t"a", Tels.Flag, Unset)),
+      "Item",
+      Array(Tels.Field(Tels.Polarity.Implicit, Tels.Polarity.Implicit, "a", Tels.Flag, Unset)),
       Array.empty)),
     scalars  = Array.empty,
     selects  = Array.empty)
@@ -343,65 +343,65 @@ object AccrualTests extends Suite("tel-accrual", m"Stratiform multi-error accrua
   def run(): Unit =
     suite(m"Single-error decoding (sanity)"):
       test(m"Fully-valid record: no errors accrued"):
-        val tel = t"name Percy\nage 30\nemail a@b.c\n".read[Tel]
+        val tel = "name Percy\nage 30\nemail a@b.c\n".read[Tel]
         validateTel(tel)(_.as[APerson]).items.size
       . assert(_ == 0)
 
       test(m"Single missing field: one error"):
-        val tel = t"name Percy\nage 30\n".read[Tel]
+        val tel = "name Percy\nage 30\n".read[Tel]
         validateTel(tel)(_.as[APerson]).items.size
       . assert(_ == 1)
 
       test(m"Single wrong-type field: one error"):
-        val tel = t"width five\nheight 10\n".read[Tel]
+        val tel = "width five\nheight 10\n".read[Tel]
         validateTel(tel)(_.as[APair]).items.size
       . assert(_ == 1)
 
     suite(m"Gated construction"):
       test(m"Constructor does not run when any field failed"):
         TProbe.constructions = 0
-        val tel = t"name Nym\nage young\n".read[Tel]
+        val tel = "name Nym\nage young\n".read[Tel]
         val issues = validateTel(tel)(_.as[TChecked])
         (issues.items.size, TProbe.constructions)
       . assert(_ == (1, 0))
 
       test(m"Constructor runs exactly once when all fields are clean"):
         TProbe.constructions = 0
-        val tel = t"name Nym\nage 5\n".read[Tel]
+        val tel = "name Nym\nage 5\n".read[Tel]
         validateTel(tel)(_.as[TChecked])
         TProbe.constructions
       . assert(_ == 1)
 
     suite(m"Multiple missing fields"):
       test(m"Two missing fields accrue two errors"):
-        val tel = t"name Percy\n".read[Tel]
+        val tel = "name Percy\n".read[Tel]
         validateTel(tel)(_.as[APerson]).items.size
       . assert(_ == 2)
 
       test(m"Pointers identify the missing fields"):
-        val tel = t"name Percy\n".read[Tel]
-        validateTel(tel)(_.as[APerson]).items.map(_(0).s).to[Set]
+        val tel = "name Percy\n".read[Tel]
+        validateTel(tel)(_.as[APerson]).items.map(_(0)).to[Set]
       . assert(_ == Set("/age", "/email"))
 
       test(m"Each missing-field error has reason Absent"):
-        val tel = t"name Percy\n".read[Tel]
+        val tel = "name Percy\n".read[Tel]
         validateTel(tel)(_.as[APerson]).items.all:
           case (_, err) => err.reason == Tel.Error.Reason.Absent
       . assert(identity)
 
     suite(m"Multiple wrong-type fields"):
       test(m"Two wrong types accrue two errors"):
-        val tel = t"width wide\nheight tall\n".read[Tel]
+        val tel = "width wide\nheight tall\n".read[Tel]
         validateTel(tel)(_.as[APair]).items.size
       . assert(_ == 2)
 
       test(m"Pointers identify the wrong-type fields"):
-        val tel = t"width wide\nheight tall\n".read[Tel]
-        validateTel(tel)(_.as[APair]).items.map(_(0).s).to[Set]
+        val tel = "width wide\nheight tall\n".read[Tel]
+        validateTel(tel)(_.as[APair]).items.map(_(0)).to[Set]
       . assert(_ == Set("/width", "/height"))
 
       test(m"Wrong-type errors have reason NotScalar"):
-        val tel = t"width wide\nheight tall\n".read[Tel]
+        val tel = "width wide\nheight tall\n".read[Tel]
         validateTel(tel)(_.as[APair]).items.all:
           case (_, err) => err.reason match
             case Tel.Error.Reason.NotScalar(_, _) => true
@@ -410,8 +410,8 @@ object AccrualTests extends Suite("tel-accrual", m"Stratiform multi-error accrua
 
     suite(m"Nested case-class errors"):
       test(m"Missing nested case-class field expands per sub-field"):
-        val tel = t"house Lancaster\n".read[Tel]
-        validateTel(tel)(_.as[AContact]).items.map(_(0).s).to[Set]
+        val tel = "house Lancaster\n".read[Tel]
+        validateTel(tel)(_.as[AContact]).items.map(_(0)).to[Set]
       . assert: paths =>
           paths == Set
            ( "/person/name",
@@ -420,41 +420,41 @@ object AccrualTests extends Suite("tel-accrual", m"Stratiform multi-error accrua
 
     suite(m"Regression: does not abort on the first bad field"):
       test(m"Both wrong-type fields are reported, not just the first"):
-        val tel = t"width wide\nheight tall\n".read[Tel]
+        val tel = "width wide\nheight tall\n".read[Tel]
         validateTel(tel)(_.as[APair]).items.size
       . assert(_ > 1)
 
     suite(m"Schema-validation accrual (E3xx)"):
       test(m"Two missing required members accrue two errors"):
-        val doc = t"".read[Tel]
+        val doc = "".read[Tel]
         validateAssign(doc, twoRequiredSchema).items.size
       . assert(_ == 2)
 
       test(m"Both missing-member errors have reason RequiredMemberAbsent"):
-        val doc = t"".read[Tel]
+        val doc = "".read[Tel]
         validateAssign(doc, twoRequiredSchema).items.all:
           case (_, err) => err.reason == Tel.Error.Reason.RequiredMemberAbsent
       . assert(identity)
 
       test(m"Two unknown keywords accrue two errors"):
-        val doc = t"hal a\nnym b\n".read[Tel]
+        val doc = "hal a\nnym b\n".read[Tel]
         validateAssign(doc, optionalFieldSchema).items.size
       . assert(_ == 2)
 
       test(m"Both unknown-keyword errors have reason UnknownKeyword"):
-        val doc = t"hal a\nnym b\n".read[Tel]
+        val doc = "hal a\nnym b\n".read[Tel]
         validateAssign(doc, optionalFieldSchema).items.all:
           case (_, err) => err.reason == Tel.Error.Reason.UnknownKeyword
       . assert(identity)
 
     suite(m"Type-assignment accrual (atom phase and constraints)"):
       test(m"An excess atom and a missing member accrue together"):
-        val doc = t"item x y\n".read[Tel]
+        val doc = "item x y\n".read[Tel]
         validateAssign(doc, atomAccrualSchema).items.map(_(1).reason).to[Set]
       . assert(_ == Set(Tel.Error.Reason.TooManyAtoms, Tel.Error.Reason.RequiredMemberAbsent))
 
       test(m"A mismatched flag atom accrues E305 and the flag reports absent"):
-        val doc = t"item xyz\nname n\n".read[Tel]
+        val doc = "item xyz\nname n\n".read[Tel]
         validateAssign(doc, flagAccrualSchema).items.map(_(1).reason).to[Set]
       . assert: reasons =>
           reasons == Set
@@ -462,46 +462,46 @@ object AccrualTests extends Suite("tel-accrual", m"Stratiform multi-error accrua
              Tel.Error.Reason.RequiredMemberAbsent )
 
       test(m"A duplicated non-repeatable member accrues a single E308"):
-        val doc = t"name Percy\nname Hal\nemail e\n".read[Tel]
+        val doc = "name Percy\nname Hal\nemail e\n".read[Tel]
         validateAssign(doc, twoRequiredSchema).items.map(_(1).reason).to[Set]
       . assert(_ == Set(Tel.Error.Reason.NonRepeatableTooMany))
 
     suite(m"Parser-recovery accrual (E1xx)"):
       test(m"Two trailing-space lines accrue two errors"):
-        validateRead(t"good \nbad \n").items.size
+        validateRead("good \nbad \n").items.size
       . assert(_ == 2)
 
       test(m"Both are TrailingSpaces errors"):
-        validateRead(t"good \nbad \n").items.all:
+        validateRead("good \nbad \n").items.all:
           case (_, err) => err.reason == Tel.Error.Reason.TrailingSpaces
       . assert(identity)
 
       test(m"A single recoverable defect still accrues one error"):
-        validateRead(t"good \nfine\n").items.size
+        validateRead("good \nfine\n").items.size
       . assert(_ == 1)
 
       test(m"A malformed pragma version and a trailing-space line accrue together"):
-        validateRead(t"tel bad\ngood \n").items.size
+        validateRead("tel bad\ngood \n").items.size
       . assert(_ == 2)
 
       test(m"The accrued reasons span the pragma and the body"):
-        validateRead(t"tel bad\ngood \n").items.map(_(1).reason).to[Set]
+        validateRead("tel bad\ngood \n").items.map(_(1).reason).to[Set]
       . assert(_ == Set(Tel.Error.Reason.BadVersion, Tel.Error.Reason.TrailingSpaces))
 
       test(m"A bad schema identifier recovers and the body still accrues"):
-        validateRead(t"tel 1.0 bad!id\ngood \n").items.map(_(1).reason).to[Set]
+        validateRead("tel 1.0 bad!id\ngood \n").items.map(_(1).reason).to[Set]
       . assert(_ == Set(Tel.Error.Reason.BadPragmaPhrase, Tel.Error.Reason.TrailingSpaces))
 
       test(m"Two odd-indented lines accrue two OddIndentation errors"):
-        validateRead(t"a\n b\n c\n").items.map(_(1).reason).to[List]
+        validateRead("a\n b\n c\n").items.map(_(1).reason).to[List]
       . assert(_ == List(Tel.Error.Reason.OddIndentation, Tel.Error.Reason.OddIndentation))
 
       test(m"An over-indented line recovers and a later defect still accrues"):
-        validateRead(t"parent\n        too-deep\nc \n").items.map(_(1).reason).to[Set]
+        validateRead("parent\n        too-deep\nc \n").items.map(_(1).reason).to[Set]
       . assert(_ == Set(Tel.Error.Reason.OverIndentation, Tel.Error.Reason.TrailingSpaces))
 
       test(m"Many defects across a document all accrue (LSP scenario)"):
-        validateRead(t"tel bad\nparent\n        too-deep\ntail \n").items.map(_(1).reason).to[Set]
+        validateRead("tel bad\nparent\n        too-deep\ntail \n").items.map(_(1).reason).to[Set]
       . assert: reasons =>
           reasons == Set
            ( Tel.Error.Reason.BadVersion,
@@ -511,32 +511,32 @@ object AccrualTests extends Suite("tel-accrual", m"Stratiform multi-error accrua
       // §19.5: an over-indented line is omitted, and the lines after it are
       // placed against the last compound line which was not.
       test(m"An over-indented line is omitted from the document"):
-        recoveredRead(t"parent\n        too-deep\nnext\n").show
-      . assert(_ == t"parent\nnext\n")
+        recoveredRead("parent\n        too-deep\nnext\n").show
+      . assert(_ == "parent\nnext\n")
 
       test(m"A line one level under the compound before an omitted line is its child"):
-        validateRead(t"parent\n\n    orphan\n  child\n").items.map(_(1).reason).to[List]
+        validateRead("parent\n\n    orphan\n  child\n").items.map(_(1).reason).to[List]
       . assert(_ == List(Tel.Error.Reason.OverIndentation))
 
       test(m"The blank line which opened the children is kept when a line is omitted"):
-        recoveredRead(t"parent\n\n    orphan\n  child\n").show
-      . assert(_ == t"parent\n\n  child\n")
+        recoveredRead("parent\n\n    orphan\n  child\n").show
+      . assert(_ == "parent\n\n  child\n")
 
       test(m"Each over-indented line is reported, and none cascades"):
-        validateRead(t"parent\n        one\n        two\n  child\n").items.size
+        validateRead("parent\n        one\n        two\n  child\n").items.size
       . assert(_ == 2)
 
       test(m"A line under a tabulated row is omitted"):
-        recoveredRead(t"parent\n  # Name  # Age\n  Percy   30\n    child\n").show
-      . assert(_ == t"parent\n  # Name  # Age\n  Percy   30\n")
+        recoveredRead("parent\n  # Name  # Age\n  Percy   30\n    child\n").show
+      . assert(_ == "parent\n  # Name  # Age\n  Percy   30\n")
 
       test(m"The end of the source ends the block before an omitted line"):
-        val blocks = recoveredRead(t"# note\n  child\n").document.let(_.children.to[List])
+        val blocks = recoveredRead("# note\n  child\n").document.let(_.children.to[List])
         blocks.let(_.map(_.trailingBlankLines))
       . assert(_ == List(1))
 
       test(m"Only the first block of a compound's children is blank lines alone"):
-        val tel = recoveredRead(t"# note\n\n    deep\nnext\n\nparent\n\n    deep\n\n  child\n")
+        val tel = recoveredRead("# note\n\n    deep\nnext\n\nparent\n\n    deep\n\n  child\n")
 
         tel.document.let(_.children.to[List]).or(List()).count: block =>
           block.comments.nil && block.tabulation.absent && block.compounds.nil
@@ -546,31 +546,31 @@ object AccrualTests extends Suite("tel-accrual", m"Stratiform multi-error accrua
       // whole parse, silently dropping the rest of the document — the AST and
       // every subsequent diagnostic.
       test(m"A blank line before a deeper child is not itself an error (§9)"):
-        validateRead(t"parent\n\n  child\n").items.size
+        validateRead("parent\n\n  child\n").items.size
       . assert(_ == 0)
 
       test(m"A blank line before a deeper comment block is valid (§11.1)"):
-        validateRead(t"parent\n\n  # note\n  child\n").items.size
+        validateRead("parent\n\n  # note\n  child\n").items.size
       . assert(_ == 0)
 
       test(m"A defect after a blank-then-deeper line still accrues (#1834)"):
-        validateRead(t"tel 1.0\n\nparent\n\n  child\n   bogus\n").items.map(_(1).reason).to[List]
+        validateRead("tel 1.0\n\nparent\n\n  child\n   bogus\n").items.map(_(1).reason).to[List]
       . assert(_ == List(Tel.Error.Reason.OddIndentation))
 
       test(m"The post-blank odd-indent defect is located on its own line"):
-        validateRead(t"tel 1.0\n\nparent\n\n  child\n   bogus\n").items.map(_(1).span.startLine).to[List]
+        validateRead("tel 1.0\n\nparent\n\n  child\n   bogus\n").items.map(_(1).span.startLine).to[List]
       . assert(_ == List(5.z))
 
       test(m"Blank-then-over-indented recovers and later defects accrue"):
-        validateRead(t"parent\n\n    deep\ntail \n").items.map(_(1).reason).to[Set]
+        validateRead("parent\n\n    deep\ntail \n").items.map(_(1).reason).to[Set]
       . assert(_ == Set(Tel.Error.Reason.OverIndentation, Tel.Error.Reason.TrailingSpaces))
 
       test(m"Blank-then-deeper after a tabulation header blames the tabulation"):
-        validateRead(t"# a  # b\n\n    deep\n").items.map(_(1).reason).to[Set]
+        validateRead("# a  # b\n\n    deep\n").items.map(_(1).reason).to[Set]
       . assert(_.has(Tel.Error.Reason.RowWrongIndent))
 
       test(m"A misplaced phrase and a formless phrase accrue separately"):
-        validateRead(t"tel 1.0 example.com/a example.com/b nonsense\nhello\n")
+        validateRead("tel 1.0 example.com/a example.com/b nonsense\nhello\n")
         . items.map(_(1).reason).to[Set]
       . assert(_ == Set(Tel.Error.Reason.MisplacedPragmaPhrase, Tel.Error.Reason.BadPragmaPhrase))
 
@@ -610,33 +610,33 @@ object AccrualTests extends Suite("tel-accrual", m"Stratiform multi-error accrua
             TelCheckTree.of(recoveredRead(testcase.source.utf8))
           . assert(_ == check.tree)
 
-      CorpusLoader.streaming.filter(_.check.s.contains("errors:")).each: testcase =>
+      CorpusLoader.streaming.filter(_.check.contains("errors:")).each: testcase =>
         test(m"recovers each document of ${testcase.stem}"):
           recoveredStream(testcase.source.utf8).map(TelCheckTree.of)
         . assert(_ == CheckFormat.parseStream(testcase.check).map(_.tree))
 
     suite(m"Located schema-validation errors (LSP diagnostics)"):
       test(m"Unknown-keyword errors carry their keyword pointer"):
-        assignPositions(t"hal a\nnym b\n", optionalFieldSchema).items.map(_(0).s).to[Set]
+        assignPositions("hal a\nnym b\n", optionalFieldSchema).items.map(_(0)).to[Set]
       . assert(_ == Set("/hal", "/nym"))
 
       test(m"Unknown-keyword errors are located at the offending compound"):
-        assignPositions(t"hal a\nnym b\n", optionalFieldSchema).items.map(_(1)).to[Set]
+        assignPositions("hal a\nnym b\n", optionalFieldSchema).items.map(_(1)).to[Set]
       . assert(_ == Set(Tel.Error.spanAt(1, 1, 3), Tel.Error.spanAt(2, 1, 3)))
 
       test(m"An unlocated (untracked) validation still accrues without a position"):
-        val tel = t"hal a\n".read[Tel]
+        val tel = "hal a\n".read[Tel]
 
         validate[Tel.Focus](Issues()):
           case error: Tel.Error =>
-            accrual + (prior.lay(t"")(f => if f.span.vacant then t"" else Tel.Error.describe(f.span)),
+            accrual + (prior.lay("")(f => if f.span.vacant then "" else Tel.Error.describe(f.span)),
                        error)
         . protect(Tel.Type.assign(tel, optionalFieldSchema))
-        . items.map(_(0).s).to[Set]
+        . items.map(_(0)).to[Set]
       . assert(_ == Set(""))
 
       test(m"Missing required members carry a pointer but no source span"):
-        assignPositions(t"", twoRequiredSchema).items.map { case (p, span) => (p.s, span.exists) }
+        assignPositions("", twoRequiredSchema).items.map { case (p, span) => (p, span.exists) }
         . to[Set]
       . assert(_ == Set(("/name", false), ("/email", false)))
 
@@ -644,67 +644,67 @@ object AccrualTests extends Suite("tel-accrual", m"Stratiform multi-error accrua
       // so this proves the per-compound focus covers a compound's whole subtree
       // and not just the keyword-dispatch step — the issue's `e302.tel` case.
       test(m"An excess atom is located at the enclosing compound"):
-        assignPositions(t"item x y\nname n\n", atomAccrualSchema).items
-        . map { case (pointer, span) => (pointer.s, span.startLine.lay(-1)(_.n1)) }.to[Set]
+        assignPositions("item x y\nname n\n", atomAccrualSchema).items
+        . map { case (pointer, span) => (pointer, span.startLine.lay(-1)(_.n1)) }.to[Set]
       . assert(_ == Set(("/item", 1)))
 
       // The pointer to a repeatable member's child carries its occurrence index,
       // so the second `module`'s unknown child is located under the second
       // `module` — not under the first, which has no such child (#2068).
       test(m"An unknown keyword under a repeated sibling is located at its own line"):
-        assignPositions(t"module api\n  source a\nmodule core\n  source b\n  bogus c\n",
+        assignPositions("module api\n  source a\nmodule core\n  source b\n  bogus c\n",
                         repeatedRecordSchema)
         . items.to[Set]
-      . assert(_ == Set((t"/module/1/bogus", Tel.Error.spanAt(5, 3, 5))))
+      . assert(_ == Set(("/module/1/bogus", Tel.Error.spanAt(5, 3, 5))))
 
       test(m"A missing member of a repeated sibling names that occurrence"):
-        assignPositions(t"module api\nmodule\n", repeatedRecordSchema).items
-        . map { case (p, span) => (p.s, span.exists) }.to[Set]
+        assignPositions("module api\nmodule\n", repeatedRecordSchema).items
+        . map { case (p, span) => (p, span.exists) }.to[Set]
       . assert(_ == Set(("/module/1/name", false)))
 
       // E310 used to accrue after the walk, with neither a focus nor the
       // validator's diagnostic (#2067); now it says which compound and why.
       test(m"A rejected atom-assigned scalar is located at its compound with its message"):
-        assignValidated(t"module api\nmodule -bad\n", repeatedRecordSchema).items.to[Set]
+        assignValidated("module api\nmodule -bad\n", repeatedRecordSchema).items.to[Set]
       . assert: items =>
           items == Set
-           ( ( t"/module/1",
+           ( ( "/module/1",
                Tel.Error.spanAt(2, 1, 6),
                Tel.Error.Reason.ValidatorRejected
-                ( t"the identifier must not begin with a hyphen" ) ) )
+                ( "the identifier must not begin with a hyphen" ) ) )
 
       test(m"A rejected child-compound scalar is located at that child"):
-        assignValidated(t"module\n  name bad-\n", repeatedRecordSchema).items.to[Set]
+        assignValidated("module\n  name bad-\n", repeatedRecordSchema).items.to[Set]
       . assert: items =>
           items == Set
-           ( ( t"/module/0/name",
+           ( ( "/module/0/name",
                Tel.Error.spanAt(2, 3, 4),
-               Tel.Error.Reason.ValidatorRejected(t"the identifier must not end with a hyphen") ) )
+               Tel.Error.Reason.ValidatorRejected("the identifier must not end with a hyphen") ) )
 
       test(m"A rejected struct carries the validator's message at its node"):
-        assignValidated(t"name x\n", structValidatorSchema).items.map(_(2)).to[Set]
+        assignValidated("name x\n", structValidatorSchema).items.map(_(2)).to[Set]
       . assert: reasons =>
           reasons == Set
            ( Tel.Error.Reason.ValidatorRejected
-              ( t"validator 'identifier' not applicable to struct values" ) )
+              ( "validator 'identifier' not applicable to struct values" ) )
 
       // E308 is a property of a member's whole run, not of one node, so it is
       // raised outside every `focus` block: the entry has no focus at all and
       // takes the root one. `supplementPositions` must tolerate that rather
       // than assume it is present.
       test(m"A run-level E308 accrues at the root without panicking"):
-        assignPositions(t"name Percy\nname Hal\nemail e\n", twoRequiredSchema).items
-        . map { case (p, span) => (p.s, span.exists) }.to[Set]
+        assignPositions("name Percy\nname Hal\nemail e\n", twoRequiredSchema).items
+        . map { case (p, span) => (p, span.exists) }.to[Set]
       . assert(_ == Set(("/", false)))
 
     suite(m"Located decode errors"):
       test(m"A malformed field's focus names the field"):
-        decodePositions(t"name Percy\nage notanumber\nemail e\n")(_.as[APerson])
-        . items.map(_(0).s).to[Set]
+        decodePositions("name Percy\nage notanumber\nemail e\n")(_.as[APerson])
+        . items.map(_(0)).to[Set]
       . assert(_ == Set("/age"))
 
       test(m"A malformed field is located at its value, not its keyword"):
-        decodePositions(t"name Percy\nage notanumber\nemail e\n")(_.as[APerson])
+        decodePositions("name Percy\nage notanumber\nemail e\n")(_.as[APerson])
         . items.map(_(1)).to[Set]
       . assert(_ == Set(Tel.Error.spanAt(2, 5, 10)))
 
@@ -714,35 +714,35 @@ object AccrualTests extends Suite("tel-accrual", m"Stratiform multi-error accrua
     // stamped as it goes; these tests are what pin the two answers together.
     suite(m"Located decode errors (direct path)"):
       test(m"The direct path accrues a located focus at all"):
-        directPerson(t"name Percy\nage notanumber\nemail e\n")
-        . items.map { case (pointer, span) => (pointer.s, span.exists) }.to[Set]
+        directPerson("name Percy\nage notanumber\nemail e\n")
+        . items.map { case (pointer, span) => (pointer, span.exists) }.to[Set]
       . assert(_ == Set(("/age", true)))
 
       test(m"A malformed field is located at its value, as on the AST path"):
-        directPerson(t"name Percy\nage notanumber\nemail e\n").items.map(_(1)).to[Set]
+        directPerson("name Percy\nage notanumber\nemail e\n").items.map(_(1)).to[Set]
       . assert(_ == Set(Tel.Error.spanAt(2, 5, 10)))
 
       // The acceptance criterion for issue #1726: same document, both decode
       // paths, identical (pointer, span) pairs. `PositionalTests`' own parity
       // helper compares decoded values only, which is why this gap went unseen.
       test(m"Both paths agree on a malformed leaf field's focus"):
-        val doc = t"name Percy\nage notanumber\nemail e\n"
+        val doc = "name Percy\nage notanumber\nemail e\n"
         directPerson(doc).items == decodePositions(doc)(_.as[APerson]).items
       . assert(_ == true)
 
       test(m"Both paths agree on a malformed field nested in a record"):
-        val doc = t"person\n  name Percy\n  age nope\n  email e\nhouse Lancaster\n"
+        val doc = "person\n  name Percy\n  age nope\n  email e\nhouse Lancaster\n"
         directContact(doc).items == decodePositions(doc)(_.as[AContact]).items
       . assert(_ == true)
 
       test(m"Both paths agree on a missing required field"):
-        val doc = t"name Percy\nemail e\n"
+        val doc = "name Percy\nemail e\n"
         directPerson(doc).items == decodePositions(doc)(_.as[APerson]).items
       . assert(_ == true)
 
       test(m"A nested field is located at its own value, not its parent's keyword"):
-        directContact(t"person\n  name Percy\n  age nope\n  email e\nhouse Lancaster\n")
-        . items.map { case (pointer, span) => (pointer.s, span) }.to[Set]
+        directContact("person\n  name Percy\n  age nope\n  email e\nhouse Lancaster\n")
+        . items.map { case (pointer, span) => (pointer, span) }.to[Set]
       . assert(_ == Set(("/person/age", Tel.Error.spanAt(3, 7, 4))))
 
       // With no `Foci` at all, the focus machinery is inert and the span has to
@@ -752,5 +752,5 @@ object AccrualTests extends Suite("tel-accrual", m"Stratiform multi-error accrua
       test(m"A fail-fast direct read carries the span on the error itself"):
         import parsing.trackPositions
         given APerson is Tel.Parsable = Tel.Parsable.derived
-        capture[Tel.Error](t"name Percy\nage notanumber\nemail e\n".read[APerson in Tel]).span
+        capture[Tel.Error]("name Percy\nage notanumber\nemail e\n".read[APerson in Tel]).span
       . assert(_ == Tel.Error.spanAt(2, 5, 10))

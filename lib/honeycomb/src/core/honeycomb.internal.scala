@@ -61,7 +61,7 @@ object internal:
   // is not found `on` an element may still be a global one, but one which is for other elements
   // is not an attribute of this one (#2423).
   private def placed(tpe: Type)(using Quotes): Boolean = tpe.widen.dealias match
-    case Type.Refinement(parent, name, _) => name.s == "Plane" || placed(parent)
+    case Type.Refinement(parent, name, _) => name == "Plane" || placed(parent)
     case Type.Intersection(left, right)   => placed(left) || placed(right)
     case _                                => false
 
@@ -69,34 +69,40 @@ object internal:
   // the type of the value as it would be written, without the name of the `val` it came from,
   // and the kind of the attribute by its name, not by the form the compiler prints of its type.
   private[honeycomb] def described(tpe: Type)(using Quotes): Text =
-    val name: String = tpe.widen.dealias.symbol.lay("")(_.name.s)
+    val name: String = tpe.widen.dealias.symbol.lay("")(_.name)
 
     val shown: String =
-      if name.isEmpty || name.startsWith("<") || name.contains("$") then tpe.widen.show.s else name
+      if Primitive.isEmpty(name) || Primitive.startsWith(name, "<") || name.contains("$")
+      then tpe.widen.show
+      else name
 
-    ((if "AEIOUaeiou".indexOf(shown.charAt(0)) >= 0 then "an " else "a ")+shown).tt
+    val vowel = Primitive.indexOf("AEIOUaeiou", Primitive.charAt(shown, 0)) >= 0
+    (if vowel then "an " else "a ")+shown
 
   private[honeycomb] def kind(tpe: Type)(using Quotes): Text =
-    tpe.dealias.symbol.lay("")(_.name.s) match
-      case "Url"                           => t"a URL"
-      case "Integral"                      => t"an integer"
-      case "PositiveInt"                   => t"a positive integer"
-      case "Decimal"                       => t"a number"
-      case "Presence" | "Switch" | "Truth" => t"a Boolean"
-      case "Textual"                       => t"text"
-      case "Id"                            => t"an identifier"
-      case "Ids"                           => t"identifiers"
-      case "CssClassList"                  => t"CSS class names"
-      case "Css"                           => t"CSS declarations"
+    tpe.dealias.symbol.lay("")(_.name) match
+      case "Url"                           => "a URL"
+      case "Integral"                      => "an integer"
+      case "PositiveInt"                   => "a positive integer"
+      case "Decimal"                       => "a number"
+      case "Presence" | "Switch" | "Truth" => "a Boolean"
+      case "Textual"                       => "text"
+      case "Id"                            => "an identifier"
+      case "Ids"                           => "identifiers"
+      case "CssClassList"                  => "CSS class names"
+      case "Css"                           => "CSS declarations"
 
       case name =>
         // The words of the kind's name, as `ButtonType` is `a button type`.
-        val words = name.replaceAll("([a-z0-9])([A-Z])", "$1 $2").nn.toLowerCase.nn
+        val words = Primitive.toLowerCase(Primitive.replaceAll(name, "([a-z0-9])([A-Z])", "$1 $2"))
 
         val article =
-          if words.nonEmpty && "aeiou".indexOf(words.charAt(0)) >= 0 then "an " else "a "
+          if !Primitive.isEmpty(words)
+             && Primitive.indexOf("aeiou", Primitive.charAt(words, 0)) >= 0
+          then "an "
+          else "a "
 
-        (if words.isEmpty then "another kind of value" else article+words).tt
+        (if Primitive.isEmpty(words) then "another kind of value" else article+words)
 
   // The names of a `ClassList[name]()`: each label of the type is checked against `CssClass`'s
   // rules here, so an invalid class name halts the expansion, and the names the expansion
@@ -116,10 +122,10 @@ object internal:
       case '{type limit; $nominative: (Nominative { type Limit = limit })} => Type[limit]
 
     val names: List[Term of Name[CssClass]] = labels(Type[name]).map: label =>
-      if !nomenclature.protointernal.planeAccepts(label.tt, limit)
-      then halt(m"${label.tt} is not a valid CSS class name")
+      if !nomenclature.protointernal.planeAccepts(label, limit)
+      then halt(m"${label} is not a valid CSS class name")
 
-      '{Universal.cast[Name[CssClass]](${Term(label)}.tt)}
+      '{Universal.cast[Name[CssClass]](${Term(label)})}
 
     val varargs = Term.variadic[Name[CssClass]](names)
     '{new ClassList(Set($varargs*)) { type Topic = name }}
@@ -154,7 +160,7 @@ object internal:
       def capture(ordinal: Ordinal, hole: Html.Hole) = holes ::= (ordinal, hole)
 
       val html: Html =
-        Html.parse(Iterator(parts.map(_.tt).join(t"\u0000")), whatwg.generic, capture(_, _))
+        Html.parse(Iterator(parts.join("\u0000")), whatwg.generic, capture(_, _))
 
       val arrangement: List[Html.Hole] = arranged(holes)
 
@@ -231,7 +237,7 @@ object internal:
 
           case head :: tail =>
             attributes(tail):
-              val boolean: Term of Boolean = pattern.attributes(head).let(_.s).absolve match
+              val boolean: Term of Boolean = pattern.attributes(head).absolve match
                 case Unset      => '{$scrutinee.attributes(${Term(head)}).absent}
 
                 case "\u0000" =>
@@ -294,7 +300,7 @@ object internal:
             nextHole() match
               case Html.Hole.Node(label) =>
                 val tpe = whatwg.elements(label).lay[Type](Type[Html.Node]): tag =>
-                  intersect(tag.admissible.to[List].map(_.s)).absolve match
+                  intersect(tag.admissible.to[List]).absolve match
                     case '[type children <: Label; children] => Type[Html.Node of children]
 
                 types = tpe :: types
@@ -312,7 +318,7 @@ object internal:
             if text.contains("\u0000") then halt:
               m"""
                 only the entire comment text can be matched; write the extractor as
-                ${t"<!--$$text-->"}
+                ${"<!--$text-->"}
               """
 
             val checked = checkComment(array, comment, '{Universal.cast[Html.Comment]($scrutinee)})
@@ -327,7 +333,7 @@ object internal:
             nextHole() match
               case Html.Hole.Element(label) =>
                 val tpe = whatwg.elements(label).lay[Type](Type[Html.Element]): tag =>
-                  intersect(tag.admissible.to[List].map(_.s)).absolve match
+                  intersect(tag.admissible.to[List]).absolve match
                     case '[type children <: Label; children] =>
                       Type[Html.Element of children]
 
@@ -394,7 +400,7 @@ object internal:
     // source span. The Scala compiler's lit.pos.end is unreliable for parts
     // containing $$, so we walk forward from lit.pos.start instead.
     val macroPos = Position.expansion
-    val sourceContent: Optional[String] = macroPos.content.let(_.s)
+    val sourceContent: Optional[String] = macroPos.content
 
     val perPart: List[((String, Int), Int -> Int)] =
       parts.zip(partOrigins).map: (part, origin) =>
@@ -404,7 +410,7 @@ object internal:
           sourceContent.lay[Int -> Int](identity(_)): content =>
             if srcStart > 0 && srcStart < content.length then
               val upper = (srcStart + part.length * 6 + 16).min(content.length)
-              val sourceText = content.substring(srcStart, upper).nn
+              val sourceText = Primitive.substring(content, srcStart, upper)
               Interpolation.buildMapping(sourceText, part)
             else
               (i: Int) => i
@@ -447,7 +453,7 @@ object internal:
           val length = pe.position.length.or(0)
           halt(pe, pe.unlocated, translateOffset(off, length))
 
-      Html.parse(Iterator(parts.map(_.tt).join(t"\u0000")), whatwg.generic, capture(_, _))
+      Html.parse(Iterator(parts.join("\u0000")), whatwg.generic, capture(_, _))
 
     abortive:
 
@@ -455,8 +461,8 @@ object internal:
       // of a renderer, each of which is the elements the HTML may be.
       def member(tpe: Type, name: String): Optional[Type] = tpe.dealias match
         case refinement @ Type.Refinement(parent, label, _) => refinement.info match
-          case Type.Bounds(_, upper) if label.s == name => upper
-          case _                                        => member(parent, name)
+          case Type.Bounds(_, upper) if label == name => upper
+          case _                                      => member(parent, name)
 
         case Type.Intersection(left, right) =>
           member(left, name).or(member(right, name))
@@ -480,8 +486,8 @@ object internal:
           if !parent.foreign && !parent.transparent then
             elements.let(labels(_)).let: labels =>
               labels.each: label =>
-                if !label.startsWith("#") && !parent.admissible.has(label.tt)
-                then halt(m"<${label.tt}> cannot be a child of <$tag>", position)
+                if !Primitive.startsWith(label, "#") && !parent.admissible.has(label)
+                then halt(m"<${label}> cannot be a child of <$tag>", position)
 
       // The renderer of a type, if it has one whose HTML the parent admits: what it renders is
       // the elements of its `Form`, and each must be a child the parent takes (#2450). The form
@@ -536,8 +542,8 @@ object internal:
           expr.absolve match
             case '{$expr: value} => hole match
               case Hole.Attribute(tag, attribute) =>
-                (Type.Constant(tag.s): Type).absolve match
-                  case '[tag] => (Type.Constant(attribute.s): Type).absolve match
+                (Type.Constant(tag): Type).absolve match
+                  case '[tag] => (Type.Constant(attribute): Type).absolve match
                     case '[attribute] =>
                       val found: Optional[Term] =
                         Term.summon[attribute is Attribute in Whatwg on (? >: tag)].or:
@@ -567,7 +573,7 @@ object internal:
                           '{$attributive.attribute(${Term(attribute)}, $expr).let(_(1))}
 
               case Hole.Element(tag) =>
-                (Type.Constant(tag.s): Type).absolve match
+                (Type.Constant(tag): Type).absolve match
                   case '[tag] =>
                     val found = Term.summon[(? >: value) is Renderable in (? >: tag)].or:
                       halt
@@ -662,9 +668,9 @@ object internal:
               // the code which `Text`'s own lifting makes is not taken for an
               // `Optional[Text]`, and a literal attribute did not compile (#2574).
               val content: Term of Optional[Text] =
-                if value == "\u0000".tt then substitution().narrow[Optional[Text]]
+                if value == "\u0000" then substitution().narrow[Optional[Text]]
                 else if value.absent then '{Unset: Optional[Text]}
-                else '{(${Term(Universal.cast[Text](value).s)}.tt: Optional[Text])}
+                else '{(${Term(Universal.cast[Text](value))}: Optional[Text])}
 
               '{(${Term(key)}, $content)}
 
@@ -678,18 +684,18 @@ object internal:
             '{Html.Element(${Term(label)}, $attrs, $elements, ${Term(foreign)})}
 
         case Html.Doctype(text) =>
-          if text.contains(t"\u0000")
+          if text.contains("\u0000")
           then halt(m"cannot substitute into a document type declaration")
           else List[Term of (? <: Html)]('{Html.Doctype(${Term(text)})})
 
         case Html.Comment(text) =>
-          List[Term of (? <: Html)]('{Html.Comment(${substituted(text)}.tt)})
+          List[Term of (? <: Html)]('{Html.Comment(${substituted(text)})})
 
         case Html.Text("\u0000") =>
           List[Term of (? <: Html)](substitution().narrow[Html])
 
         case Html.Text(text) =>
-          List[Term of (? <: Html)]('{Html.Text(${substituted(text)}.tt)})
+          List[Term of (? <: Html)]('{Html.Text(${substituted(text)})})
 
       // The text of a comment or of a text node, with whatever is substituted into it.
       def substituted(text: Text): Term of String =
@@ -699,13 +705,13 @@ object internal:
           case head :: tail =>
             recur(tail, '{$term+${substitution().narrow[Text]}+${Term(head)}})
 
-        text.cut(t"\u0000").map(_.s) match
+        text.cut("\u0000") match
           case head :: tail => recur(tail, Term(head))
           case Nil          => Term("")
 
       def resultType(html: Html): List[String] = html match
         case Html.Text(_)               => List("#text")
-        case Html.Element(tag, _, _, _) => List(tag.s)
+        case Html.Element(tag, _, _, _) => List(tag)
         case Html.Fragment(values*)     => values.bind(resultType(_))
         case Html.Comment(_)            => Nil
         case Html.Doctype(_)            => Nil
@@ -787,7 +793,7 @@ object internal:
                               // Lift the key as a `String` and reconstruct the `Text` at
                               // runtime (`.tt`): splicing a lifted opaque `Text` literal into a
                               // capture-checked consumer would demand a spurious `Text^` on it.
-                              '{$converter.attribute(${Term(key)}.tt, $value)}
+                              '{$converter.attribute(${Term(key)}, $value)}
 
                 case _ =>
                   halt(m"unable to determine attribute key type")
@@ -815,20 +821,20 @@ object internal:
     given inspectable: [attributes <: Attributes] => attributes is Inspectable = attributes =>
       val array = storage(attributes)
       val builder: TextBuilder^ = TextBuilder()
-      builder.append(t"html{")
+      builder.append("html{")
       var index = 0
 
       while index < array.length do
-        if index > 0 then builder.append(t", ")
-        builder.append(Universal.cast[String](array(index)).tt)
+        if index > 0 then builder.append(", ")
+        builder.append(Universal.cast[String](array(index)))
         val value = array(index + 1)
 
         if value != null then
-          builder.append(t"=\"")
+          builder.append("=\"")
           var offset = 0
 
           while offset < value.length do
-            builder.append(Inspectable.escape(value.charAt(offset)))
+            builder.append(Inspectable.escape(Primitive.charAt(value, offset)))
             offset += 1
 
           builder.append('"')
@@ -847,8 +853,8 @@ object internal:
         var i = 0
 
         pairs.each: (key, value) =>
-          buffer(i*2) = key.s
-          buffer(i*2 + 1) = value.lay(null: String | Null)(_.s)
+          buffer(i*2) = key
+          buffer(i*2 + 1) = value.lay(null: String | Null): text => text
           i += 1
 
         Array.freeze(buffer)
@@ -860,8 +866,8 @@ object internal:
         var i = 0
 
         map.each: (key, value) =>
-          buffer(i*2) = key.s
-          buffer(i*2 + 1) = value.lay(null: String | Null)(_.s)
+          buffer(i*2) = key
+          buffer(i*2 + 1) = value.lay(null: String | Null): text => text
           i += 1
 
         Array.freeze(buffer)
@@ -892,7 +898,7 @@ object internal:
     extension (attrs: Attributes)
       def apply(key: Text): Optional[Text] =
         val a = storage(attrs)
-        val keyStr: String = key.s
+        val keyStr: String = key
         val n = a.length
         var i = 0
 
@@ -907,7 +913,7 @@ object internal:
 
       def contains(key: Text): Boolean =
         val a = storage(attrs)
-        val keyStr: String = key.s
+        val keyStr: String = key
         val n = a.length
         var i = 0
 
@@ -971,7 +977,7 @@ object internal:
       // `attrs` unchanged so callers don't allocate gratuitously.
       def removed(key: Text): Attributes =
         val a = storage(attrs)
-        val keyStr: String = key.s
+        val keyStr: String = key
         val n = a.length
         var idx = -1
         var i = 0
@@ -1000,7 +1006,7 @@ object internal:
       // at the end. Always returns a new `Attributes` (the storage is immutable).
       def updated(key: Text, value: Optional[Text]): Attributes =
         val a = storage(attrs)
-        val keyStr: String = key.s
+        val keyStr: String = key
         val n = a.length
         var idx = -1
         var i = 0
@@ -1012,13 +1018,13 @@ object internal:
         if idx >= 0 then
           val nu = Array.allocate[String | Null](n)
           nu.place(attrs, 0, 0, n)
-          nu(idx + 1) = value.lay(null: String | Null)(_.s)
+          nu(idx + 1) = value.lay(null: String | Null): text => text
           Array.freeze(nu)
         else
           val nu = Array.allocate[String | Null](n + 2)
           nu.place(attrs, 0, 0, n)
           nu(n) = keyStr
-          nu(n + 1) = value.lay(null: String | Null)(_.s)
+          nu(n + 1) = value.lay(null: String | Null): text => text
           Array.freeze(nu)
 
       // Combines two `Attributes`, with the right-hand side overriding duplicate
@@ -1081,16 +1087,16 @@ object internal:
       def showAttributes: String =
         val a = storage(attrs)
         val sb = TextBuilder()
-        sb.append(t"Attributes(")
+        sb.append("Attributes(")
         var i = 0
 
         while i < a.length do
-          if i > 0 then sb.append(t", ")
-          sb.append(Universal.cast[String](a(i)).tt)
-          sb.append(t" -> ")
+          if i > 0 then sb.append(", ")
+          sb.append(Universal.cast[String](a(i)))
+          sb.append(" -> ")
           val v = a(i + 1)
-          sb.append(if v == null then String.valueOf(Unset).nn.tt else v.tt)
+          sb.append(if v == null then String.valueOf(Unset).nn else v)
           i += 2
 
-        sb.append(t")")
-        sb().s
+        sb.append(")")
+        sb()

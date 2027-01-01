@@ -41,18 +41,18 @@ import vacuous.*
 
 object Transform:
   private def form(name: Text, parts: Text*): Text =
-    parts.join(t"$name(", t" ╱ ", t")")
+    parts.join(t"$name(", " ╱ ", ")")
 
   // Written out case by case, rather than left to structural derivation, because `Angle`'s
   // instance is a top-level given in geodesy (its companion sits below the text stack) and so is
   // only in scope where it has been imported by name — here.
   given inspectable: [transform <: Transform] => transform is Inspectable =
     _.absolve match
-      case Translate(delta)         => form(t"Translate", delta.inspect)
-      case Scale(x, y)              => form(t"Scale", x.inspect, y.inspect)
-      case Rotate(angle)            => form(t"Rotate", angle.inspect)
-      case Skew(angle, orientation) => form(t"Skew", angle.inspect, orientation.inspect)
-      case Matrix(affine)           => form(t"Matrix", affine.inspect)
+      case Translate(delta)         => form("Translate", delta.inspect)
+      case Scale(x, y)              => form("Scale", x.inspect, y.inspect)
+      case Rotate(angle)            => form("Rotate", angle.inspect)
+      case Skew(angle, orientation) => form("Skew", angle.inspect, orientation.inspect)
+      case Matrix(affine)           => form("Matrix", affine.inspect)
 
   // An angle is held in radians, so its degrees are written at the precision of the `Float`s
   // which every other figure is written in: `rotate(30.0)`, not `rotate(29.999999999999996)`.

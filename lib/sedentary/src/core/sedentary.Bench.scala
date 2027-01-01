@@ -607,8 +607,8 @@ object Bench:
     // As much of a failed process's output as an error message should carry: its end, where a
     // failure is reported.
     private[sedentary] def excerpt(output: Text): Text =
-      val text = output.s.strip.nn
-      if text.length <= 2000 then text.tt else ("…"+text.substring(text.length - 2000)).tt
+      val text = Primitive.strip(output)
+      if text.length <= 2000 then text else "…"+Primitive.substring(text, text.length - 2000)
 
   case class Error(reason: Error.Reason)(using Diagnostics)
   extends fulminate.Error(10, 1, reason.number)(m"unable to run benchmarks because $reason")

@@ -68,13 +68,13 @@ object DepsDev:
     val result: QueryResult = mute[Http.Event](query.fetch().receive[Json]).as[QueryResult]
 
     val key: VersionKey =
-      result.results.map(_.version.versionKey).seek(_.system == t"MAVEN")
+      result.results.map(_.version.versionKey).seek(_.system == "MAVEN")
       . or(abort(Unresolved()))
 
     // `name` is `group:artifact`; the Maven Central path uses `/` for the group.
-    val (group: Text, artifact: Text) = key.name.cut(t":") match
-      case List(name)            => (name.cut(t".").join(t"/"), name)
-      case List(group, artifact) => (group.cut(t".").join(t"/"), artifact)
+    val (group: Text, artifact: Text) = key.name.cut(":") match
+      case List(name)            => (name.cut(".").join("/"), name)
+      case List(group, artifact) => (group.cut(".").join("/"), artifact)
       case _                     => abort(Unresolved())
 
     val version: Text = key.version

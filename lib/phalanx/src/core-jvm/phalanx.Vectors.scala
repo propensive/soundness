@@ -161,7 +161,7 @@ object Vectors:
   :   Term =
 
     protointernal.ranked
-      ( kind, unsigned, concrete(kind, vector).call("reduceLanes".tt)(operator.untyped) )
+      ( kind, unsigned, concrete(kind, vector).call("reduceLanes")(operator.untyped) )
 
   private def vector[boxed: Lucid]
     ( value: Value, lanes: Sequence[Expr[Vector[boxed]]], constants: Sequence[Expr[Vector[boxed]]] )
@@ -789,7 +789,7 @@ object Vectors:
       :   Expr[Unit] =
 
         if !protointernal.foreign(plan, lane) then
-          concrete[sort](form, vector).call("intoArray".tt)(array, place.untyped)
+          concrete[sort](form, vector).call("intoArray")(array, place.untyped)
           . narrow[Unit].expr
         else
           val segment: Expr[MemorySegment] = memory(lane)
@@ -935,7 +935,7 @@ object Vectors:
 
                 $ {
                     state.hold:
-                      concrete(kind, 'totals).call("lane".tt)('{$step - 1}.untyped)
+                      concrete(kind, 'totals).call("lane")('{$step - 1}.untyped)
                   }
 
                 totals
@@ -1006,7 +1006,7 @@ object Vectors:
           extras match
             case extra :: tail =>
               derived(extra, slot, lanes).lay(recur(tail, slot + 1, lanes, made)): value =>
-                val name: Text = s"derived$slot".tt
+                val name: Text = s"derived$slot"
                 val local: Definition.Val = Definition.Val(name, Type[Vector[boxed]], value.untyped)
                 val place: Int = lanes.size - 1 - slot
                 val read: Expr[Vector[boxed]] = local.ref.narrow[Vector[boxed]].expr
@@ -1393,7 +1393,7 @@ object Vectors:
 
                       def pressed: Expr[Unit] =
                         concrete(kind, '{$value.compress($guard).nn})
-                        . call("intoArray".tt)(array, '{$offset + $kept}.untyped)
+                        . call("intoArray")(array, '{$offset + $kept}.untyped)
                         . narrow[Unit].expr
 
                       def shuffled
@@ -1404,7 +1404,7 @@ object Vectors:
                           '{scala.Universal.cast[VectorShuffle[boxed]]($shuffle)}
 
                         concrete(kind, '{$whole.rearrange($order).nn})
-                        . call("intoArray".tt)(array, place.untyped)
+                        . call("intoArray")(array, place.untyped)
                         . narrow[Unit].expr
 
                       def single(pick: Expr[Int] => Expr[Any]): Expr[Unit] =
@@ -1602,7 +1602,7 @@ object Vectors:
             reduction match
               case Reduction.Sum(_) =>
                 val sum: Term = reduced(kind, held.read, '{VectorOperators.ADD.nn})
-                accumulator.hold(accumulator.held.call("+".tt)(sum))
+                accumulator.hold(accumulator.held.call("+")(sum))
 
               case Reduction.Combined(operator, _) =>
                 val combined: Term = reduced(kind, held.read, bitwise(operator))

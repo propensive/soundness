@@ -113,7 +113,7 @@ object Wire:
       take(count)
 
     update def text()(using Tactic[Wire.Error], Diagnostics): Text =
-      String(Array.unsafeJvm(string()), jnc.StandardCharsets.UTF_8).tt
+      String(Array.unsafeJvm(string()), jnc.StandardCharsets.UTF_8)
 
     update def mpint()(using Tactic[Wire.Error], Diagnostics): BigInt =
       val raw = Array.unsafeJvm(string())
@@ -121,7 +121,7 @@ object Wire:
 
     update def names()(using Tactic[Wire.Error], Diagnostics): List[Text] =
       val list = text()
-      if list.length == 0 then Nil else list.cut(t",")
+      if list.length == 0 then Nil else list.cut(",")
 
     // The rest of the message, for a payload whose shape depends on what precedes it.
     update def rest(): Data = take(remaining)
@@ -165,7 +165,7 @@ object Wire:
 
     update def text(text: Text): Unit =
       // [java-boundary] fresh array returned by the JDK, retained by nobody else
-      string(Array.unsafeFrozen(text.s.getBytes(jnc.StandardCharsets.UTF_8).nn))
+      string(Array.unsafeFrozen(Primitive.getBytes(text, jnc.StandardCharsets.UTF_8.nn)))
 
     // An `mpint` is the shortest two's-complement encoding, which is what `toByteArray` gives;
     // zero is the empty string.
@@ -173,7 +173,7 @@ object Wire:
       // [java-boundary] fresh array returned by the JDK, retained by nobody else
       if value == BigInt(0) then uint32(0) else string(Array.unsafeFrozen(value.toByteArray))
 
-    update def names(names: List[Text]): Unit = text(names.join(t","))
+    update def names(names: List[Text]): Unit = text(names.join(","))
 
     // [java-boundary] fresh array returned by the JDK, retained by nobody else
     def data: Data = Array.unsafeFrozen(buffer.toByteArray.nn)

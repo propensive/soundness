@@ -95,8 +95,8 @@ object Js:
 
     // A member of the `scala.scalajs.js` package object, which has `async` and `await`.
     private def packaged(name: Text)(using Quotes): Term =
-      val scope = Symbol.Module.named("scala.scalajs.js.package".tt).or:
-        absent("scala.scalajs.js".tt)
+      val scope = Symbol.Module.named("scala.scalajs.js.package").or:
+        absent("scala.scalajs.js")
 
       scope.methods(name) match
         case method :: _ => scope.ref.select(method)
@@ -105,15 +105,15 @@ object Js:
     // A promise is waited for with `js.await`, which Scala.js makes an `await` of.
     override def await[result: Lucid](self: Term of Foreign): Macro[result] =
       val jsAny =
-        Symbol.Class.named("scala.scalajs.js.Any".tt).or(absent("scala.scalajs.js.Any".tt)).tpe
+        Symbol.Class.named("scala.scalajs.js.Any").or(absent("scala.scalajs.js.Any")).tpe
 
-      val promise = Symbol.Class.named("scala.scalajs.js.Promise".tt).or:
-        absent("scala.scalajs.js.Promise".tt)
+      val promise = Symbol.Class.named("scala.scalajs.js.Promise").or:
+        absent("scala.scalajs.js.Promise")
 
       val value: Term =
-        Term.TypeApply(emit(self, Unset).select(t"asInstanceOf"), Type.Applied(promise.tpe, jsAny))
+        Term.TypeApply(emit(self, Unset).select("asInstanceOf"), Type.Applied(promise.tpe, jsAny))
 
-      decoded[result](Term.Apply(Term.TypeApply(packaged("await".tt), jsAny), value))
+      decoded[result](Term.Apply(Term.TypeApply(packaged("await"), jsAny), value))
 
     // A block is made a promise by `js.async`, which Scala.js makes an `async` function of, and
     // calls. Its value crosses as the result of a function passed to JavaScript does.
@@ -129,7 +129,7 @@ object Js:
 
             . term
 
-      Term.Apply(Term.TypeApply(packaged("async".tt), Type[Any]), value).narrow[Any]
+      Term.Apply(Term.TypeApply(packaged("async"), Type[Any]), value).narrow[Any]
 
     // An assignment to a property: `receiver.updateDynamic(name)(value)`.
     override def assign
@@ -156,30 +156,30 @@ object Js:
       // The `js.Dynamic` interop entry points, resolved from the downstream Scala.js library.
       // `js.Dynamic.global` is an object, which is not itself a `js.Dynamic`: the property read
       // from it is selected with its own `selectDynamic`, and is one.
-      val global = Symbol.Module.named("scala.scalajs.js.Dynamic.global".tt).or:
-        absent("scala.scalajs.js.Dynamic.global".tt)
+      val global = Symbol.Module.named("scala.scalajs.js.Dynamic.global").or:
+        absent("scala.scalajs.js.Dynamic.global")
 
-      val dynamic = Symbol.Class.named("scala.scalajs.js.Dynamic".tt).or:
-        absent("scala.scalajs.js.Dynamic".tt)
+      val dynamic = Symbol.Class.named("scala.scalajs.js.Dynamic").or:
+        absent("scala.scalajs.js.Dynamic")
 
-      val globalSelect = first("selectDynamic".tt, global.methods("selectDynamic".tt))
-      val selectDynamic = first("selectDynamic".tt, dynamic.methods("selectDynamic".tt))
-      val applyDynamic = first("applyDynamic".tt, dynamic.methods("applyDynamic".tt))
-      val updateDynamic = first("updateDynamic".tt, dynamic.methods("updateDynamic".tt))
+      val globalSelect = first("selectDynamic", global.methods("selectDynamic"))
+      val selectDynamic = first("selectDynamic", dynamic.methods("selectDynamic"))
+      val applyDynamic = first("applyDynamic", dynamic.methods("applyDynamic"))
+      val updateDynamic = first("updateDynamic", dynamic.methods("updateDynamic"))
 
       // `js.Dynamic`'s companion, whose `newInstance` is JavaScript's `new`.
-      val maker = Symbol.Module.named("scala.scalajs.js.Dynamic".tt).or:
-        absent("scala.scalajs.js.Dynamic".tt)
+      val maker = Symbol.Module.named("scala.scalajs.js.Dynamic").or:
+        absent("scala.scalajs.js.Dynamic")
 
-      val newInstance = first("newInstance".tt, maker.methods("newInstance".tt))
+      val newInstance = first("newInstance", maker.methods("newInstance"))
 
       // `js.Any`'s companion, whose `fromFunction` methods make a JavaScript function of a Scala
       // one.
-      val conversions = Symbol.Module.named("scala.scalajs.js.Any".tt).or:
-        absent("scala.scalajs.js.Any".tt)
+      val conversions = Symbol.Module.named("scala.scalajs.js.Any").or:
+        absent("scala.scalajs.js.Any")
 
       val jsAny =
-        Symbol.Class.named("scala.scalajs.js.Any".tt).or(absent("scala.scalajs.js.Any".tt)).tpe
+        Symbol.Class.named("scala.scalajs.js.Any").or(absent("scala.scalajs.js.Any")).tpe
 
       // The repeated parameter type of `applyDynamic`, `js.Any*`: not `Seq[js.Any]`, which reads
       // as a single sequence value.
@@ -189,14 +189,14 @@ object Js:
 
       val (_, origin) = Xenophile.receiver(navigated)
 
-      def cast(term: Term, tpe: Type): Term = Term.TypeApply(term.select(t"asInstanceOf"), tpe)
+      def cast(term: Term, tpe: Type): Term = Term.TypeApply(term.select("asInstanceOf"), tpe)
 
       // Whether a statement binds a receiver or an argument of an inline call to a name. Inlining
       // puts these before what a call expands to, and a name among them is read as what it
       // stands for, so they are passed over.
       def bound(statement: Statement): Boolean = statement match
         case definition: Definition.Val =>
-          definition.name.ends(t"_this") || definition.name.contains(t"$$proxy")
+          definition.name.ends("_this") || definition.name.contains("$proxy")
 
         case _ =>
           false
@@ -234,18 +234,18 @@ object Js:
         case Term.Typed(body, _)                                    => strip(body)
         case Term.Block(statements, body) if statements.all(bound)  => strip(body)
 
-        case Term.TypeApply(Term.Select(body, name), _*) if name.contains(t"asInstanceOf") =>
+        case Term.TypeApply(Term.Select(body, name), _*) if name.contains("asInstanceOf") =>
           strip(body)
 
         case other                                                  => other
 
       // `.tt` desugars to `tt("…")`; recover the string from the operand, or from a bare literal.
       def text(term: Term): Text = strip(term) match
-        case Term.Apply(Term.Ident(t"tt"), argument) =>
+        case Term.Apply(Term.Ident("tt"), argument) =>
           text(argument)
 
         case Term.Literal(string: String) =>
-          string.tt
+          string
 
         case _ =>
           halt(m"the navigation names a member which is not a literal")
@@ -258,7 +258,7 @@ object Js:
           val (members, _) = Xenophile.prototypes(navigated, origin, owner)
           members(member).lay(false)(!_.parameters.absent)
 
-      def literal(name: Text): Term = Term[String, String](name.s)(using Quotable.string)
+      def literal(name: Text): Term = Term[String, String](name)(using Quotable.string)
 
       def property(receiver: Term, name: Term): Term =
         Term.Apply(receiver.select(selectDynamic), name)
@@ -282,7 +282,7 @@ object Js:
 
       // An object, which is made empty, and then given each of its properties.
       def record(names: List[Text], values: List[Term]): Term =
-        val made: Term of Any = construction("Object".tt, Nil).narrow[Any]
+        val made: Term of Any = construction("Object", Nil).narrow[Any]
 
         ' {
             val record: Any = $made
@@ -306,7 +306,7 @@ object Js:
         def called(function: Term, held: Term of Any): Term of Any =
           invocation
             ( cast(function, dynamic.tpe),
-              "call".tt,
+              "call",
               List(cast('{null}.term, jsAny), cast(held.term, jsAny)) )
 
           . narrow[Any]
@@ -315,7 +315,7 @@ object Js:
           case only :: Nil =>
             val other: Term of Any = only.narrow[Any]
 
-            if name == t"or" then
+            if name == "or" then
               ' {
                   val held: Any = $made
                   if Js.missing(held) then $other else held
@@ -341,7 +341,7 @@ object Js:
             . term
 
           case _ =>
-            if name == t"absent" then '{Js.missing($made)}.term else '{!Js.missing($made)}.term
+            if name == "absent" then '{Js.missing($made)}.term else '{!Js.missing($made)}.term
 
       // The terms of a list which is written out.
       def listed(term: Term): List[Term] = strip(term) match
@@ -358,7 +358,7 @@ object Js:
       // nothing is yielded.
       def function(term: Term): Optional[Term] =
         def wrap(arity: Int, lambda: Term): Term =
-          val name = s"fromFunction$arity".tt
+          val name = s"fromFunction$arity"
           val method = first(name, conversions.methods(name))
           val types: List[Type] = List.fill(arity + 1)(Type[Any])
           Term.Apply(Term.TypeApply(conversions.ref.select(method), types*), lambda)
@@ -445,9 +445,9 @@ object Js:
       // A list is a JavaScript array of what the codec of its elements makes of each.
       def encoded(value: Term): Term =
         def plain(tpe: Type): Type = tpe match
-          case Type.Intersection(left, right) if right.show.ends(t"Populated") => plain(left)
-          case Type.Refinement(parent, t"Occupied", _)                         => plain(parent)
-          case other                                                           => other
+          case Type.Intersection(left, right) if right.show.ends("Populated") => plain(left)
+          case Type.Refinement(parent, "Occupied", _)                         => plain(parent)
+          case other                                                          => other
 
         val whole: Type = plain(value.tpe.widen)
 
@@ -455,7 +455,7 @@ object Js:
         // pattern does not match.
         val member: Optional[Type] = whole match
           case Type.Applied(constructor, element) =>
-            if constructor.show.ends(t"List") then element else Unset
+            if constructor.show.ends("List") then element else Unset
 
           case _ =>
             Unset
@@ -474,7 +474,7 @@ object Js:
               halt(m"no way to pass a ${member.show} across a JavaScript boundary")
 
             val list: Term of List[element] = '{Universal.cast[List[element]](${value.narrow[Any]})}
-            val made: Term of Any = construction("Array".tt, Nil).narrow[Any]
+            val made: Term of Any = construction("Array", Nil).narrow[Any]
 
             ' {
                 val array: Any = $made
@@ -484,7 +484,7 @@ object Js:
                       val item: Term = '{$encodable.encoded(element).value}.term
 
                       invocation
-                        ( cast('{array}.term, dynamic.tpe), "push".tt, List(cast(item, jsAny)) )
+                        ( cast('{array}.term, dynamic.tpe), "push", List(cast(item, jsAny)) )
 
                       . narrow[Any]
                     }
@@ -512,7 +512,7 @@ object Js:
         // A name which was written, and not one which inlining bound, can be referred to
         // wherever the navigation it is in is read from.
         val written: Boolean = peel(term) match
-          case Term.Ident(name) => !(name.ends(t"_this") || name.contains(t"$$proxy"))
+          case Term.Ident(name) => !(name.ends("_this") || name.contains("$proxy"))
           case _                => false
 
         def held: Term = via.lay(unbound(peel(term))): (root, place) => reached(root, place)
@@ -572,17 +572,17 @@ object Js:
         case inlined @ Term.Inlined(_, body) if inlined.bindings.nil => peel(body)
         case Term.Typed(body, _)                                     => peel(body)
 
-        case Term.TypeApply(Term.Select(body, name), _*) if name.contains(t"asInstanceOf") =>
+        case Term.TypeApply(Term.Select(body, name), _*) if name.contains("asInstanceOf") =>
           peel(body)
 
         case other                                                   => other
 
       // Whether a term constructs a navigation where it is written.
       def navigation(term: Term): Boolean = strip(term) match
-        case Term.Apply(Term.Select(_, t"make"), _) =>
+        case Term.Apply(Term.Select(_, "make"), _) =>
           true
 
-        case Term.Apply(Term.Select(qualifier, t"apply"), _) =>
+        case Term.Apply(Term.Select(qualifier, "apply"), _) =>
           qualifier.tpe <:< Type[Conversion[Nothing, Foreign]]
 
         case _ =>
@@ -590,10 +590,10 @@ object Js:
 
       def navigated0(term: Term, via: Optional[(Term of Foreign, List[Int])]): Term =
         strip(term) match
-          case Term.Apply(Term.Select(_, t"make"), construction) =>
+          case Term.Apply(Term.Select(_, "make"), construction) =>
             expression(strip(construction), via)
 
-          case Term.Apply(Term.Select(qualifier, t"apply"), value)
+          case Term.Apply(Term.Select(qualifier, "apply"), value)
           if qualifier.tpe <:< Type[Conversion[Nothing, Foreign]] =>
             cast(encoded(value), jsAny)
 
@@ -617,11 +617,11 @@ object Js:
             Nil
 
         strip(term) match
-          case Term.Select(inner, t"expr") =>
+          case Term.Select(inner, "expr") =>
             foreign(inner, via)
 
-          case Term.Apply(Term.Select(companion, t"apply"), only) =>
-            if companion.show.ends(t"Reference")
+          case Term.Apply(Term.Select(companion, "apply"), only) =>
+            if companion.show.ends("Reference")
             then Term.Apply(global.ref.select(globalSelect), literal(text(only)))
             else function(only).or:
               // A literal which is not a constant is code which has run where the navigation
@@ -633,8 +633,8 @@ object Js:
               def read: Term = via.lay(only): (root, place) => reached(root, place)
               if constant then only else read
 
-          case Term.Apply(Term.Select(companion, t"apply"), target, second) =>
-            if companion.show.ends(t"Index") then
+          case Term.Apply(Term.Select(companion, "apply"), target, second) =>
+            if companion.show.ends("Index") then
               // An index which is not a constant is read from where the navigation was bound,
               // as any other value held in it is, and is then typed only as a value. It is the
               // number it was written as, and the property it names is that number's text.
@@ -643,14 +643,14 @@ object Js:
               property
                 ( cast(expression(target, at(0)), dynamic.tpe),
                   '{Js.position($index)}.term )
-            else if companion.show.ends(t"Construct") then
+            else if companion.show.ends("Construct") then
               construction(text(target), operands(listed(second), 1))
-            else if companion.show.ends(t"Record") then
+            else if companion.show.ends("Record") then
               record(listed(target).map(text), operands(listed(second), 1))
             else
               strip(target) match
-                case Term.Apply(Term.Select(_, t"apply"), receiver, member, owner) =>
-                  if text(owner) == t"Optional" then
+                case Term.Apply(Term.Select(_, "apply"), receiver, member, owner) =>
+                  if text(owner) == "Optional" then
                     chosen
                       ( text(member),
                         expression(receiver, within(0)),
@@ -664,11 +664,11 @@ object Js:
                 case _ =>
                   halt(m"only a member of a foreign value can be called")
 
-          case Term.Apply(Term.Select(_, t"apply"), target, member, owner) =>
+          case Term.Apply(Term.Select(_, "apply"), target, member, owner) =>
             val receiver = cast(expression(target, at(0)), dynamic.tpe)
             val name = text(member)
 
-            if text(owner) == t"Optional" then chosen(name, receiver, Nil)
+            if text(owner) == "Optional" then chosen(name, receiver, Nil)
             else if method(text(owner), name) then invocation(receiver, name, Nil)
             else property(receiver, literal(name))
 
@@ -822,18 +822,18 @@ object Js:
   given doubleDecodable: ((Double is Decodable in Js) { type Carrier = Double }) = dec(identity)
   given boolEncodable: ((Boolean is Encodable in Js) { type Carrier = Boolean }) = enc(identity)
   given boolDecodable: ((Boolean is Decodable in Js) { type Carrier = Boolean }) = dec(identity)
-  given textEncodable: ((Text is Encodable in Js) { type Carrier = String }) = enc(_.s)
-  given textDecodable: ((Text is Decodable in Js) { type Carrier = String }) = dec(_.tt)
+  given textEncodable: ((Text is Encodable in Js) { type Carrier = String }) = enc: text => text
+  given textDecodable: ((Text is Decodable in Js) { type Carrier = String }) = dec: text => text
 
   // An address crosses as its text. It is read from the text JavaScript makes of a value,
   // which for a `URL` is the address it is of.
   given urlEncodable: [url: Abstractable across Urls to Text]
   =>  ( (url is Encodable in Js) { type Carrier = String } ) =
-    enc(_.generic.s)
+    enc(_.generic)
 
   given urlDecodable: [url] => (instantiable: url is Instantiable across Urls from Text)
   =>  ( url is Decodable in Js ) =
-    dec[url, Any]: value => instantiable(Universal.toString(value).tt)
+    dec[url, Any]: value => instantiable(Universal.toString(value))
 
 // A value marshalled to the carrier type it crosses a JavaScript call boundary as.
 final class Js(val value: Any)

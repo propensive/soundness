@@ -226,7 +226,7 @@ object Addressable:
       var index = 0
 
       while index < target.length do
-        array(index) = target(index).s
+        array(index) = target(index)
         index += 1
 
       Universal.cast[Array[Text]^{}](Array.freeze(array))
@@ -271,19 +271,19 @@ object Addressable:
     val empty: Text = ""
 
     inline def substrate: Substrate = Substrate.Chars
-    inline def build(target: jl.StringBuilder): Text = String(target).tt
+    inline def build(target: jl.StringBuilder): Text = String(target)
     inline def blank(size: Int): jl.StringBuilder = jl.StringBuilder(size)
-    inline def length(text: Text): Int = text.s.length
-    inline def address(text: Text, index: Ordinal): Operand = text.s.charAt(index.n0)
+    inline def length(text: Text): Int = Primitive.length(text)
+    inline def address(text: Text, index: Ordinal): Operand = Primitive.charAt(text, index.n0)
 
     inline def grab(text: Text, start: Ordinal, end: Ordinal): Text =
-      text.s.substring(start.n0, end.n1).nn.tt
+      Primitive.substring(text, start.n0, end.n1)
 
 
     inline def clone(source: Text, start: Ordinal, end: Ordinal)(target: java.lang.StringBuilder)
     :   Unit =
 
-      target.append(source.s, start.n0, end.n1)
+      target.append(source, start.n0, end.n1)
 
     inline def allocate(size: Int): scala.Array[Char] = new scala.Array[Char](size)
     inline def storageSize(storage: scala.Array[Char]): Int = storage.length
@@ -300,7 +300,7 @@ object Addressable:
        dest:    scala.Array[Char]^,
        destOff: Int,
        len:     Int )
-    :   Unit = source.s.getChars(srcOff, srcOff + len, dest, destOff)
+    :   Unit = Primitive.getChars(source, srcOff, srcOff + len, dest, destOff)
 
     inline def transfer
       ( src:     scala.Array[Char],
@@ -311,14 +311,14 @@ object Addressable:
     :   Unit = System.arraycopy(src, srcOff, dest, destOff, len)
 
     inline def materialize(storage: scala.Array[Char], off: Int, len: Int): Text =
-      String(storage, off, len).tt
+      String(storage, off, len)
 
     // `String.join` sizes its result exactly and copies each piece once; a `StringBuilder`
     // would copy twice (into itself, then out of `toString`), and a `char[]` likewise.
     override def assemble(pieces: sci.Seq[Text], total: Int): Text =
       val list = java.util.ArrayList[CharSequence]()
-      pieces.foreach: piece => list.add(piece.s)
-      String.join("", list).nn.tt
+      pieces.foreach: piece => list.add(piece)
+      String.join("", list).nn
 
     inline def cloneStorage
       (storage: scala.Array[Char], off: Int, len: Int)(target: jl.StringBuilder)

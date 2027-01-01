@@ -37,7 +37,6 @@ import nomenclature.*
 import prepositional.*
 
 object Navigable:
-  given label: [plane, string <: Label] => string is Navigable on plane = _.tt
   given text: [plane, text <: Text] => text is Navigable on plane = identity(_)
   given name: [plane, name <: Name[plane]] => name is Navigable on plane = identity(_)
 

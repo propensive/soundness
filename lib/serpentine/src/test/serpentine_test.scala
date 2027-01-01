@@ -39,7 +39,7 @@ import proscenium.dysasymptotics.linearSize // the suite counts small error list
 // are given here as a POSIX host's, which the tests of `Local` suppose, and not read from
 // the host itself, which has no name to give on Scala.js.
 given serpentinePosixSystem: System =
-  val properties: Map[Text, Text] = Map(t"os.name" -> t"Linux", t"file.separator" -> t"/")
+  val properties: Map[Text, Text] = Map("os.name" -> "Linux", "file.separator" -> "/")
   name => properties.at(name)
 
 object Tests extends Suite("paths", m"internal Benchmarks"):
@@ -48,17 +48,17 @@ object Tests extends Suite("paths", m"internal Benchmarks"):
       test(m"Create a two-element path"):
         % / "verona" / "capulet"
 
-      . assert(_ == Path(t"/", t"capulet", t"verona"))
+      . assert(_ == Path("/", "capulet", "verona"))
 
       test(m"Create a one-element path"):
         % / "verona"
 
-      . assert(_ == Path(t"/", t"verona"))
+      . assert(_ == Path("/", "verona"))
 
       test(m"Ensure path has correct type"):
         val path: Path of ("capulet", "verona") = % / "verona" / "capulet"
         path
-      . assert(_ == Path(t"/", t"capulet", t"verona"))
+      . assert(_ == Path("/", "capulet", "verona"))
 
       test(m"Badly-typed path produces error"):
         demilitarize:
@@ -71,44 +71,44 @@ object Tests extends Suite("paths", m"internal Benchmarks"):
         val path: Path = % / "verona" / "juliet"
         path
 
-      . assert(_ == Path(t"/", t"juliet", t"verona"))
+      . assert(_ == Path("/", "juliet", "verona"))
 
       test(m"Construct a path on Linux"):
         val path: Path on Linux = (% / "verona" / "juliet").on[Linux]
         path
 
-      . assert(_ == Path(t"/", t"juliet", t"verona"))
+      . assert(_ == Path("/", "juliet", "verona"))
 
       test(m"A peer replaces the leaf"):
         val path: Path on Linux = (% / "verona" / "capulet").on[Linux]
         path.peer("juliet")
 
-      . assert(_ == Path(t"/", t"juliet", t"verona"))
+      . assert(_ == Path("/", "juliet", "verona"))
 
       test(m"A peer of a platformed path replaces the leaf"):
         unsafely:
           val path: Path on Linux = (% / "verona" / "capulet").on[Linux]
-          val leaf: Text = t"juliet"
+          val leaf: Text = "juliet"
           path.peer(leaf)
 
-      . assert(_ == Path(t"/", t"juliet", t"verona"))
+      . assert(_ == Path("/", "juliet", "verona"))
 
       test(m"Construct a path with unknown label"):
-        val dir: Text = t""
+        val dir: Text = ""
         val path = (% / dir / "juliet")
         path
 
-      . assert(_ == Path(t"/", t"juliet", t""))
+      . assert(_ == Path("/", "juliet", ""))
 
       test(m"Path with unknown label permitted without Tactic"):
-        val dir: Text = t"dir"
+        val dir: Text = "dir"
         val path = (% / dir)
 
       . assert()
 
       test(m"Unknown label not permitted on Linux without Tactic"):
         demilitarize:
-          val dir: Text = t"dir"
+          val dir: Text = "dir"
           val path = (% / dir / "juliet").on[Linux]
 
         . map(_.message)
@@ -116,14 +116,14 @@ object Tests extends Suite("paths", m"internal Benchmarks"):
       . assert(_.size == 1)
 
       test(m"Unknown label permitted on Linux with Tactic"):
-        val dir: Text = t"dir"
+        val dir: Text = "dir"
         given Tactic[Path.Error] = strategies.throwUnsafely
         val path = (% / dir).on[Linux]
 
       . assert()
 
       test(m"Unknown label permitted on top of Linux Path"):
-        val dir: Text = t"dir"
+        val dir: Text = "dir"
         given Tactic[Path.Error] = strategies.throwUnsafely
         val path = (% / dir).on[Linux] / "other"
 
@@ -176,7 +176,7 @@ object Tests extends Suite("paths", m"internal Benchmarks"):
           val path = Drive('C') / "verona"
           path: Int
         . map(_.message)
-      . assert(_.head.lay(false)(_.tt.contains(t"Windows")))
+      . assert(_.head.lay(false)(_.contains("Windows")))
 
       test(m"Windows path can't be converted to Linux"):
         demilitarize:
@@ -199,19 +199,19 @@ object Tests extends Suite("paths", m"internal Benchmarks"):
         val path: Path on Local = (% / "verona" / "juliet").on[Local]
         path.descent.to(List)
 
-      . assert(_ == List(t"juliet", t"verona"))
+      . assert(_ == List("juliet", "verona"))
 
       test(m"Drive path can be converted to Local"):
         val path: Path on Local = (Drive('C') / "verona").on[Local]
         path.root
 
-      . assert(_ == t"C:\\")
+      . assert(_ == "C:\\")
 
       test(m"Linux path can be converted to Local"):
         val path: Path on Local = (% / "verona").on[Linux].on[Local]
         path.descent.to(List)
 
-      . assert(_ == List(t"verona"))
+      . assert(_ == List("verona"))
 
       test(m"Rooted path conforms to an expected Local path"):
         demilitarize:
@@ -223,17 +223,17 @@ object Tests extends Suite("paths", m"internal Benchmarks"):
         val path: Path on Local = p"/verona/juliet".on[Local]
         path.descent.to(List)
 
-      . assert(_ == List(t"juliet", t"verona"))
+      . assert(_ == List("juliet", "verona"))
 
       // One name only: `Local` separates names as its host does, so on a POSIX host a second
       // name after a backslash would be part of the first, which no plane's rules allow.
       test(m"Decode a drive path on Local"):
-        unsafely(t"C:\\verona".as[Path on Local]).root
+        unsafely("C:\\verona".as[Path on Local]).root
 
-      . assert(_ == t"C:\\")
+      . assert(_ == "C:\\")
 
       test(m"A short rootless text is not a Local path"):
-        safely(t"C:".as[Path on Local])
+        safely("C:".as[Path on Local])
 
       . assert(_ == Unset)
 
@@ -242,25 +242,25 @@ object Tests extends Suite("paths", m"internal Benchmarks"):
         val relative: Relative of Mono["verona"] = ? / "verona"
         relative
 
-      . assert(_ == Relative(0, List(t"verona")))
+      . assert(_ == Relative(0, List("verona")))
 
       test(m"Create a deeper relative path"):
         val relative: Relative of ("capulet", "verona") = ? / "verona" / "capulet"
         relative
 
-      . assert(_ == Relative(0, List(t"capulet", t"verona")))
+      . assert(_ == Relative(0, List("capulet", "verona")))
 
       test(m"Create a relative path with ascent"):
         val relative: Relative of Mono["verona"] under 1 = ? / ^ / "verona"
         relative
 
-      . assert(_ == Relative(1, List(t"verona")))
+      . assert(_ == Relative(1, List("verona")))
 
       test(m"Create a relative path with double ascent"):
         val relative: Relative of Mono["verona"] under 2 = ? / ^ / ^ / "verona"
         relative
 
-      . assert(_ == Relative(2, List(t"verona")))
+      . assert(_ == Relative(2, List("verona")))
 
     // A missing `Inspectable` is never a compile error — `derived` always succeeds and
     // substitutes a marked `toString`, `Showable` or `Encodable` rendering — so coverage can
@@ -273,87 +273,87 @@ object Tests extends Suite("paths", m"internal Benchmarks"):
 
       test(m"a path inspects as its path text"):
         (% / "verona" / "capulet").inspect
-      . assert(_ == t"/verona/capulet")
+      . assert(_ == "/verona/capulet")
 
       test(m"a relative path inspects with its ascent"):
         (? / ^ / ^ / "verona").inspect
-      . assert(_ == t"../../verona")
+      . assert(_ == "../../verona")
 
       test(m"the self-relative path inspects as a dot"):
         ?.inspect
-      . assert(_ == t".")
+      . assert(_ == ".")
 
     suite(m"Encoding"):
       test(m"Serialize simple Linux path"):
         val path: Path on Linux = % / "verona"
         path.encode
 
-      . assert(_ == t"/verona")
+      . assert(_ == "/verona")
 
       test(m"Serialize simple Windows path"):
         val path: Path on Windows = (Drive('D') / "Globe")
         path.encode
 
-      . assert(_ == t"D:\\Globe")
+      . assert(_ == "D:\\Globe")
 
       test(m"Encode a relative path"):
         val relative: Relative on Linux = ? / ^ / "verona"
         relative.encode
 
-      . assert(_ == t"../verona")
+      . assert(_ == "../verona")
 
       test(m"Encode a relative path with double ascent"):
         val relative: Relative on Linux = ? / ^ / ^ / "verona"
         relative.encode
 
-      . assert(_ == t"../../verona")
+      . assert(_ == "../../verona")
 
       test(m"Encode a peer"):
         val relative: Relative on Linux = ? / "verona"
         relative.encode
 
-      . assert(_ == t"verona")
+      . assert(_ == "verona")
 
       test(m"Encode a relative path on Windows"):
         val relative: Relative on Windows = ? / ^ / "verona"
         relative.encode
 
-      . assert(_ == t"..\\verona")
+      . assert(_ == "..\\verona")
 
       test(m"Encode a relative path with double ascent on Windows"):
         val relative: Relative on Windows = ? / ^ / ^ / "verona"
         relative.encode
 
-      . assert(_ == t"..\\..\\verona")
+      . assert(_ == "..\\..\\verona")
 
       test(m"Encode a peer on Windows"):
         val relative: Relative on Windows = ? / "verona"
         relative.encode
 
-      . assert(_ == t"verona")
+      . assert(_ == "verona")
 
     suite(m"Decoding"):
       test(m"Decode a simple Linux path with a terminal slash"):
         given Tactic[Path.Error] = strategies.throwUnsafely
-        t"/home/work/".as[Path on Linux]
+        "/home/work/".as[Path on Linux]
 
       . assert(_ == % / "home" / "work")
 
       test(m"Decode a simple Linux path without a terminal slash"):
         given Tactic[Path.Error] = strategies.throwUnsafely
-        t"/home/work".as[Path on Linux]
+        "/home/work".as[Path on Linux]
 
       . assert(_ == % / "home" / "work")
 
       test(m"Decode a simple Mac OS path without a terminal slash"):
         unsafely:
-          t"/Users/Admin".as[Path on MacOs]
+          "/Users/Admin".as[Path on MacOs]
 
       . assert(_ == % / "Users" / "Admin")
 
       test(m"Decode a simple Mac OS path with a terminal slash"):
         unsafely:
-          t"/Users/Admin/".as[Path on MacOs]
+          "/Users/Admin/".as[Path on MacOs]
 
       . assert(_ == % / "Users" / "Admin")
 
@@ -361,49 +361,49 @@ object Tests extends Suite("paths", m"internal Benchmarks"):
 
       test(m"Decode a simple Windows path without a terminal slash"):
         unsafely:
-          t"C:\\Windows\\System".as[Path on Windows]
+          "C:\\Windows\\System".as[Path on Windows]
 
       . assert(_ == windowsSystem)
 
       test(m"Decode a simple Windows path with a terminal slash"):
         unsafely:
-          t"C:\\Windows\\System\\".as[Path on Windows]
+          "C:\\Windows\\System\\".as[Path on Windows]
 
       . assert(_ == windowsSystem)
 
       test(m"Can't decode a path without knowing plane"):
         demilitarize:
-          t"C:\\Windows\\System\\".as[Path]
+          "C:\\Windows\\System\\".as[Path]
 
       . assert(!_.nil)
 
       test(m"Decode a simple relative path"):
-        unsafely(t"verona".as[Relative on Linux])
+        unsafely("verona".as[Relative on Linux])
       . assert(_ == ? / "verona")
 
       test(m"Decode a deeper relative path"):
-        unsafely(t"verona/capulet".as[Relative on Linux])
+        unsafely("verona/capulet".as[Relative on Linux])
       . assert(_ == ? / "verona" / "capulet")
 
       test(m"Decode a relative path with ascent"):
-        unsafely(t"../verona/capulet".as[Relative on Linux])
+        unsafely("../verona/capulet".as[Relative on Linux])
       . assert(_ == ? / ^ / "verona" / "capulet")
 
       test(m"Decode a relative path self-reference"):
-        unsafely(t".".as[Relative on Linux])
+        unsafely(".".as[Relative on Linux])
       . assert(_ == ?)
 
       test(m"Decode a relative path with greater ascent"):
-        unsafely(t"../../verona/capulet".as[Relative on Linux])
+        unsafely("../../verona/capulet".as[Relative on Linux])
       . assert(_ == ? / ^ / ^ / "verona" / "capulet")
 
       test(m"Decode a relative path with greater ascent on Windows"):
-        unsafely(t"..\\..\\verona\\capulet".as[Relative on Windows])
+        unsafely("..\\..\\verona\\capulet".as[Relative on Windows])
       . assert(_ == ? / ^ / ^ / "verona" / "capulet")
 
       test(m"Cannot decode a relative path without knowing plane"):
         demilitarize:
-          t"..\\..\\verona\\capulet".as[Relative]
+          "..\\..\\verona\\capulet".as[Relative]
       . assert(!_.nil)
 
     suite(m"Validation of decoded paths"):
@@ -411,16 +411,16 @@ object Tests extends Suite("paths", m"internal Benchmarks"):
       import errorDiagnostics.stackTracesDiagnostics
 
       test(m"A parent's name within a decoded path is refused"):
-        val error = capture[Path.Error](t"/verona/../mantua".as[Path on Linux])
+        val error = capture[Path.Error]("/verona/../mantua".as[Path on Linux])
         (error.reason, error.path)
-      . assert(_ == (Path.Error.Reason.InvalidName, t".."))
+      . assert(_ == (Path.Error.Reason.InvalidName, ".."))
 
       test(m"An empty name within a decoded path is refused"):
-        capture[Path.Error](t"/verona//capulet".as[Path on Linux]).reason
+        capture[Path.Error]("/verona//capulet".as[Path on Linux]).reason
       . assert(_ == Path.Error.Reason.InvalidName)
 
       test(m"A forbidden name added to a path is refused in the same way"):
-        val name: Text = t"capulet/juliet"
+        val name: Text = "capulet/juliet"
         capture[Path.Error]((% / "verona" / name).on[Linux]).reason
       . assert(_ == Path.Error.Reason.InvalidName)
 
@@ -431,11 +431,11 @@ object Tests extends Suite("paths", m"internal Benchmarks"):
       . assert(_ == Nil)
 
       test(m"A malformed root's error names the text it was read from"):
-        capture[Path.Error](t"verona/capulet".as[Path on Linux]).message.text
-      . assert(_ == t"the path verona/capulet was invalid because the root is not valid")
+        capture[Path.Error]("verona/capulet".as[Path on Linux]).message.text
+      . assert(_ == "the path verona/capulet was invalid because the root is not valid")
 
       test(m"A parent's name after a name in a relative path is refused"):
-        capture[Path.Error](t"verona/../mantua".as[Relative on Linux]).reason
+        capture[Path.Error]("verona/../mantua".as[Relative on Linux]).reason
       . assert(_ == Path.Error.Reason.InvalidName)
 
       test(m"A relative path of unknown ascent cannot climb above the root"):
@@ -448,10 +448,10 @@ object Tests extends Suite("paths", m"internal Benchmarks"):
         val relative: Relative = ? / ^ / "mantua"
         val path: Path = % / "verona"
         (path + relative).descent.to(List)
-      . assert(_ == List(t"mantua"))
+      . assert(_ == List("mantua"))
 
       test(m"A decoded path equals the same path written as a literal"):
-        unsafely(t"/verona/capulet".as[Path on Linux]) == (% / "verona" / "capulet").on[Linux]
+        unsafely("/verona/capulet".as[Path on Linux]) == (% / "verona" / "capulet").on[Linux]
       . assert(identity)
 
     suite(m"Compiletime tests"):
@@ -480,20 +480,20 @@ object Tests extends Suite("paths", m"internal Benchmarks"):
       test(m"A literal name which breaks a plane's rule says which rule"):
         demilitarize:
           (% / "verona" / "capulet/juliet").on[Linux]
-        . map(_.message.tt)
-      . assert(_.exists(_.contains(t"the name capulet/juliet is not valid because")))
+        . map(_.message)
+      . assert(_.exists(_.contains("the name capulet/juliet is not valid because")))
 
       test(m"A literal relative path cannot climb above a literal path's root"):
         demilitarize:
           (% / "verona") + (? / ^ / ^ / "mantua")
-        . map(_.message.tt)
-      . assert(_.exists(_.contains(t"ascends beyond the root")))
+        . map(_.message)
+      . assert(_.exists(_.contains("ascends beyond the root")))
 
       test(m"Adding a relative path of unknown ascent needs a tactic"):
         demilitarize:
           def climb(path: Path, relative: Relative): Path = path + relative
-        . map(_.message.tt)
-      . assert(_.exists(_.contains(t"Tactic[")))
+        . map(_.message)
+      . assert(_.exists(_.contains("Tactic[")))
 
       test(m"A literal relative path may climb as far as the root"):
         (% / "verona") + (? / ^ / "mantua")
@@ -506,14 +506,14 @@ object Tests extends Suite("paths", m"internal Benchmarks"):
       . assert(!_)
 
       test(m"Path with variable does not have known elements"):
-        var user: Text = t"user"
+        var user: Text = "user"
         val path = % / "home" / user
         path.knownElements
 
       . assert(!_)
 
       test(m"Path with variable still has known element types"):
-        def user: Text = t"user"
+        def user: Text = "user"
         val path = % / user
         path.knownElementTypes
 
@@ -694,9 +694,9 @@ object Tests extends Suite("paths", m"internal Benchmarks"):
 
       test(m"A path on a plane is taken apart with no tactic and no root type"):
         path.only:
-          case root /: t"home" /: user /: rest => user
+          case root /: "home" /: user /: rest => user
 
-      . assert(_ == t"work")
+      . assert(_ == "work")
 
       test(m"Its root is the plane's root"):
         path.only:
@@ -732,7 +732,7 @@ object Tests extends Suite("paths", m"internal Benchmarks"):
 
       test(m"Match descent on a short path"):
         shortPath match
-          case root /: t"home" => true
+          case root /: "home" => true
           case _               => false
 
       . assert(identity(_))
@@ -741,7 +741,7 @@ object Tests extends Suite("paths", m"internal Benchmarks"):
         path.only:
           case root /: right0 /: right1 => right0
 
-      . assert(_ == t"home")
+      . assert(_ == "home")
 
 
       test(m"Match further descent on a simple path"):
@@ -755,7 +755,7 @@ object Tests extends Suite("paths", m"internal Benchmarks"):
         path.only:
           case root /: right0 /: right1 /: right2 => right2
 
-      . assert(_ == t"data")
+      . assert(_ == "data")
 
 
       test(m"Further elements don't match"):
@@ -766,11 +766,11 @@ object Tests extends Suite("paths", m"internal Benchmarks"):
 
       test(m"Multi-level matching"):
         path match
-          case root /: t"home" /: more =>
+          case root /: "home" /: more =>
             more match
-              case t"work"            => false
-              case t"work" /: t"data" => true
-              case t"data"            => false
+              case "work"            => false
+              case "work" /: "data" => true
+              case "data"            => false
               case other              => false
 
           case _ =>

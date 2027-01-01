@@ -81,4 +81,4 @@ package detectables:
     Detectable: probe =>
       probe.skipWhitespace()
       val opening = probe.take(5).ascii
-      opening == t"<?xml" || opening.starts(t"<svg")
+      opening == "<?xml" || opening.starts("<svg")

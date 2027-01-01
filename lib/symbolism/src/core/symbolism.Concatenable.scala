@@ -41,6 +41,9 @@ import prepositional.*
 // typeclass companion because proscenium sits below symbolism, so the collections' own
 // companions cannot host them.
 object Concatenable:
+  given string: [string <: String] => string is Concatenable by String to String =
+    (left, right) => left+right
+
   // `Self` AND `Operand` are subtype-parametric so branded values (`List[T] & Populated`, from
   // `occupied` or a non-empty literal) match on either side; the declared `Result` is the
   // PLAIN type, so no union or brand leaks downstream. (Only a branded left operand would

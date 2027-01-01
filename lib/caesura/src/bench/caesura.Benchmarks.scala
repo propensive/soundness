@@ -242,7 +242,7 @@ object Benchmarks extends Suite("dsv-bench", m"Caesura benchmarks") uses parasit
   // How many rows a sheet has, and how many characters its cells have between them.
   def census(sheet: Sheet): Long =
     var total = 0L
-    sheet.rows.foreach { row => row.data.foreach { cell => total += cell.s.length + 1 } }
+    sheet.rows.foreach { row => row.data.foreach { cell => total += Primitive.length(cell) + 1 } }
     total*1000003L + sheet.rows.length
 
   // ─── benchmarks ───────────────────────────────────────────────────────────
@@ -266,7 +266,7 @@ object Benchmarks extends Suite("dsv-bench", m"Caesura benchmarks") uses parasit
 
     . sized: (_: Library, corpus: Corpus) =>
         val size: OperationSize =
-          caesura.Benchmarks.documentFor(corpus).getBytes("UTF-8").nn.length*Byte
+          Primitive.getBytes(caesura.Benchmarks.documentFor(corpus), "UTF-8").length*Byte
 
         size
 
@@ -298,7 +298,7 @@ object Benchmarks extends Suite("dsv-bench", m"Caesura benchmarks") uses parasit
                     val settings = new com.univocity.parsers.tsv.TsvParserSettings()
                     settings.getFormat.setLineSeparator("\n")
                     val parser = new com.univocity.parsers.tsv.TsvParser(settings)
-                    parser.beginParsing(new _root_.java.io.StringReader($document.s))
+                    parser.beginParsing(new _root_.java.io.StringReader($document))
                     var n = 0
                     var row: scala.Array[String] = parser.parseNext()
 
@@ -314,7 +314,7 @@ object Benchmarks extends Suite("dsv-bench", m"Caesura benchmarks") uses parasit
                     val settings = new com.univocity.parsers.csv.CsvParserSettings()
                     settings.getFormat.setLineSeparator("\n")
                     val parser = new com.univocity.parsers.csv.CsvParser(settings)
-                    parser.beginParsing(new _root_.java.io.StringReader($document.s))
+                    parser.beginParsing(new _root_.java.io.StringReader($document))
                     var n = 0
                     var row: scala.Array[String] = parser.parseNext()
 
@@ -332,7 +332,7 @@ object Benchmarks extends Suite("dsv-bench", m"Caesura benchmarks") uses parasit
                     val parser = new com.opencsv.CSVParserBuilder().withSeparator('\t').build()
 
                     val reader =
-                      new com.opencsv.CSVReaderBuilder(new _root_.java.io.StringReader($document.s))
+                      new com.opencsv.CSVReaderBuilder(new _root_.java.io.StringReader($document))
                         .withCSVParser(parser).build()
 
                     var n = 0
@@ -347,7 +347,7 @@ object Benchmarks extends Suite("dsv-bench", m"Caesura benchmarks") uses parasit
                 }
               else
                 '{
-                    val input = new _root_.java.io.StringReader($document.s)
+                    val input = new _root_.java.io.StringReader($document)
                     val reader = new com.opencsv.CSVReader(input)
                     var n = 0
                     var row: scala.Array[String] = reader.readNext()
@@ -365,7 +365,7 @@ object Benchmarks extends Suite("dsv-bench", m"Caesura benchmarks") uses parasit
                 '{
                     val records =
                       org.apache.commons.csv.CSVFormat.TDF
-                        .parse(new _root_.java.io.StringReader($document.s))
+                        .parse(new _root_.java.io.StringReader($document))
 
                     val it = records.iterator()
                     var n = 0
@@ -377,7 +377,7 @@ object Benchmarks extends Suite("dsv-bench", m"Caesura benchmarks") uses parasit
                 '{
                     val records =
                       org.apache.commons.csv.CSVFormat.DEFAULT
-                        .parse(new _root_.java.io.StringReader($document.s))
+                        .parse(new _root_.java.io.StringReader($document))
 
                     val it = records.iterator()
                     var n = 0
@@ -392,7 +392,7 @@ object Benchmarks extends Suite("dsv-bench", m"Caesura benchmarks") uses parasit
                     val reader =
                       de.siegmar.fastcsv.reader.CsvReader.builder()
                         .fieldSeparator('\t')
-                        .ofCsvRecord(new _root_.java.io.StringReader($document.s))
+                        .ofCsvRecord(new _root_.java.io.StringReader($document))
 
                     val it = reader.iterator()
                     var n = 0
@@ -404,7 +404,7 @@ object Benchmarks extends Suite("dsv-bench", m"Caesura benchmarks") uses parasit
                 '{
                     val reader =
                       de.siegmar.fastcsv.reader.CsvReader.builder()
-                        .ofCsvRecord(new _root_.java.io.StringReader($document.s))
+                        .ofCsvRecord(new _root_.java.io.StringReader($document))
 
                     val it = reader.iterator()
                     var n = 0
@@ -419,7 +419,7 @@ object Benchmarks extends Suite("dsv-bench", m"Caesura benchmarks") uses parasit
     // be what the parts wait for. A cell which reads in parts pays for its `supervise`, as a
     // caller with no `Monitor` would, and has a grain small enough that the number of parts
     // is the number asked for.
-    val large = Bench(heap = t"2g", gc = t"Parallel")
+    val large = Bench(heap = "2g", gc = "Parallel")
 
     // The parts must make the sheet the whole does, and each shape must be one which is
     // divided, or the times below would be those of one parser.
@@ -450,7 +450,7 @@ object Benchmarks extends Suite("dsv-bench", m"Caesura benchmarks") uses parasit
 
         . over(Axis(Reading), Axis(Extent)):
             case (reading, extent) =>
-              val name: String = shape.s
+              val name: String = shape
               val chars: Int = extent.chars
 
               reading match
@@ -502,9 +502,9 @@ object Benchmarks extends Suite("dsv-bench", m"Caesura benchmarks") uses parasit
 
                       parser.parseAll
                         ( new _root_.java.io.StringReader
-                            ( caesura.Benchmarks.long($name, $chars).s ) )
+                            ( caesura.Benchmarks.long($name, $chars) ) )
                   }
 
-      measure(t"plain")
-      measure(t"quoted")
-      measure(t"verses")
+      measure("plain")
+      measure("quoted")
+      measure("verses")

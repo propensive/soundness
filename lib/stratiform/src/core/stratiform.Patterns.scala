@@ -57,7 +57,7 @@ object Patterns:
   // `Unset` for a pattern that is not valid RE2. The caller decides what that
   // means: E222 at schema-validity time, and fail-closed everywhere else.
   def compile(pattern: Text): Optional[Motif] =
-    if motifs(_.defines(pattern.s)) then motifs(_.fetch(pattern.s, Unset)) else
+    if motifs(_.defines(pattern)) then motifs(_.fetch(pattern, Unset)) else
       val made = safely[Motif.Error](Motif.parse(pattern))
-      motifs(_(pattern.s) = made)
+      motifs(_(pattern) = made)
       made

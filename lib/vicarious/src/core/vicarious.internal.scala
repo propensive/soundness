@@ -77,7 +77,7 @@ object internal:
 
   private def fieldNames(tpe: Type, prefix: String)(using Quotes): List[String] =
     caseFields(tpe).fold[List[String]](Nil): (names, field) =>
-      val label = if prefix == "" then field.name.s else prefix+"."+field.name.s
+      val label = if prefix == "" then field.name else prefix+"."+field.name
       names ::: (label :: fieldNames(field.info, label))
 
   // All flattened paths of `product`, depth-first, with the empty root path "" at index 0. A
@@ -107,7 +107,7 @@ object internal:
     val label = if prefix == "" then name else prefix+"."+name
     val target = all.indexOf(label)
 
-    if target < 0 then halt(m"${label.tt} is not a valid field path")
+    if target < 0 then halt(m"${label} is not a valid field path")
 
     Type.Constant(target).absolve match
       case '[type id <: Nat; id] => '{Proxy[key, value, id](${Term(target)})}
@@ -145,7 +145,7 @@ object internal:
       val index = proxyOf(clause.pattern).tpe.widen.dealias.absolve match
         case Type.Applied(_, _, _, Type.Constant(index: Int)) => index
 
-      val required = Type.Refinement(Type[transport], "Self".tt, types(index))
+      val required = Type.Refinement(Type[transport], "Self", types(index))
       val body = clause.body
 
       if !(body.tpe.widen <:< required)
@@ -178,7 +178,7 @@ object internal:
       val base: Type = Type.Applied(Type[Proxy], Type[key], Type[value], Type.Constant(index))
 
       caseFields(tpe).fold(base): (state, next) =>
-        val label = if prefix == "" then next.name.s else prefix+"."+next.name.s
+        val label = if prefix == "" then next.name else prefix+"."+next.name
         Type.Refinement.value(state, next.name, recur(label, next.info))
 
     recur("", Type[key]).absolve match

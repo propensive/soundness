@@ -33,7 +33,6 @@
 package harlequin
 
 import anticipation.*
-import gossamer.*
 import vacuous.*
 
 object Highlight:
@@ -48,8 +47,8 @@ object Highlight:
   // `update`, `erased` and `tracked` are modifiers only under these.
   val features: List[Text] =
     List
-      ( t"experimental.captureChecking", t"experimental.erasedDefinitions",
-        t"experimental.modularity" )
+      ( "experimental.captureChecking", "experimental.erasedDefinitions",
+        "experimental.modularity" )
 
   // What typechecked or compiled highlighting needs of a compiler: its command-line arguments, a
   // classpath string and the compiler instance to run. `harlequin.typed` builds one from an

@@ -51,7 +51,7 @@ object CaptureTests extends Suite("sockets-capture", m"Socket session confinemen
         import internetAccess.online, socketBackends.javaBaseSockets, codepages.utf8Codepage
         def reply(): Data =
           (ip"127.0.0.1" on Port[Tcp](8080)).session: connection ?=>
-            connection.send(Stream(t"Who's there?".in[Data]))
+            connection.send(Stream("Who's there?".in[Data]))
             connection.source.memoize
     . assert(_ == Nil)
 
@@ -59,8 +59,8 @@ object CaptureTests extends Suite("sockets-capture", m"Socket session confinemen
       demilitarize:
         import socketBackends.javaBaseSockets, codepages.utf8Codepage
         def reply(): Data =
-          Uds(t"/run/elsinore.sock").session: connection ?=>
-            connection.send(Stream(t"Who's there?".in[Data]))
+          Uds("/run/elsinore.sock").session: connection ?=>
+            connection.send(Stream("Who's there?".in[Data]))
             connection.source.memoize
     . assert(_ == Nil)
 
@@ -78,9 +78,9 @@ object CaptureTests extends Suite("sockets-capture", m"Socket session confinemen
 
             castles.map: castle =>
               manager.request(castle): connection =>
-                connection.send(Stream(t"Who's there?".in[Data]))
+                connection.send(Stream("Who's there?".in[Data]))
                 connection.source.memoize
-      . map(_.message.tt)
+      . map(_.message)
     . assert(_ == Nil)
 
     test(m"a connection's stream cannot leave its session"):

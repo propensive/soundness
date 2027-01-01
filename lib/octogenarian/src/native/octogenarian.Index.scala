@@ -113,7 +113,7 @@ private[octogenarian] object Index:
     val buffer = ByteBuffer.wrap(array).nn
 
     if array.length < 12 || buffer.getInt(0) != 0x44495243
-    then abort(Git.Error(Git.Error.Reason.Unexpected, t"the index is not a DIRC file"))
+    then abort(Git.Error(Git.Error.Reason.Unexpected, "the index is not a DIRC file"))
 
     val version = buffer.getInt(4)
 
@@ -149,10 +149,10 @@ private[octogenarian] object Index:
             val (strip, suffixStart) = varint(nameStart, 0)
             val end = nul(suffixStart)
             val kept = previous.keep(previous.length - strip)
-            (t"$kept${String(array, suffixStart, end - suffixStart, "UTF-8").nn.tt}", end + 1)
+            (t"$kept${String(array, suffixStart, end - suffixStart, "UTF-8").nn}", end + 1)
           else
             val end = nul(nameStart)
-            val name = String(array, nameStart, end - nameStart, "UTF-8").nn.tt
+            val name = String(array, nameStart, end - nameStart, "UTF-8").nn
             val length = end - position + 1
             val padded = (length + 7) / 8 * 8
             (name, position + padded)
@@ -180,11 +180,11 @@ private[octogenarian] object Index:
 
         entries(next, remaining - 1, name, entry :: acc)
 
-    val (parsed, afterEntries) = entries(12, count, t"", Nil)
+    val (parsed, afterEntries) = entries(12, count, "", Nil)
 
     def extensions(position: Int, acc: List[Extension]): List[Extension] =
       if position + 8 > array.length - 20 then acc.reverse else
-        val signature = String(array, position, 4, "UTF-8").nn.tt
+        val signature = String(array, position, 4, "UTF-8").nn
         val length = buffer.getInt(position + 4)
         val content = java.util.Arrays.copyOfRange(array, position + 8, position + 8 + length).nn
 
@@ -195,13 +195,13 @@ private[octogenarian] object Index:
 
   // Extensions which describe the entries and would be wrong after a rewrite are dropped; the
   // rest (such as `REUC`, the resolve-undo record) are copied through.
-  private val volatile: Set[Text] = Set(t"TREE", t"UNTR", t"FSMN", t"EOIE", t"IEOT")
+  private val volatile: Set[Text] = Set("TREE", "UNTR", "FSMN", "EOIE", "IEOT")
 
   def render(contents: Contents): Data =
     val extended = contents.entries.exists: entry => entry.skipWorktree || entry.intentToAdd
     val version = if extended then 3.max(contents.version.min(3)) else 2
     val out = java.io.ByteArrayOutputStream()
-    val sorted = contents.entries.order: entry => (entry.path.s, entry.stage)
+    val sorted = contents.entries.order: entry => (entry.path, entry.stage)
 
     def int(value: Int): Unit =
       out.write((value >>> 24) & 0xff); out.write((value >>> 16) & 0xff)
@@ -222,7 +222,7 @@ private[octogenarian] object Index:
       int(entry.group)
       int(entry.size)
       out.write(Objects.unhex(entry.hash.text))
-      val name = entry.path.s.getBytes("UTF-8").nn
+      val name = Primitive.getBytes(entry.path, "UTF-8")
       val useExtended = entry.skipWorktree || entry.intentToAdd
       val flags = (if entry.assumeValid then 0x8000 else 0) | (if useExtended then 0x4000 else 0) |
         ((entry.stage & 3) << 12) | name.length.min(0xfff)
@@ -252,7 +252,7 @@ private[octogenarian] object Index:
 
     contents.extensions.each: extension =>
       if !volatile.has(extension.signature) then
-        out.write(extension.signature.s.getBytes("UTF-8").nn)
+        out.write(Primitive.getBytes(extension.signature, "UTF-8"))
         int(extension.data.length)
         out.write(Universal.cast[scala.Array[Byte]](extension.data))
 
@@ -288,7 +288,7 @@ private[octogenarian] object Index:
     ( using Tactic[Io.Error], Tactic[Git.Error] )
   :   Entry =
 
-    val file = Refstore.descend(worktree, path.cut(t"/"))
+    val file = Refstore.descend(worktree, path.cut("/"))
     val backend = summon[FilesystemBackend on Local]
     val stat = backend.stat(file, false)
     val identity = backend.identity(file, false)
@@ -307,7 +307,7 @@ private[octogenarian] object Index:
     ( using Tactic[Io.Error], Tactic[Git.Error] )
   :   Boolean =
 
-    val file = Refstore.descend(worktree, entry.path.cut(t"/"))
+    val file = Refstore.descend(worktree, entry.path.cut("/"))
 
     if !file.existent() then false else
       val stat = summon[FilesystemBackend on Local].stat(file, false)

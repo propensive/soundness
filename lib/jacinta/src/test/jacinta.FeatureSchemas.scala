@@ -41,12 +41,12 @@ import strategies.throwUnsafely
 // compiled before the tests so that the `record` macro can evaluate them.
 
 // A `$ref` to a definition, under both `definitions` (draft 7) and `$defs` (2019-09 onwards)
-object DefinitionsSchema extends Json.Provider(t"""{
+object DefinitionsSchema extends Json.Provider("""{
   "type": "object",
   "required": ["home"],
   "properties": {
-    "home": { "$$ref": "#/definitions/address" },
-    "work": { "$$ref": "#/$$defs/address2" }
+    "home": { "$ref": "#/definitions/address" },
+    "work": { "$ref": "#/$defs/address2" }
   },
   "definitions": {
     "address": {
@@ -55,25 +55,25 @@ object DefinitionsSchema extends Json.Provider(t"""{
       "properties": { "street": { "type": "string" }, "number": { "type": "integer" } }
     }
   },
-  "$$defs": {
+  "$defs": {
     "address2": { "type": "object", "properties": { "building": { "type": "string" } } }
   }
 }""".read[Json])
 
 // A recursive definition: a tree whose children are trees. The recursion reads as raw JSON.
-object RecursiveSchema extends Json.Provider(t"""{
+object RecursiveSchema extends Json.Provider("""{
   "type": "object",
   "required": ["label"],
   "properties": {
     "label": { "type": "string" },
-    "children": { "type": "array", "items": { "$$ref": "#" } }
+    "children": { "type": "array", "items": { "$ref": "#" } }
   }
 }""".read[Json])
 
 // An `allOf` merging a referenced base object with the node's own properties
-object AllOfSchema extends Json.Provider(t"""{
+object AllOfSchema extends Json.Provider("""{
   "allOf": [
-    { "$$ref": "#/definitions/named" },
+    { "$ref": "#/definitions/named" },
     { "type": "object", "required": ["age"], "properties": { "age": { "type": "integer" } } }
   ],
   "properties": { "email": { "type": "string", "format": "email" } },
@@ -87,7 +87,7 @@ object AllOfSchema extends Json.Provider(t"""{
 }""".read[Json])
 
 // Nullable and union types, `enum` and `const`, with and without a `type`
-object VariantsSchema extends Json.Provider(t"""{
+object VariantsSchema extends Json.Provider("""{
   "type": "object",
   "required": ["nickname", "level", "kind", "mixed", "either", "choice", "stringy"],
   "properties": {
@@ -100,14 +100,14 @@ object VariantsSchema extends Json.Provider(t"""{
     "choice": {
       "oneOf": [ { "enum": ["a"], "description": "A" }, { "enum": ["b"], "description": "B" } ]
     },
-    "stringy": { "anyOf": [ { "enum": ["auto"] }, { "type": "string", "pattern": "^[0-9]+$$" } ] },
+    "stringy": { "anyOf": [ { "enum": ["auto"] }, { "type": "string", "pattern": "^[0-9]+$" } ] },
     "anything": true,
     "unknown": { "not": { "type": "string" } }
   }
 }""".read[Json])
 
 // Numeric and string bounds, in draft 4's boolean form and in the later numeric form
-object BoundsSchema extends Json.Provider(t"""{
+object BoundsSchema extends Json.Provider("""{
   "type": "object",
   "required": ["port", "ratio", "code", "positive", "below"],
   "properties": {
@@ -121,7 +121,7 @@ object BoundsSchema extends Json.Provider(t"""{
 }""".read[Json])
 
 // Containers the provider cannot type further: dictionaries, untyped arrays, tuple-typed arrays
-object ContainersSchema extends Json.Provider(t"""{
+object ContainersSchema extends Json.Provider("""{
   "type": "object",
   "properties": {
     "labels": { "type": "object", "additionalProperties": { "type": "string" } },
@@ -129,7 +129,7 @@ object ContainersSchema extends Json.Provider(t"""{
     "anything": { "type": "array" },
     "pair": { "type": "array", "items": [ { "type": "string" }, { "type": "integer" } ] },
     "matrix": { "type": "array", "items": { "type": "array", "items": { "type": "number" } } },
-    "people": { "type": "array", "items": { "$$ref": "#/definitions/person" } }
+    "people": { "type": "array", "items": { "$ref": "#/definitions/person" } }
   },
   "definitions": {
     "person": {
@@ -139,7 +139,7 @@ object ContainersSchema extends Json.Provider(t"""{
 }""".read[Json])
 
 // Property names which are Scala keywords, symbols, or members of `Record` itself
-object AwkwardNamesSchema extends Json.Provider(t"""{
+object AwkwardNamesSchema extends Json.Provider("""{
   "type": "object",
   "required": ["data", "type"],
   "properties": {
@@ -147,25 +147,25 @@ object AwkwardNamesSchema extends Json.Provider(t"""{
     "type": { "type": "string" },
     "class": { "type": "string" },
     "content-type": { "type": "string" },
-    "$$id": { "type": "string" },
+    "$id": { "type": "string" },
     "toString": { "type": "boolean" }
   }
 }""".read[Json])
 
 // Roots the provider cannot use: an array, a bare string, and a reference it cannot follow
-object ArrayRootSchema extends Json.Provider(t"""{
+object ArrayRootSchema extends Json.Provider("""{
   "type": "array",
   "items": { "type": "object", "properties": { "name": { "type": "string" } } }
 }""".read[Json])
 
-object StringRootSchema extends Json.Provider(t"""{ "type": "string" }""".read[Json])
+object StringRootSchema extends Json.Provider("""{ "type": "string" }""".read[Json])
 
-object ExternalRootSchema extends Json.Provider(t"""{
-  "$$ref": "https://example.com/schemas/other.json"
+object ExternalRootSchema extends Json.Provider("""{
+  "$ref": "https://example.com/schemas/other.json"
 }""".read[Json])
 
 // A root which may be an object or a string: the provider reads the object form
-object ObjectOrStringRootSchema extends Json.Provider(t"""{
+object ObjectOrStringRootSchema extends Json.Provider("""{
   "oneOf": [
     { "type": "string" },
     { "type": "object", "required": ["name"], "properties": { "name": { "type": "string" } } }
@@ -173,7 +173,7 @@ object ObjectOrStringRootSchema extends Json.Provider(t"""{
 }""".read[Json])
 
 // Unions of different types, chosen by the value's kind, including fallible alternatives
-object UnionsSchema extends Json.Provider(t"""{
+object UnionsSchema extends Json.Provider("""{
   "type": "object",
   "required": ["id", "exec", "ignore"],
   "properties": {
@@ -196,7 +196,7 @@ object UnionsSchema extends Json.Provider(t"""{
     },
     "flag": { "oneOf": [ { "type": "boolean" }, { "enum": ["auto"] } ] },
     "port": {
-      "anyOf": [ { "type": "integer", "minimum": 1 }, { "type": "string", "pattern": "^[0-9]+$$" } ]
+      "anyOf": [ { "type": "integer", "minimum": 1 }, { "type": "string", "pattern": "^[0-9]+$" } ]
     },
     "shapes": {
       "oneOf": [
@@ -208,7 +208,7 @@ object UnionsSchema extends Json.Provider(t"""{
 }""".read[Json])
 
 // Dictionaries: objects whose values one schema describes
-object DictionariesSchema extends Json.Provider(t"""{
+object DictionariesSchema extends Json.Provider("""{
   "type": "object",
   "properties": {
     "labels": { "type": "object", "additionalProperties": { "type": "string" } },
@@ -217,7 +217,7 @@ object DictionariesSchema extends Json.Provider(t"""{
       "type": "object",
       "additionalProperties": { "type": "array", "items": { "type": "string" } }
     },
-    "people": { "type": "object", "additionalProperties": { "$$ref": "#/definitions/person" } },
+    "people": { "type": "object", "additionalProperties": { "$ref": "#/definitions/person" } },
     "byPattern": {
       "type": "object",
       "patternProperties": { "^x-": { "type": "string" }, "^y-": { "type": "string" } }

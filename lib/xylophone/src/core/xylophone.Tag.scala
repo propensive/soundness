@@ -59,9 +59,9 @@ object Tag:
     ( presets: Attributes = Attributes.empty )
   :   Container of label over children in schema =
 
-    val admissible: Set[Text] = children.reification().map(_.tt).to[Set]
+    val admissible: Set[Text] = children.reification().to[Set]
 
-    Container(valueOf[label].tt, presets, admissible)
+    Container(valueOf[label], presets, admissible)
     . of[label]
     . over[children]
     . in[schema]

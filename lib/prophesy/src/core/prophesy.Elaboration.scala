@@ -80,11 +80,11 @@ object Elaboration:
     def callee(term: Term): Optional[(Text, Int, Int)] = peel(term) match
       case select @ Select(_, name) =>
         val pos = select.pos
-        if pos.end <= 0 then Unset else (name.tt, (pos.end - name.length).max(0), pos.end)
+        if pos.end <= 0 then Unset else (name, (pos.end - Primitive.length(name)).max(0), pos.end)
 
       case ident @ Ident(name) =>
         val pos = ident.pos
-        if pos.end <= 0 then Unset else (name.tt, pos.start, pos.end)
+        if pos.end <= 0 then Unset else (name, pos.start, pos.end)
 
       case _ =>
         Unset
@@ -111,7 +111,7 @@ object Elaboration:
 
         if contextual && !synthesized.isEmpty then callee(fun).let: key =>
           val instances = synthesized.map: arg =>
-            Instance(peel(arg).symbol.fullName.tt, Syntax(arg.tpe.widenTermRefByName))
+            Instance(peel(arg).symbol.fullName, Syntax(arg.tpe.widenTermRefByName))
 
           merge(key, sci.List(), instances)
 

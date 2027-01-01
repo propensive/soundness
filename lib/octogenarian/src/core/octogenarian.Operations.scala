@@ -54,7 +54,7 @@ import murmuration.to
 private[octogenarian] object Operations:
   import Git.Error.Reason as Reason
 
-  val emptyTree: Git.Hash = Git.Hash.unsafe(t"4b825dc642cb6eb9a060e54bf8d69288fbee4904")
+  val emptyTree: Git.Hash = Git.Hash.unsafe("4b825dc642cb6eb9a060e54bf8d69288fbee4904")
 
   def path(text: Text)(using Tactic[Git.Error]): Path on Local =
     safely(text.as[Path on Local]).or(abort(Git.Error(Reason.NoRepository(text))))
@@ -68,7 +68,7 @@ private[octogenarian] object Operations:
 
     if !mode.atoms.has(Exclusive) then block else
       val real: Text =
-        try Universal.toString(java.nio.file.Path.of(path.encode.s).nn.toRealPath().nn).tt
+        try Universal.toString(java.nio.file.Path.of(path.encode).nn.toRealPath().nn)
         catch case _: Exception => path.encode
 
       if flags.has(Git.OpenFlag.Await) then AccessRegister.acquireAwait(real, mode.atoms)
@@ -83,7 +83,7 @@ private[octogenarian] object Operations:
       case name :: rest => recur(path.unsafeChild(name)(using Unsafe), rest)
       case _            => path
 
-    recur(worktree.base, text.cut(t"/"))
+    recur(worktree.base, text.cut("/"))
 
   // Pairs of ref name and value as a map keyed by parsed ref paths, dropping names which are not
   // fully-qualified refs (`HEAD`, say).
@@ -98,7 +98,7 @@ private[octogenarian] object Operations:
 
     recur(pairs, Nil).to[Map]
 
-  def relative[plane](path: Path on plane): Text = path.descent.to(List).reverse.join(t"/")
+  def relative[plane](path: Path on plane): Text = path.descent.to(List).reverse.join("/")
 
   def resolveRef(backend: Git.Backend^, gitDir: Path on Local, name: Text)(using Tactic[Git.Error])
   :   Optional[Git.Hash] =
@@ -131,8 +131,8 @@ private[octogenarian] object Operations:
     def value(key: Git.Config.Key): Text =
       setting(config, key).or(abort(Git.Error(Reason.NoSuchConfig(key.text))))
 
-    val nameKey = Git.Config.Key(t"user", Unset, t"name")
-    val emailKey = Git.Config.Key(t"user", Unset, t"email")
+    val nameKey = Git.Config.Key("user", Unset, "name")
+    val emailKey = Git.Config.Key("user", Unset, "email")
     Git.Identity(value(nameKey), value(emailKey))
 
   // A named class, so that the backend is a constructor field rather than a parameter hidden
@@ -154,7 +154,7 @@ private[octogenarian] object Operations:
     val actual = backend.head(gitDir)
 
     if actual != head.value then
-      abort(Git.Error(Reason.Moved(t"HEAD", head.value.commit, actual.commit)))
+      abort(Git.Error(Reason.Moved("HEAD", head.value.commit, actual.commit)))
 
   def expectStash(backend: Git.Backend^, gitDir: Path on Local, entry: Stale[Git.Stash.Entry])
     ( using Tactic[Git.Error] )
@@ -192,10 +192,10 @@ private[octogenarian] object Operations:
     val payload = Objects.serializeCommit(tree, parents, author.or(committer), committer, message)
     val signed = signer.lay(payload): signer => Objects.signCommit(payload, signer.sign(payload))
     val hash = backend.writeObject(gitDir, Git.Object.Kind.Commit, signed)
-    val subject = message.cut(t"\n").head
+    val subject = message.cut("\n").head
 
     backend.updateRef
-      ( gitDir, t"HEAD", hash, Git.Backend.Expectation(head.commit), t"$verb: $subject" )
+      ( gitDir, "HEAD", hash, Git.Backend.Expectation(head.commit), t"$verb: $subject" )
 
     hash
 
@@ -252,11 +252,11 @@ private[octogenarian] object Operations:
     commit
 
   // Remotes live in the repository's configuration.
-  private val remoteSection: Text = t"remote"
-  private val urlName: Text = t"url"
-  private val pushurlName: Text = t"pushurl"
-  private val fetchName: Text = t"fetch"
-  private val branchSection: Text = t"branch"
+  private val remoteSection: Text = "remote"
+  private val urlName: Text = "url"
+  private val pushurlName: Text = "pushurl"
+  private val fetchName: Text = "fetch"
+  private val branchSection: Text = "branch"
 
   private def localConfig(gitDir: Path on Local): Git.Config.Source =
     Git.Config.Source.Repository(gitDir, Git.Config.Scope.Local)
@@ -268,14 +268,14 @@ private[octogenarian] object Operations:
     val config = backend.configRead(localConfig(gitDir))
 
     val names = config.sweep:
-      case (Git.Config.Key(`remoteSection`, name, `urlName`), _) => name.or(t"")
+      case (Git.Config.Key(`remoteSection`, name, `urlName`), _) => name.or("")
 
     . distinct
 
     names.map: name =>
       val urlKey = Git.Config.Key(remoteSection, name, urlName)
       val pushKey = Git.Config.Key(remoteSection, name, pushurlName)
-      val url = setting(config, urlKey).or(t"")
+      val url = setting(config, urlKey).or("")
       val push = setting(config, pushKey)
       Git.Remote(name, url, push)
 
@@ -284,9 +284,9 @@ private[octogenarian] object Operations:
   :   Optional[(Text, Git.Branch)] =
 
     val config = backend.configRead(Git.Config.Source.Repository(gitDir, Git.Config.Scope.Local))
-    val remoteKey = Git.Config.Key(t"branch", branch.text, t"remote")
-    val mergeKey = Git.Config.Key(t"branch", branch.text, t"merge")
-    val heads = t"refs/heads/"
+    val remoteKey = Git.Config.Key("branch", branch.text, "remote")
+    val mergeKey = Git.Config.Key("branch", branch.text, "merge")
+    val heads = "refs/heads/"
 
     config.reap { case (`remoteKey`, remote) => remote }.let: remote =>
       config.reap { case (`mergeKey`, merge) => merge }.let: merge =>
@@ -306,7 +306,7 @@ private[octogenarian] object Operations:
 
     val source = localConfig(gitDir)
     backend.configWrite(source, Git.Config.Key(remoteSection, name, urlName), url, false)
-    val refspec = fetch.or(Git.Refspec(t"refs/heads/*", t"refs/remotes/$name/*", true))
+    val refspec = fetch.or(Git.Refspec("refs/heads/*", t"refs/remotes/$name/*", true))
     backend.configWrite(source, Git.Config.Key(remoteSection, name, fetchName), refspec.text, false)
     Git.Remote(name, url)
 

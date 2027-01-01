@@ -92,7 +92,7 @@ object Alphabet:
                     ToString[1 << Serialization.Bits[encoding]] ],
                 Join[" characters, but this has ", ToString[Length[chars.type]]] ] ]
 
-    checked[encoding](chars.tt, padding, tolerance, constValue[Serialization.Bits[encoding]])
+    checked[encoding](chars, padding, tolerance, constValue[Serialization.Bits[encoding]])
 
   // Reached only through the expansion of `apply`, with characters it has checked.
   private def checked[encoding <: Serialization]
@@ -363,7 +363,7 @@ case class Alphabet[encoding <: Serialization] private
   ( chars: Text, padding: Boolean, tolerance: Map[Char, Int], bits: Int )
 extends caps.Pure:
 
-  def apply(index: Int): Char = chars.s.charAt(index)
+  def apply(index: Int): Char = Primitive.charAt(chars, index)
 
   def invert(position: Int, char: Char): Int raises Serialization.Error =
     if char < inversions.length && inversions.readUnchecked(char) >= 0

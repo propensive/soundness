@@ -36,7 +36,6 @@ import anticipation.*
 import aperture.*
 import contingency.*
 import distillate.*
-import gossamer.*
 import prepositional.*
 import rudiments.*
 import serpentine.*
@@ -60,7 +59,7 @@ extension (noteRef: NoteRef)
 
       case _ => path
 
-    recur(Git.Refs / t"notes", noteRef.descent.to(List).reverse)
+    recur(Git.Refs / "notes", noteRef.descent.to(List).reverse)
 
   // The note's body, decoded as `value`, read through the repository handle in scope. A note is
   // reached through a ref, which another process may move, so the result is `Stale`. Aborts with

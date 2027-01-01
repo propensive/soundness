@@ -65,7 +65,7 @@ object Analysis:
 
     if !jnf.Files.isDirectory(path) then Nil else
       jnf.Files.walk(path).nn.iterator.nn.asScala
-      . filter { p => scala.Universal.toString(p).endsWith(".scala") && jnf.Files.isRegularFile(p) }
+      . filter { p => Primitive.endsWith(scala.Universal.toString(p), ".scala") && jnf.Files.isRegularFile(p) }
       . toList
 
   private def render(lexeme: Lexeme): String = lexeme match
@@ -99,7 +99,7 @@ object Analysis:
   def main(args: Array[String]): Unit =
     val check = args.exists(_ == "--check")
     val simulate = args.exists(_ == "--simulate")
-    val given0 = args.toList.filter(!_.startsWith("--"))
+    val given0 = args.toList.filter(!Primitive.startsWith(_, "--"))
     val given1 = if given0.isEmpty then List("lib") else given0
 
     val proscala = Option(System.getenv("SOUNDNESS_PROSCALA_SRC")).toList.flatMap: home =>
@@ -132,7 +132,7 @@ object Analysis:
     // Absolute character offsets are reconstructed from per-line token widths, which only
     // agree with the raw text when no tab expansion or CR stripping occurred.
     def simulateFile(text: Text): Unit =
-      if text.s.indexOf('\t') < 0 && text.s.indexOf('\r') < 0 then
+      if Primitive.indexOf(text, '\t') < 0 && Primitive.indexOf(text, '\r') < 0 then
         val code = SourceCode(Scala, text, Unset)
         var lineStart = 0
 
@@ -160,7 +160,7 @@ object Analysis:
 
     files.foreach: file =>
       try
-        val text = String(jnf.Files.readAllBytes(file), "UTF-8").tt
+        val text = String(jnf.Files.readAllBytes(file), "UTF-8")
 
         if simulate then simulateFile(text)
 
@@ -259,7 +259,7 @@ object Analysis:
 
     def emit(prefix: List[Lexeme], d: Int, indent: String): Unit =
       val counts = byDepth(d)(prefix)
-      val words = counts.keySet.toList.sortBy(_.s).map { w => s"t\"$w\"" }.mkString(", ")
+      val words = counts.keySet.toList.sorted.map { w => s"t\"$w\"" }.mkString(", ")
       val branch = s"Element.Exact(${code(prefix.last)})"
       val total = counts.values.sum
 

@@ -69,7 +69,7 @@ object CompositionTests extends Suite("errors-composition", m"Contingency compos
   private inline def collectLocated(inline body: Unit raises CErrorA tracks Pointer): Located =
     Validate[Located, [r] =>> r raises CErrorA, Pointer]
       ( Located(Nil),
-        { case CErrorA(n) => Located(accrual.items :+ (prior.let(_.text).or(t"?"), n)) } )
+        { case CErrorA(n) => Located(accrual.items :+ (prior.let(_.text).or("?"), n)) } )
     . protect(body)
 
   def run(): Unit =
@@ -343,15 +343,15 @@ object CompositionTests extends Suite("errors-composition", m"Contingency compos
           ()
 
         outcome.items -> assembled
-      . assert(_ == List(t"1" -> 1, t"3" -> 3) -> false)
+      . assert(_ == List("1" -> 1, "3" -> 3) -> false)
 
       test(m"focus supplements venture-recorded errors"):
         collectLocated:
-          focus(prior.or(Pointer.Self)(t"field")):
+          focus(prior.or(Pointer.Self)("field")):
             venture(failA(9))
           ()
         . items
-      . assert(_ == List(t"field" -> 9))
+      . assert(_ == List("field" -> 9))
 
     suite(m"Existing semantics unchanged"):
       test(m"raise-with-ersatz still folds every error under validate"):

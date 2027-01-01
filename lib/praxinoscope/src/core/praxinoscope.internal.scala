@@ -34,7 +34,6 @@ package praxinoscope
 
 import scala.quoted.Quotes
 
-import anticipation.*
 import gigantism.*
 import prepositional.*
 import vacuous.*
@@ -278,13 +277,13 @@ object internal:
               val accepts = $acceptingTerm
 
               Fsa: text =>
-                val input = text.s
-                val length = input.length
+                val input = text
+                val length = Primitive.length(input)
                 var index = 0
                 var state = 0
 
                 while state >= 0 && index < length do
-                  val symbol = input.codePointAt(index)
+                  val symbol = Primitive.codePointAt(input, index)
                   index += Character.charCount(symbol)
 
                   val klass =

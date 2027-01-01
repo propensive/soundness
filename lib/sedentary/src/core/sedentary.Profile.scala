@@ -204,7 +204,7 @@ extends Rig:
             . take(${Expr(frames2)})
 
           List.from:
-            total.tt :: sorted.map: (key, count) => (count.tt.s + "\t" + key).tt
+            total.tt :: sorted.map: (key, count) => count.tt + "\t" + key
         }
 
     // A profile records for its (scaled) target duration, so the declared time is the estimate.
@@ -216,15 +216,15 @@ extends Rig:
         Hotspots
           ( results.head.let{ line => safely(line.as[Long]) }.or(0L),
             results.skip(1).map: line =>
-              line.cut(t"\t") match
+              line.cut("\t") match
                 case count :: className :: method :: Nil =>
                   Hotspots.Frame
-                    ( StackTrace.rewrite(className.s),
-                      StackTrace.rewrite(method.s, method = true),
+                    ( StackTrace.rewrite(className),
+                      StackTrace.rewrite(method, method = true),
                       safely(count.as[Long]).or(0L) )
 
                 case other =>
-                  Hotspots.Frame(t"?", line, 0L) )
+                  Hotspots.Frame("?", line, 0L) )
 
       inclusion.include(runner.report, testId, hotspots)
 

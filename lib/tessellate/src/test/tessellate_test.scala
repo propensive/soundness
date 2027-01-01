@@ -107,69 +107,69 @@ object Tests extends Suite("layout", m"Tessellate tests"):
         Flow.wrap(content, width).to[List]
 
       test(m"a paragraph wraps at spaces"):
-        wrapped(t"the quick brown fox", 10)
+        wrapped("the quick brown fox", 10)
 
-      . assert(_ == List(t"the quick", t"brown fox"))
+      . assert(_ == List("the quick", "brown fox"))
 
       test(m"a hard line break always forces a new line"):
-        wrapped(t"one\ntwo", 10)
+        wrapped("one\ntwo", 10)
 
-      . assert(_ == List(t"one", t"two"))
+      . assert(_ == List("one", "two"))
 
       test(m"consecutive hard breaks preserve the empty line"):
-        wrapped(t"one\n\ntwo", 10)
+        wrapped("one\n\ntwo", 10)
 
-      . assert(_ == List(t"one", t"", t"two"))
+      . assert(_ == List("one", "", "two"))
 
       test(m"an overflowing word breaks at its latest fitting hyphenation point"):
-        wrapped(t"hyphenation", 7)
+        wrapped("hyphenation", 7)
 
-      . assert(_ == List(t"hyphen-", t"ation"))
+      . assert(_ == List("hyphen-", "ation"))
 
       // Regression check for #1788: a pre-tessellate implementation dropped the character
       // before every hyphenation break (`artifact` became `art-`/`fact`), silently, at any
       // width. Reassembling the wrapped lines — stripping the inserted hyphens and the spaces
       // consumed at soft breaks — must reproduce the content's characters exactly.
       test(m"hyphenated wrapping preserves every character at every width"):
-        val content = t"the realm to atomize a bare artifact in a derivative membership"
-        val expected = content.s.replace(" ", "")
+        val content = "the realm to atomize a bare artifact in a derivative membership"
+        val expected = Primitive.replace(content, " ", "")
 
         (5 to 20).toList.map: width =>
-          wrapped(content, width).map(_.s.stripSuffix("-").tt).join.s.replace(" ", "")
+          Primitive.replace(wrapped(content, width).map(_.stdlib.stripSuffix("-")).join, " ", "")
         . forall(_ == expected)
 
       . assert(_ == true)
 
       test(m"wide characters wrap by display width, not char count"):
-        wrapped(t"日本語 テスト", 6)
+        wrapped("日本語 テスト", 6)
 
-      . assert(_ == List(t"日本語", t"テスト"))
+      . assert(_ == List("日本語", "テスト"))
 
       test(m"an unbreakable over-long word runs on beyond the width"):
         import polysyllabic.Hyphenation.fallback
-        Flow.wrap(t"abcdefghij", 4).to[List]
+        Flow.wrap("abcdefghij", 4).to[List]
 
-      . assert(_ == List(t"abcdefghij"))
+      . assert(_ == List("abcdefghij"))
 
       // Trailing spaces are dropped only when a soft break absorbed them. At the end of the
       // content no break occurred, so they are content: a styled badge cell such as fume's
       // `e"$Bg(green)( ✓ )"` needs all three cells, and stripping the last one left the
       // background covering two cells while `Alignment.pad` refilled the third unstyled.
       test(m"trailing spaces survive at the end of the content when they fit"):
-        wrapped(t" x ", 3)
+        wrapped(" x ", 3)
 
-      . assert(_ == List(t" x "))
+      . assert(_ == List(" x "))
 
       // ...but only as far as the width, since `Alignment.pad` never truncates.
       test(m"trailing spaces beyond the width are still clipped to the budget"):
-        wrapped(t"ab    ", 4)
+        wrapped("ab    ", 4)
 
-      . assert(_ == List(t"ab  "))
+      . assert(_ == List("ab  "))
 
       test(m"trailing spaces survive before a hard break when they fit"):
-        wrapped(t"a \nb", 4)
+        wrapped("a \nb", 4)
 
-      . assert(_ == List(t"a ", t"b"))
+      . assert(_ == List("a ", "b"))
 
       // Unbreakable spans (#1992): a verbatim run amid prose wraps as one word. The spans are
       // char offsets into the plain content, as `Flow` positions always are.
@@ -177,85 +177,85 @@ object Tests extends Suite("layout", m"Tessellate tests"):
         Flow.wrap(content, width, unbreakable = spans).to[List]
 
       test(m"an unbreakable span moves whole to the next line rather than breaking inside"):
-        protecting(t"see hal nym sly here", 12, 4.z thru 14.u)
+        protecting("see hal nym sly here", 12, 4.z thru 14.u)
 
-      . assert(_ == List(t"see", t"hal nym sly", t"here"))
+      . assert(_ == List("see", "hal nym sly", "here"))
 
       test(m"the same content without the span breaks at its spaces"):
-        wrapped(t"see hal nym sly here", 12)
+        wrapped("see hal nym sly here", 12)
 
-      . assert(_ == List(t"see hal nym", t"sly here"))
+      . assert(_ == List("see hal nym", "sly here"))
 
       test(m"an unbreakable span is not hyphenated"):
-        protecting(t"hyphenation", 7, 0.z thru 10.u)
+        protecting("hyphenation", 7, 0.z thru 10.u)
 
-      . assert(_ == List(t"hyphenation"))
+      . assert(_ == List("hyphenation"))
 
       test(m"a space at the edge of an unbreakable span is still a break opportunity"):
-        protecting(t"ab cd ef", 5, 3.z thru 5.u)
+        protecting("ab cd ef", 5, 3.z thru 5.u)
 
-      . assert(_ == List(t"ab cd", t"ef"))
+      . assert(_ == List("ab cd", "ef"))
 
       test(m"a hard break inside an unbreakable span still breaks the line"):
-        protecting(t"x = 1\ny = 2 and so on", 9, 0.z thru 10.u)
+        protecting("x = 1\ny = 2 and so on", 9, 0.z thru 10.u)
 
-      . assert(_ == List(t"x = 1", t"y = 2 and", t"so on"))
+      . assert(_ == List("x = 1", "y = 2 and", "so on"))
 
       test(m"an unbreakable span wider than the width runs on"):
-        protecting(t"a verbatim run here", 6, 2.z thru 13.u)
+        protecting("a verbatim run here", 6, 2.z thru 13.u)
 
-      . assert(_ == List(t"a", t"verbatim run", t"here"))
+      . assert(_ == List("a", "verbatim run", "here"))
 
     suite(m"Flow.fit"):
       test(m"short content pads to the right under Left alignment"):
-        Flow.fit(t"abc", 6)
+        Flow.fit("abc", 6)
 
-      . assert(_ == t"abc   ")
+      . assert(_ == "abc   ")
 
       test(m"short content pads to the left under Right alignment"):
-        Flow.fit(t"abc", 6, Alignment.Right)
+        Flow.fit("abc", 6, Alignment.Right)
 
-      . assert(_ == t"   abc")
+      . assert(_ == "   abc")
 
       test(m"short content centers under Center alignment"):
-        Flow.fit(t"ab", 6, Alignment.Center)
+        Flow.fit("ab", 6, Alignment.Center)
 
-      . assert(_ == t"  ab  ")
+      . assert(_ == "  ab  ")
 
       test(m"Justify stretches word gaps to fill the width"):
-        Alignment.Justify.pad(t"a b c", 9, last = false)
+        Alignment.Justify.pad("a b c", 9, last = false)
 
-      . assert(_ == t"a   b   c")
+      . assert(_ == "a   b   c")
 
       test(m"over-wide content truncates with an ellipsis"):
-        Flow.fit(t"hello world", 8)
+        Flow.fit("hello world", 8)
 
-      . assert(_ == t"hello w…")
+      . assert(_ == "hello w…")
 
       test(m"truncation never cuts a wide character in half"):
-        Flow.fit(t"日本語abc", 5)
+        Flow.fit("日本語abc", 5)
 
-      . assert(_ == t"日本…")
+      . assert(_ == "日本…")
 
     suite(m"Intrinsic metrics"):
       test(m"minContent is the widest word; natural is the widest line"):
-        Flow.metrics(t"the quick brown\nfox")
+        Flow.metrics("the quick brown\nfox")
 
       . assert(_ == Metrics(5, 15))
 
       test(m"a ZWJ emoji family counts as one wide cluster"):
-        Flow.metrics(t"👨‍👩‍👧 ab")
+        Flow.metrics("👨‍👩‍👧 ab")
 
       . assert(_ == Metrics(2, 5))
 
     suite(m"Reflowable"):
       test(m"a Reflowable instance is summonable for Text"):
-        summon[Text is Reflowable].metrics(t"one two")
+        summon[Text is Reflowable].metrics("one two")
 
       . assert(_ == Metrics(3, 7))
 
       test(m"flowed lines are padded to exactly the given width"):
-        summon[Text is Reflowable].flow(t"the quick brown fox", 10, Alignment.Left)
+        summon[Text is Reflowable].flow("the quick brown fox", 10, Alignment.Left)
           . to[List]
 
-      . assert(_ == List(t"the quick ", t"brown fox "))
+      . assert(_ == List("the quick ", "brown fox "))

@@ -35,7 +35,6 @@ package digression
 import scala.language.experimental.pureFunctions
 import scala.quoted.Quotes
 
-import anticipation.*
 import contingency.*
 import fulminate.*
 import gigantism.*
@@ -46,7 +45,7 @@ object internal:
   def location: Macro[Codepoint] =
     val position = Position.expansion
 
-    '{Codepoint(${Term(position.path.s)}.tt, ${Term(position.line + 1)})}
+    '{Codepoint(${Term(position.path)}, ${Term(position.line + 1)})}
 
   val javaKeywords: Set[String] =
     Set
@@ -62,5 +61,5 @@ object internal:
     // synthesis.)
     abortive:
       val name = context.value.or(halt(m"the class name is not a literal")).parts.head
-      val checked = Fqcn(name.tt)
-      '{Fqcn.unsafeFrom(${Term(checked.text.s)}.tt)(using Unsafe)}
+      val checked = Fqcn(name)
+      '{Fqcn.unsafeFrom(${Term(checked.text)})(using Unsafe)}

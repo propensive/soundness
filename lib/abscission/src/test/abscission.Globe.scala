@@ -44,12 +44,12 @@ import scala.reflect.Selectable.reflectiveSelectable
 trait Player:
   def name: String
   def line: String
-  def speak: String = name.concat(": ").nn.concat(line).nn
+  def speak: String = Primitive.concat(Primitive.concat(name, ": "), line)
   def bow: String = Wardrobe.costume(name)
 
 // Says a line after another has said it.
 trait Echoed extends Player:
-  abstract override def speak: String = super.speak.concat(" (echoed)").nn
+  abstract override def speak: String = Primitive.concat(super.speak, " (echoed)")
 
 class Hamlet extends Player:
   def name: String = "Hamlet"
@@ -70,16 +70,16 @@ class Yorick(skull: String) extends Hamlet:
 
 object Wardrobe:
   val stock: String = "motley"
-  def costume(name: String): String = name.concat(" in ").nn.concat(stock).nn
+  def costume(name: String): String = Primitive.concat(Primitive.concat(name, " in "), stock)
 
 object Prompter:
-  def cue(act: Int): String = "Act ".concat(String.valueOf(act).nn).nn
-  def interval(minutes: Int): String = String.valueOf(minutes).nn.concat(" minutes").nn
+  def cue(act: Int): String = Primitive.concat("Act ", String.valueOf(act).nn)
+  def interval(minutes: Int): String = Primitive.concat(String.valueOf(minutes).nn, " minutes")
 
 final class Ducats(val amount: Int) extends scala.AnyVal:
   def plus(that: Ducats): Ducats = Ducats(amount + that.amount)
   def minus(that: Ducats): Ducats = Ducats(amount - that.amount)
-  def text: String = String.valueOf(amount).nn.concat(" ducats").nn
+  def text: String = Primitive.concat(String.valueOf(amount).nn, " ducats")
 
 enum Humour derives Discernible:
   case Sanguine, Choleric, Melancholic, Phlegmatic
@@ -103,7 +103,7 @@ trait Critic:
   def review(play: String): String
 
 class Fool:
-  def jest(times: Int): String = "hey nonny ".repeat(times).nn.trim.nn
+  def jest(times: Int): String = Primitive.trim(Primitive.repeat("hey nonny ", times))
   def caper: String = "caper"
 
 object Stage:
@@ -111,7 +111,7 @@ object Stage:
     def depth: Int = 3
 
   class Curtain(val colour: String):
-    def draw: String = colour.concat(" curtain").nn
+    def draw: String = Primitive.concat(colour, " curtain")
 
   val boards: String = "oak"
 
@@ -119,7 +119,7 @@ class Building(val materials: String)
 
 // Its box is used and it is not: it is kept for the box to be in, with nothing of its own.
 object Playhouse extends Building(Wardrobe.costume("thatch")):
-  val capacity: Int = Wardrobe.stock.length
+  val capacity: Int = Primitive.length(Wardrobe.stock)
 
   class Box(val seats: Int):
     def price: Int = seats*6
@@ -130,13 +130,13 @@ class Troupe:
 
 trait Herald:
   def title: String = "herald"
-  def announce: String = "Hear ye, ".concat(title).nn
+  def announce: String = Primitive.concat("Hear ye, ", title)
 
 // Reached only through an import of its members, which no tree shows a path to.
 object Chorus extends Herald:
   val verse: String = "O for a Muse of fire"
   override def title: String = "chorus"
-  def lines: Int = verse.length
+  def lines: Int = Primitive.length(verse)
 
 trait Verse:
   def scan: String = "verse"
@@ -148,7 +148,7 @@ trait Blank extends Verse:
 // whichever `scan` comes next after its own.
 trait Rhymed extends Blank:
   val foot: String = "iambs"
-  override def scan: String = super.scan.concat(" in ").nn.concat(foot).nn
+  override def scan: String = Primitive.concat(Primitive.concat(super.scan, " in "), foot)
   def stress(syllable: Int): Int
 
 trait Backdrop:
@@ -192,7 +192,7 @@ class Tiring:
 
 // What is written of it is its seal, which only a method nothing calls refers to by name.
 class Letter(seal: String) extends java.io.Serializable:
-  @transient lazy val opened: String = seal.concat(", opened").nn
+  @transient lazy val opened: String = Primitive.concat(seal, ", opened")
   def wax: String = seal
 
 class Bell
@@ -228,9 +228,9 @@ object Globe extends Runnable:
   inline def twice(inline value: Int): Int = value + value
 
   def words(part: Part): Int = part match
-    case Speech(text)            => text.split(" ").nn.length
+    case Speech(text)            => Primitive.split(text, " ").length
     case Dialogue(first, second) => words(first) + words(second)
-    case Aside(text)             => text.length
+    case Aside(text)             => Primitive.length(text)
 
   def seats(pit: Int, gallery: Int = 300)(boxes: Int = pit/10): Int = pit + gallery + boxes
 
@@ -250,10 +250,10 @@ object Globe extends Runnable:
     say(String.valueOf(words(dialogue)).nn)
 
     8 match
-      case Even(half) => say("half ".concat(String.valueOf(half).nn).nn)
+      case Even(half) => say(Primitive.concat("half ", String.valueOf(half).nn))
       case _          => say("odd")
 
-    val critic: Critic = play => play.concat(" is a hit").nn
+    val critic: Critic = play => Primitive.concat(play, " is a hit")
     say(critic.review("Hamlet"))
     val fool: { def jest(times: Int): String } = Fool()
     say(fool.jest(2))

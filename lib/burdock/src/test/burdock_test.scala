@@ -53,7 +53,7 @@ import probates.awaitProbate
 object Tests extends Suite("bootstrap", m"Burdock Tests") uses soundness.threads:
   def run(): Unit =
     suite(m"Externalizing macro"):
-      val home: Text = _root_.java.lang.System.getProperty("user.home").nn.tt
+      val home: Text = _root_.java.lang.System.getProperty("user.home").nn
 
       // Invoking `externalize` embeds `META-INF/burdock.deps` into this module's compiled
       // output and hard-links each dependency JAR into the Burdock cache.
@@ -61,8 +61,8 @@ object Tests extends Suite("bootstrap", m"Burdock Tests") uses soundness.threads
 
       val hashes: List[Text] =
         val stream = runtimeClass(this).nn.getResourceAsStream("/META-INF/burdock.deps").nn
-        val content: Text = _root_.java.lang.String(stream.readAllBytes().nn, "UTF-8").tt
-        content.cut(t"\n").filter(_ != t"")
+        val content: Text = _root_.java.lang.String(stream.readAllBytes().nn, "UTF-8")
+        content.cut("\n").filter(_ != "")
 
       test(m"embeds a non-empty set of dependency hashes as a resource"):
         hashes.size
@@ -75,28 +75,28 @@ object Tests extends Suite("bootstrap", m"Burdock Tests") uses soundness.threads
       test(m"every hash is hard-linked into the Burdock cache"):
         hashes.all: hash =>
           val jar: Text = t"$home/.cache/soundness/jars/$hash.jar"
-          _root_.java.nio.file.Files.exists(_root_.java.nio.file.Paths.get(jar.s).nn)
+          _root_.java.nio.file.Files.exists(_root_.java.nio.file.Paths.get(jar).nn)
       .assert(_ == true)
 
     suite(m"Repackager partition"):
       val published = url"https://repo1.maven.org/maven2/g/a/1/a-1.jar"
-      val resolve: Text -> Optional[HttpUrl] = h => if h == t"aaa" then published else Unset
-      val classEntry = Zip.Entry(% / "pkg" / "X.class", t"bytes".in[Data])
+      val resolve: Text -> Optional[HttpUrl] = h => if h == "aaa" then published else Unset
+      val classEntry = Zip.Entry(% / "pkg" / "X.class", "bytes".in[Data])
       val cached: Text -> Optional[List[Zip.Entry]] =
-        h => if h == t"bbb" then (List(classEntry): List[Zip.Entry]) else Unset
+        h => if h == "bbb" then (List(classEntry): List[Zip.Entry]) else Unset
 
       test(m"a published hash becomes a remote requirement"):
-        val (requirements, inlined) = Repackager.partition(List(t"aaa"), resolve, cached)
+        val (requirements, inlined) = Repackager.partition(List("aaa"), resolve, cached)
         (requirements.size, inlined.size)
       .assert(_ == (1, 0))
 
       test(m"an unpublished but cached hash is inlined"):
-        val (requirements, inlined) = Repackager.partition(List(t"bbb"), resolve, cached)
+        val (requirements, inlined) = Repackager.partition(List("bbb"), resolve, cached)
         (requirements.size, inlined.size)
       .assert(_ == (0, 1))
 
       test(m"a hash that is neither published nor cached is rejected"):
-        capture[Repackager.RepackageError](Repackager.partition(List(t"ccc"), resolve, cached))
+        capture[Repackager.RepackageError](Repackager.partition(List("ccc"), resolve, cached))
       .assert(_ => true)
 
       test(m"deps.dev lookups run concurrently, not one at a time"):
@@ -115,14 +115,14 @@ object Tests extends Suite("bootstrap", m"Burdock Tests") uses soundness.threads
           Unset
 
         val emptyCache: Repackager.CacheReader = _ => (List[Zip.Entry](): List[Zip.Entry])
-        val hashes: List[Text] = List(t"h0", t"h1", t"h2", t"h3")
+        val hashes: List[Text] = List("h0", "h1", "h2", "h3")
         Repackager.partition(hashes, slowResolve, emptyCache)
         concurrent.get
       .assert(_ == true)
 
       test(m"progress advances monotonically to the total"):
         val emptyCache: Repackager.CacheReader = _ => (List[Zip.Entry](): List[Zip.Entry])
-        val hashes: List[Text] = List(t"h0", t"h1", t"h2")
+        val hashes: List[Text] = List("h0", "h1", "h2")
         val last = juca.AtomicInteger(0)
         val monotonic = juca.AtomicBoolean(true)
 
@@ -137,67 +137,67 @@ object Tests extends Suite("bootstrap", m"Burdock Tests") uses soundness.threads
     suite(m"Progress bar"):
       test(m"an empty bar is all spaces"):
         ProgressBar.render(0.0).plain
-      .assert(_ == t" "*40)
+      .assert(_ == " "*40)
 
       test(m"a full bar is all full blocks"):
         ProgressBar.render(1.0).plain
-      .assert(_ == t"█"*40)
+      .assert(_ == "█"*40)
 
       test(m"a half bar is twenty blocks then twenty spaces"):
         ProgressBar.render(0.5).plain
-      .assert(_ == t"█"*20 + t" "*20)
+      .assert(_ == "█"*20 + " "*20)
 
       test(m"a sub-cell fraction renders one partial block"):
         ProgressBar.render(4.0/320).plain
-      .assert(_ == t"▌" + t" "*39)
+      .assert(_ == "▌" + " "*39)
 
       test(m"the bar is always forty cells wide"):
         List(0.0, 0.1, 0.333, 0.5, 0.9, 1.0).all(ProgressBar.render(_).plain.length == 40)
       .assert(_ == true)
 
     suite(m"GitHub release index"):
-      val hex: Text = t"A"*64
-      val lower: Text = t"a"*64
-      val other: Text = t"b"*64
-      val jarUrl: Text = t"https://github.com/o/r/releases/download/v1/lib-1.jar"
-      val oldUrl: Text = t"https://github.com/o/r/releases/download/v0/lib-1.jar"
+      val hex: Text = "A"*64
+      val lower: Text = "a"*64
+      val other: Text = "b"*64
+      val jarUrl: Text = "https://github.com/o/r/releases/download/v1/lib-1.jar"
+      val oldUrl: Text = "https://github.com/o/r/releases/download/v0/lib-1.jar"
       val mavenUrl = url"https://repo1.maven.org/maven2/g/a/1/a-1.jar"
 
       def asset(name: Text, url: Text, digest: Optional[Text]): GitHub.Asset =
         GitHub.Asset(name, url, digest)
 
       test(m"a .jar asset with a sha256 digest is indexed by lowercase hex"):
-        val release = GitHub.Release(List(asset(t"lib-1.jar", jarUrl, t"sha256:$hex")))
+        val release = GitHub.Release(List(asset("lib-1.jar", jarUrl, t"sha256:$hex")))
         GitHub.indexReleases(List(release))(lower).let(_.show)
       .assert(_ == jarUrl)
 
       test(m"an asset without a digest is skipped"):
-        val release = GitHub.Release(List(asset(t"lib-1.jar", jarUrl, Unset)))
+        val release = GitHub.Release(List(asset("lib-1.jar", jarUrl, Unset)))
         GitHub.indexReleases(List(release)).size
       .assert(_ == 0)
 
       test(m"an asset with a non-sha256 digest is skipped"):
-        val release = GitHub.Release(List(asset(t"lib-1.jar", jarUrl, t"md5:$hex")))
+        val release = GitHub.Release(List(asset("lib-1.jar", jarUrl, t"md5:$hex")))
         GitHub.indexReleases(List(release)).size
       .assert(_ == 0)
 
       test(m"an asset that is not a .jar is skipped"):
-        val release = GitHub.Release(List(asset(t"lib-1.tar.gz", jarUrl, t"sha256:$hex")))
+        val release = GitHub.Release(List(asset("lib-1.tar.gz", jarUrl, t"sha256:$hex")))
         GitHub.indexReleases(List(release)).size
       .assert(_ == 0)
 
       test(m"the same hash in two releases keeps the first (newest) release's URL"):
-        val newest = GitHub.Release(List(asset(t"lib-1.jar", jarUrl, t"sha256:$hex")))
-        val oldest = GitHub.Release(List(asset(t"lib-1.jar", oldUrl, t"sha256:$hex")))
+        val newest = GitHub.Release(List(asset("lib-1.jar", jarUrl, t"sha256:$hex")))
+        val oldest = GitHub.Release(List(asset("lib-1.jar", oldUrl, t"sha256:$hex")))
         GitHub.indexReleases(List(newest, oldest))(lower).let(_.show)
       .assert(_ == jarUrl)
 
       test(m"owner/repo parses into its two parts"):
-        GitHub.Repository.parse(t"propensive/soundness")
-      .assert(_ == GitHub.Repository(t"propensive", t"soundness"))
+        GitHub.Repository.parse("propensive/soundness")
+      .assert(_ == GitHub.Repository("propensive", "soundness"))
 
       test(m"malformed repository coordinates are rejected"):
-        List(t"owner", t"owner/", t"/repo", t"a/b/c").all: text =>
+        List("owner", "owner/", "/repo", "a/b/c").all: text =>
           capture[Repackager.UserError](GitHub.Repository.parse(text)) match
             case Repackager.UserError(_) => true
       .assert(_ == true)
@@ -210,8 +210,8 @@ object Tests extends Suite("bootstrap", m"Burdock Tests") uses soundness.threads
                 {"name": "lib-1.pom", "browser_download_url": "$oldUrl", "digest": null}]}]"""
 
         json.read[Json].as[List[GitHub.Release]]
-      .assert(_ == List(GitHub.Release(List(asset(t"lib-1.jar", jarUrl, t"sha256:$hex"),
-                                            asset(t"lib-1.pom", oldUrl, Unset)))))
+      .assert(_ == List(GitHub.Release(List(asset("lib-1.jar", jarUrl, t"sha256:$hex"),
+                                            asset("lib-1.pom", oldUrl, Unset)))))
 
       test(m"a hinted repository takes precedence over deps.dev"):
         val index: Map[Text, HttpUrl] = Map(lower -> jarUrl.as[HttpUrl])
@@ -227,50 +227,50 @@ object Tests extends Suite("bootstrap", m"Burdock Tests") uses soundness.threads
       val inputJar: Path on Local = tmp/t"burdock-in-${Uuid()(using capricious.Random.global).show}.jar"
       val outputJar: Path on Local = tmp/t"burdock-out-${Uuid()(using capricious.Random.global).show}.jar"
 
-      val manifestText: Text = t"Manifest-Version: 1.0\nMain-Class: com.example.Main\n\n"
+      val manifestText: Text = "Manifest-Version: 1.0\nMain-Class: com.example.Main\n\n"
 
       inputJar.write(Zipfile(
         ( Zip.Entry(% / "META-INF" / "MANIFEST.MF", manifestText.in[Data])
-          #:: Zip.Entry(% / "META-INF" / "burdock.deps", t"aaa\nbbb".in[Data])
-          #:: Zip.Entry(% / "com" / "example" / "Main.class", t"main".in[Data])
+          #:: Zip.Entry(% / "META-INF" / "burdock.deps", "aaa\nbbb".in[Data])
+          #:: Zip.Entry(% / "com" / "example" / "Main.class", "main".in[Data])
           #:: Chain() ).to[List]))
 
       val resolve: Repackager.Resolver =
-        h => if h == t"aaa" then url"https://repo1.maven.org/maven2/g/a/1/a-1.jar" else Unset
+        h => if h == "aaa" then url"https://repo1.maven.org/maven2/g/a/1/a-1.jar" else Unset
 
       val cached: Text -> Optional[List[Zip.Entry]] =
-        h => if h == t"bbb" then (List(Zip.Entry(% / "dep" / "Lib.class", t"lib".in[Data])): List[Zip.Entry])
+        h => if h == "bbb" then (List(Zip.Entry(% / "dep" / "Lib.class", "lib".in[Data])): List[Zip.Entry])
              else Unset
 
-      Repackager.repackage(inputJar, outputJar, resolve, cached, t"bootstrap-bytes".in[Data])
+      Repackager.repackage(inputJar, outputJar, resolve, cached, "bootstrap-bytes".in[Data])
 
       val names: List[Text] = Zipfile.read(outputJar).entries.map(_.ref.show).to[List]
 
       val manifest: Text =
-        Zipfile.read(outputJar).entries.seek(_.ref.show == t"META-INF/MANIFEST.MF").or(panic(m"the suite expects a match")).read[Data].utf8
+        Zipfile.read(outputJar).entries.seek(_.ref.show == "META-INF/MANIFEST.MF").or(panic(m"the suite expects a match")).read[Data].utf8
 
       test(m"keeps the application's own class"):
-        names.has(t"com/example/Main.class")
+        names.has("com/example/Main.class")
       .assert(_ == true)
 
       test(m"inlines the unpublished cached dependency"):
-        names.has(t"dep/Lib.class")
+        names.has("dep/Lib.class")
       .assert(_ == true)
 
       test(m"force-includes the bootstrap class"):
-        names.has(t"burdock/Bootstrap.class")
+        names.has("burdock/Bootstrap.class")
       .assert(_ == true)
 
       test(m"sets Main-Class to the burdock bootstrap"):
-        manifest.contains(t"burdock.Bootstrap")
+        manifest.contains("burdock.Bootstrap")
       .assert(_ == true)
 
       test(m"preserves the original entry point as Burdock-Main"):
-        manifest.contains(t"com.example.Main")
+        manifest.contains("com.example.Main")
       .assert(_ == true)
 
       test(m"records the published dependency as a requirement"):
-        manifest.contains(t"aaa")
+        manifest.contains("aaa")
       .assert(_ == true)
 
     suite(m"Repackager (directory entries)"):
@@ -282,20 +282,20 @@ object Tests extends Suite("bootstrap", m"Burdock Tests") uses soundness.threads
       val inputJar: Path on Local = tmp/t"burdock-dir-in-${Uuid()(using capricious.Random.global).show}.jar"
       val outputJar: Path on Local = tmp/t"burdock-dir-out-${Uuid()(using capricious.Random.global).show}.jar"
 
-      val manifestText: Text = t"Manifest-Version: 1.0\nMain-Class: com.example.Main\n\n"
+      val manifestText: Text = "Manifest-Version: 1.0\nMain-Class: com.example.Main\n\n"
 
       inputJar.write(Zipfile(
         ( Zip.Entry(% / "META-INF" / "MANIFEST.MF", manifestText.in[Data])
-          #:: Zip.Entry(% / "META-INF" / "burdock.deps", t"".in[Data])
-          #:: Zip.Entry(% / "com" / "example", t"".in[Data]).asDirectory
-          #:: Zip.Entry(% / "com" / "example" / "Main.class", t"main".in[Data])
+          #:: Zip.Entry(% / "META-INF" / "burdock.deps", "".in[Data])
+          #:: Zip.Entry(% / "com" / "example", "".in[Data]).asDirectory
+          #:: Zip.Entry(% / "com" / "example" / "Main.class", "main".in[Data])
           #:: Chain() ).to[List]))
 
       val resolve: Repackager.Resolver = _ => Unset
       val cached: Text -> Optional[List[Zip.Entry]] = _ => Unset
 
       val summary =
-        Repackager.repackage(inputJar, outputJar, resolve, cached, t"bootstrap".in[Data])
+        Repackager.repackage(inputJar, outputJar, resolve, cached, "bootstrap".in[Data])
 
       val entries = Zipfile.read(outputJar).entries
       val names: List[Text] = entries.map(_.ref.show)
@@ -305,11 +305,11 @@ object Tests extends Suite("bootstrap", m"Burdock Tests") uses soundness.threads
       .assert(_ == true)
 
       test(m"no zero-byte slash-less package entry remains"):
-        names.has(t"com/example")
+        names.has("com/example")
       .assert(_ == false)
 
       test(m"the application's own class is kept"):
-        names.has(t"com/example/Main.class")
+        names.has("com/example/Main.class")
       .assert(_ == true)
 
       test(m"the summary records the skipped directory entry"):
@@ -327,40 +327,40 @@ object Tests extends Suite("bootstrap", m"Burdock Tests") uses soundness.threads
       val inputJar: Path on Local = tmp/t"burdock-dup-in-${Uuid()(using capricious.Random.global).show}.jar"
       val outputJar: Path on Local = tmp/t"burdock-dup-out-${Uuid()(using capricious.Random.global).show}.jar"
 
-      val manifestText: Text = t"Manifest-Version: 1.0\nMain-Class: com.example.Main\n\n"
+      val manifestText: Text = "Manifest-Version: 1.0\nMain-Class: com.example.Main\n\n"
 
       inputJar.write(Zipfile(
         ( Zip.Entry(% / "META-INF" / "MANIFEST.MF", manifestText.in[Data])
-          #:: Zip.Entry(% / "META-INF" / "burdock.deps", t"bbb".in[Data])
-          #:: Zip.Entry(% / "com" / "example" / "Main.class", t"main".in[Data])
-          #:: Zip.Entry(% / "burdock" / "Bootstrap.class", t"stale-bootstrap".in[Data])
-          #:: Zip.Entry(% / "dep" / "Lib.class", t"bundled-lib".in[Data])
+          #:: Zip.Entry(% / "META-INF" / "burdock.deps", "bbb".in[Data])
+          #:: Zip.Entry(% / "com" / "example" / "Main.class", "main".in[Data])
+          #:: Zip.Entry(% / "burdock" / "Bootstrap.class", "stale-bootstrap".in[Data])
+          #:: Zip.Entry(% / "dep" / "Lib.class", "bundled-lib".in[Data])
           #:: Chain() ).to[List]))
 
       val resolve: Repackager.Resolver = _ => Unset
 
       val cached: Text -> Optional[List[Zip.Entry]] = h =>
-        if h == t"bbb"
+        if h == "bbb"
         then proscenium.List
-             ( Zip.Entry(% / "dep" / "Lib.class", t"cached-lib".in[Data]),
-               Zip.Entry(% / "burdock" / "Bootstrap.class", t"cached-bootstrap".in[Data]) )
+             ( Zip.Entry(% / "dep" / "Lib.class", "cached-lib".in[Data]),
+               Zip.Entry(% / "burdock" / "Bootstrap.class", "cached-bootstrap".in[Data]) )
         else Unset
 
-      Repackager.repackage(inputJar, outputJar, resolve, cached, t"real-bootstrap".in[Data])
+      Repackager.repackage(inputJar, outputJar, resolve, cached, "real-bootstrap".in[Data])
 
       val names: List[Text] = Zipfile.read(outputJar).entries.map(_.ref.show).to[List]
 
       test(m"a bundled bootstrap class is not duplicated"):
-        names.count(_ == t"burdock/Bootstrap.class")
+        names.count(_ == "burdock/Bootstrap.class")
       .assert(_ == 1)
 
       test(m"the force-included bootstrap bytes win over the bundled copy"):
-        Zipfile.read(outputJar).entries.seek(_.ref.show == t"burdock/Bootstrap.class").or(panic(m"the suite expects a match"))
+        Zipfile.read(outputJar).entries.seek(_.ref.show == "burdock/Bootstrap.class").or(panic(m"the suite expects a match"))
         . read[Data].utf8
-      .assert(_ == t"real-bootstrap")
+      .assert(_ == "real-bootstrap")
 
       test(m"a cached class already bundled is not duplicated"):
-        names.count(_ == t"dep/Lib.class")
+        names.count(_ == "dep/Lib.class")
       .assert(_ == 1)
 
     suite(m"Repackager (slimming)"):
@@ -372,51 +372,51 @@ object Tests extends Suite("bootstrap", m"Burdock Tests") uses soundness.threads
       val inputJar: Path on Local = tmp/t"burdock-slim-in-${Uuid()(using capricious.Random.global).show}.jar"
       val outputJar: Path on Local = tmp/t"burdock-slim-out-${Uuid()(using capricious.Random.global).show}.jar"
 
-      val manifestText: Text = t"Manifest-Version: 1.0\nMain-Class: com.example.Main\n\n"
+      val manifestText: Text = "Manifest-Version: 1.0\nMain-Class: com.example.Main\n\n"
 
       inputJar.write(Zipfile(
         ( Zip.Entry(% / "META-INF" / "MANIFEST.MF", manifestText.in[Data])
-          #:: Zip.Entry(% / "META-INF" / "burdock.deps", t"pub\nunpub".in[Data])
-          #:: Zip.Entry(% / "com" / "example" / "Main.class", t"main".in[Data])
-          #:: Zip.Entry(% / "published" / "Lib.class", t"published-bytes".in[Data])
-          #:: Zip.Entry(% / "unpublished" / "Lib.class", t"unpublished-bytes".in[Data])
+          #:: Zip.Entry(% / "META-INF" / "burdock.deps", "pub\nunpub".in[Data])
+          #:: Zip.Entry(% / "com" / "example" / "Main.class", "main".in[Data])
+          #:: Zip.Entry(% / "published" / "Lib.class", "published-bytes".in[Data])
+          #:: Zip.Entry(% / "unpublished" / "Lib.class", "unpublished-bytes".in[Data])
           #:: Chain() ).to[List]))
 
       val published = url"https://repo1.maven.org/maven2/g/a/1/a-1.jar"
-      val resolve: Repackager.Resolver = h => if h == t"pub" then published else Unset
+      val resolve: Repackager.Resolver = h => if h == "pub" then published else Unset
 
       // The published dep's cached JAR lists the class bundled in the assembly (so it can be
       // identified and stripped); the unpublished dep stays bundled.
-      val pubEntry = Zip.Entry(% / "published" / "Lib.class", t"x".in[Data])
-      val unpubEntry = Zip.Entry(% / "unpublished" / "Lib.class", t"y".in[Data])
+      val pubEntry = Zip.Entry(% / "published" / "Lib.class", "x".in[Data])
+      val unpubEntry = Zip.Entry(% / "unpublished" / "Lib.class", "y".in[Data])
 
       val cached: Text -> Optional[List[Zip.Entry]] = h =>
-        if h == t"pub" then (List(pubEntry): List[Zip.Entry])
-        else if h == t"unpub" then (List(unpubEntry): List[Zip.Entry])
+        if h == "pub" then (List(pubEntry): List[Zip.Entry])
+        else if h == "unpub" then (List(unpubEntry): List[Zip.Entry])
         else Unset
 
-      Repackager.repackage(inputJar, outputJar, resolve, cached, t"bootstrap".in[Data])
+      Repackager.repackage(inputJar, outputJar, resolve, cached, "bootstrap".in[Data])
 
       val names: List[Text] = Zipfile.read(outputJar).entries.map(_.ref.show).to[List]
 
       val manifest: Text =
-        Zipfile.read(outputJar).entries.seek(_.ref.show == t"META-INF/MANIFEST.MF").or(panic(m"the suite expects a match"))
+        Zipfile.read(outputJar).entries.seek(_.ref.show == "META-INF/MANIFEST.MF").or(panic(m"the suite expects a match"))
         . read[Data].utf8
 
       test(m"strips a published dependency's bundled class"):
-        names.has(t"published/Lib.class")
+        names.has("published/Lib.class")
       .assert(_ == false)
 
       test(m"keeps the application's own class"):
-        names.has(t"com/example/Main.class")
+        names.has("com/example/Main.class")
       .assert(_ == true)
 
       test(m"keeps an unpublished dependency's bundled class"):
-        names.has(t"unpublished/Lib.class")
+        names.has("unpublished/Lib.class")
       .assert(_ == true)
 
       test(m"records the published dependency as a requirement"):
-        manifest.contains(t"pub")
+        manifest.contains("pub")
       .assert(_ == true)
 
     suite(m"Repackager (verbatim copy)"):
@@ -428,53 +428,53 @@ object Tests extends Suite("bootstrap", m"Burdock Tests") uses soundness.threads
       val inputJar: Path on Local = tmp/t"burdock-verbatim-in-${Uuid()(using capricious.Random.global).show}.jar"
       val outputJar: Path on Local = tmp/t"burdock-verbatim-out-${Uuid()(using capricious.Random.global).show}.jar"
 
-      val manifestText: Text = t"Manifest-Version: 1.0\nMain-Class: com.example.Main\n\n"
+      val manifestText: Text = "Manifest-Version: 1.0\nMain-Class: com.example.Main\n\n"
 
       // A `Stored` entry (kept uncompressed) and a `Deflate` entry (a compressible payload, so the
       // deflate actually wins and the method is recorded as `Deflate`).
       val storedEntry: Zip.Entry =
         given Zip.Compression = Zip.Compression.Stored
-        Zip.Entry(% / "pkg" / "Stored.class", t"stored-payload".in[Data])
+        Zip.Entry(% / "pkg" / "Stored.class", "stored-payload".in[Data])
 
       val deflateEntry: Zip.Entry =
         given Zip.Compression = Zip.Compression.Deflate(-1)
-        Zip.Entry(% / "pkg" / "Deflated.class", (t"a"*2000).in[Data])
+        Zip.Entry(% / "pkg" / "Deflated.class", ("a"*2000).in[Data])
 
       inputJar.write(Zipfile(
         ( Zip.Entry(% / "META-INF" / "MANIFEST.MF", manifestText.in[Data])
-          #:: Zip.Entry(% / "META-INF" / "burdock.deps", t"".in[Data])
+          #:: Zip.Entry(% / "META-INF" / "burdock.deps", "".in[Data])
           #:: storedEntry
           #:: deflateEntry
           #:: Chain() ).to[List]))
 
-      Repackager.repackage(inputJar, outputJar, _ => Unset, _ => Unset, t"bootstrap".in[Data])
+      Repackager.repackage(inputJar, outputJar, _ => Unset, _ => Unset, "bootstrap".in[Data])
 
       def entry(jar: Path on Local, name: Text): Zip.Entry =
         Zipfile.read(jar).entries.seek(_.ref.show == name).or(panic(m"the suite expects a match"))
 
       test(m"a Stored input entry stays Stored (no re-deflate)"):
-        entry(outputJar, t"pkg/Stored.class").method
+        entry(outputJar, "pkg/Stored.class").method
       .assert(_ == Zip.Method.Stored)
 
       test(m"a Deflate input entry stays Deflate"):
-        entry(outputJar, t"pkg/Deflated.class").method
+        entry(outputJar, "pkg/Deflated.class").method
       .assert(_ == Zip.Method.Deflate)
 
       test(m"the CRC-32 is carried through unchanged"):
-        entry(outputJar, t"pkg/Deflated.class").crc32
-      .assert(_ == entry(inputJar, t"pkg/Deflated.class").crc32)
+        entry(outputJar, "pkg/Deflated.class").crc32
+      .assert(_ == entry(inputJar, "pkg/Deflated.class").crc32)
 
       test(m"the compressed size is carried through unchanged"):
-        entry(outputJar, t"pkg/Deflated.class").compressedSize
-      .assert(_ == entry(inputJar, t"pkg/Deflated.class").compressedSize)
+        entry(outputJar, "pkg/Deflated.class").compressedSize
+      .assert(_ == entry(inputJar, "pkg/Deflated.class").compressedSize)
 
       test(m"the decompressed Stored payload is preserved"):
-        entry(outputJar, t"pkg/Stored.class").read[Data].utf8
-      .assert(_ == t"stored-payload")
+        entry(outputJar, "pkg/Stored.class").read[Data].utf8
+      .assert(_ == "stored-payload")
 
       test(m"the decompressed Deflate payload is preserved"):
-        entry(outputJar, t"pkg/Deflated.class").read[Data].utf8
-      .assert(_ == t"a"*2000)
+        entry(outputJar, "pkg/Deflated.class").read[Data].utf8
+      .assert(_ == "a"*2000)
 
     // The bootstrap itself, run as a real JVM against a loopback server: the JAR under test
     // carries `burdock.Bootstrap`, a `Burdock-Main` probe class, and two requirements whose
@@ -490,7 +490,7 @@ object Tests extends Suite("bootstrap", m"Burdock Tests") uses soundness.threads
 
       val javaBinary: Text = t"${_root_.java.lang.System.getProperty("java.home").nn}/bin/java"
       val root: Path on Local = temporaryDirectory[Path on Local]/t"burdock-boot-${Uuid()(using capricious.Random.global).show}"
-      jnf.Files.createDirectories(jnf.Paths.get(root.show.s))
+      jnf.Files.createDirectories(jnf.Paths.get(root.show))
 
       def data(bytes: scala.Array[Byte]): Data = Data.fill(bytes.length)(bytes(_))
 
@@ -498,16 +498,16 @@ object Tests extends Suite("bootstrap", m"Burdock Tests") uses soundness.threads
         runtimeClass(this).nn.getResourceAsStream(name).nn.readAllBytes().nn
 
       def sha256(bytes: scala.Array[Byte]): Text =
-        ju.HexFormat.of().nn.formatHex(js.MessageDigest.getInstance("SHA-256").nn.digest(bytes).nn).nn.tt
+        ju.HexFormat.of().nn.formatHex(js.MessageDigest.getInstance("SHA-256").nn.digest(bytes).nn).nn
 
-      def exists(path: Text): Boolean = jnf.Files.exists(jnf.Paths.get(path.s))
+      def exists(path: Text): Boolean = jnf.Files.exists(jnf.Paths.get(path))
 
       def leftovers(cache: Text): Int =
-        val dir = jnf.Paths.get(cache.s, "soundness", "jars")
+        val dir = jnf.Paths.get(cache, "soundness", "jars")
         if !jnf.Files.isDirectory(dir) then 0
         else
           jnf.Files.list(dir).nn
-          . filter { file => Universal.toString(file.nn.getFileName.nn).nn.endsWith(".tmp") }
+          . filter { file => Primitive.endsWith(Universal.toString(file.nn.getFileName.nn).nn, ".tmp") }
           . nn.count().toInt
 
       // Requests are served on a pool (the default executor is one dispatcher thread, which would
@@ -532,8 +532,8 @@ object Tests extends Suite("bootstrap", m"Burdock Tests") uses soundness.threads
             exchange.nn.close()
           finally inFlight.decrementAndGet() })
 
-      val one: scala.Array[Byte] = "dependency one".getBytes("UTF-8").nn
-      val two: scala.Array[Byte] = "dependency two".getBytes("UTF-8").nn
+      val one: scala.Array[Byte] = Primitive.getBytes("dependency one", "UTF-8")
+      val two: scala.Array[Byte] = Primitive.getBytes("dependency two", "UTF-8")
       serve("one.jar", one, delayOne)
       serve("two.jar", two, delayTwo)
       server.start()
@@ -551,7 +551,7 @@ object Tests extends Suite("bootstrap", m"Burdock Tests") uses soundness.threads
         attributes.putValue("Main-Class", "burdock.Bootstrap")
         attributes.putValue("Burdock-Main", "burdock.Probe")
         attributes.putValue("Burdock-Verbosity", "error")
-        attributes.putValue("Burdock-Require", require.s)
+        attributes.putValue("Burdock-Require", require)
         val out = ji.ByteArrayOutputStream()
         manifest.write(out)
         val jar: Path on Local = root/name
@@ -564,7 +564,7 @@ object Tests extends Suite("bootstrap", m"Burdock Tests") uses soundness.threads
 
         jar
 
-      val jar: Path on Local = appJar(t"app.jar", requirements)
+      val jar: Path on Local = appJar("app.jar", requirements)
       val cache: Text = t"${root.show}/cache"
       val progress: Text = t"${root.show}/progress"
 
@@ -579,7 +579,7 @@ object Tests extends Suite("bootstrap", m"Burdock Tests") uses soundness.threads
 
       test(m"the application's main class runs after a cold fetch"):
         coldOutput
-      . check(_ == t"probe")
+      . check(_ == "probe")
 
       test(m"both requirements are fetched once"):
         coldRequests
@@ -605,16 +605,16 @@ object Tests extends Suite("bootstrap", m"Burdock Tests") uses soundness.threads
 
       test(m"a warm cache makes no requests"):
         (warmOutput, requests.get() - coldRequests)
-      . check(_ == (t"probe", 0))
+      . check(_ == ("probe", 0))
 
-      jnf.Files.write(jnf.Paths.get(t"$cache/soundness/jars/$hashOne.jar".s), "corrupted".getBytes("UTF-8").nn)
+      jnf.Files.write(jnf.Paths.get(t"$cache/soundness/jars/$hashOne.jar"), Primitive.getBytes("corrupted", "UTF-8"))
 
       test(m"a corrupted cached requirement is rejected with status 1"):
         status(jar, cache)
       . check(_ == Exit.Fail(1))
 
       test(m"a malformed requirement exits with status 2"):
-        status(appJar(t"malformed.jar", t"not-a-requirement"), cache)
+        status(appJar("malformed.jar", "not-a-requirement"), cache)
       . check(_ == Exit.Fail(2))
 
       // With the server slowed down, the progress file can be watched from outside while the
@@ -632,19 +632,19 @@ object Tests extends Suite("bootstrap", m"Burdock Tests") uses soundness.threads
           var seen: List[Text] = Nil
           while !task.ready do
             if exists(progress) then
-              val line: Text = jnf.Files.readString(jnf.Paths.get(progress.s)).nn.tt.trim
-              if line != t"" && !seen.has(line) then seen = line :: seen
+              val line: Text = jnf.Files.readString(jnf.Paths.get(progress)).nn.trim
+              if line != "" && !seen.has(line) then seen = line :: seen
             snooze(0.05*Second)
           seen.reverse
 
       test(m"the progress file reports the requirements before any download completes"):
         observed match
           case first :: _ => first
-          case _          => t""
-      . check(_ == t"0 2 0")
+          case _          => ""
+      . check(_ == "0 2 0")
 
       test(m"the progress file reports the first requirement's completion"):
-        observed.exists(_.starts(t"1 2 "))
+        observed.exists(_.starts("1 2 "))
       . check(_ == true)
 
       server.stop(0)

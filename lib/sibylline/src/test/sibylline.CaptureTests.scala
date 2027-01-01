@@ -45,8 +45,8 @@ object CaptureTests extends Suite("llm-capture", m"Confinement tests"):
     test(m"the session cannot be stashed in an outer variable"):
       demilitarize:
         def attempt(using session: Llm.Session^): Unit =
-          var stash: () => Llm.Reply = () => Scripted.reply(t"")
-          stash = () => session.ask(t"late")
+          var stash: () => Llm.Reply = () => Scripted.reply("")
+          stash = () => session.ask("late")
           ()
     . assert(!_.nil)
 
@@ -54,7 +54,7 @@ object CaptureTests extends Suite("llm-capture", m"Confinement tests"):
       demilitarize:
         def attempt(using session: Llm.Session^): Unit =
           var stash: () => Unit = () => ()
-          val response = session.stream(t"go")
+          val response = session.stream("go")
           stash = () => response.reply().unit
           ()
     . assert(!_.nil)
@@ -62,7 +62,7 @@ object CaptureTests extends Suite("llm-capture", m"Confinement tests"):
     test(m"a pure reply may leave the session block"):
       demilitarize:
         def attempt(using session: Llm.Session^): Llm.Reply =
-          session.ask(t"fine")
+          session.ask("fine")
     . assert(_.nil)
 
     test(m"the history snapshot may leave the session block"):
@@ -79,32 +79,32 @@ object CaptureTests extends Suite("llm-capture", m"Confinement tests"):
         import internetAccess.online, errorDiagnostics.stackTracesDiagnostics
         def attempt(provider: Anthropic)(using Http.Backend): Unit =
           val escaped = provider.session(llm)
-          escaped.ask(t"late").unit
-      . map(_.message.tt)
-    . assert(_.exists(_.contains(t"outlives its scope")))
+          escaped.ask("late").unit
+      . map(_.message)
+    . assert(_.exists { (message: Text) => message.contains("outlives its scope") })
 
     test(m"a closure over the session cannot leave: Anthropic"):
       demilitarize:
         import internetAccess.online, errorDiagnostics.stackTracesDiagnostics
         def attempt(provider: Anthropic)(using Http.Backend): () => Llm.Reply =
-          provider.session(() => llm.ask(t"late"))
-      . map(_.message.tt)
-    . assert(_.exists(_.contains(t"outlives its scope")))
+          provider.session(() => llm.ask("late"))
+      . map(_.message)
+    . assert(_.exists { (message: Text) => message.contains("outlives its scope") })
 
     test(m"a streamed response cannot be a result: Anthropic"):
       demilitarize:
         import internetAccess.online, errorDiagnostics.stackTracesDiagnostics
         def attempt(provider: Anthropic)(using Http.Backend): Unit =
-          val escaped = provider.session(llm.stream(t"go"))
+          val escaped = provider.session(llm.stream("go"))
           escaped.reply().unit
-      . map(_.message.tt)
-    . assert(_.exists(_.contains(t"outlives its scope")))
+      . map(_.message)
+    . assert(_.exists { (message: Text) => message.contains("outlives its scope") })
 
     test(m"a pure reply may be a block's result: Anthropic"):
       demilitarize:
         import internetAccess.online, errorDiagnostics.stackTracesDiagnostics
         def attempt(provider: Anthropic)(using Http.Backend): Llm.Reply =
-          provider.session(llm.ask(t"fine"))
+          provider.session(llm.ask("fine"))
     . assert(_.nil)
 
     test(m"the session cannot be a block's result: OpenAI"):
@@ -112,32 +112,32 @@ object CaptureTests extends Suite("llm-capture", m"Confinement tests"):
         import internetAccess.online, errorDiagnostics.stackTracesDiagnostics
         def attempt(provider: OpenAI)(using Http.Backend): Unit =
           val escaped = provider.session(llm)
-          escaped.ask(t"late").unit
-      . map(_.message.tt)
-    . assert(_.exists(_.contains(t"outlives its scope")))
+          escaped.ask("late").unit
+      . map(_.message)
+    . assert(_.exists { (message: Text) => message.contains("outlives its scope") })
 
     test(m"a closure over the session cannot leave: OpenAI"):
       demilitarize:
         import internetAccess.online, errorDiagnostics.stackTracesDiagnostics
         def attempt(provider: OpenAI)(using Http.Backend): () => Llm.Reply =
-          provider.session(() => llm.ask(t"late"))
-      . map(_.message.tt)
-    . assert(_.exists(_.contains(t"outlives its scope")))
+          provider.session(() => llm.ask("late"))
+      . map(_.message)
+    . assert(_.exists { (message: Text) => message.contains("outlives its scope") })
 
     test(m"a streamed response cannot be a result: OpenAI"):
       demilitarize:
         import internetAccess.online, errorDiagnostics.stackTracesDiagnostics
         def attempt(provider: OpenAI)(using Http.Backend): Unit =
-          val escaped = provider.session(llm.stream(t"go"))
+          val escaped = provider.session(llm.stream("go"))
           escaped.reply().unit
-      . map(_.message.tt)
-    . assert(_.exists(_.contains(t"outlives its scope")))
+      . map(_.message)
+    . assert(_.exists { (message: Text) => message.contains("outlives its scope") })
 
     test(m"a pure reply may be a block's result: OpenAI"):
       demilitarize:
         import internetAccess.online, errorDiagnostics.stackTracesDiagnostics
         def attempt(provider: OpenAI)(using Http.Backend): Llm.Reply =
-          provider.session(llm.ask(t"fine"))
+          provider.session(llm.ask("fine"))
     . assert(_.nil)
 
     test(m"the session cannot be a block's result: OpenAI Responses"):
@@ -145,32 +145,32 @@ object CaptureTests extends Suite("llm-capture", m"Confinement tests"):
         import internetAccess.online, errorDiagnostics.stackTracesDiagnostics
         def attempt(provider: OpenAI.Responses)(using Http.Backend): Unit =
           val escaped = provider.session(llm)
-          escaped.ask(t"late").unit
-      . map(_.message.tt)
-    . assert(_.exists(_.contains(t"outlives its scope")))
+          escaped.ask("late").unit
+      . map(_.message)
+    . assert(_.exists { (message: Text) => message.contains("outlives its scope") })
 
     test(m"a closure over the session cannot leave: OpenAI Responses"):
       demilitarize:
         import internetAccess.online, errorDiagnostics.stackTracesDiagnostics
         def attempt(provider: OpenAI.Responses)(using Http.Backend): () => Llm.Reply =
-          provider.session(() => llm.ask(t"late"))
-      . map(_.message.tt)
-    . assert(_.exists(_.contains(t"outlives its scope")))
+          provider.session(() => llm.ask("late"))
+      . map(_.message)
+    . assert(_.exists { (message: Text) => message.contains("outlives its scope") })
 
     test(m"a streamed response cannot be a result: OpenAI Responses"):
       demilitarize:
         import internetAccess.online, errorDiagnostics.stackTracesDiagnostics
         def attempt(provider: OpenAI.Responses)(using Http.Backend): Unit =
-          val escaped = provider.session(llm.stream(t"go"))
+          val escaped = provider.session(llm.stream("go"))
           escaped.reply().unit
-      . map(_.message.tt)
-    . assert(_.exists(_.contains(t"outlives its scope")))
+      . map(_.message)
+    . assert(_.exists { (message: Text) => message.contains("outlives its scope") })
 
     test(m"a pure reply may be a block's result: OpenAI Responses"):
       demilitarize:
         import internetAccess.online, errorDiagnostics.stackTracesDiagnostics
         def attempt(provider: OpenAI.Responses)(using Http.Backend): Llm.Reply =
-          provider.session(llm.ask(t"fine"))
+          provider.session(llm.ask("fine"))
     . assert(_.nil)
 
     test(m"the session cannot be a block's result: Gemini"):
@@ -178,30 +178,30 @@ object CaptureTests extends Suite("llm-capture", m"Confinement tests"):
         import internetAccess.online, errorDiagnostics.stackTracesDiagnostics
         def attempt(provider: Gemini)(using Http.Backend): Unit =
           val escaped = provider.session(llm)
-          escaped.ask(t"late").unit
-      . map(_.message.tt)
-    . assert(_.exists(_.contains(t"outlives its scope")))
+          escaped.ask("late").unit
+      . map(_.message)
+    . assert(_.exists { (message: Text) => message.contains("outlives its scope") })
 
     test(m"a closure over the session cannot leave: Gemini"):
       demilitarize:
         import internetAccess.online, errorDiagnostics.stackTracesDiagnostics
         def attempt(provider: Gemini)(using Http.Backend): () => Llm.Reply =
-          provider.session(() => llm.ask(t"late"))
-      . map(_.message.tt)
-    . assert(_.exists(_.contains(t"outlives its scope")))
+          provider.session(() => llm.ask("late"))
+      . map(_.message)
+    . assert(_.exists { (message: Text) => message.contains("outlives its scope") })
 
     test(m"a streamed response cannot be a result: Gemini"):
       demilitarize:
         import internetAccess.online, errorDiagnostics.stackTracesDiagnostics
         def attempt(provider: Gemini)(using Http.Backend): Unit =
-          val escaped = provider.session(llm.stream(t"go"))
+          val escaped = provider.session(llm.stream("go"))
           escaped.reply().unit
-      . map(_.message.tt)
-    . assert(_.exists(_.contains(t"outlives its scope")))
+      . map(_.message)
+    . assert(_.exists { (message: Text) => message.contains("outlives its scope") })
 
     test(m"a pure reply may be a block's result: Gemini"):
       demilitarize:
         import internetAccess.online, errorDiagnostics.stackTracesDiagnostics
         def attempt(provider: Gemini)(using Http.Backend): Llm.Reply =
-          provider.session(llm.ask(t"fine"))
+          provider.session(llm.ask("fine"))
     . assert(_.nil)

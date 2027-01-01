@@ -50,7 +50,7 @@ object JvmTests extends Suite("time-jvm", m"Aviation tests against java.time"):
     suite(m"The system timezone"):
       test(m"The system timezone is the platform's"):
         Timezone.system().name
-      . assert(_ == java.time.ZoneId.systemDefault.nn.getId.nn.tt)
+      . assert(_ == java.time.ZoneId.systemDefault.nn.getId.nn)
 
       test(m"The system timezone has the offset the platform has now"):
         val now = java.time.Instant.now().nn
@@ -61,7 +61,7 @@ object JvmTests extends Suite("time-jvm", m"Aviation tests against java.time"):
     suite(m"The Time Zone Database against java.time"):
       def resource(path: String): Text =
         val stream = runtimeClass(JvmTests).getResourceAsStream(path).nn
-        try scala.io.Source.fromInputStream(stream)(using scala.io.Codec.UTF8).mkString.tt
+        try scala.io.Source.fromInputStream(stream)(using scala.io.Codec.UTF8).mkString
         finally stream.close()
 
       val database: Tzdb.Database = Tzdb.Database.bundled
@@ -69,10 +69,10 @@ object JvmTests extends Suite("time-jvm", m"Aviation tests against java.time"):
       // Each zone of `tzdb.transitions`, with how many transitions the reference has for it,
       // and their digest.
       val reference: List[(Text, Int, Text)] =
-        resource("/aviation/tzdb.transitions").cut(t"\n").filter: line =>
-          !line.starts(t"#") && line.length > 0
+        resource("/aviation/tzdb.transitions").cut("\n").filter: line =>
+          !line.starts("#") && line.length > 0
         . map: line =>
-            line.cut(t"\t").absolve match
+            line.cut("\t").absolve match
               case name :: count :: hash :: _ => (name, count.as[Int], hash)
 
       def zone(name: Text): Tzdb.Zone = database.zone(name).or(Tzdb.Zone(name, Nil))
@@ -88,11 +88,11 @@ object JvmTests extends Suite("time-jvm", m"Aviation tests against java.time"):
         val release = java.time.zone.ZoneRulesProvider.getVersions("UTC").nn.lastKey.nn
 
         val revised: List[Text] =
-          List(t"America/Bogota", t"America/Tijuana", t"Asia/Tehran", t"Europe/Chisinau")
+          List("America/Bogota", "America/Tijuana", "Asia/Tehran", "Europe/Chisinau")
 
-        if release.compareTo("2025b") < 0 then Nil else reference.bind: (name, _, _) =>
-          if !ids.contains(name.s) || revised.has(name) then Nil else
-            val rules = java.time.ZoneId.of(name.s).nn.getRules.nn
+        if Primitive.compareTo(release, "2025b") < 0 then Nil else reference.bind: (name, _, _) =>
+          if !ids.contains(name) || revised.has(name) then Nil else
+            val rules = java.time.ZoneId.of(name).nn.getRules.nn
             val ours: Tzdb.Zone = zone(name)
 
             def theirs(instant: Long): Int =
@@ -119,12 +119,12 @@ object JvmTests extends Suite("time-jvm", m"Aviation tests against java.time"):
 
         val names: List[Text] =
           List
-            ( t"Europe/London", t"America/New_York", t"Australia/Lord_Howe", t"Asia/Kathmandu",
-              t"Africa/Casablanca", t"Pacific/Apia", t"America/St_Johns", t"Antarctica/Troll",
-              t"Europe/Dublin", t"America/Santiago", t"Pacific/Chatham", t"Asia/Gaza" )
+            ( "Europe/London", "America/New_York", "Australia/Lord_Howe", "Asia/Kathmandu",
+              "Africa/Casablanca", "Pacific/Apia", "America/St_Johns", "Antarctica/Troll",
+              "Europe/Dublin", "America/Santiago", "Pacific/Chatham", "Asia/Gaza" )
 
-        if release.compareTo("2025b") < 0 then Nil else names.filter: name =>
-          val rules = java.time.ZoneId.of(name.s).nn.getRules.nn
+        if Primitive.compareTo(release, "2025b") < 0 then Nil else names.filter: name =>
+          val rules = java.time.ZoneId.of(name).nn.getRules.nn
           val ours: Tzdb.Zone = zone(name)
 
           def theirs(local: Long): Tzdb.Resolution =

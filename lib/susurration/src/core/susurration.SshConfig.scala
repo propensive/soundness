@@ -57,9 +57,9 @@ object SshConfig:
   case class Block(patterns: List[Text], settings: List[(Text, Text)]):
     def matches(host: Text): Boolean =
       def negates(pattern: Text): Boolean =
-        pattern.starts(t"!") && KnownHosts.glob(pattern.skip(1), host)
+        pattern.starts("!") && KnownHosts.glob(pattern.skip(1), host)
 
-      def names(pattern: Text): Boolean = !pattern.starts(t"!") && KnownHosts.glob(pattern, host)
+      def names(pattern: Text): Boolean = !pattern.starts("!") && KnownHosts.glob(pattern, host)
 
       !patterns.exists(negates) && patterns.exists(names)
 
@@ -69,7 +69,7 @@ object SshConfig:
     case Keyword(name: Text, value: Text)
 
   def apply(text: Text): SshConfig =
-    val lines = text.cut(t"\n").map(parse)
+    val lines = text.cut("\n").map(parse)
 
     // Group each `Host` block's keywords with its patterns; keywords before any `Host` apply
     // everywhere.
@@ -96,20 +96,20 @@ object SshConfig:
         case _ =>
           blocks.reverse
 
-    SshConfig(recur(lines, List(t"*"), Nil, Nil))
+    SshConfig(recur(lines, List("*"), Nil, Nil))
 
   private def parse(line: Text): Line =
     val trimmed = line.trim
 
-    if trimmed.length == 0 || trimmed.starts(t"#") then Line.Skip else
+    if trimmed.length == 0 || trimmed.starts("#") then Line.Skip else
       // `Keyword value`, `Keyword=value` or `Keyword = value`
-      val separated = trimmed.s.replaceFirst("^([A-Za-z]+)\\s*=\\s*", "$1 ").nn.tt
+      val separated = Primitive.replaceFirst(trimmed, "^([A-Za-z]+)\\s*=\\s*", "$1 ")
 
-      separated.cut(t" ").filter(_.length > 0) match
-        case keyword :: values if keyword.lower == t"host"  => Line.Block(values)
-        case keyword :: values if keyword.lower == t"match" => Line.Block(Nil)
-        case keyword :: value :: _                          => Line.Keyword(keyword.lower, value)
-        case _                                              => Line.Skip
+      separated.cut(" ").filter(_.length > 0) match
+        case keyword :: values if keyword.lower == "host"  => Line.Block(values)
+        case keyword :: values if keyword.lower == "match" => Line.Block(Nil)
+        case keyword :: value :: _                         => Line.Keyword(keyword.lower, value)
+        case _                                             => Line.Skip
 
 case class SshConfig(blocks: List[SshConfig.Block]):
   import SshConfig.*
@@ -119,11 +119,12 @@ case class SshConfig(blocks: List[SshConfig.Block]):
     blocks.filter(_.matches(host)).bind(_.settings).filter(_(0) == keyword.lower).map(_(1))
 
   def resolve(host: Text): Resolution =
-    def expand(value: Text): Text = value.sub(t"%h", host)
-    val hostName = values(host, t"hostname").head.let(expand).or(host)
-    val user = values(host, t"user").head
+    def expand(value: Text): Text = value.sub("%h", host)
+    val hostName = values(host, "hostname").head.let(expand).or(host)
+    val user = values(host, "user").head
     // A port which is not a number, or not a port, is as good as none.
     val port: Tcp.Port =
-      values(host, t"port").head.let { port => safely(Port[Tcp](port.s.toInt)) }.or(Ssh.defaultPort)
+      val port = values(host, "port").head
+      port.let { port => safely(Port[Tcp](Integer.parseInt(port))) }.or(Ssh.defaultPort)
 
-    Resolution(hostName, user, port, values(host, t"identityfile").map(expand))
+    Resolution(hostName, user, port, values(host, "identityfile").map(expand))

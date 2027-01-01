@@ -71,11 +71,11 @@ object Moment:
     // The offset as ISO 8601 writes it: `Z` for none, and seconds only where there are any.
     val ahead: Int = moment.timezone.zone.at(Math.floorDiv(moment.instant.long, 1000L)).offset
     val size: Int = Math.abs(ahead)
-    val seconds: Text = if size%60 == 0 then t"" else t":${pad(size%60, 2)}"
+    val seconds: Text = if size%60 == 0 then "" else t":${pad(size%60, 2)}"
 
     val offset: Text =
-      if ahead == 0 then t"Z"
-      else t"${if ahead < 0 then t"-" else t"+"}${pad(size/3600, 2)}:${pad(size/60%60, 2)}$seconds"
+      if ahead == 0 then "Z"
+      else t"${if ahead < 0 then "-" else "+"}${pad(size/3600, 2)}:${pad(size/60%60, 2)}$seconds"
 
     val year = pad(moment.date.year(), 4)
     val month = pad(moment.date.month.numerical, 2)

@@ -41,7 +41,6 @@ import distillate.*
 import enigmatic.*
 import fulminate.*
 import gastronomy.*
-import gossamer.*
 import prepositional.*
 import rudiments.*
 import turbulence.*
@@ -258,9 +257,9 @@ object Cose:
 
     // ES256 = -7, ES384 = -35, ES512 = -36: ECDSA with the SHA-2 hash of each name, over the
     // curve conventionally paired with it.
-    given es256: (crypto: EcdsaCrypto) => Ecdsa[256] is Cose.Algorithm = ecdsa[256](-7L, t"SHA256")
-    given es384: (crypto: EcdsaCrypto) => Ecdsa[384] is Cose.Algorithm = ecdsa[384](-35L, t"SHA384")
-    given es512: (crypto: EcdsaCrypto) => Ecdsa[521] is Cose.Algorithm = ecdsa[521](-36L, t"SHA512")
+    given es256: (crypto: EcdsaCrypto) => Ecdsa[256] is Cose.Algorithm = ecdsa[256](-7L, "SHA256")
+    given es384: (crypto: EcdsaCrypto) => Ecdsa[384] is Cose.Algorithm = ecdsa[384](-35L, "SHA384")
+    given es512: (crypto: EcdsaCrypto) => Ecdsa[521] is Cose.Algorithm = ecdsa[521](-36L, "SHA512")
 
     // EdDSA = -8
     given edDsa: Ed25519 is Cose.Algorithm = new Cose.Algorithm:
@@ -271,7 +270,7 @@ object Cose:
     given rs256: [bits <: 2048 | 3072 | 4096: ValueOf] => (crypto: Crypto)
     =>  Rsa[bits] is Cose.Algorithm =
 
-      val cipher = Rsa.value[bits](using summon, Signature.Digest(t"SHA256"), crypto)
+      val cipher = Rsa.value[bits](using summon, Signature.Digest("SHA256"), crypto)
 
       new Cose.Algorithm:
         type Self = Rsa[bits]
@@ -283,7 +282,7 @@ object Cose:
     =>  ( crypto: Crypto { def rsaPss(digest: Text): Crypto.SignatureScheme } )
     =>  RsaPss[bits] is Cose.Algorithm =
 
-      val cipher = RsaPss.value[bits](using summon, Signature.Digest(t"SHA256"), crypto)
+      val cipher = RsaPss.value[bits](using summon, Signature.Digest("SHA256"), crypto)
 
       new Cose.Algorithm:
         type Self = RsaPss[bits]
@@ -537,12 +536,12 @@ object Cose:
     // is not of its algorithm's type, does not verify.
     def verify(message: Data, signature: Data)(using crypto: Key.Verification): Boolean =
       val scheme: Optional[Crypto.SignatureScheme] =
-        if algorithm == -7L then crypto.ecdsa(t"SHA256")
-        else if algorithm == -35L then crypto.ecdsa(t"SHA384")
-        else if algorithm == -36L then crypto.ecdsa(t"SHA512")
+        if algorithm == -7L then crypto.ecdsa("SHA256")
+        else if algorithm == -35L then crypto.ecdsa("SHA384")
+        else if algorithm == -36L then crypto.ecdsa("SHA512")
         else if algorithm == -8L then crypto.ed25519
-        else if algorithm == -257L then crypto.rsaSignature(t"SHA256")
-        else if algorithm == -37L then crypto.rsaPss(t"SHA256")
+        else if algorithm == -257L then crypto.rsaSignature("SHA256")
+        else if algorithm == -37L then crypto.rsaPss("SHA256")
         else Unset
 
       scheme.lay(false): scheme =>
@@ -638,7 +637,7 @@ class Cose
 
     if verifier.contextString != contextString then
       abort(Cose.Error(Cose.Error.Reason.VariantMismatch
-       ( expected = verifier.contextString.tt, actual = contextString.tt )))
+       ( expected = verifier.contextString, actual = contextString )))
 
     // The algorithm the message says it was made with must be the one the key's type stands
     // for: the header is checked against the key, and never chooses what is done with it.

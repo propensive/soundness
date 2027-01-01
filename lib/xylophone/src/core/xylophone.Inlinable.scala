@@ -37,7 +37,6 @@ import scala.quoted.Quotes
 import anticipation.*
 import contingency.*
 import gigantism.*
-import gossamer.*
 import prepositional.*
 import vacuous.*
 
@@ -250,27 +249,14 @@ object Inlinable:
     type Self = Text
 
     def parse(reader: Term of (? <: Xml.Reader))(using Quotes, Lucid[Text]): Term of Text =
-      '{$reader.text().or { $reader.fault(Xml.Error.Reason.Untextual(t"Text")); t""}}
+      '{$reader.text().or { $reader.fault(Xml.Error.Reason.Untextual("Text")); ""}}
 
     override def absent
       ( tactic: Term of (? <: Tactic[Xml.Error]), foci: Term of (? <: Foci[Xml.Focus]) )
       ( using Quotes, Lucid[Text] )
     :   Term of Text =
 
-      '{Xml.Parsable.missing[Text](t"")(using $tactic)}
-
-  given string: (String is Inlinable) = new Inlinable:
-    type Self = String
-
-    def parse(reader: Term of (? <: Xml.Reader))(using Quotes, Lucid[String]): Term of String =
-      '{($reader.text().or { $reader.fault(Xml.Error.Reason.Untextual(t"String")); t"" }).s}
-
-    override def absent
-      ( tactic: Term of (? <: Tactic[Xml.Error]), foci: Term of (? <: Foci[Xml.Focus]) )
-      ( using Quotes, Lucid[String] )
-    :   Term of String =
-
-      '{Xml.Parsable.missing[String]("")(using $tactic)}
+      '{Xml.Parsable.missing[Text]("")(using $tactic)}
 
   given iterable: [collection <: Iterable, element]
   =>  ( element0: element is Inlinable )

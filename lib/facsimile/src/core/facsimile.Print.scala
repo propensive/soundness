@@ -34,7 +34,6 @@ package facsimile
 
 import anticipation.*
 import contingency.*
-import gossamer.*
 import phoenicia.*
 import prepositional.*
 import symbolism.*
@@ -73,14 +72,14 @@ object Print:
   // in print without anything being embedded. They live here, in the medium's companion, which
   // is in the implicit scope of `(Typeface of "Helvetica") is Typesettable in Print`.
   given helvetica: (Typeface of "Helvetica") is Typesettable in Print =
-    Provision(t"Helvetica", textFaces)
+    Provision("Helvetica", textFaces)
 
-  given times: (Typeface of "Times") is Typesettable in Print = Provision(t"Times", textFaces)
-  given courier: (Typeface of "Courier") is Typesettable in Print = Provision(t"Courier", textFaces)
-  given symbol: (Typeface of "Symbol") is Typesettable in Print = Provision(t"Symbol", singleFace)
+  given times: (Typeface of "Times") is Typesettable in Print = Provision("Times", textFaces)
+  given courier: (Typeface of "Courier") is Typesettable in Print = Provision("Courier", textFaces)
+  given symbol: (Typeface of "Symbol") is Typesettable in Print = Provision("Symbol", singleFace)
 
   given zapfDingbats: (Typeface of "ZapfDingbats") is Typesettable in Print =
-    Provision(t"ZapfDingbats", singleFace)
+    Provision("ZapfDingbats", singleFace)
 
   // The standard font a face selects — bold from weight 600, slanted for any slant — or nothing
   // for a typeface that is not one of the fourteen.
@@ -89,7 +88,7 @@ object Print:
     val bold = font.face.weight.value >= 600
     val slanted = !font.face.slant.upright
 
-    font.typeface.name.s match
+    font.typeface.name match
       case "Helvetica" =>
         if bold then (if slanted then Standard.HelveticaBoldOblique else Standard.HelveticaBold)
         else if slanted then Standard.HelveticaOblique else Standard.Helvetica

@@ -72,9 +72,9 @@ object Umask extends UmaskPriority:
 
   extension (umask: Umask)
     def octal: Text =
-      if umask == -1 then t"" else
+      if umask == -1 then "" else
         val digits: String = Integer.toOctalString(umask).nn
-        ("000".substring(digits.length).nn + digits).tt
+        (Primitive.substring("000", digits.length) + digits)
 
     def bits: Int = umask
 

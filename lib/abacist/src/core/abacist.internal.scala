@@ -44,7 +44,6 @@ import hieroglyph.*
 import prepositional.*
 import quantitative.*
 import rudiments.*
-import symbolism.*
 import vacuous.*
 
 object internal:
@@ -124,7 +123,7 @@ object internal:
         case Nil => term
 
         case (slice@Multiplier(unitPower, subdivision, max)) :: tail =>
-          val power: Text = if unitPower.power == 1 then t"" else
+          val power: Text = if unitPower.power == 1 then "" else
             t"${unitPower.power}".tr(_.superscript.or(' '))
 
           val value = '{((Universal.cast[Long]($count)/${Term(subdivision)})%(${Term(max)}))}
@@ -204,7 +203,7 @@ object internal:
     val remaining = formElements.dropRight(drop)
 
     val resultType =
-      if remaining.isEmpty then parent else Type.Refinement(parent, "Form".tt, tupleType(remaining))
+      if remaining.isEmpty then parent else Type.Refinement(parent, "Form", tupleType(remaining))
 
     resultType.absolve match
       case '[result] => '{Quanta.fromLong[result](Universal.cast[Long]($count))}
@@ -219,7 +218,7 @@ object internal:
 
   private def decompose(tpe: Type)(using Quotes): (Type, List[Type]) =
     tpe.dealias match
-      case Type.Refinement(parent, name, form) if name == "Form".tt =>
+      case Type.Refinement(parent, name, form) if name == "Form" =>
         (parent, elements(form))
 
       // An unreduced `prepositional.in[Quanta[base], form]` applied alias (the `Quanta` opaque

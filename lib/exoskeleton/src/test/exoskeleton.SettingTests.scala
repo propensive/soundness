@@ -40,7 +40,7 @@ import workingDirectories.javaBaseWorkingDirectory
 object SettingTests extends Suite("cli-settings", m"Setting tests"):
   import interpreters.posixInterpreter
 
-  given prefix: Configurator.Prefix = Configurator.Prefix(t"myapp")
+  given prefix: Configurator.Prefix = Configurator.Prefix("myapp")
 
   def fixedEnvironment(entries: (Text, Text)*): Environment =
     val map = entries.to[Map]
@@ -57,28 +57,28 @@ object SettingTests extends Suite("cli-settings", m"Setting tests"):
         summon[WorkingDirectory],
         stdios.muteStdio,
         true,
-        Login(t"tester", Unset) )
+        Login("tester", Unset) )
 
   def run(): Unit =
-    val Port = Setting[Int](t"port", description = t"the port to listen on")
-    val LogLevel = Setting[Text](t"logLevel", description = t"logging verbosity")
+    val Port = Setting[Int]("port", description = "the port to listen on")
+    val LogLevel = Setting[Text]("logLevel", description = "logging verbosity")
 
     test(m"A CLI parameter beats a property and an environment variable"):
-      given environment: Environment = fixedEnvironment(t"MYAPP_PORT" -> t"1")
-      given system: System = fixedSystem(t"myapp.port" -> t"2")
-      given cli: Cli = invocation(t"--port", t"3")
+      given environment: Environment = fixedEnvironment("MYAPP_PORT" -> "1")
+      given system: System = fixedSystem("myapp.port" -> "2")
+      given cli: Cli = invocation("--port", "3")
       Port()
     . assert(_ == 3)
 
     test(m"A system property beats an environment variable"):
-      given environment: Environment = fixedEnvironment(t"MYAPP_PORT" -> t"1")
-      given system: System = fixedSystem(t"myapp.port" -> t"2")
+      given environment: Environment = fixedEnvironment("MYAPP_PORT" -> "1")
+      given system: System = fixedSystem("myapp.port" -> "2")
       given cli: Cli = invocation()
       Port()
     . assert(_ == 2)
 
     test(m"An environment variable applies when nothing else is set"):
-      given environment: Environment = fixedEnvironment(t"MYAPP_PORT" -> t"1")
+      given environment: Environment = fixedEnvironment("MYAPP_PORT" -> "1")
       given system: System = fixedSystem()
       given cli: Cli = invocation()
       Port()
@@ -99,61 +99,61 @@ object SettingTests extends Suite("cli-settings", m"Setting tests"):
     . assert(_ == 8080)
 
     test(m"A multi-word name maps to a SCREAMING_SNAKE_CASE environment variable"):
-      given environment: Environment = fixedEnvironment(t"MYAPP_LOG_LEVEL" -> t"info")
+      given environment: Environment = fixedEnvironment("MYAPP_LOG_LEVEL" -> "info")
       given system: System = fixedSystem()
       given cli: Cli = invocation()
       LogLevel()
-    . assert(_ == t"info")
+    . assert(_ == "info")
 
     test(m"A multi-word name maps to a dotted system property"):
       given environment: Environment = fixedEnvironment()
-      given system: System = fixedSystem(t"myapp.log.level" -> t"warn")
+      given system: System = fixedSystem("myapp.log.level" -> "warn")
       given cli: Cli = invocation()
       LogLevel()
-    . assert(_ == t"warn")
+    . assert(_ == "warn")
 
     test(m"A multi-word name maps to a kebab-case command-line flag"):
       given environment: Environment = fixedEnvironment()
       given system: System = fixedSystem()
-      given cli: Cli = invocation(t"--log-level", t"debug")
+      given cli: Cli = invocation("--log-level", "debug")
       LogLevel()
-    . assert(_ == t"debug")
+    . assert(_ == "debug")
 
     test(m"A malformed value in the winning source does not fall through"):
-      given environment: Environment = fixedEnvironment(t"MYAPP_PORT" -> t"invalid")
+      given environment: Environment = fixedEnvironment("MYAPP_PORT" -> "invalid")
       given system: System = fixedSystem()
       given cli: Cli = invocation()
       safely(Port())
     . assert(_ == Unset)
 
     test(m"An explicit variable override is consulted verbatim"):
-      val Home = Setting[Text](t"home", variable = t"MYTOOL_HOME")
-      given environment: Environment = fixedEnvironment(t"MYTOOL_HOME" -> t"/opt/mytool")
+      val Home = Setting[Text]("home", variable = "MYTOOL_HOME")
+      given environment: Environment = fixedEnvironment("MYTOOL_HOME" -> "/opt/mytool")
       given system: System = fixedSystem()
       given cli: Cli = invocation()
       Home()
-    . assert(_ == t"/opt/mytool")
+    . assert(_ == "/opt/mytool")
 
     test(m"A user-defined configurator overrides the default cascade"):
-      given environment: Environment = fixedEnvironment(t"MYAPP_LOG_LEVEL" -> t"info")
+      given environment: Environment = fixedEnvironment("MYAPP_LOG_LEVEL" -> "info")
       given system: System = fixedSystem()
-      given configurator: Configurator = name => t"custom"
+      given configurator: Configurator = name => "custom"
       given cli: Cli = invocation()
       LogLevel()
-    . assert(_ == t"custom")
+    . assert(_ == "custom")
 
     test(m"Reading a setting registers its flag for completion"):
       given environment: Environment = fixedEnvironment()
       val completion =
         Completion
-          ( Cli.arguments(List(t"")), Cli.arguments(List(t""), 0, Unset, Prim),
+          ( Cli.arguments(List("")), Cli.arguments(List(""), 0, Unset, Prim),
             summon[Environment], summon[WorkingDirectory], Shell.Zsh, 0, Unset,
-            stdios.muteStdio, t"", Prim, Login(t"tester", Unset) )
+            stdios.muteStdio, "", Prim, Login("tester", Unset) )
 
       given system: System = fixedSystem()
       Port()(using completion)
       completion.flags(_.keys).to[List].map(_.name)
-    . assert(_ == List(t"port"))
+    . assert(_ == List("port"))
 
     test(m"Reading a setting records its environment variable for help"):
       val variables: scala.collection.mutable.LinkedHashSet[Text] =
@@ -167,4 +167,4 @@ object SettingTests extends Suite("cli-settings", m"Setting tests"):
       given cli: Cli = invocation()
       Port()
       variables.to(scala.List)
-    . assert(_ == scala.List(t"MYAPP_PORT"))
+    . assert(_ == scala.List("MYAPP_PORT"))

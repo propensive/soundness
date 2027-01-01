@@ -45,7 +45,7 @@ object Distributive:
       type Operand = Double
 
       def parts(value: Quantity[measure]): List[Double] = List(value.value)
-      def place(value: Quantity[measure], parts: List[Text]): Text = t"${parts.head.or(t"")} $units"
+      def place(value: Quantity[measure], parts: List[Text]): Text = t"${parts.head.or("")} $units"
 
   inline given distributive: [measure <: Measure] => Quantity[measure] is Distributive by Double =
     Distributive[measure](Quantity.units[measure])

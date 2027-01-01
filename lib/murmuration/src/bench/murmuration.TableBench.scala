@@ -191,7 +191,7 @@ object TableBench:
     val found = texts.get(size)
 
     if found != null then found else
-      val made = fixture[Text](size, index => s"field-$index".tt)
+      val made = fixture[Text](size, index => s"field-$index")
       texts.put(size, made)
       made
 
@@ -199,7 +199,7 @@ object TableBench:
     val found = stations.get(size)
 
     if found != null then found else
-      val made = fixture[Station](size, index => Station(index, s"stop-${index&15}".tt))
+      val made = fixture[Station](size, index => Station(index, s"stop-${index&15}"))
       stations.put(size, made)
       made
 

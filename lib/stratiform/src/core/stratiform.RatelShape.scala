@@ -33,7 +33,6 @@
 package stratiform
 
 import anticipation.*
-import gossamer.*
 import polyvinyl.Specification.{Member, Multiplicity}
 import rudiments.*
 import vacuous.*
@@ -46,7 +45,7 @@ private[stratiform] object RatelShape:
   // The label a scalar's `Intensional` instance is found by: its encoding, if it has one, since
   // that decides what its values are, and its first validator if not.
   def label(scalar: Tels.Scalar): Text =
-    scalar.encoding.or(scalar.validators.head.or(t"string"))
+    scalar.encoding.or(scalar.validators.head.or("string"))
 
   // The members of the document's root.
   def apply(layout: Layout): List[(Text, Member)] =
@@ -57,8 +56,8 @@ private[stratiform] object RatelShape:
   private def struct(layout: Layout, table: Int, visited: List[Int], multiplicity: Multiplicity)
   :   Member =
 
-    if visited.has(table) then Member.Value(t"cell", Nil, multiplicity) else
-      layout.table(table).lay(Member.Value(t"cell", Nil, multiplicity)): plan =>
+    if visited.has(table) then Member.Value("cell", Nil, multiplicity) else
+      layout.table(table).lay(Member.Value("cell", Nil, multiplicity)): plan =>
         Member.Record(fields(layout, plan.entries, table :: visited), multiplicity)
 
   private def fields(layout: Layout, entries: List[Entry], visited: List[Int])
@@ -76,8 +75,8 @@ private[stratiform] object RatelShape:
 
         slot.kind match
           // A flag which is not repeatable is whether it occurs, and one which is, how often.
-          case Kind.Always | Kind.Flag => List(slot.keyword -> Member.Value(t"flag"))
-          case Kind.FlagCount          => List(slot.keyword -> Member.Value(t"count"))
+          case Kind.Always | Kind.Flag => List(slot.keyword -> Member.Value("flag"))
+          case Kind.FlagCount          => List(slot.keyword -> Member.Value("count"))
           case Kind.Inline(scalar, _)  => List(slot.keyword -> value(scalar, arity))
           case Kind.Ref(scalar, _)     => List(slot.keyword -> value(scalar, arity))
           case Kind.Packed(scalar, _)  => List(slot.keyword -> value(scalar, Multiplicity.Many))
@@ -92,7 +91,7 @@ private[stratiform] object RatelShape:
           // Whichever variant of a select is chosen, the others are absent.
           case Kind.Select(variants) => variants.map: variant =>
             variant.keyword -> variant.payload.match
-              case Payload.Flag             => Member.Value(t"flag")
+              case Payload.Flag             => Member.Value("flag")
               case Payload.Value(scalar, _) => value(scalar, Multiplicity.Optional)
               case Payload.Record(table, _) => struct(layout, table, visited, Multiplicity.Optional)
 

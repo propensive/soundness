@@ -33,7 +33,6 @@
 package anthology
 
 import anticipation.*
-import gossamer.*
 
 // The LIRA `component` universe: WebAssembly library components, composing with one another
 // through interfaces described by WIT — the same relation WIT bears to this universe as TASTy
@@ -42,4 +41,4 @@ import gossamer.*
 // runnable, and content in this universe when it is composed with others. No edge yet produces
 // or consumes it; the node exists so that composition tools can register theirs.
 object Component extends Artifact.Ir:
-  def id: Text = t"component"
+  def id: Text = "component"

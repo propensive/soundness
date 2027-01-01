@@ -118,7 +118,7 @@ private[octogenarian] object Packfile:
     val buffer = ByteBuffer.wrap(array).nn
 
     if buffer.getInt(0) != 0xff744f63 || buffer.getInt(4) != 2
-    then abort(Git.Error(Reason.Unsupported(t"packfile index version")))
+    then abort(Git.Error(Reason.Unsupported("packfile index version")))
 
     val count = buffer.getInt(8 + 255*4)
 

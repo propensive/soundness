@@ -62,7 +62,7 @@ object Archetype:
   // Adds a `<meta name="keywords">`, from the comma-joined trait parameters.
   trait Keywords(keywords: Text*) extends Archetype:
     protected override def head: Html of (? <: Metadata) =
-      Html.Fragment[Metadata](Meta.Keywords(content = keywords.join(t", ")), super.head)
+      Html.Fragment[Metadata](Meta.Keywords(content = keywords.join(", ")), super.head)
 
   // Adds a `<link rel="canonical">` to the head, from the trait parameter (the canonical URL).
   trait Canonical(href: Text) extends Archetype:
@@ -71,7 +71,7 @@ object Archetype:
 
   // Adds a responsive `<meta name="viewport">`. Override `viewport` to change the directive.
   trait Viewport extends Archetype:
-    def viewport: Text = t"width=device-width, initial-scale=1"
+    def viewport: Text = "width=device-width, initial-scale=1"
 
     protected override def head: Html of (? <: Metadata) =
       Html.Fragment[Metadata](Meta.Viewport(content = viewport), super.head)
@@ -143,7 +143,7 @@ trait Archetype:
   def content: Html of (? <: Flow)
 
   // Document-level metadata.
-  def pageTitle: Text = t""
+  def pageTitle: Text = ""
 
   // Writing direction. `Ltr` by default; flipping it to `Rtl` swaps every logical-property layout
   // (verso ⇄ recto) with no change to the emitted CSS — the browser resolves `inline-start`/`-end`.

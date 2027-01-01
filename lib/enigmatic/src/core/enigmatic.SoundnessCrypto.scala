@@ -35,7 +35,6 @@ package enigmatic
 import anticipation.*
 import fulminate.*
 import gastronomy.*
-import gossamer.*
 import vacuous.*
 
 // The pure-Scala `Crypto` provider: the algorithms enigmatic's typed API needs, implemented in
@@ -67,13 +66,13 @@ object SoundnessCrypto extends Crypto:
   // hashes and BLAKE3, 128 for SHA-384 and SHA-512).
   def hmac(algorithm: Text): Crypto.Mac =
     val selection: (Hashing.Function, Int) =
-      if algorithm == t"HmacMD5" then (SoundnessHashing.md5, 64)
-      else if algorithm == t"HmacSHA1" then (SoundnessHashing.sha1, 64)
-      else if algorithm == t"HmacSHA224" then (SoundnessHashing.sha2(224), 64)
-      else if algorithm == t"HmacSHA256" then (SoundnessHashing.sha2(256), 64)
-      else if algorithm == t"HmacSHA384" then (SoundnessHashing.sha2(384), 128)
-      else if algorithm == t"HmacSHA512" then (SoundnessHashing.sha2(512), 128)
-      else if algorithm == t"HMAC-BLAKE3" then (SoundnessHashing.blake3, 64)
+      if algorithm == "HmacMD5" then (SoundnessHashing.md5, 64)
+      else if algorithm == "HmacSHA1" then (SoundnessHashing.sha1, 64)
+      else if algorithm == "HmacSHA224" then (SoundnessHashing.sha2(224), 64)
+      else if algorithm == "HmacSHA256" then (SoundnessHashing.sha2(256), 64)
+      else if algorithm == "HmacSHA384" then (SoundnessHashing.sha2(384), 128)
+      else if algorithm == "HmacSHA512" then (SoundnessHashing.sha2(512), 128)
+      else if algorithm == "HMAC-BLAKE3" then (SoundnessHashing.blake3, 64)
       else CryptoFailure.invalidAlgorithm(s"no HMAC over $algorithm")
 
     val function: Hashing.Function = selection(0)

@@ -33,7 +33,6 @@
 package aviation
 
 import anticipation.*
-import gossamer.*
 
 // The Indian national calendar (reformed Saka), tied to the Gregorian calendar: a Saka year is
 // `Gregorian − 78`, beginning on 1 Chaitra = 22 March (21 March when the Gregorian year is a leap
@@ -42,7 +41,7 @@ import gossamer.*
 class IndianCalendar() extends Enumerated[IndianMonth](IndianMonth.fromOrdinal):
   type MonthUnit = IndianMonth.type
 
-  val name: Text = t"Indian National"
+  val name: Text = "Indian National"
   def monthsInYear(year: Year): Int = 12
 
   private def gregorianLeap(gregorian: Int): Boolean =

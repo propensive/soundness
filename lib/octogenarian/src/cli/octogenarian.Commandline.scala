@@ -78,10 +78,10 @@ object Commandline:
     def ok: Boolean = exit == Exit.Ok
 
     def lines: List[Text] =
-      if stdout.length == 0 then Nil else stdout.cut(t"\n").filter(_.length > 0)
+      if stdout.length == 0 then Nil else stdout.cut("\n").filter(_.length > 0)
 
-  private[octogenarian] val zero: Text = t"0000000000000000000000000000000000000000"
-  private[octogenarian] val empty: Text = t""
+  private[octogenarian] val zero: Text = "0000000000000000000000000000000000000000"
+  private[octogenarian] val empty: Text = ""
 
   // What git said on standard error, read as a reason. git's messages are stable enough to
   // match on, but anything unrecognised is `Unexpected`, with the message kept as the error's
@@ -96,7 +96,7 @@ object Commandline:
     stderr match
 
       case r"(?s).*fatal: not a git repository.*" =>
-        Reason.NoRepository(t"")
+        Reason.NoRepository("")
 
       case r"(?s).*'$ref([^']*)': is at $actual([0-9a-f]+) but expected $expected([0-9a-f]+).*" =>
         Reason.Moved(ref, hashOf(expected), hashOf(actual))
@@ -119,9 +119,9 @@ object Commandline:
         Reason.Unmerged(Git.Branch.unsafe(branch), Git.Hash.zero)
 
       case r"(?s).*ambiguous argument '$ref([^']*)': unknown revision.*" => Reason.NoSuchRef(ref)
-      case r"(?s).*unknown revision or path not in the working tree.*"   => Reason.NoSuchRef(t"")
-      case r"(?s).*[Nn]ot a valid object name.*"                         => Reason.NoSuchObject(t"")
-      case r"(?s).*could not read object.*"                              => Reason.NoSuchObject(t"")
+      case r"(?s).*unknown revision or path not in the working tree.*"   => Reason.NoSuchRef("")
+      case r"(?s).*[Nn]ot a valid object name.*"                         => Reason.NoSuchObject("")
+      case r"(?s).*could not read object.*"                              => Reason.NoSuchObject("")
       case r"(?s).*nothing to commit.*"                                  => Reason.NothingToCommit
       case r"(?s).*[Yy]ou are not currently on a branch.*"               => Reason.Detached
       case r"(?s).*HEAD detached.*"                                      => Reason.Detached
@@ -137,7 +137,7 @@ object Commandline:
       case r"(?s).*\(fetch first\).*"                                   => Reason.NotFastForward
 
       case r"(?s).*\(stale info\).*" =>
-        Reason.LeaseFailed(t"", Unset, Unset)
+        Reason.LeaseFailed("", Unset, Unset)
 
       case r"(?s).*'$path([^']*)' is outside repository.*" =>
         Reason.OutsideWorktree(path)
@@ -165,40 +165,40 @@ object Commandline:
       case r"(?s).*cherry-pick is already in progress.*" =>
         Reason.NoOperationInProgress
 
-      case r"(?s).*[Nn]o such remote.*"                                 => Reason.NoSuchRemote(t"")
-      case r"(?s).*does not appear to be a git repository.*"            => Reason.NoSuchRemote(t"")
-      case r"(?s).*remote $name(\S+) already exists.*"                  => Reason.RemoteExists(name)
-      case r"(?s).*[Aa]uthentication failed.*"                          => Reason.Unauthorized(t"")
-      case r"(?s).*Permission denied \(publickey.*"                     => Reason.Unauthorized(t"")
-      case r"(?s).*could not read Username.*"                           => Reason.Unauthorized(t"")
-      case r"(?s).*[Cc]ould not resolve host.*"                         => Reason.Unreachable(t"")
-      case r"(?s).*Connection refused.*"                                => Reason.Unreachable(t"")
-      case r"(?s).*Connection timed out.*"                              => Reason.Unreachable(t"")
-      case r"(?s).*unable to access.*"                                  => Reason.Unreachable(t"")
+      case r"(?s).*[Nn]o such remote.*"                      => Reason.NoSuchRemote("")
+      case r"(?s).*does not appear to be a git repository.*" => Reason.NoSuchRemote("")
+      case r"(?s).*remote $name(\S+) already exists.*"       => Reason.RemoteExists(name)
+      case r"(?s).*[Aa]uthentication failed.*"               => Reason.Unauthorized("")
+      case r"(?s).*Permission denied \(publickey.*"          => Reason.Unauthorized("")
+      case r"(?s).*could not read Username.*"                => Reason.Unauthorized("")
+      case r"(?s).*[Cc]ould not resolve host.*"              => Reason.Unreachable("")
+      case r"(?s).*Connection refused.*"                     => Reason.Unreachable("")
+      case r"(?s).*Connection timed out.*"                   => Reason.Unreachable("")
+      case r"(?s).*unable to access.*"                       => Reason.Unreachable("")
 
       case r"(?s).*\[remote rejected\] $ref(\S+) -> $dest(\S+) \($why([^)]*)\).*" =>
         Reason.RemoteRejected(dest, why)
 
-      case r"(?s).*key does not contain a section.*" => Reason.InvalidConfig(t"", t"")
-      case r"(?s).*invalid key.*"                    => Reason.InvalidConfig(t"", t"")
+      case r"(?s).*key does not contain a section.*" => Reason.InvalidConfig("", "")
+      case r"(?s).*invalid key.*"                    => Reason.InvalidConfig("", "")
 
       case r"(?s).*Cannot add notes. Found existing notes for object $hash([0-9a-f]{40}).*" =>
         Reason.NoteExists(Git.Hash.unsafe(hash))
 
       case r"(?s).*gpg: BAD signature.*"          => Reason.BadSignature(stderr)
       case r"(?s).*gpg failed to sign the data.*" => Reason.SigningFailed(stderr)
-      case r"(?s).*is not a working tree.*"       => Reason.NoSuchWorktree(t"")
+      case r"(?s).*is not a working tree.*"       => Reason.NoSuchWorktree("")
       case r"(?s).*CONFLICT \(.*"                 => Reason.Conflict(Nil)
       case _                                      => Reason.Unexpected
 
   private def hashOf(text: Text): Optional[Git.Hash] =
     if text == zero then Unset else Git.Hash.unsafe(text)
 
-  private[octogenarian] val tab: Text = t"\t"
+  private[octogenarian] val tab: Text = "\t"
 
   // The tab-indented paths git lists after a "would be overwritten" message.
   private def indented(stderr: Text): List[Text] =
-    stderr.cut(t"\n").sweep { case line if line.starts(tab) => line.skip(1) }
+    stderr.cut("\n").sweep { case line if line.starts(tab) => line.skip(1) }
 
   // Reads one of git's progress lines — `Receiving objects:  45% (123/456), …` or
   // `remote: Counting objects: 100% (5/5), done.` — into the activity.
@@ -206,7 +206,7 @@ object Commandline:
 
     case r"(remote: )?$phase([A-Z][a-z]+ [a-z]+): +$pc([0-9]+)% \($done([0-9]+)/$total([0-9]+)\).*"
     =>
-      val remote = line.starts(t"remote: ")
+      val remote = line.starts("remote: ")
       val doneCount = safely(done.as[Long]).or(0L)
       val totalCount = safely(total.as[Long]).or(0L)
 
@@ -248,7 +248,7 @@ extends Git.Backend:
   import Commandline.{Outcome, collect, tab, empty}
 
   private val prelude: List[Text] =
-    List(t"env", t"LC_ALL=C", t"GIT_TERMINAL_PROMPT=0", t"GIT_EDITOR=true", command.path)
+    List("env", "LC_ALL=C", "GIT_TERMINAL_PROMPT=0", "GIT_EDITOR=true", command.path)
 
   private def gitPath(gitDir: Path on Local): Text = t"--git-dir=${gitDir.encode}"
   private def treePath(worktree: Path on Local): Text = t"--work-tree=${worktree.encode}"
@@ -289,7 +289,7 @@ extends Git.Backend:
       val stdout: Data =
         mitigate:
           case error: Truncation.Error =>
-            Git.Error(Reason.CannotExecuteGit, t"git's output was truncated")
+            Git.Error(Reason.CannotExecuteGit, "git's output was truncated")
               ( using error.diagnostics )
 
         . protect(job.stdout().memoize)
@@ -316,13 +316,13 @@ extends Git.Backend:
 
       def consider(line: Text): Unit =
         Commandline.progress(activity, line)
-        if !line.contains(t"%") && line.length > 0 then messages.add(line)
+        if !line.contains("%") && line.length > 0 then messages.add(line)
 
       safely[Truncation.Error](job.stderr().delineate.records.each(consider(_)))
       val stdout = job.text()
       val exit = job.exitStatus()
       activity.finish()
-      Outcome(exit, stdout, Sequence.freeze(messages).join(t"\n"))
+      Outcome(exit, stdout, Sequence.freeze(messages).join("\n"))
 
     catch case error: Exec.Error =>
       abort(Git.Error(Reason.CannotExecuteGit, Objects.text(error.stderr)))
@@ -343,24 +343,24 @@ extends Git.Backend:
   private def exists(path: jnf.Path): Boolean = jnf.Files.exists(path)
 
   private def nio(path: Path on Local, rest: Text*): jnf.Path =
-    rest.fold(jnf.Path.of(path.encode.s).nn): (path, name) => path.resolve(name.s).nn
+    rest.fold(jnf.Path.of(path.encode).nn): (path, name) => path.resolve(name).nn
 
   private def readFile(path: jnf.Path): Optional[Text] =
-    if exists(path) then String(jnf.Files.readAllBytes(path).nn, "UTF-8").nn.tt.trim else Unset
+    if exists(path) then String(jnf.Files.readAllBytes(path).nn, "UTF-8").nn.trim else Unset
 
   // ─────────────────────────────────────────── Repository ─────────────────────────────────────
 
   def locate(path: Path on Local)(using Tactic[Git.Error]): Optional[Git.Backend.Location] =
     val arguments =
       List
-        ( t"-C",
+        ( "-C",
           path.encode,
-          t"rev-parse",
-          t"--path-format=absolute",
-          t"--git-dir",
-          t"--git-common-dir",
-          t"--is-bare-repository",
-          t"--is-inside-work-tree" )
+          "rev-parse",
+          "--path-format=absolute",
+          "--git-dir",
+          "--git-common-dir",
+          "--is-bare-repository",
+          "--is-inside-work-tree" )
 
     val outcome = run(arguments)
 
@@ -371,16 +371,16 @@ extends Git.Backend:
         val commonDirPath = pathOf(commonDir)
 
         val worktree: Optional[Path on Local] =
-          if bare == t"true" then Unset
-          else if inside == t"true" then
-            val top = run(List(t"-C", path.encode, t"rev-parse", t"--show-toplevel"))
+          if bare == "true" then Unset
+          else if inside == "true" then
+            val top = run(List("-C", path.encode, "rev-parse", "--show-toplevel"))
             if top.ok then pathOf(top.stdout) else Unset
           else
             // Inside the git directory itself: a `.git` directory's parent is its working tree; a
             // linked worktree's git directory records where its tree is.
-            readFile(nio(gitDirPath, t"gitdir")) match
+            readFile(nio(gitDirPath, "gitdir")) match
               case text: Text => parentOf(pathOf(text))
-              case _          => if gitDirPath.name == t".git" then parentOf(gitDirPath) else Unset
+              case _          => if gitDirPath.name == ".git" then parentOf(gitDirPath) else Unset
 
         Git.Backend.Location(gitDirPath, commonDirPath, worktree)
 
@@ -392,9 +392,9 @@ extends Git.Backend:
     ( using Tactic[Git.Error] )
   :   Unit =
 
-    val bareArg = if bare then List(t"--bare") else Nil
+    val bareArg = if bare then List("--bare") else Nil
     val branchArg = initialBranch.lay(Nil): branch => List(t"--initial-branch=${branch.text}")
-    expect(run(List(t"init", t"-q") + bareArg + branchArg + List(target.encode)))
+    expect(run(List("init", "-q") + bareArg + branchArg + List(target.encode)))
 
   def clone
     ( source: Text, target: Path on Local, branch: Optional[Git.Branch], depth: Optional[Int],
@@ -403,11 +403,11 @@ extends Git.Backend:
   :   Unit =
 
     val arguments =
-      List(t"clone", t"--progress") +
+      List("clone", "--progress") +
         branch.lay(Nil) { branch => List(t"--branch=${branch.text}") } +
         depth.lay(Nil) { depth => List(t"--depth=$depth") } +
-        (if bare then List(t"--bare") else Nil) +
-        (if recursive then List(t"--recursive") else Nil) +
+        (if bare then List("--bare") else Nil) +
+        (if recursive then List("--recursive") else Nil) +
         List(source, target.encode)
 
     expect(runProgress(arguments, activity))
@@ -415,26 +415,26 @@ extends Git.Backend:
   // ────────────────────────────────────────────── Refs ────────────────────────────────────────
 
   def head(gitDir: Path on Local)(using Tactic[Git.Error]): Git.Head =
-    val symbolic = run(dirArgs(gitDir) + List(t"symbolic-ref", t"-q", t"HEAD"))
+    val symbolic = run(dirArgs(gitDir) + List("symbolic-ref", "-q", "HEAD"))
 
     if symbolic.ok then
       val name = symbolic.stdout.trim
       val branch = branchOf(name)
-      val tip = run(dirArgs(gitDir) + List(t"rev-parse", t"-q", t"--verify", t"HEAD"))
+      val tip = run(dirArgs(gitDir) + List("rev-parse", "-q", "--verify", "HEAD"))
       Git.Head.Attached(branch, if tip.ok then Git.Hash.unsafe(tip.stdout.trim) else Unset)
     else
-      val outcome = run(dirArgs(gitDir) + List(t"rev-parse", t"-q", t"--verify", t"HEAD"))
-      val tip = expect(outcome, Reason.NoSuchRef(t"HEAD"))
+      val outcome = run(dirArgs(gitDir) + List("rev-parse", "-q", "--verify", "HEAD"))
+      val tip = expect(outcome, Reason.NoSuchRef("HEAD"))
       Git.Head.Detached(Git.Hash.unsafe(tip.stdout.trim))
 
   def readRef(gitDir: Path on Local, ref: Text)
     ( using Tactic[Git.Error] )
   :   Optional[Git.Backend.Target] =
 
-    val symbolic = run(dirArgs(gitDir) + List(t"symbolic-ref", t"-q", ref))
+    val symbolic = run(dirArgs(gitDir) + List("symbolic-ref", "-q", ref))
 
     if symbolic.ok then Git.Backend.Target.Symbolic(symbolic.stdout.trim) else
-      val direct = run(dirArgs(gitDir) + List(t"rev-parse", t"-q", t"--verify", ref))
+      val direct = run(dirArgs(gitDir) + List("rev-parse", "-q", "--verify", ref))
 
       if direct.ok && direct.stdout.trim.length == 40
       then Git.Backend.Target.Direct(Git.Hash.unsafe(direct.stdout.trim))
@@ -444,17 +444,17 @@ extends Git.Backend:
     ( using Tactic[Git.Error] )
   :   List[(Text, Git.Hash)] =
 
-    val format = t"--format=%(refname) %(objectname)"
-    val arguments = List(t"for-each-ref", format) + prefix.let(List(_)).or(Nil)
+    val format = "--format=%(refname) %(objectname)"
+    val arguments = List("for-each-ref", format) + prefix.let(List(_)).or(Nil)
     val outcome = expect(run(dirArgs(gitDir) + arguments))
     collect(outcome.lines)(refLine(_))
 
-  private def refLine(line: Text): Optional[(Text, Git.Hash)] = line.cut(t" ") match
+  private def refLine(line: Text): Optional[(Text, Git.Hash)] = line.cut(" ") match
     case List(name, hash) if hash.length == 40 => (name, Git.Hash.unsafe(hash))
     case _                                     => Unset
 
   def peel(gitDir: Path on Local, hash: Git.Hash)(using Tactic[Git.Error]): Git.Hash =
-    val outcome = run(dirArgs(gitDir) + List(t"rev-parse", t"-q", t"--verify", t"${hash.text}^{}"))
+    val outcome = run(dirArgs(gitDir) + List("rev-parse", "-q", "--verify", t"${hash.text}^{}"))
     if outcome.ok then Git.Hash.unsafe(outcome.stdout.trim) else hash
 
   def updateRef
@@ -463,15 +463,15 @@ extends Git.Backend:
     ( using Tactic[Git.Error] )
   :   Unit =
 
-    val messageArgs = message.lay(Nil): message => List(t"-m", message)
+    val messageArgs = message.lay(Nil): message => List("-m", message)
 
     val old: List[Text] = expected match
       case Git.Backend.Expectation.Unconditional => Nil
       case Git.Backend.Expectation.Absent        => List(Commandline.zero)
       case Git.Backend.Expectation.Exactly(hash) => List(hash.text)
 
-    val arguments = to.lay(List(t"update-ref") + messageArgs + List(t"-d", ref) + old): to =>
-      List(t"update-ref") + messageArgs + List(ref, to.text) + old
+    val arguments = to.lay(List("update-ref") + messageArgs + List("-d", ref) + old): to =>
+      List("update-ref") + messageArgs + List(ref, to.text) + old
 
     val outcome = run(dirArgs(gitDir) + arguments)
 
@@ -495,10 +495,10 @@ extends Git.Backend:
     ( using Tactic[Git.Error] )
   :   Unit =
 
-    expect(run(dirArgs(gitDir) + List(t"symbolic-ref", name, target)))
+    expect(run(dirArgs(gitDir) + List("symbolic-ref", name, target)))
 
   def resolve(gitDir: Path on Local, revision: Text)(using Tactic[Git.Error]): Optional[Git.Hash] =
-    val arguments = List(t"rev-parse", t"-q", t"--verify", t"--end-of-options", revision)
+    val arguments = List("rev-parse", "-q", "--verify", "--end-of-options", revision)
     val outcome = run(dirArgs(gitDir) + arguments)
 
     if outcome.ok && outcome.stdout.trim.length == 40 then Git.Hash.unsafe(outcome.stdout.trim)
@@ -515,9 +515,9 @@ extends Git.Backend:
 
     val limitArgs = limit.lay(Nil): limit => List(t"--max-count=$limit")
     val untilArgs = until.lay(Nil): until => List(t"^$until")
-    val pathArgs = if paths == Nil then Nil else t"--" :: paths
+    val pathArgs = if paths == Nil then Nil else "--" :: paths
 
-    val arguments = List(t"rev-list") + limitArgs + List(from) + untilArgs + pathArgs
+    val arguments = List("rev-list") + limitArgs + List(from) + untilArgs + pathArgs
     val outcome = run(dirArgs(gitDir) + arguments)
 
     if outcome.ok then hashes(outcome)
@@ -528,7 +528,7 @@ extends Git.Backend:
     ( using Tactic[Git.Error] )
   :   List[Git.Reflog.Entry] =
 
-    val arguments = List(t"reflog", t"show", t"--format=%H %gd %ct %gs") + ref.let(List(_)).or(Nil)
+    val arguments = List("reflog", "show", "--format=%H %gd %ct %gs") + ref.let(List(_)).or(Nil)
     val outcome = run(dirArgs(gitDir) + arguments)
     if outcome.ok then collect(outcome.lines)(reflogEntry(_)) else Nil
 
@@ -544,14 +544,14 @@ extends Git.Backend:
     ( using Tactic[Git.Error] )
   :   Optional[Git.Hash] =
 
-    val outcome = run(dirArgs(gitDir) + List(t"merge-base", left.text, right.text))
+    val outcome = run(dirArgs(gitDir) + List("merge-base", left.text, right.text))
     if outcome.ok then Git.Hash.unsafe(outcome.stdout.trim) else Unset
 
   def isAncestor(gitDir: Path on Local, ancestor: Git.Hash, descendant: Git.Hash)
     ( using Tactic[Git.Error] )
   :   Boolean =
 
-    run(dirArgs(gitDir) + List(t"merge-base", t"--is-ancestor", ancestor.text, descendant.text)).ok
+    run(dirArgs(gitDir) + List("merge-base", "--is-ancestor", ancestor.text, descendant.text)).ok
 
   // ──────────────────────────────────────────── Objects ───────────────────────────────────────
 
@@ -567,8 +567,8 @@ extends Git.Backend:
   :   List[(Git.Hash, Git.Object.Kind, Data)] =
 
     if hashes == Nil then Nil else
-      val input = Objects.bytes(hashes.map(_.text).join(t"", t"\n", t"\n"))
-      val (exit, stdout, stderr) = runData(dirArgs(gitDir) + List(t"cat-file", t"--batch"), input)
+      val input = Objects.bytes(hashes.map(_.text).join("", "\n", "\n"))
+      val (exit, stdout, stderr) = runData(dirArgs(gitDir) + List("cat-file", "--batch"), input)
       if exit != Exit.Ok then abort(Git.Error(Commandline.reason(stderr), stderr.trim))
 
       val array = Universal.cast[scala.Array[Byte]](stdout)
@@ -582,9 +582,9 @@ extends Git.Backend:
 
         if index >= length then acc.reverse else
           val end = lineEnd(index)
-          val header = String(array, index, end - index, "UTF-8").nn.tt
+          val header = String(array, index, end - index, "UTF-8").nn
 
-          header.cut(t" ") match
+          header.cut(" ") match
 
             case List(hash, kindText, sizeText) =>
               val size = safely(sizeText.as[Int]).or(0)
@@ -606,7 +606,7 @@ extends Git.Backend:
     ( using Tactic[Git.Error] )
   :   Git.Hash =
 
-    val arguments = List(t"hash-object", t"-w", t"-t", kind.text, t"--stdin")
+    val arguments = List("hash-object", "-w", "-t", kind.text, "--stdin")
     val outcome = expect(run(dirArgs(gitDir) + arguments, data))
 
     Git.Hash.unsafe(outcome.stdout.trim)
@@ -615,7 +615,7 @@ extends Git.Backend:
     ( using Tactic[Git.Error] )
   :   List[Git.Delta] =
 
-    val outcome = expect(run(dirArgs(gitDir) + List(t"diff", t"--no-color", left.text, right.text)))
+    val outcome = expect(run(dirArgs(gitDir) + List("diff", "--no-color", left.text, right.text)))
     Git.Patch.parse(outcome.lines)
 
   // ─────────────────────────────────────── Index and working files ────────────────────────────
@@ -625,23 +625,23 @@ extends Git.Backend:
   :   List[Git.Backend.StatusLine] =
 
     val arguments =
-      List(t"status", t"--porcelain=v1") +
-        (if ignored then List(t"--ignored") else Nil) +
-        (if untracked then List(t"--untracked-files=all") else List(t"--untracked-files=no"))
+      List("status", "--porcelain=v1") +
+        (if ignored then List("--ignored") else Nil) +
+        (if untracked then List("--untracked-files=all") else List("--untracked-files=no"))
 
     val outcome = expect(run(dirArgs(gitDir, worktree) + arguments))
-    collect(outcome.stdout.cut(t"\n").filter(_.length > 0))(statusLine(_))
+    collect(outcome.stdout.cut("\n").filter(_.length > 0))(statusLine(_))
 
   private def unquote(text: Text): Text =
-    if !text.starts(t"\"") then text else
-      val inner = text.skip(1).skip(1, Rtl).s
+    if !text.starts("\"") then text else
+      val inner = text.skip(1).skip(1, Rtl)
       val builder = TextBuilder()
 
       def recur(index: Int): Unit = if index < inner.length then
-        inner.charAt(index) match
+        Primitive.charAt(inner, index) match
 
           case '\\' if index + 1 < inner.length =>
-            inner.charAt(index + 1) match
+            Primitive.charAt(inner, index + 1) match
               case 'n'   => builder.append('\n')
               case 't'   => builder.append('\t')
               case other => builder.append(other)
@@ -657,10 +657,10 @@ extends Git.Backend:
 
   private def statusLine(line: Text): Optional[Git.Backend.StatusLine] =
     if line.length < 4 then Unset else
-      val index = Git.Status.parse(line.s.charAt(0))
-      val worktree = Git.Status.parse(line.s.charAt(1))
+      val index = Git.Status.parse(Primitive.charAt(line, 0))
+      val worktree = Git.Status.parse(Primitive.charAt(line, 1))
       val rest = line.skip(3)
-      val arrow = rest.s.indexOf(" -> ")
+      val arrow = Primitive.indexOf(rest, " -> ")
 
       if arrow < 0 then Git.Backend.StatusLine(index, worktree, unquote(rest), Unset)
       else Git.Backend.StatusLine
@@ -670,7 +670,7 @@ extends Git.Backend:
     ( using Tactic[Git.Error] )
   :   Unit =
 
-    val arguments = if all then List(t"add", t"-A") else List(t"add", t"--") + paths
+    val arguments = if all then List("add", "-A") else List("add", "--") + paths
     expect(run(dirArgs(gitDir, worktree) + arguments))
 
   def remove
@@ -683,10 +683,10 @@ extends Git.Backend:
   :   Unit =
 
     val arguments =
-      List(t"rm", t"-r", t"-q") +
-        (if cached then List(t"--cached") else Nil) +
-        (if force then List(t"-f") else Nil) +
-        (t"--" :: paths)
+      List("rm", "-r", "-q") +
+        (if cached then List("--cached") else Nil) +
+        (if force then List("-f") else Nil) +
+        ("--" :: paths)
 
     expect(run(dirArgs(gitDir, worktree) + arguments))
 
@@ -694,7 +694,7 @@ extends Git.Backend:
     ( using Tactic[Git.Error] )
   :   Unit =
 
-    expect(run(dirArgs(gitDir, worktree) + List(t"mv", from, to)))
+    expect(run(dirArgs(gitDir, worktree) + List("mv", from, to)))
 
   def restore
     ( gitDir: Path on Local, worktree: Path on Local, paths: List[Text], source: Optional[Text],
@@ -703,11 +703,11 @@ extends Git.Backend:
   :   Unit =
 
     val arguments =
-      List(t"restore") +
-        (if staged then List(t"--staged") else Nil) +
-        (if workingFiles then List(t"--worktree") else Nil) +
+      List("restore") +
+        (if staged then List("--staged") else Nil) +
+        (if workingFiles then List("--worktree") else Nil) +
         source.lay(Nil) { source => List(t"--source=$source") } +
-        (t"--" :: (if paths == Nil then List(t".") else paths))
+        ("--" :: (if paths == Nil then List(".") else paths))
 
     expect(run(dirArgs(gitDir, worktree) + arguments))
 
@@ -721,22 +721,22 @@ extends Git.Backend:
   :   List[Text] =
 
     val options =
-      (if directories then List(t"-d") else Nil) + (if ignored then List(t"-x") else Nil)
+      (if directories then List("-d") else Nil) + (if ignored then List("-x") else Nil)
 
-    val pathArgs = if paths == Nil then Nil else t"--" :: paths
+    val pathArgs = if paths == Nil then Nil else "--" :: paths
 
-    val previewArgs = List(t"clean", t"-n") + options + pathArgs
+    val previewArgs = List("clean", "-n") + options + pathArgs
     val preview = expect(run(dirArgs(gitDir, worktree) + previewArgs))
 
-    val wouldRemove = t"Would remove "
+    val wouldRemove = "Would remove "
     val removed = preview.lines.sweep { case line if line.starts(wouldRemove) => line.skip(13) }
-    expect(run(dirArgs(gitDir, worktree) + List(t"clean", t"-f", t"-q") + options + pathArgs))
+    expect(run(dirArgs(gitDir, worktree) + List("clean", "-f", "-q") + options + pathArgs))
     removed.map(unslashed(_))
 
-  private def unslashed(path: Text): Text = if path.ends(t"/") then path.skip(1, Rtl) else path
+  private def unslashed(path: Text): Text = if path.ends("/") then path.skip(1, Rtl) else path
 
   def writeTree(gitDir: Path on Local, worktree: Path on Local)(using Tactic[Git.Error]): Git.Hash =
-    Git.Hash.unsafe(expect(run(dirArgs(gitDir, worktree) + List(t"write-tree"))).stdout.trim)
+    Git.Hash.unsafe(expect(run(dirArgs(gitDir, worktree) + List("write-tree"))).stdout.trim)
 
   def readTree(gitDir: Path on Local, worktree: Path on Local, mode: Git.Reset.Mode)
     ( using Tactic[Git.Error] )
@@ -746,7 +746,7 @@ extends Git.Backend:
       case Git.Reset.Mode.Soft => ()
 
       case other =>
-        expect(run(dirArgs(gitDir, worktree) + List(t"reset", t"-q", other.flag, t"HEAD")))
+        expect(run(dirArgs(gitDir, worktree) + List("reset", "-q", other.flag, "HEAD")))
 
   def diffWorktree
     ( gitDir:   Path on Local,
@@ -756,19 +756,19 @@ extends Git.Backend:
     ( using Tactic[Git.Error] )
   :   List[Git.Delta] =
 
-    val stagedArgs = if staged then List(t"--staged") else Nil
-    val arguments = List(t"diff", t"--no-color") + stagedArgs + against.let(List(_)).or(Nil)
+    val stagedArgs = if staged then List("--staged") else Nil
+    val arguments = List("diff", "--no-color") + stagedArgs + against.let(List(_)).or(Nil)
 
     Git.Patch.parse(expect(run(dirArgs(gitDir, worktree) + arguments)).lines)
 
   def tracked(gitDir: Path on Local, worktree: Path on Local)(using Tactic[Git.Error]): List[Text] =
-    expect(run(dirArgs(gitDir, worktree) + List(t"ls-files"))).lines
+    expect(run(dirArgs(gitDir, worktree) + List("ls-files"))).lines
 
   def conflicts(gitDir: Path on Local, worktree: Path on Local)
     ( using Tactic[Git.Error] )
   :   List[Text] =
 
-    run(dirArgs(gitDir, worktree) + List(t"diff", t"--name-only", t"--diff-filter=U")).lines
+    run(dirArgs(gitDir, worktree) + List("diff", "--name-only", "--diff-filter=U")).lines
 
   // ─────────────────────────────────────────── Porcelain ──────────────────────────────────────
 
@@ -776,19 +776,19 @@ extends Git.Backend:
     ( using Tactic[Git.Error] )
   :   Unit =
 
-    expect(run(dirArgs(gitDir, worktree) + List(t"checkout", t"-q", revision, t"--")))
+    expect(run(dirArgs(gitDir, worktree) + List("checkout", "-q", revision, "--")))
 
   def switch(gitDir: Path on Local, worktree: Path on Local, branch: Git.Branch, create: Boolean)
     ( using Tactic[Git.Error] )
   :   Unit =
 
-    val createArgs = if create then List(t"-c") else Nil
-    val arguments = List(t"switch", t"-q") + createArgs + List(branch.text)
+    val createArgs = if create then List("-c") else Nil
+    val arguments = List("switch", "-q") + createArgs + List(branch.text)
 
     expect(run(dirArgs(gitDir, worktree) + arguments))
 
   private def currentHead(gitDir: Path on Local)(using Tactic[Git.Error]): Git.Hash =
-    head(gitDir).commit.or(abort(Git.Error(Reason.NoSuchRef(t"HEAD"))))
+    head(gitDir).commit.or(abort(Git.Error(Reason.NoSuchRef("HEAD"))))
 
   // A porcelain verb which may stop on conflicts: a failure with conflicts in the index is the
   // `Stopped` outcome; any other failure is an error.
@@ -814,22 +814,22 @@ extends Git.Backend:
 
     val ffArgs = ff match
       case Git.FastForward.Auto  => Nil
-      case Git.FastForward.Only  => List(t"--ff-only")
-      case Git.FastForward.Never => List(t"--no-ff")
+      case Git.FastForward.Only  => List("--ff-only")
+      case Git.FastForward.Never => List("--no-ff")
 
     val arguments =
-      List(t"merge", t"--no-edit") +
+      List("merge", "--no-edit") +
         ffArgs +
-        message.lay(Nil) { message => List(t"-m", message) } +
-        (if sign then List(t"-S") else Nil) +
+        message.lay(Nil) { message => List("-m", message) } +
+        (if sign then List("-S") else Nil) +
         List(revision)
 
     val before = head(gitDir).commit
     val outcome = run(dirArgs(gitDir, worktree) + arguments)
 
     if outcome.ok then
-      if outcome.stdout.contains(t"Already up to date") then Git.Merge.Outcome.UpToDate
-      else if outcome.stdout.contains(t"Fast-forward")
+      if outcome.stdout.contains("Already up to date") then Git.Merge.Outcome.UpToDate
+      else if outcome.stdout.contains("Fast-forward")
       then Git.Merge.Outcome.FastForwarded(currentHead(gitDir))
       else Git.Merge.Outcome.Merged(currentHead(gitDir))
     else
@@ -847,8 +847,8 @@ extends Git.Backend:
     ( using Tactic[Git.Error] )
   :   Git.Sequence.Outcome =
 
-    val noCommitArgs = if noCommit then List(t"-n") else Nil
-    val arguments = List(t"cherry-pick") + noCommitArgs + commits.map(_.text)
+    val noCommitArgs = if noCommit then List("-n") else Nil
+    val arguments = List("cherry-pick") + noCommitArgs + commits.map(_.text)
 
     sequenced(gitDir, worktree, run(dirArgs(gitDir, worktree) + arguments))
 
@@ -860,8 +860,8 @@ extends Git.Backend:
     ( using Tactic[Git.Error] )
   :   Git.Sequence.Outcome =
 
-    val noCommitArgs = if noCommit then List(t"-n") else Nil
-    val arguments = List(t"revert", t"--no-edit") + noCommitArgs + commits.map(_.text)
+    val noCommitArgs = if noCommit then List("-n") else Nil
+    val arguments = List("revert", "--no-edit") + noCommitArgs + commits.map(_.text)
     sequenced(gitDir, worktree, run(dirArgs(gitDir, worktree) + arguments))
 
   def rebase
@@ -871,19 +871,19 @@ extends Git.Backend:
   :   Git.Sequence.Outcome =
 
     val configArgs =
-      if options.has(Git.Rebase.Option.NoRenames) then List(t"-c", t"merge.renames=false") else Nil
+      if options.has(Git.Rebase.Option.NoRenames) then List("-c", "merge.renames=false") else Nil
 
     val optionArgs = options.bind(rebaseOption(_))
 
-    val targetArgs = upstream.lay(List(onto)): upstream => List(t"--onto", onto, upstream)
-    val arguments = configArgs + List(t"rebase") + optionArgs + targetArgs
+    val targetArgs = upstream.lay(List(onto)): upstream => List("--onto", onto, upstream)
+    val arguments = configArgs + List("rebase") + optionArgs + targetArgs
     sequenced(gitDir, worktree, run(dirArgs(gitDir, worktree) + arguments))
 
   private def rebaseOption(option: Git.Rebase.Option): List[Text] = option match
-    case Git.Rebase.Option.Autosquash => List(t"--autosquash")
-    case Git.Rebase.Option.KeepEmpty  => List(t"--keep-empty")
-    case Git.Rebase.Option.Signoff    => List(t"--signoff")
-    case Git.Rebase.Option.Autostash  => List(t"--autostash")
+    case Git.Rebase.Option.Autosquash => List("--autosquash")
+    case Git.Rebase.Option.KeepEmpty  => List("--keep-empty")
+    case Git.Rebase.Option.Signoff    => List("--signoff")
+    case Git.Rebase.Option.Autostash  => List("--autostash")
     case Git.Rebase.Option.NoRenames  => Nil
 
   def sequence
@@ -894,25 +894,25 @@ extends Git.Backend:
   :   Git.Sequence.Outcome =
 
     val flag = verb match
-      case Git.Sequence.Verb.Continue => t"--continue"
-      case Git.Sequence.Verb.Skip     => t"--skip"
-      case Git.Sequence.Verb.Abort    => t"--abort"
-      case Git.Sequence.Verb.Quit     => t"--quit"
+      case Git.Sequence.Verb.Continue => "--continue"
+      case Git.Sequence.Verb.Skip     => "--skip"
+      case Git.Sequence.Verb.Abort    => "--abort"
+      case Git.Sequence.Verb.Quit     => "--quit"
 
     def present(name: Text): Boolean = exists(nio(gitDir, name))
 
     val command: List[Text] =
-      if present(t"rebase-merge") || present(t"rebase-apply") then
-        List(t"rebase", flag)
-      else if present(t"CHERRY_PICK_HEAD") || present(t"sequencer") then
-        List(t"cherry-pick", flag)
-      else if present(t"REVERT_HEAD") then
-        List(t"revert", flag)
-      else if present(t"MERGE_HEAD") then
+      if present("rebase-merge") || present("rebase-apply") then
+        List("rebase", flag)
+      else if present("CHERRY_PICK_HEAD") || present("sequencer") then
+        List("cherry-pick", flag)
+      else if present("REVERT_HEAD") then
+        List("revert", flag)
+      else if present("MERGE_HEAD") then
         verb match
-          case Git.Sequence.Verb.Continue => List(t"commit", t"--no-edit")
-          case Git.Sequence.Verb.Skip     => abort(Git.Error(Reason.Unsupported(t"skipping")))
-          case _                          => List(t"merge", t"--abort")
+          case Git.Sequence.Verb.Continue => List("commit", "--no-edit")
+          case Git.Sequence.Verb.Skip     => abort(Git.Error(Reason.Unsupported("skipping")))
+          case _                          => List("merge", "--abort")
       else
         abort(Git.Error(Reason.NoOperationInProgress))
 
@@ -929,8 +929,8 @@ extends Git.Backend:
       case text: Text => safely(text.as[Int]).or(0)
       case _          => 0
 
-    if exists(nio(gitDir, t"rebase-merge")) then
-      val dir = nio(gitDir, t"rebase-merge")
+    if exists(nio(gitDir, "rebase-merge")) then
+      val dir = nio(gitDir, "rebase-merge")
 
       Git.Operation.Rebasing
         ( readFile(dir.resolve("onto").nn).let(Git.Hash.unsafe(_)).or(Git.Hash.zero),
@@ -938,8 +938,8 @@ extends Git.Backend:
           number(dir.resolve("msgnum").nn),
           number(dir.resolve("end").nn) - number(dir.resolve("msgnum").nn),
           conflicting )
-    else if exists(nio(gitDir, t"rebase-apply")) then
-      val dir = nio(gitDir, t"rebase-apply")
+    else if exists(nio(gitDir, "rebase-apply")) then
+      val dir = nio(gitDir, "rebase-apply")
 
       Git.Operation.Rebasing
         ( readFile(dir.resolve("onto").nn).let(Git.Hash.unsafe(_)).or(Git.Hash.zero),
@@ -948,14 +948,14 @@ extends Git.Backend:
           number(dir.resolve("last").nn) - number(dir.resolve("next").nn),
           conflicting )
     else
-      hash(t"CHERRY_PICK_HEAD").let(Git.Operation.CherryPicking(_, conflicting))
-      . or(hash(t"REVERT_HEAD").let(Git.Operation.Reverting(_, conflicting)))
-      . or(readFile(nio(gitDir, t"MERGE_HEAD")).let(merging(_, conflicting)))
-      . or(if exists(nio(gitDir, t"BISECT_LOG")) then Git.Operation.Bisecting else Unset)
+      hash("CHERRY_PICK_HEAD").let(Git.Operation.CherryPicking(_, conflicting))
+      . or(hash("REVERT_HEAD").let(Git.Operation.Reverting(_, conflicting)))
+      . or(readFile(nio(gitDir, "MERGE_HEAD")).let(merging(_, conflicting)))
+      . or(if exists(nio(gitDir, "BISECT_LOG")) then Git.Operation.Bisecting else Unset)
 
   private def merging(text: Text, conflicting: List[Text]): Git.Operation =
     Git.Operation.Merging
-      ( text.cut(t"\n").filter(_.length == 40).map(Git.Hash.unsafe(_)), conflicting )
+      ( text.cut("\n").filter(_.length == 40).map(Git.Hash.unsafe(_)), conflicting )
 
   def stash
     ( gitDir:           Path on Local,
@@ -967,18 +967,18 @@ extends Git.Backend:
   :   Optional[Git.Hash] =
 
     val arguments =
-      List(t"stash", t"push", t"-q") +
-        (if includeUntracked then List(t"-u") else Nil) +
-        (if keepIndex then List(t"--keep-index") else Nil) +
-        message.lay(Nil): message => List(t"-m", message)
+      List("stash", "push", "-q") +
+        (if includeUntracked then List("-u") else Nil) +
+        (if keepIndex then List("--keep-index") else Nil) +
+        message.lay(Nil): message => List("-m", message)
 
-    val before = resolve(gitDir, t"refs/stash")
+    val before = resolve(gitDir, "refs/stash")
     expect(run(dirArgs(gitDir, worktree) + arguments))
-    val after = resolve(gitDir, t"refs/stash")
+    val after = resolve(gitDir, "refs/stash")
     if after == before then Unset else after
 
   def stashes(gitDir: Path on Local)(using Tactic[Git.Error]): List[Git.Stash.Entry] =
-    val outcome = run(dirArgs(gitDir) + List(t"reflog", t"show", t"--format=%H %gs", t"refs/stash"))
+    val outcome = run(dirArgs(gitDir) + List("reflog", "show", "--format=%H %gs", "refs/stash"))
 
     if !outcome.ok then Nil else
       def recur
@@ -989,7 +989,7 @@ extends Git.Backend:
 
         lines match
           case line :: rest =>
-            val space = line.s.indexOf(' ')
+            val space = Primitive.indexOf(line, ' ')
             val hash = Git.Hash.unsafe(line.keep(space))
             val entry = Git.Stash.Entry(index, hash, line.skip(space + 1))
             recur(rest, index + 1, entry :: acc)
@@ -1007,16 +1007,16 @@ extends Git.Backend:
     ( using Tactic[Git.Error] )
   :   Git.Sequence.Outcome =
 
-    val verb = if drop then t"pop" else t"apply"
+    val verb = if drop then "pop" else "apply"
 
-    val indexArgs = if index then List(t"--index") else Nil
-    val arguments = List(t"stash", verb, t"-q") + indexArgs + List(t"stash@{$entry}")
+    val indexArgs = if index then List("--index") else Nil
+    val arguments = List("stash", verb, "-q") + indexArgs + List(t"stash@{$entry}")
 
     sequenced(gitDir, worktree, run(dirArgs(gitDir, worktree) + arguments))
 
   def dropStash(gitDir: Path on Local, entry: Int)(using Tactic[Git.Error]): Unit =
     expect
-      ( run(dirArgs(gitDir) + List(t"stash", t"drop", t"-q", t"stash@{$entry}")),
+      ( run(dirArgs(gitDir) + List("stash", "drop", "-q", t"stash@{$entry}")),
         Reason.NoSuchStash )
 
   // ───────────────────────────────────────────── Notes ────────────────────────────────────────
@@ -1025,21 +1025,21 @@ extends Git.Backend:
     ( using Tactic[Git.Error] )
   :   Optional[Text] =
 
-    val outcome = run(dirArgs(gitDir) + List(t"notes", t"--ref=$ref", t"show", target.text))
+    val outcome = run(dirArgs(gitDir) + List("notes", t"--ref=$ref", "show", target.text))
 
     if !outcome.ok then Unset
-    else if outcome.stdout.ends(t"\n") then outcome.stdout.skip(1, Rtl)
+    else if outcome.stdout.ends("\n") then outcome.stdout.skip(1, Rtl)
     else outcome.stdout
 
   def listNotes(gitDir: Path on Local, ref: Text)
     ( using Tactic[Git.Error] )
   :   List[(Git.Hash, Git.Hash)] =
 
-    val outcome = run(dirArgs(gitDir) + List(t"notes", t"--ref=$ref", t"list"))
+    val outcome = run(dirArgs(gitDir) + List("notes", t"--ref=$ref", "list"))
 
     if !outcome.ok then Nil else collect(outcome.lines)(noteLine(_))
 
-  private def noteLine(line: Text): Optional[(Git.Hash, Git.Hash)] = line.cut(t" ") match
+  private def noteLine(line: Text): Optional[(Git.Hash, Git.Hash)] = line.cut(" ") match
 
     case List(note, target) if note.length == 40 && target.length == 40 =>
       (Git.Hash.unsafe(note), Git.Hash.unsafe(target))
@@ -1054,54 +1054,54 @@ extends Git.Backend:
   :   Git.Hash =
 
     val scratch = t"refs/notes/octogenarian-${Uuid()(using capricious.Random.secure).text}"
-    base.lay(()): base => expect(run(dirArgs(gitDir) + List(t"update-ref", scratch, base.text)))
+    base.lay(()): base => expect(run(dirArgs(gitDir) + List("update-ref", scratch, base.text)))
 
     val arguments = edit match
 
       case Git.Backend.NoteEdit.Add(target, body, force) =>
-        List(t"add") + (if force then List(t"-f") else Nil) + List(t"-m", body, target.text)
+        List("add") + (if force then List("-f") else Nil) + List("-m", body, target.text)
 
       case Git.Backend.NoteEdit.Append(target, body) =>
-        List(t"append", t"-m", body, target.text)
+        List("append", "-m", body, target.text)
 
       case Git.Backend.NoteEdit.Remove(target, ignoreMissing) =>
-        val missingArgs = if ignoreMissing then List(t"--ignore-missing") else Nil
-        List(t"remove") + missingArgs + List(target.text)
+        val missingArgs = if ignoreMissing then List("--ignore-missing") else Nil
+        List("remove") + missingArgs + List(target.text)
 
       case Git.Backend.NoteEdit.Copy(source, target, force) =>
-        List(t"copy") + (if force then List(t"-f") else Nil) + List(source.text, target.text)
+        List("copy") + (if force then List("-f") else Nil) + List(source.text, target.text)
 
     try
-      expect(run(dirArgs(gitDir) + List(t"notes", t"--ref=$scratch") + arguments))
+      expect(run(dirArgs(gitDir) + List("notes", t"--ref=$scratch") + arguments))
       resolve(gitDir, scratch).or(abort(Git.Error(Reason.NoSuchRef(scratch))))
-    finally run(dirArgs(gitDir) + List(t"update-ref", t"-d", scratch))
+    finally run(dirArgs(gitDir) + List("update-ref", "-d", scratch))
 
   // ───────────────────────────────────────────── Config ───────────────────────────────────────
 
   private def configArgs(source: Git.Config.Source): List[Text] = source match
-    case Git.Config.Source.Effective(gitDir) => List(gitPath(gitDir), t"config")
-    case Git.Config.Source.File(path)        => List(t"config", t"--file", path.encode)
+    case Git.Config.Source.Effective(gitDir) => List(gitPath(gitDir), "config")
+    case Git.Config.Source.File(path)        => List("config", "--file", path.encode)
 
     case Git.Config.Source.Repository(gitDir, scope) =>
       val scopeFlag = scope match
-        case Git.Config.Scope.Local    => t"--local"
-        case Git.Config.Scope.Worktree => t"--worktree"
-        case Git.Config.Scope.Global   => t"--global"
-        case Git.Config.Scope.System   => t"--system"
+        case Git.Config.Scope.Local    => "--local"
+        case Git.Config.Scope.Worktree => "--worktree"
+        case Git.Config.Scope.Global   => "--global"
+        case Git.Config.Scope.System   => "--system"
 
-      List(gitPath(gitDir), t"config", scopeFlag)
+      List(gitPath(gitDir), "config", scopeFlag)
 
   def configRead(source: Git.Config.Source)(using Tactic[Git.Error]): List[(Git.Config.Key, Text)] =
-    val outcome = run(configArgs(source) + List(t"--list", t"--null"))
+    val outcome = run(configArgs(source) + List("--list", "--null"))
     // `--null` ends each entry with NUL and separates key from value with a newline.
     if !outcome.ok then Nil
-    else collect(outcome.stdout.cut(t"\u0000").filter(_.length > 0))(configEntry(_))
+    else collect(outcome.stdout.cut("\u0000").filter(_.length > 0))(configEntry(_))
 
   private def configEntry(entry: Text): Optional[(Git.Config.Key, Text)] =
-    val newline = entry.s.indexOf('\n')
+    val newline = Primitive.indexOf(entry, '\n')
 
     val (key, value) =
-      if newline < 0 then (entry, t"") else (entry.keep(newline), entry.skip(newline + 1))
+      if newline < 0 then (entry, "") else (entry.keep(newline), entry.skip(newline + 1))
 
     safely(Git.Config.Key.parse(key)).let((_, value))
 
@@ -1109,14 +1109,14 @@ extends Git.Backend:
     ( using Tactic[Git.Error] )
   :   Unit =
 
-    val arguments = (if add then List(t"--add") else Nil) + List(key.text, value)
+    val arguments = (if add then List("--add") else Nil) + List(key.text, value)
     expect(run(configArgs(source) + arguments))
 
   def configUnset(source: Git.Config.Source, key: Git.Config.Key, all: Boolean)
     ( using Tactic[Git.Error] )
   :   Unit =
 
-    val flag = if all then t"--unset-all" else t"--unset"
+    val flag = if all then "--unset-all" else "--unset"
     val outcome = run(configArgs(source) + List(flag, key.text))
 
     // Exit status 5 means the key was not set, which is the state asked for.
@@ -1128,7 +1128,7 @@ extends Git.Backend:
     ( using Internet, Tactic[Git.Error] )
   :   List[(Text, Git.Hash)] =
 
-    val outcome = expect(run(dirArgs(gitDir) + List(t"ls-remote", remote)))
+    val outcome = expect(run(dirArgs(gitDir) + List("ls-remote", remote)))
     collect(outcome.lines)(remoteRefLine(_))
 
   private def remoteRefLine(line: Text): Optional[(Text, Git.Hash)] = line.cut(tab) match
@@ -1142,10 +1142,10 @@ extends Git.Backend:
   :   List[(Text, Git.Hash)] =
 
     val arguments =
-      List(t"fetch", t"--progress") +
+      List("fetch", "--progress") +
         depth.lay(Nil) { depth => List(t"--depth=$depth") } +
-        (if prune then List(t"--prune") else Nil) +
-        (if tags then List(t"--tags") else Nil) +
+        (if prune then List("--prune") else Nil) +
+        (if tags then List("--tags") else Nil) +
         List(remote) +
         refspecs.map(_.text)
 
@@ -1164,14 +1164,14 @@ extends Git.Backend:
 
     val forceArgs = force match
       case Git.Push.Force.Never               => Nil
-      case Git.Push.Force.Always              => List(t"--force")
+      case Git.Push.Force.Always              => List("--force")
       case Git.Push.Force.Lease(expectations) => expectations.to[List].map(lease(_, _))
 
     val arguments =
-      List(t"push", t"--progress", t"--porcelain") +
+      List("push", "--progress", "--porcelain") +
         forceArgs +
-        (if tags then List(t"--tags") else Nil) +
-        (if setUpstream then List(t"--set-upstream") else Nil) +
+        (if tags then List("--tags") else Nil) +
+        (if setUpstream then List("--set-upstream") else Nil) +
         List(remote) +
         refspecs.map(_.text)
 
@@ -1192,26 +1192,26 @@ extends Git.Backend:
     line.cut(tab) match
 
       case List(flag, refs, summary) =>
-        val destination = refs.cut(t":") match
+        val destination = refs.cut(":") match
           case List(_, destination) => destination
           case _                    => refs
 
-        def range: Optional[(Git.Hash, Git.Hash)] = summary.cut(t".") match
+        def range: Optional[(Git.Hash, Git.Hash)] = summary.cut(".") match
 
-          case List(from, t"", to) if from.length >= 7 && to.length >= 7 =>
+          case List(from, "", to) if from.length >= 7 && to.length >= 7 =>
             (Git.Hash.unsafe(from), Git.Hash.unsafe(to))
 
           case _ => Unset
 
         val outcome: Optional[Git.Push.Outcome] = flag match
-          case t" " => range.let: (from, to) => Git.Push.Outcome.Updated(from, to, false)
-          case t"+" => range.let: (from, to) => Git.Push.Outcome.Updated(from, to, true)
-          case t"-" => Git.Push.Outcome.Deleted(Git.Hash.zero)
-          case t"*" => Git.Push.Outcome.Created(Git.Hash.zero)
-          case t"=" => Git.Push.Outcome.UpToDate
+          case " " => range.let: (from, to) => Git.Push.Outcome.Updated(from, to, false)
+          case "+" => range.let: (from, to) => Git.Push.Outcome.Updated(from, to, true)
+          case "-" => Git.Push.Outcome.Deleted(Git.Hash.zero)
+          case "*" => Git.Push.Outcome.Created(Git.Hash.zero)
+          case "=" => Git.Push.Outcome.UpToDate
 
-          case t"!" =>
-            val open = summary.s.indexOf('(')
+          case "!" =>
+            val open = Primitive.indexOf(summary, '(')
             val reason = if open < 0 then summary else summary.skip(open + 1).skip(1, Rtl)
             Git.Push.Outcome.Rejected(reason)
 
@@ -1224,7 +1224,7 @@ extends Git.Backend:
   // ────────────────────────────────────────── Linked worktrees ────────────────────────────────
 
   def worktrees(gitDir: Path on Local)(using Tactic[Git.Error]): List[Git.Backend.WorktreeEntry] =
-    val outcome = expect(run(dirArgs(gitDir) + List(t"worktree", t"list", t"--porcelain")))
+    val outcome = expect(run(dirArgs(gitDir) + List("worktree", "list", "--porcelain")))
 
     def blocks(lines: List[Text]): List[List[Text]] = lines match
       case Nil => Nil
@@ -1237,10 +1237,10 @@ extends Git.Backend:
           case _         => List(block)
 
     val tactic = summon[Tactic[Git.Error]]
-    collect(blocks(outcome.stdout.cut(t"\n")))(worktreeEntry(_)(using tactic))
+    collect(blocks(outcome.stdout.cut("\n")))(worktreeEntry(_)(using tactic))
 
-  private val worktreePrefix: Text = t"worktree "
-  private val heads: Text = t"refs/heads/"
+  private val worktreePrefix: Text = "worktree "
+  private val heads: Text = "refs/heads/"
 
   private def branchOf(ref: Text): Git.Branch =
     Git.Branch.unsafe(if ref.starts(heads) then ref.skip(11) else ref)
@@ -1261,11 +1261,11 @@ extends Git.Backend:
       case path: Text =>
         Git.Backend.WorktreeEntry
           ( pathOf(path),
-            worktreeField(block, t"HEAD").let(Git.Hash.unsafe(_)),
-            worktreeField(block, t"branch").let(branchOf(_)),
-            worktreeField(block, t"bare").present,
-            worktreeField(block, t"locked"),
-            worktreeField(block, t"prunable") )
+            worktreeField(block, "HEAD").let(Git.Hash.unsafe(_)),
+            worktreeField(block, "branch").let(branchOf(_)),
+            worktreeField(block, "bare").present,
+            worktreeField(block, "locked"),
+            worktreeField(block, "prunable") )
 
       case _ => Unset
 
@@ -1279,9 +1279,9 @@ extends Git.Backend:
   :   Unit =
 
     val arguments =
-      List(t"worktree", t"add") +
-        (if detach then List(t"--detach") else Nil) +
-        newBranch.lay(Nil) { branch => List(t"-b", branch.text) } +
+      List("worktree", "add") +
+        (if detach then List("--detach") else Nil) +
+        newBranch.lay(Nil) { branch => List("-b", branch.text) } +
         List(target.encode, revision)
 
     expect(run(dirArgs(gitDir) + arguments))
@@ -1290,8 +1290,8 @@ extends Git.Backend:
     ( using Tactic[Git.Error] )
   :   Unit =
 
-    val forceArgs = if force then List(t"--force") else Nil
-    val arguments = List(t"worktree", t"remove") + forceArgs + List(path.encode)
+    val forceArgs = if force then List("--force") else Nil
+    val arguments = List("worktree", "remove") + forceArgs + List(path.encode)
 
     expect(run(dirArgs(gitDir) + arguments))
 
@@ -1300,21 +1300,21 @@ extends Git.Backend:
   :   Unit =
 
     val reasonArgs = reason.lay(Nil): reason => List(t"--reason=$reason")
-    val arguments = List(t"worktree", t"lock") + reasonArgs + List(path.encode)
+    val arguments = List("worktree", "lock") + reasonArgs + List(path.encode)
     expect(run(dirArgs(gitDir) + arguments))
 
   def unlockWorktree(gitDir: Path on Local, path: Path on Local)(using Tactic[Git.Error]): Unit =
-    expect(run(dirArgs(gitDir) + List(t"worktree", t"unlock", path.encode)))
+    expect(run(dirArgs(gitDir) + List("worktree", "unlock", path.encode)))
 
   def moveWorktree(gitDir: Path on Local, path: Path on Local, to: Path on Local)
     ( using Tactic[Git.Error] )
   :   Unit =
 
-    expect(run(dirArgs(gitDir) + List(t"worktree", t"move", path.encode, to.encode)))
+    expect(run(dirArgs(gitDir) + List("worktree", "move", path.encode, to.encode)))
 
   def pruneWorktrees(gitDir: Path on Local)(using Tactic[Git.Error]): List[Path on Local] =
     val prunable = collect(worktrees(gitDir))(prunablePath(_))
-    expect(run(dirArgs(gitDir) + List(t"worktree", t"prune")))
+    expect(run(dirArgs(gitDir) + List("worktree", "prune")))
     prunable
 
   private def prunablePath(entry: Git.Backend.WorktreeEntry): Optional[Path on Local] =

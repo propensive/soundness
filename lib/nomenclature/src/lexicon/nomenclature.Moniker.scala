@@ -59,7 +59,7 @@ object Moniker:
   // accessor is an inline extension on an opaque type, and its expansion is not available
   // through a subtype.
   given inspectable: [moniker <: Moniker] => moniker is Inspectable = moniker =>
-    (((moniker: Moniker).ordinal).tt.s+"ᵐᵏ").tt
+    (((moniker: Moniker).ordinal).tt+"ᵐᵏ")
 
   // An honest capability: the instance retains the resolution-scoped tactic
   // (every given that includes a tactic is a capability; Jon, 2026-07-13).

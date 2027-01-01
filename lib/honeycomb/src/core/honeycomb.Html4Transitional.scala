@@ -98,14 +98,14 @@ object Html4Transitional:
   :   self is Attribute on plane of topic in Html4Transitional =
 
     Universal.cast[self is Attribute on plane of topic in Html4Transitional]:
-      new Attribute(valueOf[self].tt, plane.reify.map(_.tt).to[Set], false)
+      new Attribute(valueOf[self], plane.reify.to[Set], false)
 
 
   def globalAttribute[self <: Label: ValueOf, topic]()
   :   self is Attribute of topic in Html4Transitional =
 
     Universal.cast[self is Attribute of topic in Html4Transitional]:
-      new Attribute(valueOf[self].tt, Set(), true)
+      new Attribute(valueOf[self], Set(), true)
 
   // Core attributes (most elements)
   given id: ("id" is Attribute of Id) = globalAttribute()
@@ -312,7 +312,7 @@ class Html4Transitional() extends Dom:
   import Html4Transitional.*
 
   def doctype: Html.Doctype =
-    val dtd = t""""-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd""""
+    val dtd = """"-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd""""
     Html.Doctype(t"HTML PUBLIC $dtd")
 
   // Content categories
@@ -422,28 +422,28 @@ class Html4Transitional() extends Dom:
     type Form = Html4Transitional
 
     val Hidden =
-      Tag.void["input", Html4Transitional](presets = proscenium.Map(t"type" -> t"hidden"))
+      Tag.void["input", Html4Transitional](presets = proscenium.Map("type" -> "hidden"))
 
-    val Text = Tag.void["input", Html4Transitional](presets = proscenium.Map(t"type" -> t"text"))
+    val Text = Tag.void["input", Html4Transitional](presets = proscenium.Map("type" -> "text"))
 
     val Password =
-      Tag.void["input", Html4Transitional](presets = proscenium.Map(t"type" -> t"password"))
+      Tag.void["input", Html4Transitional](presets = proscenium.Map("type" -> "password"))
 
     val Checkbox =
-      Tag.void["input", Html4Transitional](presets = proscenium.Map(t"type" -> t"checkbox"))
+      Tag.void["input", Html4Transitional](presets = proscenium.Map("type" -> "checkbox"))
 
-    val Radio = Tag.void["input", Html4Transitional](presets = proscenium.Map(t"type" -> t"radio"))
+    val Radio = Tag.void["input", Html4Transitional](presets = proscenium.Map("type" -> "radio"))
 
     val Submit =
-      Tag.void["input", Html4Transitional](presets = proscenium.Map(t"type" -> t"submit"))
+      Tag.void["input", Html4Transitional](presets = proscenium.Map("type" -> "submit"))
 
-    val Image = Tag.void["input", Html4Transitional](presets = proscenium.Map(t"type" -> t"image"))
-    val Reset = Tag.void["input", Html4Transitional](presets = proscenium.Map(t"type" -> t"reset"))
+    val Image = Tag.void["input", Html4Transitional](presets = proscenium.Map("type" -> "image"))
+    val Reset = Tag.void["input", Html4Transitional](presets = proscenium.Map("type" -> "reset"))
 
     val Button =
-      Tag.void["input", Html4Transitional](presets = proscenium.Map(t"type" -> t"button"))
+      Tag.void["input", Html4Transitional](presets = proscenium.Map("type" -> "button"))
 
-    val File = Tag.void["input", Html4Transitional](presets = proscenium.Map(t"type" -> t"file"))
+    val File = Tag.void["input", Html4Transitional](presets = proscenium.Map("type" -> "file"))
 
   val Ins = Tag.transparent["ins", "", Html4Transitional]()
   val Isindex = Tag.void["isindex", Html4Transitional]()

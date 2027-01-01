@@ -105,7 +105,7 @@ object Xdg:
   :   List[path] =
 
     safely(Environment.xdgDataDirs[List[path]]).or:
-      List(t"/usr/local/share", t"/usr/share").map(instantiable(_))
+      List("/usr/local/share", "/usr/share").map(instantiable(_))
 
 
   def configDirs[path]
@@ -113,4 +113,4 @@ object Xdg:
     ( using Environment, System )
   :   List[path] =
 
-    safely(Environment.xdgConfigDirs[List[path]]).or(List(t"/etc/xdg").map(instantiable(_)))
+    safely(Environment.xdgConfigDirs[List[path]]).or(List("/etc/xdg").map(instantiable(_)))

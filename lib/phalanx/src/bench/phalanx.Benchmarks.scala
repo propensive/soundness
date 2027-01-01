@@ -419,7 +419,7 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
     total
 
   // A lookup: the hexadecimal digit of the low four bits of each byte.
-  val digits: Data = Array.tabulate(16)(index => "0123456789abcdef".charAt(index).toByte)
+  val digits: Data = Array.tabulate(16)(index => Primitive.charAt("0123456789abcdef", index).toByte)
 
   def digitsPhalanx(): Int =
     val low: Data = text.simd(byte => byte.lookup(digits).sweep)
@@ -489,7 +489,7 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
   // and those digits as the bytes they stand for.
   val encoded: Data = Array.tabulate(2*size): index =>
     val byte: Int = text(index/2) & 0xff
-    "0123456789abcdef".charAt(if index%2 == 0 then byte >>> 4 else byte & 15).toByte
+    Primitive.charAt("0123456789abcdef", if index%2 == 0 then byte >>> 4 else byte & 15).toByte
 
   def decodePhalanx(): Int =
     val bytes: Data = encoded.simd: digit =>

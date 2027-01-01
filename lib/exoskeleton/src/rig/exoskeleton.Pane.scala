@@ -42,30 +42,30 @@ import errorDiagnostics.stackTracesDiagnostics
 
 object Pane:
   case class Screenshot(screen: Array[Text]^{}, size: (Int, Int), cursor: (Ordinal, Ordinal)):
-    def apply(): Text = screen.join(t"\n")
+    def apply(): Text = screen.join("\n")
 
     def currentLine(decorate: Char => Text): Text =
-      val line0 = screen.at(cursor(1)).or(t"")
-      val line = line0+t" "*(size(0) - line0.length)
+      val line0 = screen.at(cursor(1)).or("")
+      val line = line0+" "*(size(0) - line0.length)
 
-      t"${line.before(cursor(0))}${line(cursor(0)).let(decorate).or(t"?")}${line.from(cursor(0))}"
+      t"${line.before(cursor(0))}${line(cursor(0)).let(decorate).or("?")}${line.from(cursor(0))}"
       . trim
 
   // The keys a test may name, as tmux names them, and the bytes a terminal sends for each. A
   // pane given any other text types it literally.
   val keys: Map[Text, Text] =
     Map
-      ( t"Left"   -> t"\e[D",
-        t"Right"  -> t"\e[C",
-        t"Up"     -> t"\e[A",
-        t"Down"   -> t"\e[B",
-        t"BSpace" -> t"\u007f",
-        t"Enter"  -> t"\r",
-        t"Tab"    -> t"\t",
-        t"Escape" -> t"\e",
-        t"C-m"    -> t"\r",
-        t"C-l"    -> t"\u000c",
-        t"C-c"    -> t"\u0003" )
+      ( "Left"   -> t"\e[D",
+        "Right"  -> t"\e[C",
+        "Up"     -> t"\e[A",
+        "Down"   -> t"\e[B",
+        "BSpace" -> "\u007f",
+        "Enter"  -> "\r",
+        "Tab"    -> "\t",
+        "Escape" -> t"\e",
+        "C-m"    -> "\r",
+        "C-l"    -> "\u000c",
+        "C-c"    -> "\u0003" )
 
   def enter(keypresses: (Text | Char)*)(using pane: Pane)(using Tactic[Pane.Error]): Unit =
     keypresses.foreach:
@@ -138,31 +138,31 @@ object Pane:
       case Shell.Powershell =>
         enter(t"""_completions "$text"""")
         attend('\r')
-        waitFor(_ == t">", 10000L)
+        waitFor(_ == ">", 10000L)
 
         // A named method, not a lambda: interpolating inside a lambda passed to a collection
         // combinator runs the interpolator's implicit search while the combinator's element type
         // is still uninstantiated, tripping dotc's `wildApprox` assertion (scala/scala3#24824).
-        def described(line: Text): List[Text] = line.cut(t"@@") match
+        def described(line: Text): List[Text] = line.cut("@@") match
           case name :: desc :: Nil => List(t"$name  ($desc)")
           case name :: Nil         => List(name)
           case _                   => Nil
 
         val lines: List[Text] = screenshot().screen.to[List]
-        val shown: List[Text] = lines.filter(!_.starts(t">"))
+        val shown: List[Text] = lines.filter(!_.starts(">"))
         val trimmed: List[Text] = shown.map(_.trim).filter(_.length > 0)
 
-        trimmed.bind(described).join(t"  ")
+        trimmed.bind(described).join("  ")
 
       case _ =>
         enter(tool.command)
         enter(' ')
         enter(text)
         attend(Ht)
-        screenshot().screen.filter(!_.starts(t"> ")).to[List].join(t"\n").trim
+        screenshot().screen.filter(!_.starts("> ")).to[List].join("\n").trim
 
 
-  def progress(text: Text, decorate: Char => Text = char => t"^")
+  def progress(text: Text, decorate: Char => Text = char => "^")
     ( using tool: Enclave.Tool, pane: Pane )
     ( using Monitor, Tactic[Pane.Error] )
   :   Text =
@@ -198,7 +198,7 @@ object Pane:
       case _ =>
         attend(Ht)
 
-    screenshot().currentLine(decorate).sub(t"> ${tool.command} ", t"")
+    screenshot().currentLine(decorate).sub(t"> ${tool.command} ", "")
 
   // What a pseudo-terminal shows, rendered by yossarian as its output arrives, and yossarian's
   // answers to the queries a shell makes of its terminal — the cursor's position, the terminal's
@@ -236,8 +236,8 @@ object Pane:
 
       val pty = terminal()
 
-      val lines = pty.buffer.render.cut(t"\n").map: line =>
-        Text(line.s.replaceAll(" +$", "").nn)
+      val lines = pty.buffer.render.cut("\n").map: line =>
+        Text(Primitive.replaceAll(line, " +$", ""))
 
       val cursor = pty.cursor.n0
       Pane.Screenshot(lines.to[Array], (width, height), ((cursor%width).z, (cursor/width).z))

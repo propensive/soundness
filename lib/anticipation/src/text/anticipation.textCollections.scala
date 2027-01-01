@@ -38,4 +38,4 @@ package anticipation
 // by `rudiments` or the `soundness` umbrella (same-named extensions from different modules
 // shadow rather than overload there); it remains importable as `murmuration.subsumes`.
 extension (text: Text)
-  def subsumes(subsequence: Text): Boolean = text.s.contains(subsequence.s)
+  def subsumes(subsequence: Text): Boolean = Primitive.contains(text, subsequence)

@@ -51,15 +51,15 @@ object CorpusLoader:
 
   case class Case(stem: Text, source: Data, check: Text)
 
-  def positive: List[Case] = load(t"pos")
-  def negative: List[Case] = load(t"neg")
+  def positive: List[Case] = load("pos")
+  def negative: List[Case] = load("neg")
 
   // Multi-document stream fixtures (§6.1): `.check` files hold a sequence of
   // `=== document N ===` sections (see CheckFormat.parseStream).
-  def streaming: List[Case] = load(t"stream")
+  def streaming: List[Case] = load("stream")
 
   private def load(category: Text): List[Case] =
-    readIndex(category).filter(!_.s.startsWith("_")).map(caseByStem(category, _))
+    readIndex(category).filter(!Primitive.startsWith(_, "_")).map(caseByStem(category, _))
 
   // Load a single corpus case by category and stem (e.g. an off-index fixture).
   def caseByStem(category: Text, stem: Text): Case =
@@ -72,14 +72,14 @@ object CorpusLoader:
   // an E-code prefix (`_contact-schema.tel`, `contact-document-missing-name`)
   // return Unset and are skipped by the error-code assertion.
   def expectedCode(stem: Text): Optional[Int] =
-    val s = stem.s
-    if s.startsWith("e") && s.length > 1 && s.charAt(1).digit then
+    val s = stem
+    if Primitive.startsWith(s, "e") && s.length > 1 && Primitive.charAt(s, 1).digit then
       val end =
         var idx = 1
-        while idx < s.length && s.charAt(idx).digit do idx += 1
+        while idx < s.length && Primitive.charAt(s, idx).digit do idx += 1
         idx
 
-      try s.substring(1, end).toInt: Optional[Int] catch case _: NumberFormatException => Unset
+      try Integer.parseInt(Primitive.substring(s, 1, end)): Optional[Int] catch case _: NumberFormatException => Unset
     else Unset
 
   // Acceptable error codes for a negative case. We accept either the
@@ -103,8 +103,8 @@ object CorpusLoader:
   // has no stem.
   def referenceStem(pragma: Tel.Pragma): Optional[Text] =
     pragma.reference.let: reference =>
-      if reference.isTels then t"tels"
-      else Text(reference.name.s.split("[/.]").nn.last.nn)
+      if reference.isTels then "tels"
+      else Text(Primitive.split(reference.name, "[/.]").last.nn)
 
   // An auxiliary schema document for a corpus case, by reference-stem
   // name: `<name>.tel` in the category directory, falling back to the
@@ -114,7 +114,7 @@ object CorpusLoader:
   def auxiliarySchema(category: Text, name: Text): Optional[Data] =
     def attempt(stem: Text): Optional[Data] =
       val stream =
-        runtimeClass(this).getResourceAsStream(t"/stratiform/corpus/$category/$stem.tel".s)
+        runtimeClass(this).getResourceAsStream(t"/stratiform/corpus/$category/$stem.tel")
       if stream == null then Unset
       else try Array.unsafeFrozen(stream.readAllBytes().nn) finally stream.close()
 
@@ -122,10 +122,10 @@ object CorpusLoader:
 
   private def readIndex(category: Text): List[Text] =
     val text = readResourceText(t"/stratiform/corpus/$category.index")
-    text.cut(t"\n").map(_.trim).filter(_ != t"")
+    text.cut("\n").map(_.trim).filter(_ != "")
 
   private def readResource(path: Text): Data =
-    val stream = runtimeClass(this).getResourceAsStream(path.s)
+    val stream = runtimeClass(this).getResourceAsStream(path)
     if stream == null then sys.error(s"missing resource: $path")
     try Array.unsafeFrozen(stream.readAllBytes().nn) finally stream.close()
 

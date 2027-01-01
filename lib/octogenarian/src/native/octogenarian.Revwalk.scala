@@ -70,10 +70,10 @@ private[octogenarian] object Revwalk:
   :   Pool.Shared[Git.Hash] =
 
     val set = Pool.Shared[Git.Hash]()
-    val file: Optional[Path on Local] = objects.parent.let(Refstore.descend(_, List(t"shallow")))
+    val file: Optional[Path on Local] = objects.parent.let(Refstore.descend(_, List("shallow")))
 
     def load(file: Path on Local): Unit = if file.existent() then
-      Objects.text(file.read[Data]).cut(t"\n").filter(_.length == 40).each: line =>
+      Objects.text(file.read[Data]).cut("\n").filter(_.length == 40).each: line =>
         set(_.add(Git.Hash.unsafe(line)))
 
     file.let(load(_))
@@ -96,7 +96,7 @@ private[octogenarian] object Revwalk:
   private val hexDigits: Set[Char] =
     Set('0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e', 'f')
 
-  private def isHex(text: Text): Boolean = text.s.forall(hexDigits.has(_))
+  private def isHex(text: Text): Boolean = text.stdlib.forall(hexDigits.has(_))
 
   // The order in which git tries to read a short name as a ref.
   private def refCandidates(name: Text): List[Text] =
@@ -114,7 +114,7 @@ private[octogenarian] object Revwalk:
   :   Optional[Git.Hash] =
 
     def base(name: Text): Optional[Git.Hash] =
-      if name == t"@" || name == t"HEAD" then Refstore.resolve(gitDir, commonDir, t"HEAD")
+      if name == "@" || name == "HEAD" then Refstore.resolve(gitDir, commonDir, "HEAD")
       else if name.length == 40 && isHex(name) then
         val hash = Git.Hash.unsafe(name)
         if Store.exists(objects, hash) then hash else Unset
@@ -139,28 +139,29 @@ private[octogenarian] object Revwalk:
       if n == 0 then peel(objects, hash) else parent(hash, 1).let(ancestor(_, n - 1))
 
     def reflogEntry(name: Text, n: Int): Optional[Git.Hash] =
-      val target = if name == t"@" then t"HEAD" else name
+      val target = if name == "@" then "HEAD" else name
       val resolved = Refstore.dereference(gitDir, commonDir, target)
       Refstore.nth(Refstore.reflog(gitDir, commonDir, resolved), n).let(_.hash)
 
     // Suffix operators bind from the right: `main~2^{tree}` is `(main~2)^{tree}`.
     def recur(text: Text): Optional[Git.Hash] =
-      val string = text.s
+      val string = text
 
-      if string.endsWith("^{}") then recur(text.skip(3, Rtl)).let(peel(objects, _))
-      else if string.endsWith("^{commit}") then recur(text.skip(9, Rtl)).let(peel(objects, _))
-      else if string.endsWith("^{tree}") then
+      if Primitive.endsWith(string, "^{}") then recur(text.skip(3, Rtl)).let(peel(objects, _))
+      else if Primitive.endsWith(string, "^{commit}")
+      then recur(text.skip(9, Rtl)).let(peel(objects, _))
+      else if Primitive.endsWith(string, "^{tree}") then
         recur(text.skip(7, Rtl)).let: h => commit(objects, peel(objects, h)).tree
-      else if string.endsWith("^{tag}") then
+      else if Primitive.endsWith(string, "^{tag}") then
         recur(text.skip(6, Rtl))
-      else if string.endsWith("}") && string.contains("@{") then
-        val at = string.lastIndexOf("@{")
-        val inner = string.substring(at + 2, string.length - 1).nn.tt
+      else if Primitive.endsWith(string, "}") && string.contains("@{") then
+        val at = Primitive.lastIndexOf(string, "@{")
+        val inner = Primitive.substring(string, at + 2, string.length - 1)
         val head = text.keep(at)
-        safely(inner.as[Int]).let(reflogEntry(if head.length == 0 then t"HEAD" else head, _))
+        safely(inner.as[Int]).let(reflogEntry(if head.length == 0 then "HEAD" else head, _))
       else
-        val tilde = string.lastIndexOf('~')
-        val caret = string.lastIndexOf('^')
+        val tilde = Primitive.lastIndexOf(string, '~')
+        val caret = Primitive.lastIndexOf(string, '^')
         val position = tilde.max(caret)
 
         if position <= 0 then base(text)
@@ -352,7 +353,7 @@ private[octogenarian] object Trees:
 
       case _ => tree
 
-    recur(tree, path.cut(t"/").filter(_.length > 0))
+    recur(tree, path.cut("/").filter(_.length > 0))
 
   // Every blob under a tree, as path → hash.
   def flatten(objects: Path on Local, tree: Git.Hash)(using Tactic[Git.Error], Tactic[Io.Error])
@@ -365,7 +366,7 @@ private[octogenarian] object Trees:
 
       entries(objects, tree).bind(visit(_))
 
-    recur(tree, t"")
+    recur(tree, "")
 
   def write
     ( objects: Path on Local, entries: List[Git.Object.Tree.Entry] )

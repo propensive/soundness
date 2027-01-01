@@ -65,7 +65,7 @@ object Authorization:
     val key = json.access_token.as[Text]
 
     val scopes: List[Text] =
-      safely(json.scope.as[Text]).let(_.cut(t" ")).or(Nil)
+      safely(json.scope.as[Text]).let(_.cut(" ")).or(Nil)
 
     val expiry: Optional[Long] =
       safely(System.currentTimeMillis + json.expires_in.as[Long]*1000L)

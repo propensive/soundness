@@ -48,7 +48,7 @@ import enigmatic.BlockCipher.{Cbc, Cfb, Ctr, Ecb, Iso10126, NoPadding, Pkcs7}
 
 object Tests extends Suite("crypto", m"Enigmatic tests"):
 
-  val request: Text = t"""
+  val request: Text = """
     |-----BEGIN CERTIFICATE REQUEST-----
     |MIIB9TCCAWACAQAwgbgxGTAXBgNVBAoMEFF1b1ZhZGlzIExpbWl0ZWQxHDAaBgNV
     |BAsME0RvY3VtZW50IERlcGFydG1lbnQxOTA3BgNVBAMMMFdoeSBhcmUgeW91IGRl
@@ -62,12 +62,12 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
     |ozakE+8p06BpxegR4BR3FMHf6p+0jQxUEAkAyb/mVgm66TyghDGC6/YkiKoZptXQ
     |98TwDIK/39WEB/V607As+KoYazQG8drorw==
     |-----END CERTIFICATE REQUEST-----
-    """.s.stripMargin.show
+    """.stripMargin.show
 
   // A self-signed certificate, produced by `openssl req -x509 -newkey rsa:2048`. It is here for its
   // shape rather than its content: v3 extensions behind a `[3] EXPLICIT` tag, a `[0] EXPLICIT`
   // version, RDNs in `SET`s, object identifiers, `UTCTime`s and a `BIT STRING` signature.
-  val certificate: Text = t"""
+  val certificate: Text = """
     |-----BEGIN CERTIFICATE-----
     |MIIDtTCCAp2gAwIBAgIUfOcoc0ZbdhisC8NxLHW9Nj+CvPEwDQYJKoZIhvcNAQEL
     |BQAwajELMAkGA1UEBhMCR0IxFzAVBgNVBAgMDkNhbWJyaWRnZXNoaXJlMRIwEAYD
@@ -90,54 +90,54 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
     |eeoVq8kR6euQcL4Vyrg9XpOolSlBpJSOnG/S8CP4/JOQxfoXIr1ERuJrLTF+Kniw
     |VWAjJOn3se6f9d+2rhKmV9Z7W21pdb87yuXgWXl/F6c/wVmOallb/Fw=
     |-----END CERTIFICATE-----
-    """.s.stripMargin.show
+    """.stripMargin.show
 
-  val pangram: Text = t"The quick brown fox jumps over the lazy dog"
+  val pangram: Text = "The quick brown fox jumps over the lazy dog"
 
   def run(): Unit =
     test(m"Sha256, Hex"):
-      t"Hello world".digest[Sha2[256]].serialize[Hex]
-    . assert(_ == t"64EC88CA00B268E5BA1A35678A1B5316D212F4F366B2477232534A8AECA37F3C")
+      "Hello world".digest[Sha2[256]].serialize[Hex]
+    . assert(_ == "64EC88CA00B268E5BA1A35678A1B5316D212F4F366B2477232534A8AECA37F3C")
 
     test(m"Md5, Base64"):
       import alphabets.base64Standard
-      t"Hello world".digest[Md5].serialize[Base64]
-    . assert(_ == t"PiWWCnnbxptnTNTsZ6csYg==")
+      "Hello world".digest[Md5].serialize[Base64]
+    . assert(_ == "PiWWCnnbxptnTNTsZ6csYg==")
 
     test(m"Sha1, Base64Url"):
       import alphabets.base64Url
-      t"Hello world".digest[Sha1].data.serialize[Base64]
-    . assert(_ == t"e1AsOh9IyGCa4hLN-2Od7jlnP14")
+      "Hello world".digest[Sha1].data.serialize[Base64]
+    . assert(_ == "e1AsOh9IyGCa4hLN-2Od7jlnP14")
 
     test(m"Sha384, Base64"):
       import alphabets.base64Standard
-      t"Hello world".digest[Sha2[384]].serialize[Base64]
-    . assert(_ == t"kgOwxEOf0eauWHiGYze3xTKs1tkmAVDIAxjoq4wnzjMBifjflPuJDfHSmP82Bifh")
+      "Hello world".digest[Sha2[384]].serialize[Base64]
+    . assert(_ == "kgOwxEOf0eauWHiGYze3xTKs1tkmAVDIAxjoq4wnzjMBifjflPuJDfHSmP82Bifh")
 
     test(m"Sha512, Base64"):
       import alphabets.base64Standard
-      t"Hello world".digest[Sha2[512]].serialize[Base64]
-    . assert(_ == t"t/eDuu2Cl/DbkXRiGE/08I5pwtXl95qUJgD5cl9Yzh8pwYE5v4CwbA//K900c4RS7PQMSIwip+PYDN9vnBwNRw==")
+      "Hello world".digest[Sha2[512]].serialize[Base64]
+    . assert(_ == "t/eDuu2Cl/DbkXRiGE/08I5pwtXl95qUJgD5cl9Yzh8pwYE5v4CwbA//K900c4RS7PQMSIwip+PYDN9vnBwNRw==")
 
     test(m"Encode to Binary"):
       import alphabets.binaryStandard
       Array[Byte](1, 2, 3, 4).serialize[Binary]
-    . assert(_ == t"00000001000000100000001100000100")
+    . assert(_ == "00000001000000100000001100000100")
 
     test(m"Extract PEM message type"):
-      val example = t"""
+      val example = """
         |-----BEGIN EXAMPLE-----
         |MIIB9TCCAWACAQAwgbgxGTAXBgNVBAoMEFF1b1ZhZGlzIExpbWl0ZWQxHDAaBgNV
         |-----END EXAMPLE-----
-        """.s.stripMargin.show
+        """.stripMargin.show
 
       example.read[Pem].label
-    . assert(_ == Pem.Label.Proprietary(t"EXAMPLE"))
+    . assert(_ == Pem.Label.Proprietary("EXAMPLE"))
 
     test(m"Decode PEM certificate"):
       import alphabets.base64Standard
       request.read[Pem].data.digest[Md5].serialize[Base64]
-    . assert(_ == t"iMwRdyDFStqq08vqjPbzYw==")
+    . assert(_ == "iMwRdyDFStqq08vqjPbzYw==")
 
     test(m"PEM roundtrip"):
       request.read[Pem].serialize
@@ -145,24 +145,24 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
 
     test(m"PEM parses from a stream through accept"):
       import alphabets.base64Standard
-      val stream = Iterator.from(request.s.grouped(7).map(_.tt)).stream
+      val stream = Iterator(request.slices(7)*).stream
       summon[Pem is Aggregable by Text].accept(stream).data.digest[Md5].serialize[Base64]
-    . assert(_ == t"iMwRdyDFStqq08vqjPbzYw==")
+    . assert(_ == "iMwRdyDFStqq08vqjPbzYw==")
 
     test(m"PEM parses from a single-char-chunk stream"):
-      val stream = Iterator.from(request.s.grouped(1).map(_.tt)).stream
+      val stream = Iterator(request.slices(1)*).stream
       summon[Pem is Aggregable by Text].accept(stream).label
     . assert(_ == Pem.Label.CertificateRequest)
 
     test(m"PEM certificate chain parses lazily from a stream"):
-      val example = t"-----BEGIN EXAMPLE-----\nAAAA\n-----END EXAMPLE-----\n"
+      val example = "-----BEGIN EXAMPLE-----\nAAAA\n-----END EXAMPLE-----\n"
       val chain = t"subject=/CN=example\n$example\nissuer comment\n$example$example"
-      val stream = Iterator.from(chain.s.grouped(11).map(_.tt)).stream
+      val stream = Iterator(chain.slices(11)*).stream
       summon[Chain[Pem] is Aggregable by Text].accept(stream).map(_.label).to[List]
-    . assert(_ == List.fill(3)(Pem.Label.Proprietary(t"EXAMPLE")))
+    . assert(_ == List.fill(3)(Pem.Label.Proprietary("EXAMPLE")))
 
     test(m"PEM chain of an input without blocks is empty"):
-      summon[Chain[Pem] is Aggregable by Text].accept(t"no blocks here\n".stream).to[List]
+      summon[Chain[Pem] is Aggregable by Text].accept("no blocks here\n".stream).to[List]
     . assert(_ == List())
 
     test(m"PEM streams its armored form"):
@@ -172,122 +172,122 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
     test(m"RSA roundtrip"):
       val privateKey: PrivateKey[Rsa[1024]] = PrivateKey.generate[Rsa[1024]]()
       val message: Data = privateKey.public.uncloak:
-        t"Hello world".encrypt(InitializationVector.random)
+        "Hello world".encrypt(InitializationVector.random)
       privateKey.uncloak:
         message.decrypt.as[Text]
-    . assert(_ == t"Hello world")
+    . assert(_ == "Hello world")
 
     test(m"AES roundtrip"):
       import blockCipherModes.cbc, blockCipherPaddings.pkcs7
       val key: SymmetricKey[Aes[256]] = SymmetricKey.generate[Aes[256]]()
       key.uncloak:
-        t"Hello world".encrypt(InitializationVector.random).decrypt.as[Text]
-    . assert(_ == t"Hello world")
+        "Hello world".encrypt(InitializationVector.random).decrypt.as[Text]
+    . assert(_ == "Hello world")
 
     test(m"AES/CBC/PKCS7 roundtrip (mode and padding fully specified)"):
       val key = SymmetricKey.generate[Aes[256] over Cbc against Pkcs7]()
       key.uncloak:
-        t"Hello world".encrypt(InitializationVector.random).decrypt.as[Text]
-    . assert(_ == t"Hello world")
+        "Hello world".encrypt(InitializationVector.random).decrypt.as[Text]
+    . assert(_ == "Hello world")
 
     test(m"AES/ECB/ISO10126 roundtrip (mode and padding fully specified)"):
       val key = SymmetricKey.generate[Aes[256] over Ecb against Iso10126]()
       key.uncloak:
-        t"Hello world".encrypt(InitializationVector.random).decrypt.as[Text]
-    . assert(_ == t"Hello world")
+        "Hello world".encrypt(InitializationVector.random).decrypt.as[Text]
+    . assert(_ == "Hello world")
 
     test(m"AES/CTR/NoPadding roundtrip (mode and padding fully specified)"):
       val key = SymmetricKey.generate[Aes[128] over Ctr against NoPadding]()
       key.uncloak:
-        t"Hello world".encrypt(InitializationVector.random).decrypt.as[Text]
-    . assert(_ == t"Hello world")
+        "Hello world".encrypt(InitializationVector.random).decrypt.as[Text]
+    . assert(_ == "Hello world")
 
     test(m"AES/CBC with padding inferred as PKCS7 from import"):
       import blockCipherPaddings.pkcs7
       val key = SymmetricKey.generate[Aes[256] over Cbc]()
       key.uncloak:
-        t"Hello world".encrypt(InitializationVector.random).decrypt.as[Text]
-    . assert(_ == t"Hello world")
+        "Hello world".encrypt(InitializationVector.random).decrypt.as[Text]
+    . assert(_ == "Hello world")
 
     test(m"AES with mode and padding inferred as CBC/PKCS7 from imports"):
       import blockCipherModes.cbc, blockCipherPaddings.pkcs7
       val key = SymmetricKey.generate[Aes[256]]()
       key.uncloak:
-        t"Hello world".encrypt(InitializationVector.random).decrypt.as[Text]
-    . assert(_ == t"Hello world")
+        "Hello world".encrypt(InitializationVector.random).decrypt.as[Text]
+    . assert(_ == "Hello world")
 
     test(m"stream-encrypted data decrypts through the whole-value path"):
       import blockCipherModes.cbc, blockCipherPaddings.pkcs7
       import codepages.utf8Codepage
       val key = SymmetricKey.generate[Aes[256]]()
       key.uncloak:
-        t"Hello world".in[Data].stream.encrypt(InitializationVector.random).memoize
+        "Hello world".in[Data].stream.encrypt(InitializationVector.random).memoize
         . decrypt.as[Text]
-    . assert(_ == t"Hello world")
+    . assert(_ == "Hello world")
 
     test(m"whole-value-encrypted data decrypts through a stream"):
       import blockCipherModes.cbc, blockCipherPaddings.pkcs7
       import codepages.utf8Codepage
       val key = SymmetricKey.generate[Aes[256]]()
       key.uncloak:
-        t"Hello world".encrypt(InitializationVector.random).stream.decrypt.memoize.to[List]
-    . assert(_ == t"Hello world".in[Data].to[List])
+        "Hello world".encrypt(InitializationVector.random).stream.decrypt.memoize.to[List]
+    . assert(_ == "Hello world".in[Data].to[List])
 
     test(m"one-byte-chunk streams roundtrip through stream encrypt and decrypt"):
       import blockCipherModes.cbc, blockCipherPaddings.pkcs7
       import codepages.utf8Codepage
       val key = SymmetricKey.generate[Aes[256]]()
       key.uncloak:
-        val plain = t"The quick brown fox jumps over the lazy dog".in[Data]
+        val plain = "The quick brown fox jumps over the lazy dog".in[Data]
         val encrypted = Stream(plain.batched(1).to[Chain]).encrypt(InitializationVector.random)
         Stream(encrypted.memoize.batched(1).to[Chain]).decrypt.memoize.to[List]
-    . assert(_ == t"The quick brown fox jumps over the lazy dog".in[Data].to[List])
+    . assert(_ == "The quick brown fox jumps over the lazy dog".in[Data].to[List])
 
     test(m"CTR/NoPadding streams roundtrip (stream-aligned check at end)"):
       import codepages.utf8Codepage
       val key = SymmetricKey.generate[Aes[128] over Ctr against NoPadding]()
       key.uncloak:
-        t"Hello world".in[Data].stream.encrypt(InitializationVector.random).memoize
+        "Hello world".in[Data].stream.encrypt(InitializationVector.random).memoize
         . stream.decrypt.memoize.to[List]
-    . assert(_ == t"Hello world".in[Data].to[List])
+    . assert(_ == "Hello world".in[Data].to[List])
 
     test(m"legacy Chain encryption survives one-byte chunks"):
       import blockCipherModes.cbc, blockCipherPaddings.pkcs7
       import codepages.utf8Codepage
       val key = SymmetricKey.generate[Aes[256]]()
       key.uncloak:
-        val plain = t"Hello world".in[Data]
+        val plain = "Hello world".in[Data]
         val chunks = plain.batched(1).to[Chain]
         chunks.encrypt(InitializationVector.random).fold(Array.empty[Byte])(_ + _).decrypt.as[Text]
-    . assert(_ == t"Hello world")
+    . assert(_ == "Hello world")
 
     test(m"CBC encryption of the same plaintext differs run-to-run (random IV)"):
       val key = SymmetricKey.generate[Aes[256] over Cbc against Pkcs7]()
       key.uncloak:
-        val first = t"Hello world".encrypt(InitializationVector.random).serialize[Hex]
-        val second = t"Hello world".encrypt(InitializationVector.random).serialize[Hex]
+        val first = "Hello world".encrypt(InitializationVector.random).serialize[Hex]
+        val second = "Hello world".encrypt(InitializationVector.random).serialize[Hex]
         first == second
     . assert(_ == false)
 
     test(m"A fixed IV makes CBC encryption deterministic"):
-      val iv = InitializationVector.fixed(t"0123456789abcdef".in[Data])
+      val iv = InitializationVector.fixed("0123456789abcdef".in[Data])
       val key = SymmetricKey.generate[Aes[256] over Cbc against Pkcs7]()
       key.uncloak:
-        t"Hello world".encrypt(iv).serialize[Hex] == t"Hello world".encrypt(iv).serialize[Hex]
+        "Hello world".encrypt(iv).serialize[Hex] == "Hello world".encrypt(iv).serialize[Hex]
     . assert(_ == true)
 
     test(m"A fixed IV still round-trips"):
-      val iv = InitializationVector.fixed(t"0123456789abcdef".in[Data])
+      val iv = InitializationVector.fixed("0123456789abcdef".in[Data])
       val key = SymmetricKey.generate[Aes[256] over Cbc against Pkcs7]()
       key.uncloak:
-        t"Hello world".encrypt(iv).decrypt.as[Text]
-    . assert(_ == t"Hello world")
+        "Hello world".encrypt(iv).decrypt.as[Text]
+    . assert(_ == "Hello world")
 
     test(m"A zero IV makes CBC encryption deterministic"):
       val key = SymmetricKey.generate[Aes[256] over Cbc against Pkcs7]()
       key.uncloak:
-        val first = t"Hello world".encrypt(InitializationVector.zero).serialize[Hex]
-        val second = t"Hello world".encrypt(InitializationVector.zero).serialize[Hex]
+        val first = "Hello world".encrypt(InitializationVector.zero).serialize[Hex]
+        val second = "Hello world".encrypt(InitializationVector.zero).serialize[Hex]
         first == second
     . assert(_ == true)
 
@@ -306,40 +306,40 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
 
       val key = SymmetricKey.generate[Aes[256] over Cbc against Pkcs7]()
       key.uncloak:
-        val first = t"Hello world".encrypt(InitializationVector.random).serialize[Hex]
-        val second = t"Hello world".encrypt(InitializationVector.random).serialize[Hex]
+        val first = "Hello world".encrypt(InitializationVector.random).serialize[Hex]
+        val second = "Hello world".encrypt(InitializationVector.random).serialize[Hex]
         first == second
     . assert(_ == true)
 
     test(m"DES/CBC/PKCS7 roundtrip"):
       val key = SymmetricKey.generate[Des over Cbc against Pkcs7]()
       key.uncloak:
-        t"Hello world".encrypt(InitializationVector.random).decrypt.as[Text]
-    . assert(_ == t"Hello world")
+        "Hello world".encrypt(InitializationVector.random).decrypt.as[Text]
+    . assert(_ == "Hello world")
 
     test(m"TripleDES/CBC/PKCS7 roundtrip"):
       val key = SymmetricKey.generate[TripleDes[168] over Cbc against Pkcs7]()
       key.uncloak:
-        t"Hello world".encrypt(InitializationVector.random).decrypt.as[Text]
-    . assert(_ == t"Hello world")
+        "Hello world".encrypt(InitializationVector.random).decrypt.as[Text]
+    . assert(_ == "Hello world")
 
     test(m"Blowfish/CBC/PKCS7 roundtrip"):
       val key = SymmetricKey.generate[Blowfish[448] over Cbc against Pkcs7]()
       key.uncloak:
-        t"Hello world".encrypt(InitializationVector.random).decrypt.as[Text]
-    . assert(_ == t"Hello world")
+        "Hello world".encrypt(InitializationVector.random).decrypt.as[Text]
+    . assert(_ == "Hello world")
 
     test(m"RC2/CFB/ISO10126 roundtrip"):
       val key = SymmetricKey.generate[Rc2[128] over Cfb against Iso10126]()
       key.uncloak:
-        t"Hello world".encrypt(InitializationVector.random).decrypt.as[Text]
-    . assert(_ == t"Hello world")
+        "Hello world".encrypt(InitializationVector.random).decrypt.as[Text]
+    . assert(_ == "Hello world")
 
     test(m"DES/CTR/NoPadding roundtrip"):
       val key = SymmetricKey.generate[Des over Ctr against NoPadding]()
       key.uncloak:
-        t"Hello world".encrypt(InitializationVector.random).decrypt.as[Text]
-    . assert(_ == t"Hello world")
+        "Hello world".encrypt(InitializationVector.random).decrypt.as[Text]
+    . assert(_ == "Hello world")
 
     // Wrong-key CBC decryption yields uniform garbage, and PKCS7 unpadding accepts any
     // final block ending `0x01` (or `0x02 0x02`, and so on), so about one run in 256 the
@@ -349,11 +349,11 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
     test(m"Decryption with the wrong key never recovers the plaintext"):
       val key = SymmetricKey.generate[Aes[256] over Cbc against Pkcs7]()
       val wrongKey = SymmetricKey.generate[Aes[256] over Cbc against Pkcs7]()
-      val ciphertext = key.uncloak(t"Hello world".encrypt(InitializationVector.random))
+      val ciphertext = key.uncloak("Hello world".encrypt(InitializationVector.random))
 
       attempt[Crypto.Error](wrongKey.uncloak(ciphertext.decrypt.as[Text])) match
         case Attempt.Failure(error) => error.reason == Crypto.Error.Reason.BadPadding
-        case Attempt.Success(text)  => text != t"Hello world"
+        case Attempt.Success(text)  => text != "Hello world"
 
     . assert(_ == true)
 
@@ -362,99 +362,99 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
       // `Crypto.Error`, not the raw JCE exception, when the final window is pulled.
       val key = SymmetricKey.generate[Aes[256] over Cbc against Pkcs7]()
       val wrongKey = SymmetricKey.generate[Aes[256] over Cbc against Pkcs7]()
-      val ciphertext = key.uncloak(t"Hello world".encrypt(InitializationVector.random))
+      val ciphertext = key.uncloak("Hello world".encrypt(InitializationVector.random))
 
       attempt[Crypto.Error](wrongKey.uncloak(ciphertext.stream.decrypt.memoize)) match
         case Attempt.Failure(error) => error.reason == Crypto.Error.Reason.BadPadding
 
         case Attempt.Success(data) =>
-          data.serialize[Hex] != t"Hello world".in[Data].serialize[Hex]
+          data.serialize[Hex] != "Hello world".in[Data].serialize[Hex]
 
     . assert(_ == true)
 
     test(m"AES/CBC/NoPadding round-trips block-aligned input"):
       val key = SymmetricKey.generate[Aes[256] over Cbc against NoPadding]()
       key.uncloak:
-        t"0123456789abcdef".encrypt(InitializationVector.random).decrypt.as[Text]
-    . assert(_ == t"0123456789abcdef")
+        "0123456789abcdef".encrypt(InitializationVector.random).decrypt.as[Text]
+    . assert(_ == "0123456789abcdef")
 
     test(m"AES/CBC/NoPadding rejects misaligned input with a Crypto.Error"):
       val key = SymmetricKey.generate[Aes[256] over Cbc against NoPadding]()
-      capture[Crypto.Error](key.uncloak(t"Hello world".encrypt(InitializationVector.random))).reason
+      capture[Crypto.Error](key.uncloak("Hello world".encrypt(InitializationVector.random))).reason
     . assert(_ == Crypto.Error.Reason.IllegalBlockSize)
 
     test(m"Invalid PKCS7 padding is reported as BadPadding"):
-      val bytes: Data = t"a-32-byte-key-for-aes-256-cbc!!!".in[Data]
+      val bytes: Data = "a-32-byte-key-for-aes-256-cbc!!!".in[Data]
       val rawKey: SymmetricKey[Aes[256] over Cbc against NoPadding] = SymmetricKey(bytes)
       val paddedKey: SymmetricKey[Aes[256] over Cbc against Pkcs7] = SymmetricKey(bytes)
 
       // The recovered final block ends in `f` (0x66), which is never a valid PKCS7 pad
       // length, so unpadding fails for every run rather than for 255 runs in 256.
-      val ciphertext = rawKey.uncloak(t"0123456789abcdef".encrypt(InitializationVector.random))
+      val ciphertext = rawKey.uncloak("0123456789abcdef".encrypt(InitializationVector.random))
       capture[Crypto.Error](paddedKey.uncloak(ciphertext.decrypt.as[Text])).reason
     . assert(_ == Crypto.Error.Reason.BadPadding)
 
     test(m"AES/CTR/NoPadding (stream mode) accepts any length"):
       val key = SymmetricKey.generate[Aes[256] over Ctr against NoPadding]()
       key.uncloak:
-        t"Hello world".encrypt(InitializationVector.random).decrypt.as[Text]
-    . assert(_ == t"Hello world")
+        "Hello world".encrypt(InitializationVector.random).decrypt.as[Text]
+    . assert(_ == "Hello world")
 
     test(m"Streaming encryption round-trips via one-shot decryption"):
       val key = SymmetricKey.generate[Aes[256] over Cbc against Pkcs7]()
       key.uncloak:
-        val chunks = Chain(t"Hello, ".in[Data], t"streaming ".in[Data], t"world!".in[Data])
+        val chunks = Chain("Hello, ".in[Data], "streaming ".in[Data], "world!".in[Data])
         chunks.encrypt(InitializationVector.random).fold(Array.empty[Byte])(_ + _).decrypt.as[Text]
-    . assert(_ == t"Hello, streaming world!")
+    . assert(_ == "Hello, streaming world!")
 
     test(m"Streaming and one-shot encryption agree for a fixed IV"):
-      val iv = InitializationVector.fixed(t"0123456789abcdef".in[Data])
+      val iv = InitializationVector.fixed("0123456789abcdef".in[Data])
       val key = SymmetricKey.generate[Aes[256] over Cbc against Pkcs7]()
       key.uncloak:
         val streamed =
-          Chain(t"Hello, ".in[Data], t"streaming ".in[Data], t"world!".in[Data]).encrypt(iv).fold(Array.empty[Byte])(_ + _)
+          Chain("Hello, ".in[Data], "streaming ".in[Data], "world!".in[Data]).encrypt(iv).fold(Array.empty[Byte])(_ + _)
 
-        streamed.serialize[Hex] == t"Hello, streaming world!".in[Data].encrypt(iv).serialize[Hex]
+        streamed.serialize[Hex] == "Hello, streaming world!".in[Data].encrypt(iv).serialize[Hex]
     . assert(_ == true)
 
     test(m"Sign some data with DSA"):
       val privateKey: PrivateKey[Dsa[1024]] = PrivateKey.generate[Dsa[1024]]()
-      val message = t"Hello world"
+      val message = "Hello world"
       val signature = privateKey.sign(message)
       privateKey.public.verify(message, signature)
     . assert(identity)
 
     test(m"Check bad signature"):
       val privateKey: PrivateKey[Dsa[1024]] = PrivateKey.generate[Dsa[1024]]()
-      val message = t"Hello world"
-      val signature = privateKey.sign(t"Something else")
+      val message = "Hello world"
+      val signature = privateKey.sign("Something else")
       privateKey.public.verify(message, signature)
     . assert(!identity(_))
 
     test(m"MD5 HMAC"):
-      pangram.hmac[Md5](t"key".in[Data]).serialize[Hex]
-    .check(_ == t"80070713463E7749B90C2DC24911E275")
+      pangram.hmac[Md5]("key".in[Data]).serialize[Hex]
+    .check(_ == "80070713463E7749B90C2DC24911E275")
 
     test(m"SHA1 HMAC"):
-      pangram.hmac[Sha1](t"key".in[Data]).serialize[Hex]
-    . assert(_ == t"DE7C9B85B8B78AA6BC8A7A36F70A90701C9DB4D9")
+      pangram.hmac[Sha1]("key".in[Data]).serialize[Hex]
+    . assert(_ == "DE7C9B85B8B78AA6BC8A7A36F70A90701C9DB4D9")
 
     test(m"SHA256 HMAC"):
-      pangram.hmac[Sha2[256]](t"key".in[Data]).serialize[Hex]
-    . assert(_ == t"F7BC83F430538424B13298E6AA6FB143EF4D59A14946175997479DBC2D1A3CD8")
+      pangram.hmac[Sha2[256]]("key".in[Data]).serialize[Hex]
+    . assert(_ == "F7BC83F430538424B13298E6AA6FB143EF4D59A14946175997479DBC2D1A3CD8")
 
     test(m"SHA384 HMAC"):
       import alphabets.base64Standard
-      pangram.hmac[Sha2[384]](t"key".in[Data]).serialize[Base64]
-    . assert(_ == t"1/RyfiwLOa4PHkDMlvYCQtW3gBhBzqb8WSxdPhrlBwBYKpbPNeHlVJlf5OAzgcI3")
+      pangram.hmac[Sha2[384]]("key".in[Data]).serialize[Base64]
+    . assert(_ == "1/RyfiwLOa4PHkDMlvYCQtW3gBhBzqb8WSxdPhrlBwBYKpbPNeHlVJlf5OAzgcI3")
 
     test(m"SHA512 HMAC"):
       import alphabets.base64Standard
-      pangram.hmac[Sha2[512]](t"key".in[Data]).serialize[Base64]
-    . assert(_ == t"tCrwkFe6weLUFwjkipAuCbX/fxKrQopP6GZTxz3SSPuC+UilSfe3kaW0GRXuTR7Dk1NX5OIxclDQNyr6Lr7rOg==")
+      pangram.hmac[Sha2[512]]("key".in[Data]).serialize[Base64]
+    . assert(_ == "tCrwkFe6weLUFwjkipAuCbX/fxKrQopP6GZTxz3SSPuC+UilSfe3kaW0GRXuTR7Dk1NX5OIxclDQNyr6Lr7rOg==")
 
     suite(m"COSE Mac0 (HMAC-SHA-256)"):
-      val keyBytes: Data = t"a-32-byte-key-for-hmac-sha256!!!".in[Data]
+      val keyBytes: Data = "a-32-byte-key-for-hmac-sha256!!!".in[Data]
       val key: SymmetricKey[HmacCipher[Sha2[256]]] = SymmetricKey(keyBytes)
       val payload: Data = pangram.in[Data]
 
@@ -471,7 +471,7 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
       test(m"Verification fails with the wrong key"):
         val wire = Cose(payload, key).in[Data]
         val wrongKey: SymmetricKey[HmacCipher[Sha2[256]]] =
-          SymmetricKey(t"this-is-a-different-key-bytes!!!".in[Data])
+          SymmetricKey("this-is-a-different-key-bytes!!!".in[Data])
         wire.authenticate[Cose](wrongKey)
       . assert(!_)
 
@@ -489,32 +489,32 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
       // A local `given Crypto` outranks the file-level `javaBaseCrypto` import,
       // so each block unambiguously selects its provider; cross-validating the two
       // proves the OpenSSL path agrees with the JDK on the wire.
-      val key32: Data = t"a-32-byte-key-for-aes-256-cbc!!!".in[Data]
+      val key32: Data = "a-32-byte-key-for-aes-256-cbc!!!".in[Data]
 
       test(m"RAND_bytes returns the requested number of bytes"):
         OpensslCrypto.random.bytes(32).length
       . assert(_ == 32)
 
       test(m"HMAC-SHA256 agrees with the JDK provider"):
-        val jdk = pangram.hmac[Sha2[256]](t"key".in[Data]).serialize[Hex]
-        val openssl = { given Crypto = OpensslCrypto; pangram.hmac[Sha2[256]](t"key".in[Data]).serialize[Hex] }
+        val jdk = pangram.hmac[Sha2[256]]("key".in[Data]).serialize[Hex]
+        val openssl = { given Crypto = OpensslCrypto; pangram.hmac[Sha2[256]]("key".in[Data]).serialize[Hex] }
         jdk == openssl
       . assert(_ == true)
 
       test(m"HMAC-SHA512 agrees with the JDK provider"):
-        val jdk = pangram.hmac[Sha2[512]](t"key".in[Data]).serialize[Hex]
-        val openssl = { given Crypto = OpensslCrypto; pangram.hmac[Sha2[512]](t"key".in[Data]).serialize[Hex] }
+        val jdk = pangram.hmac[Sha2[512]]("key".in[Data]).serialize[Hex]
+        val openssl = { given Crypto = OpensslCrypto; pangram.hmac[Sha2[512]]("key".in[Data]).serialize[Hex] }
         jdk == openssl
       . assert(_ == true)
 
       test(m"AES-256-CBC ciphertext agrees with the JDK provider (fixed IV)"):
-        val iv = InitializationVector.fixed(t"0123456789abcdef".in[Data])
+        val iv = InitializationVector.fixed("0123456789abcdef".in[Data])
         val key: SymmetricKey[Aes[256] over Cbc against Pkcs7] = SymmetricKey(key32)
-        val jdk = key.uncloak(t"Hello world".encrypt(iv).serialize[Hex])
+        val jdk = key.uncloak("Hello world".encrypt(iv).serialize[Hex])
 
         val openssl =
           given Crypto = OpensslCrypto
-          key.uncloak(t"Hello world".encrypt(iv).serialize[Hex])
+          key.uncloak("Hello world".encrypt(iv).serialize[Hex])
 
         jdk == openssl
       . assert(_ == true)
@@ -522,30 +522,30 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
       test(m"AES-256-CBC round-trips under the OpenSSL provider"):
         given Crypto = OpensslCrypto
         val key = SymmetricKey.generate[Aes[256] over Cbc against Pkcs7]()
-        key.uncloak(t"Hello world".encrypt(InitializationVector.random).decrypt.as[Text])
-      . assert(_ == t"Hello world")
+        key.uncloak("Hello world".encrypt(InitializationVector.random).decrypt.as[Text])
+      . assert(_ == "Hello world")
 
       test(m"OpenSSL decrypts what the JDK encrypted (CBC, fixed IV)"):
-        val iv = InitializationVector.fixed(t"0123456789abcdef".in[Data])
+        val iv = InitializationVector.fixed("0123456789abcdef".in[Data])
         val key: SymmetricKey[Aes[256] over Cbc against Pkcs7] = SymmetricKey(key32)
-        val ciphertext = key.uncloak(t"Interoperable!".encrypt(iv))
+        val ciphertext = key.uncloak("Interoperable!".encrypt(iv))
         val plaintext = { given Crypto = OpensslCrypto; key.uncloak(ciphertext.decrypt.as[Text]) }
         plaintext
-      . assert(_ == t"Interoperable!")
+      . assert(_ == "Interoperable!")
 
       test(m"AES-128-CTR/NoPadding round-trips under the OpenSSL provider"):
         given Crypto = OpensslCrypto
         val key = SymmetricKey.generate[Aes[128] over Ctr against NoPadding]()
-        key.uncloak(t"Hello world".encrypt(InitializationVector.random).decrypt.as[Text])
-      . assert(_ == t"Hello world")
+        key.uncloak("Hello world".encrypt(InitializationVector.random).decrypt.as[Text])
+      . assert(_ == "Hello world")
 
       test(m"OpenSSL streaming encryption round-trips via one-shot decryption"):
         given Crypto = OpensslCrypto
         val key = SymmetricKey.generate[Aes[256] over Cbc against Pkcs7]()
         key.uncloak:
-          val chunks = Chain(t"Hello, ".in[Data], t"streaming ".in[Data], t"world!".in[Data])
+          val chunks = Chain("Hello, ".in[Data], "streaming ".in[Data], "world!".in[Data])
           chunks.encrypt(InitializationVector.random).fold(Array.empty[Byte])(_ + _).decrypt.as[Text]
-      . assert(_ == t"Hello, streaming world!")
+      . assert(_ == "Hello, streaming world!")
 
     suite(m"Keystores"):
       import java.io as ji
@@ -557,7 +557,7 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
         val path = t"$directory/keystore.p12"
         val keystore = js.KeyStore.getInstance("PKCS12").nn
         keystore.load(null, null)
-        val out = ji.FileOutputStream(path.s)
+        val out = ji.FileOutputStream(path)
         try keystore.store(out, if password == null then scala.Array.empty[Char] else password)
         finally out.close()
         path
@@ -573,85 +573,85 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
         val guarded = createKeystore(scratch.stem.encode, scala.Array('s', 'e', 's', 'a', 'm', 'e'))
 
         test(m"An empty keystore opens with the right password"):
-          guarded.open[Keystore](Password(t"sesame")):
+          guarded.open[Keystore](Password("sesame")):
             keystore.aliases
         . check(_ == Nil)
 
         test(m"A wrong password is refused as Unreadable"):
-          capture[Keystore.Error](guarded.open[Keystore](Password(t"wrong")) { () }).reason
+          capture[Keystore.Error](guarded.open[Keystore](Password("wrong")) { () }).reason
         . check(_ == Keystore.Error.Reason.Unreadable)
 
         test(m"Opening a keystore for writing is refused"):
-          capture[Keystore.Error](guarded.open[Keystore](Write, Password(t"sesame")) { () }).reason
+          capture[Keystore.Error](guarded.open[Keystore](Write, Password("sesame")) { () }).reason
         . check(_ == Keystore.Error.Reason.WriteUnsupported)
 
         test(m"A missing certificate alias is Unset"):
-          guarded.open[Keystore](Password(t"sesame")):
-            keystore.certificate(t"absent")
+          guarded.open[Keystore](Password("sesame")):
+            keystore.certificate("absent")
         . check(_ == Unset)
 
         test(m"A keystore opens with a password held by the veiled-heap cloak"):
           import soundness.cloaks.veiledHeapCloak
-          guarded.open[Keystore](Password(t"sesame")):
+          guarded.open[Keystore](Password("sesame")):
             keystore.aliases
         . check(_ == Nil)
 
     suite(m"Cloak strategies"):
       def roundtrip()(using cloak: Cloak): Text =
         val key = SymmetricKey.generate[Aes[256] over Cbc against Pkcs7]()
-        key.uncloak(t"Hello world".encrypt(InitializationVector.random).decrypt.as[Text])
+        key.uncloak("Hello world".encrypt(InitializationVector.random).decrypt.as[Text])
 
       def passwordTrip()(using cloak: Cloak): Text =
-        Password(t"hunter2").uncloak(String(cleartext.unsafeChars(using Unsafe)).tt)
+        Password("hunter2").uncloak(String(cleartext.unsafeChars(using Unsafe)))
 
       // Each strategy is imported through the `soundness` bundle, exercising the re-export
       // of the (inline, capability-yielding) givens as well as the strategies themselves.
       test(m"AES round-trips through the heap cloak"):
         import soundness.cloaks.heapCloak
         roundtrip()
-      . assert(_ == t"Hello world")
+      . assert(_ == "Hello world")
 
       test(m"AES round-trips through the off-heap cloak"):
         import soundness.cloaks.offHeapCloak
         roundtrip()
-      . assert(_ == t"Hello world")
+      . assert(_ == "Hello world")
 
       test(m"AES round-trips through the veiled-heap cloak"):
         import soundness.cloaks.veiledHeapCloak
         roundtrip()
-      . assert(_ == t"Hello world")
+      . assert(_ == "Hello world")
 
       test(m"AES round-trips through the veiled-off-heap cloak"):
         import soundness.cloaks.veiledOffHeapCloak
         roundtrip()
-      . assert(_ == t"Hello world")
+      . assert(_ == "Hello world")
 
       test(m"a password round-trips through the off-heap cloak"):
         import soundness.cloaks.offHeapCloak
         passwordTrip()
-      . assert(_ == t"hunter2")
+      . assert(_ == "hunter2")
 
       test(m"a password round-trips through the veiled-heap cloak"):
         import soundness.cloaks.veiledHeapCloak
         passwordTrip()
-      . assert(_ == t"hunter2")
+      . assert(_ == "hunter2")
 
       test(m"a password round-trips through the veiled-off-heap cloak"):
         import soundness.cloaks.veiledOffHeapCloak
         passwordTrip()
-      . assert(_ == t"hunter2")
+      . assert(_ == "hunter2")
 
       test(m"constructing a password from chars zeroes the input array"):
         val chars = scala.Array('h', 'u', 'n', 't', 'e', 'r', '2')
         val password = Password(chars)
-        (chars.forall(_ == '\u0000'), password.uncloak(String(cleartext.unsafeChars(using Unsafe)).tt))
-      . assert(_ == (true, t"hunter2"))
+        (chars.forall(_ == '\u0000'), password.uncloak(String(cleartext.unsafeChars(using Unsafe))))
+      . assert(_ == (true, "hunter2"))
 
       test(m"DSA signing works through an off-heap cloak"):
         import soundness.cloaks.offHeapCloak
         val key = PrivateKey.generate[Dsa[1024]]()
-        val signature = key.sign(t"attested")
-        key.public.verify(t"attested", signature)
+        val signature = key.sign("attested")
+        key.public.verify("attested", signature)
       . assert(_ == true)
 
       test(m"a symmetric key's material survives multiple uncloaks intact"):
@@ -676,7 +676,7 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
 
       test(m"An RSA signature fails over different content"):
         val key = PrivateKey.generate[Rsa[2048]]()
-        key.public.verify(t"a different message", key.sign(pangram))
+        key.public.verify("a different message", key.sign(pangram))
       . assert(!_)
 
       test(m"The signature digest is selectable"):
@@ -694,9 +694,9 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
 
       test(m"RSA still encrypts and decrypts"):
         val key = PrivateKey.generate[Rsa[2048]]()
-        val message: Data = key.public.uncloak(t"Hello world".encrypt(InitializationVector.random))
+        val message: Data = key.public.uncloak("Hello world".encrypt(InitializationVector.random))
         key.uncloak(message.decrypt.as[Text])
-      . assert(_ == t"Hello world")
+      . assert(_ == "Hello world")
 
       test(m"An ECDSA signature verifies against the matching public key"):
         val key = PrivateKey.generate[Ecdsa[256]]()
@@ -771,7 +771,7 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
 
       test(m"An ML-DSA signature fails over different content"):
         val key = PrivateKey.generate[MlDsa[65]]()
-        key.public.verify(t"a different message", key.sign(pangram))
+        key.public.verify("a different message", key.sign(pangram))
       . assert(!_)
 
       test(m"A tampered ML-DSA signature fails to verify"):
@@ -854,15 +854,15 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
       . assert(identity)
 
       test(m"An Ed25519 public key renders back to its OpenSSH line"):
-        OpenSsh.line(OpenSsh.publicKey[Ed25519](sshEd25519Public), t"test@example")
+        OpenSsh.line(OpenSsh.publicKey[Ed25519](sshEd25519Public), "test@example")
       . assert(_ == sshEd25519Public)
 
       test(m"An ECDSA public key renders back to its OpenSSH line"):
-        OpenSsh.line(OpenSsh.publicKey[Ecdsa[256]](sshEcdsa256Public), t"test@example")
+        OpenSsh.line(OpenSsh.publicKey[Ecdsa[256]](sshEcdsa256Public), "test@example")
       . assert(_ == sshEcdsa256Public)
 
       test(m"An RSA public key renders back to its OpenSSH line"):
-        OpenSsh.line(OpenSsh.publicKey[Rsa[2048]](sshRsa2048Public), t"test@example")
+        OpenSsh.line(OpenSsh.publicKey[Rsa[2048]](sshRsa2048Public), "test@example")
       . assert(_ == sshRsa2048Public)
 
       test(m"A PKCS#8 RSA key reads and signs"):
@@ -913,23 +913,23 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
 
       test(m"Reading a key as the wrong size is a mismatch"):
         capture[PrivateKey.Error](pkcs8Rsa2048.read[PrivateKey[Rsa[4096]] in Pem]).reason
-      . assert(_ == PrivateKey.Error.Reason.Mismatch(t"RSA-4096", t"RSA-2048"))
+      . assert(_ == PrivateKey.Error.Reason.Mismatch("RSA-4096", "RSA-2048"))
 
       test(m"Reading a key as the wrong algorithm is a mismatch"):
         capture[PrivateKey.Error](sshEd25519.read[PrivateKey[Rsa[2048]] in Pem]).reason
-      . assert(_ == PrivateKey.Error.Reason.Mismatch(t"RSA-2048", t"Ed25519"))
+      . assert(_ == PrivateKey.Error.Reason.Mismatch("RSA-2048", "Ed25519"))
 
       test(m"Reading an EC key over the wrong curve is a mismatch"):
         capture[PrivateKey.Error](sec1P256.read[PrivateKey[Ecdsa[384]] in Pem]).reason
-      . assert(_ == PrivateKey.Error.Reason.Mismatch(t"ECDSA P-384", t"ECDSA P-256"))
+      . assert(_ == PrivateKey.Error.Reason.Mismatch("ECDSA P-384", "ECDSA P-256"))
 
       test(m"Reading a public key as the wrong algorithm is a mismatch"):
         capture[PublicKey.Error](spkiEd25519.read[PublicKey[Ecdsa[256]] in Pem]).reason
-      . assert(_ == PublicKey.Error.Reason.Mismatch(t"ECDSA P-256", t"Ed25519"))
+      . assert(_ == PublicKey.Error.Reason.Mismatch("ECDSA P-256", "Ed25519"))
 
       test(m"Reading an OpenSSH line as the wrong algorithm is a mismatch"):
         capture[PublicKey.Error](OpenSsh.publicKey[Rsa[2048]](sshEd25519Public)).reason
-      . assert(_ == PublicKey.Error.Reason.Mismatch(t"RSA-2048", t"Ed25519"))
+      . assert(_ == PublicKey.Error.Reason.Mismatch("RSA-2048", "Ed25519"))
 
       test(m"A passphrase-protected OpenSSH key is reported as encrypted"):
         capture[PrivateKey.Error](sshEd25519Encrypted.read[PrivateKey[Ed25519] in Pem]).reason
@@ -945,7 +945,7 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
 
       test(m"A public-key block read as a private key is a mismatch"):
         capture[PrivateKey.Error](spkiRsa2048.read[PrivateKey[Rsa[2048]] in Pem]).reason
-      . assert(_ == PrivateKey.Error.Reason.Mismatch(t"private", t"a public key block"))
+      . assert(_ == PrivateKey.Error.Reason.Mismatch("private", "a public key block"))
 
       test(m"A generated Ed25519 key round-trips through PEM"):
         val key = PrivateKey.generate[Ed25519]()
@@ -961,11 +961,11 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
 
     suite(m"Key agreement and authenticated encryption"):
       // RFC 7748 §6.1: its two parties' keys (here Romeo's and Juliet's) and their shared secret.
-      val romeoPrivate = t"77076D0A7318A57D3C16C17251B26645DF4C2F87EBC0992AB177FBA51DB92C2A"
-      val romeoPublic = t"8520F0098930A754748B7DDCB43EF75A0DBF3A0D26381AF4EBA4A98EAA9B4E6A"
-      val julietPrivate = t"5DAB087E624A8A4B79E17F8B83800EE66F3BB1292618B6FD1C2F8B27FF88E0EB"
-      val julietPublic = t"DE9EDB7D7B7DC1B4D35B61C2ECE435373F8343C85B78674DADFC7E146F882B4F"
-      val shared = t"4A5D9D5BA4CE2DE1728E3BF480350F25E07E21C947D19E3376F09B3C1E161742"
+      val romeoPrivate = "77076D0A7318A57D3C16C17251B26645DF4C2F87EBC0992AB177FBA51DB92C2A"
+      val romeoPublic = "8520F0098930A754748B7DDCB43EF75A0DBF3A0D26381AF4EBA4A98EAA9B4E6A"
+      val julietPrivate = "5DAB087E624A8A4B79E17F8B83800EE66F3BB1292618B6FD1C2F8B27FF88E0EB"
+      val julietPublic = "DE9EDB7D7B7DC1B4D35B61C2ECE435373F8343C85B78674DADFC7E146F882B4F"
+      val shared = "4A5D9D5BA4CE2DE1728E3BF480350F25E07E21C947D19E3376F09B3C1E161742"
 
       // An X25519 private key in PKCS#8 form carrying its public key, as `PrivateKey.generate`
       // writes one, from RFC 7748's raw scalar and point.
@@ -1046,8 +1046,8 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
 
       test(m"AES-GCM seals and opens with associated data"):
         val key = SymmetricKey.generate[AesGcm[256]]()
-        val box = key.seal(nonce, t"header".bytestream, pangram.bytestream)
-        key.unseal(nonce, t"header".bytestream, box).read[Text]
+        val box = key.seal(nonce, "header".bytestream, pangram.bytestream)
+        key.unseal(nonce, "header".bytestream, box).read[Text]
       . assert(_ == pangram)
 
       test(m"AES-GCM's ciphertext is the plaintext plus a 16-byte tag"):
@@ -1065,8 +1065,8 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
 
       test(m"AES-GCM rejects different associated data"):
         val key = SymmetricKey.generate[AesGcm[256]]()
-        val box = key.seal(nonce, t"header".bytestream, pangram.bytestream)
-        capture[Crypto.Error](key.unseal(nonce, t"other".bytestream, box)).reason
+        val box = key.seal(nonce, "header".bytestream, pangram.bytestream)
+        capture[Crypto.Error](key.unseal(nonce, "other".bytestream, box)).reason
       . assert(_ == Crypto.Error.Reason.BadTag)
 
       test(m"AES-GCM rejects a different nonce"):
@@ -1080,16 +1080,16 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
       test(m"AES-128-GCM matches NIST's test case 2"):
         val key = SymmetricKey[AesGcm[128]](Array.fill[Byte](16)(0))
         key.seal(nonce, Data(), Array.fill[Byte](16)(0)).serialize[Hex]
-      . assert(_ == t"0388DACE60B6A392F328C2B971B2FE78AB6E47D42CEC13BDF53A67B21257BDDF")
+      . assert(_ == "0388DACE60B6A392F328C2B971B2FE78AB6E47D42CEC13BDF53A67B21257BDDF")
 
     suite(m"ChaCha20 and Poly1305"):
       // RFC 8439's vectors: §2.4.2 (the keystream), §2.5.2 (the authenticator) and §2.8.2 (the AEAD).
-      val sunscreen = t"Ladies and Gentlemen of the class of '99: If I could offer you only one tip for the future, sunscreen would be it."
+      val sunscreen = "Ladies and Gentlemen of the class of '99: If I could offer you only one tip for the future, sunscreen would be it."
 
       test(m"ChaCha20 produces RFC 8439's keystream"):
-        val key = SymmetricKey[ChaCha20](t"000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F".deserialize[Hex])
-        key.xor(t"000000000000004A00000000".deserialize[Hex], 1, sunscreen.bytestream).serialize[Hex]
-      . assert(_ == t"6E2E359A2568F98041BA0728DD0D6981E97E7AEC1D4360C20A27AFCCFD9FAE0BF91B65C5524733AB8F593DABCD62B3571639D624E65152AB8F530C359F0861D807CA0DBF500D6A6156A38E088A22B65E52BC514D16CCF806818CE91AB77937365AF90BBF74A35BE6B40B8EEDF2785E42874D")
+        val key = SymmetricKey[ChaCha20]("000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F".deserialize[Hex])
+        key.xor("000000000000004A00000000".deserialize[Hex], 1, sunscreen.bytestream).serialize[Hex]
+      . assert(_ == "6E2E359A2568F98041BA0728DD0D6981E97E7AEC1D4360C20A27AFCCFD9FAE0BF91B65C5524733AB8F593DABCD62B3571639D624E65152AB8F530C359F0861D807CA0DBF500D6A6156A38E088A22B65E52BC514D16CCF806818CE91AB77937365AF90BBF74A35BE6B40B8EEDF2785E42874D")
 
       test(m"Applying the keystream twice restores the plaintext"):
         val key = SymmetricKey.generate[ChaCha20]()
@@ -1098,14 +1098,14 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
       . assert(_ == sunscreen)
 
       test(m"Poly1305 produces RFC 8439's tag"):
-        val key = t"85D6BE7857556D337F4452FE42D506A80103808AFB0DB2FD4ABFF6AF4149F51B".deserialize[Hex]
-        Poly1305.mac(key, t"Cryptographic Forum Research Group".bytestream).serialize[Hex]
-      . assert(_ == t"A8061DC1305136C6C22B8BAF0C0127A9")
+        val key = "85D6BE7857556D337F4452FE42D506A80103808AFB0DB2FD4ABFF6AF4149F51B".deserialize[Hex]
+        Poly1305.mac(key, "Cryptographic Forum Research Group".bytestream).serialize[Hex]
+      . assert(_ == "A8061DC1305136C6C22B8BAF0C0127A9")
 
       test(m"Poly1305 of an empty message is the key's second half"):
-        val key = t"85D6BE7857556D337F4452FE42D506A80103808AFB0DB2FD4ABFF6AF4149F51B".deserialize[Hex]
+        val key = "85D6BE7857556D337F4452FE42D506A80103808AFB0DB2FD4ABFF6AF4149F51B".deserialize[Hex]
         Poly1305.mac(key, Data()).serialize[Hex]
-      . assert(_ == t"0103808AFB0DB2FD4ABFF6AF4149F51B")
+      . assert(_ == "0103808AFB0DB2FD4ABFF6AF4149F51B")
 
       test(m"Poly1305 agrees with the JDK's fused ChaCha20-Poly1305 on every length"):
         // RFC 8439 §2.8: the tag is Poly1305, under block zero of the keystream, over the padded
@@ -1135,11 +1135,11 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
       . assert(identity)
 
       test(m"ChaCha20-Poly1305 produces RFC 8439's ciphertext and tag"):
-        val key = SymmetricKey[ChaCha20Poly1305](t"808182838485868788898A8B8C8D8E8F909192939495969798999A9B9C9D9E9F".deserialize[Hex])
-        val nonce = t"070000004041424344454647".deserialize[Hex]
-        val associated = t"50515253C0C1C2C3C4C5C6C7".deserialize[Hex]
+        val key = SymmetricKey[ChaCha20Poly1305]("808182838485868788898A8B8C8D8E8F909192939495969798999A9B9C9D9E9F".deserialize[Hex])
+        val nonce = "070000004041424344454647".deserialize[Hex]
+        val associated = "50515253C0C1C2C3C4C5C6C7".deserialize[Hex]
         key.seal(nonce, associated, sunscreen.bytestream).serialize[Hex]
-      . assert(_ == t"D31A8D34648E60DB7B86AFBC53EF7EC2A4ADED51296E08FEA9E2B5A736EE62D63DBEA45E8CA9671282FAFB69DA92728B1A71DE0A9E060B2905D6A5B67ECD3B3692DDBD7F2D778B8C9803AEE328091B58FAB324E4FAD675945585808B4831D7BC3FF4DEF08E4B7A9DE576D26586CEC64B61161AE10B594F09E26A7E902ECBD0600691")
+      . assert(_ == "D31A8D34648E60DB7B86AFBC53EF7EC2A4ADED51296E08FEA9E2B5A736EE62D63DBEA45E8CA9671282FAFB69DA92728B1A71DE0A9E060B2905D6A5B67ECD3B3692DDBD7F2D778B8C9803AEE328091B58FAB324E4FAD675945585808B4831D7BC3FF4DEF08E4B7A9DE576D26586CEC64B61161AE10B594F09E26A7E902ECBD0600691")
 
       test(m"ChaCha20-Poly1305 rejects a tampered tag"):
         val key = SymmetricKey.generate[ChaCha20Poly1305]()
@@ -1156,45 +1156,45 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
 
       test(m"HKDF over SHA-256 produces RFC 5869's first vector"):
         val material: Data = Array.fill[Byte](22)(0x0b)
-        val salt = hex(t"000102030405060708090A0B0C")
-        val info = hex(t"F0F1F2F3F4F5F6F7F8F9")
+        val salt = hex("000102030405060708090A0B0C")
+        val info = hex("F0F1F2F3F4F5F6F7F8F9")
         KeyDerivation.hkdf[Sha2[256]](material, salt, info, 42).serialize[Hex]
-      . assert(_ == t"3CB25F25FAACD57A90434F64D0362F2A2D2D0A90CF1A5A4C5DB02D56ECC4C5BF34007208D5B887185865")
+      . assert(_ == "3CB25F25FAACD57A90434F64D0362F2A2D2D0A90CF1A5A4C5DB02D56ECC4C5BF34007208D5B887185865")
 
       test(m"HKDF with no salt or info produces RFC 5869's third vector"):
         val material: Data = Array.fill[Byte](22)(0x0b)
         KeyDerivation.hkdf[Sha2[256]](material, Data(), Data(), 42).serialize[Hex]
-      . assert(_ == t"8DA4E775A563C18F715F802A063C5A31B8A11F5C5EE1879EC3454E5F3C738D2D9D201395FAA4B61A96C8")
+      . assert(_ == "8DA4E775A563C18F715F802A063C5A31B8A11F5C5EE1879EC3454E5F3C738D2D9D201395FAA4B61A96C8")
 
       test(m"PBKDF2 over HMAC-SHA-256 with one iteration"):
-        KeyDerivation.pbkdf2[Sha2[256]](t"password".in[Data], t"salt".in[Data], 1, 32).serialize[Hex]
-      . assert(_ == t"120FB6CFFCF8B32C43E7225256C4F837A86548C92CCC35480805987CB70BE17B")
+        KeyDerivation.pbkdf2[Sha2[256]]("password".in[Data], "salt".in[Data], 1, 32).serialize[Hex]
+      . assert(_ == "120FB6CFFCF8B32C43E7225256C4F837A86548C92CCC35480805987CB70BE17B")
 
       test(m"PBKDF2 over HMAC-SHA-256 with 4096 iterations"):
-        KeyDerivation.pbkdf2[Sha2[256]](t"password".in[Data], t"salt".in[Data], 4096, 32).serialize[Hex]
-      . assert(_ == t"C5E478D59288C841AA530DB6845C4C8D962893A001CE4E11A4963873AA98134A")
+        KeyDerivation.pbkdf2[Sha2[256]]("password".in[Data], "salt".in[Data], 4096, 32).serialize[Hex]
+      . assert(_ == "C5E478D59288C841AA530DB6845C4C8D962893A001CE4E11A4963873AA98134A")
 
       test(m"PBKDF2 spans two blocks for RFC 7914's 64-byte vector"):
-        KeyDerivation.pbkdf2[Sha2[256]](t"passwd".in[Data], t"salt".in[Data], 1, 64).serialize[Hex]
-      . assert(_ == t"55AC046E56E3089FEC1691C22544B605F94185216DDE0465E68B9D57C20DACBC49CA9CCCF179B645991664B39D77EF317C71B845B1E30BD509112041D3A19783")
+        KeyDerivation.pbkdf2[Sha2[256]]("passwd".in[Data], "salt".in[Data], 1, 64).serialize[Hex]
+      . assert(_ == "55AC046E56E3089FEC1691C22544B605F94185216DDE0465E68B9D57C20DACBC49CA9CCCF179B645991664B39D77EF317C71B845B1E30BD509112041D3A19783")
 
       test(m"The Concat KDF derives RFC 7518 appendix C's key"):
-        val secret = hex(t"9E56D91D817135D372834283BF84269CFB316EA3DA806A48F6DAA7798CFE90C4")
+        val secret = hex("9E56D91D817135D372834283BF84269CFB316EA3DA806A48F6DAA7798CFE90C4")
         // The length-prefixed algorithm name and the RFC's two party names, then the key length
         // in bits.
-        val info = hex(t"000000074131323847434D00000005416C69636500000003426F6200000080")
+        val info = hex("000000074131323847434D00000005416C69636500000003426F6200000080")
         KeyDerivation.concat[Sha2[256]](secret, info, 16).serialize[Hex]
-      . assert(_ == t"56AA8DEAF8236D205C2228CD71A7101A")
+      . assert(_ == "56AA8DEAF8236D205C2228CD71A7101A")
 
       test(m"AES Key Wrap produces RFC 3394's 128-bit vector"):
         val key = SymmetricKey[AesKeyWrap[128]](counting(16))
-        key.wrap(hex(t"00112233445566778899AABBCCDDEEFF")).serialize[Hex]
-      . assert(_ == t"1FA68B0A8112B447AEF34BD8FB5A7B829D3E862371D2CFE5")
+        key.wrap(hex("00112233445566778899AABBCCDDEEFF")).serialize[Hex]
+      . assert(_ == "1FA68B0A8112B447AEF34BD8FB5A7B829D3E862371D2CFE5")
 
       test(m"AES Key Wrap produces RFC 3394's 256-bit vector"):
         val key = SymmetricKey[AesKeyWrap[256]](counting(32))
-        key.wrap(hex(t"00112233445566778899AABBCCDDEEFF000102030405060708090A0B0C0D0E0F")).serialize[Hex]
-      . assert(_ == t"28C9F404C4B810F4CBCCB35CFB87F8263F5786E2D80ED326CBC7F0E71A99F43BFB988B9B7A02DD21")
+        key.wrap(hex("00112233445566778899AABBCCDDEEFF000102030405060708090A0B0C0D0E0F")).serialize[Hex]
+      . assert(_ == "28C9F404C4B810F4CBCCB35CFB87F8263F5786E2D80ED326CBC7F0E71A99F43BFB988B9B7A02DD21")
 
       test(m"AES Key Wrap unwraps what it wrapped"):
         val key = SymmetricKey.generate[AesKeyWrap[192]]()
@@ -1210,24 +1210,24 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
       test(m"The pure-Scala provider wraps a key identically"):
         given Crypto = SoundnessCrypto
         val key = SymmetricKey[AesKeyWrap[128]](counting(16))
-        key.wrap(hex(t"00112233445566778899AABBCCDDEEFF")).serialize[Hex]
-      . assert(_ == t"1FA68B0A8112B447AEF34BD8FB5A7B829D3E862371D2CFE5")
+        key.wrap(hex("00112233445566778899AABBCCDDEEFF")).serialize[Hex]
+      . assert(_ == "1FA68B0A8112B447AEF34BD8FB5A7B829D3E862371D2CFE5")
 
       val kerckhoffs: Text =
-        t"A cipher system must not be required to be secret, and it must be able to fall into the hands of the enemy without inconvenience"
+        "A cipher system must not be required to be secret, and it must be able to fall into the hands of the enemy without inconvenience"
 
-      val principle: Data = t"The second principle of Auguste Kerckhoffs".in[Data]
-      val vector: Data = hex(t"1AF38C2DC2B96FFDD86694092341BC04")
+      val principle: Data = "The second principle of Auguste Kerckhoffs".in[Data]
+      val vector: Data = hex("1AF38C2DC2B96FFDD86694092341BC04")
 
       test(m"AES-128-CBC with HMAC-SHA-256 seals RFC 7518 appendix B.1"):
         val key = SymmetricKey[AesCbcHmac[256]](counting(32))
         key.seal(vector, principle, kerckhoffs.in[Data]).serialize[Hex]
-      . assert(_ == t"C80EDFA32DDF39D5EF00C0B468834279A2E46A1B8049F792F76BFE54B903A9C9A94AC9B47AD2655C5F10F9AEF71427E2FC6F9B3F399A221489F16362C703233609D45AC69864E3321CF82935AC4096C86E133314C54019E8CA7980DFA4B9CF1B384C486F3A54C51078158EE5D79DE59FBD34D848B3D69550A67646344427ADE54B8851FFB598F7F80074B9473C82E2DB652C3FA36B0A7C5B3219FAB3A30BC1C4")
+      . assert(_ == "C80EDFA32DDF39D5EF00C0B468834279A2E46A1B8049F792F76BFE54B903A9C9A94AC9B47AD2655C5F10F9AEF71427E2FC6F9B3F399A221489F16362C703233609D45AC69864E3321CF82935AC4096C86E133314C54019E8CA7980DFA4B9CF1B384C486F3A54C51078158EE5D79DE59FBD34D848B3D69550A67646344427ADE54B8851FFB598F7F80074B9473C82E2DB652C3FA36B0A7C5B3219FAB3A30BC1C4")
 
       test(m"AES-256-CBC with HMAC-SHA-512 gives appendix B.3's tag"):
         val key = SymmetricKey[AesCbcHmac[512]](counting(64))
         key.seal(vector, principle, kerckhoffs.in[Data]).serialize[Hex].keep(64, Rtl)
-      . assert(_ == t"4DD3B4C088A7F45C216839645B2012BF2E6269A8C56A816DBC1B267761955BC5")
+      . assert(_ == "4DD3B4C088A7F45C216839645B2012BF2E6269A8C56A816DBC1B267761955BC5")
 
       test(m"AES-CBC with HMAC opens what it sealed"):
         val key = SymmetricKey.generate[AesCbcHmac[384]]()
@@ -1237,7 +1237,7 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
       test(m"AES-CBC with HMAC rejects altered associated data"):
         val key = SymmetricKey.generate[AesCbcHmac[256]]()
         val box = key.seal(vector, principle, kerckhoffs.in[Data])
-        capture[Crypto.Error](key.unseal(vector, t"The first principle".in[Data], box)).reason
+        capture[Crypto.Error](key.unseal(vector, "The first principle".in[Data], box)).reason
       . assert(_ == Crypto.Error.Reason.BadTag)
 
       test(m"AES-192-GCM seals and opens"):
@@ -1265,15 +1265,15 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
 
       test(m"RSA-OAEP with SHA-256 encrypts and decrypts"):
         val key = PrivateKey.generate[RsaOaep[2048, Sha2[256]]]()
-        val message: Data = key.public.uncloak(t"Hello world".encrypt(InitializationVector.random))
+        val message: Data = key.public.uncloak("Hello world".encrypt(InitializationVector.random))
         key.uncloak(message.decrypt.as[Text])
-      . assert(_ == t"Hello world")
+      . assert(_ == "Hello world")
 
       test(m"RSA-OAEP with SHA-1 encrypts and decrypts"):
         val key = PrivateKey.generate[RsaOaep[2048, Sha1]]()
-        val message: Data = key.public.uncloak(t"Hello world".encrypt(InitializationVector.random))
+        val message: Data = key.public.uncloak("Hello world".encrypt(InitializationVector.random))
         key.uncloak(message.decrypt.as[Text])
-      . assert(_ == t"Hello world")
+      . assert(_ == "Hello world")
 
       test(m"An ECDSA signature converts to its fixed-width form and back"):
         val key = PrivateKey.generate[Ecdsa[256]]()
@@ -1344,40 +1344,40 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
       // made by one is accepted by the other.
       val pure = SoundnessCrypto
       val jdk = JavaBaseCrypto
-      val sunscreen = t"Ladies and Gentlemen of the class of '99: If I could offer you only one tip for the future, sunscreen would be it."
+      val sunscreen = "Ladies and Gentlemen of the class of '99: If I could offer you only one tip for the future, sunscreen would be it."
 
       def bytes(length: Int, seed: Int): Data = Array.tabulate[Byte](length)(index => (index*7 + seed).toByte)
 
       test(m"AES-128 encrypts FIPS 197's appendix C.1 block"):
-        val key = t"000102030405060708090A0B0C0D0E0F".deserialize[Hex]
-        val plaintext = t"00112233445566778899AABBCCDDEEFF".deserialize[Hex]
-        pure.aes.encrypt(t"AES/ECB/NoPadding", key, Unset, plaintext).serialize[Hex]
-      . assert(_ == t"69C4E0D86A7B0430D8CDB78070B4C55A")
+        val key = "000102030405060708090A0B0C0D0E0F".deserialize[Hex]
+        val plaintext = "00112233445566778899AABBCCDDEEFF".deserialize[Hex]
+        pure.aes.encrypt("AES/ECB/NoPadding", key, Unset, plaintext).serialize[Hex]
+      . assert(_ == "69C4E0D86A7B0430D8CDB78070B4C55A")
 
       test(m"AES-256 encrypts FIPS 197's appendix C.3 block"):
-        val key = t"000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F".deserialize[Hex]
-        val plaintext = t"00112233445566778899AABBCCDDEEFF".deserialize[Hex]
-        pure.aes.encrypt(t"AES/ECB/NoPadding", key, Unset, plaintext).serialize[Hex]
-      . assert(_ == t"8EA2B7CA516745BFEAFC49904B496089")
+        val key = "000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F".deserialize[Hex]
+        val plaintext = "00112233445566778899AABBCCDDEEFF".deserialize[Hex]
+        pure.aes.encrypt("AES/ECB/NoPadding", key, Unset, plaintext).serialize[Hex]
+      . assert(_ == "8EA2B7CA516745BFEAFC49904B496089")
 
       test(m"AES-256 decrypts FIPS 197's appendix C.3 block"):
-        val key = t"000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F".deserialize[Hex]
-        pure.aes.decrypt(t"AES/ECB/NoPadding", key, Unset, t"8EA2B7CA516745BFEAFC49904B496089".deserialize[Hex]).serialize[Hex]
-      . assert(_ == t"00112233445566778899AABBCCDDEEFF")
+        val key = "000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F".deserialize[Hex]
+        pure.aes.decrypt("AES/ECB/NoPadding", key, Unset, "8EA2B7CA516745BFEAFC49904B496089".deserialize[Hex]).serialize[Hex]
+      . assert(_ == "00112233445566778899AABBCCDDEEFF")
 
-      val modes = List(t"CBC", t"ECB", t"CTR", t"CFB", t"OFB")
-      val paddings = List(t"PKCS5Padding", t"ISO10126Padding", t"NoPadding")
+      val modes = List("CBC", "ECB", "CTR", "CFB", "OFB")
+      val paddings = List("PKCS5Padding", "ISO10126Padding", "NoPadding")
       val keySizes = List(16, 24, 32)
       val lengths = List(0, 1, 15, 16, 17, 31, 32, 33, 100)
 
       // `NoPadding` needs whole blocks in the block-structured modes, and the JDK refuses to pad
       // CTR at all (which the pure provider mirrors).
       def aligned(mode: Text, padding: Text, length: Int): Boolean =
-        (padding != t"NoPadding" || !(mode == t"CBC" || mode == t"ECB") || length%16 == 0)
-        && (mode != t"CTR" || padding == t"NoPadding")
+        (padding != "NoPadding" || !(mode == "CBC" || mode == "ECB") || length%16 == 0)
+        && (mode != "CTR" || padding == "NoPadding")
 
-      def ivOf(mode: Text): Optional[Data] = if mode == t"ECB" then Unset else bytes(16, 3)
-      def ivSize(mode: Text): Optional[Int] = if mode == t"ECB" then Unset else 16
+      def ivOf(mode: Text): Optional[Data] = if mode == "ECB" then Unset else bytes(16, 3)
+      def ivSize(mode: Text): Optional[Int] = if mode == "ECB" then Unset else 16
 
       test(m"Every AES mode, padding and key size the JDK decrypts matches the pure provider's"):
         modes.all: mode =>
@@ -1395,7 +1395,7 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
 
       test(m"Deterministic AES paddings produce the JDK's exact ciphertext"):
         modes.all: mode =>
-          List(t"PKCS5Padding", t"NoPadding").all: padding =>
+          List("PKCS5Padding", "NoPadding").all: padding =>
             lengths.filter(aligned(mode, padding, _)).all: length =>
               val transformation = t"AES/$mode/$padding"
               val key = bytes(32, 13)
@@ -1407,7 +1407,7 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
 
       test(m"AES streaming sessions match the whole-value form for every chunking"):
         modes.all: mode =>
-          paddings.filter(_ != t"ISO10126Padding").filter(aligned(mode, _, 96)).all: padding =>
+          paddings.filter(_ != "ISO10126Padding").filter(aligned(mode, _, 96)).all: padding =>
             List(1, 5, 16, 17, 64).all: chunk =>
               val transformation = t"AES/$mode/$padding"
               val key = bytes(16, 17)
@@ -1426,27 +1426,27 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
 
       test(m"The pure provider rejects corrupted PKCS#7 padding as BadPadding"):
         val key = bytes(16, 1)
-        val ciphertext = pure.aes.encrypt(t"AES/CBC/PKCS5Padding", key, bytes(16, 2), bytes(20, 3))
+        val ciphertext = pure.aes.encrypt("AES/CBC/PKCS5Padding", key, bytes(16, 2), bytes(20, 3))
         val tampered = Array.unsafeJvm(ciphertext).clone
         tampered(tampered.length - 1) = (tampered(tampered.length - 1) ^ 0x55).toByte
         try
-          pure.aes.decrypt(t"AES/CBC/PKCS5Padding", key, 16, Array.unsafeFrozen(tampered))
+          pure.aes.decrypt("AES/CBC/PKCS5Padding", key, 16, Array.unsafeFrozen(tampered))
           Unset
         catch case error: Exception => failureReason(error)
       . assert(_ == Crypto.Error.Reason.BadPadding)
 
       test(m"HMAC-SHA-256 produces RFC 4231's first test case"):
-        pure.hmac(t"HmacSHA256").mac(Array.fill[Byte](20)(0x0b), t"Hi There".bytestream).serialize[Hex]
-      . assert(_ == t"B0344C61D8DB38535CA8AFCEAF0BF12B881DC200C9833DA726E9376C2E32CFF7")
+        pure.hmac("HmacSHA256").mac(Array.fill[Byte](20)(0x0b), "Hi There".bytestream).serialize[Hex]
+      . assert(_ == "B0344C61D8DB38535CA8AFCEAF0BF12B881DC200C9833DA726E9376C2E32CFF7")
 
       test(m"HMAC-SHA-512 produces RFC 4231's seventh test case (a long key)"):
         val key = Array.fill[Byte](131)(0xaa.toByte)
-        val message = t"This is a test using a larger than block-size key and a larger than block-size data. The key needs to be hashed before being used by the HMAC algorithm.".bytestream
-        pure.hmac(t"HmacSHA512").mac(key, message).serialize[Hex]
-      . assert(_ == t"E37B6A775DC87DBAA4DFA9F96E5E3FFDDEBD71F8867289865DF5A32D20CDC944B6022CAC3C4982B10D5EEB55C3E4DE15134676FB6DE0446065C97440FA8C6A58")
+        val message = "This is a test using a larger than block-size key and a larger than block-size data. The key needs to be hashed before being used by the HMAC algorithm.".bytestream
+        pure.hmac("HmacSHA512").mac(key, message).serialize[Hex]
+      . assert(_ == "E37B6A775DC87DBAA4DFA9F96E5E3FFDDEBD71F8867289865DF5A32D20CDC944B6022CAC3C4982B10D5EEB55C3E4DE15134676FB6DE0446065C97440FA8C6A58")
 
       test(m"Every HMAC matches the JDK's for short, block-sized and long keys"):
-        List(t"HmacMD5", t"HmacSHA1", t"HmacSHA224", t"HmacSHA256", t"HmacSHA384", t"HmacSHA512").all: name =>
+        List("HmacMD5", "HmacSHA1", "HmacSHA224", "HmacSHA256", "HmacSHA384", "HmacSHA512").all: name =>
           List(1, 20, 63, 64, 65, 127, 128, 129, 300).all: keyLength =>
             val key = bytes(keyLength, 2)
             Array.same(pure.hmac(name).mac(key, sunscreen.bytestream), jdk.hmac(name).mac(key, sunscreen.bytestream))
@@ -1455,15 +1455,15 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
       test(m"AES-GCM produces NIST's test case 2"):
         val zeros16 = Array.fill[Byte](16)(0)
         pure.aesGcm.seal(zeros16, Array.fill[Byte](12)(0), Data(), zeros16).serialize[Hex]
-      . assert(_ == t"0388DACE60B6A392F328C2B971B2FE78AB6E47D42CEC13BDF53A67B21257BDDF")
+      . assert(_ == "0388DACE60B6A392F328C2B971B2FE78AB6E47D42CEC13BDF53A67B21257BDDF")
 
       test(m"AES-GCM produces NIST's test case 4 (associated data, partial block)"):
-        val key = t"FEFFE9928665731C6D6A8F9467308308".deserialize[Hex]
-        val nonce = t"CAFEBABEFACEDBADDECAF888".deserialize[Hex]
-        val plaintext = t"D9313225F88406E5A55909C5AFF5269A86A7A9531534F7DA2E4C303D8A318A721C3C0C95956809532FCF0E2449A6B525B16AEDF5AA0DE657BA637B39".deserialize[Hex]
-        val associated = t"FEEDFACEDEADBEEFFEEDFACEDEADBEEFABADDAD2".deserialize[Hex]
+        val key = "FEFFE9928665731C6D6A8F9467308308".deserialize[Hex]
+        val nonce = "CAFEBABEFACEDBADDECAF888".deserialize[Hex]
+        val plaintext = "D9313225F88406E5A55909C5AFF5269A86A7A9531534F7DA2E4C303D8A318A721C3C0C95956809532FCF0E2449A6B525B16AEDF5AA0DE657BA637B39".deserialize[Hex]
+        val associated = "FEEDFACEDEADBEEFFEEDFACEDEADBEEFABADDAD2".deserialize[Hex]
         pure.aesGcm.seal(key, nonce, associated, plaintext).serialize[Hex]
-      . assert(_ == t"42831EC2217774244B7221B784D0D49CE3AA212F2C02A4E035C17E2329ACA12E21D514B25466931C7D8F6A5AAC84AA051BA30B396A0AAC973D58E091" + t"5BC94FBC3221A5DB94FAE95AE7121A47")
+      . assert(_ == "42831EC2217774244B7221B784D0D49CE3AA212F2C02A4E035C17E2329ACA12E21D514B25466931C7D8F6A5AAC84AA051BA30B396A0AAC973D58E091" + "5BC94FBC3221A5DB94FAE95AE7121A47")
 
       test(m"AES-GCM interoperates with the JDK in both directions, and rejects tampering"):
         List(16, 32).all: keySize =>
@@ -1483,16 +1483,16 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
       . assert(identity)
 
       test(m"The pure ChaCha20 produces RFC 8439's keystream"):
-        val key = t"000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F".deserialize[Hex]
-        pure.chaCha20.xor(key, t"000000000000004A00000000".deserialize[Hex], 1, sunscreen.bytestream).serialize[Hex]
-      . assert(_ == t"6E2E359A2568F98041BA0728DD0D6981E97E7AEC1D4360C20A27AFCCFD9FAE0BF91B65C5524733AB8F593DABCD62B3571639D624E65152AB8F530C359F0861D807CA0DBF500D6A6156A38E088A22B65E52BC514D16CCF806818CE91AB77937365AF90BBF74A35BE6B40B8EEDF2785E42874D")
+        val key = "000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F".deserialize[Hex]
+        pure.chaCha20.xor(key, "000000000000004A00000000".deserialize[Hex], 1, sunscreen.bytestream).serialize[Hex]
+      . assert(_ == "6E2E359A2568F98041BA0728DD0D6981E97E7AEC1D4360C20A27AFCCFD9FAE0BF91B65C5524733AB8F593DABCD62B3571639D624E65152AB8F530C359F0861D807CA0DBF500D6A6156A38E088A22B65E52BC514D16CCF806818CE91AB77937365AF90BBF74A35BE6B40B8EEDF2785E42874D")
 
       test(m"The pure ChaCha20-Poly1305 produces RFC 8439's ciphertext and tag"):
-        val key = t"808182838485868788898A8B8C8D8E8F909192939495969798999A9B9C9D9E9F".deserialize[Hex]
-        val nonce = t"070000004041424344454647".deserialize[Hex]
-        val associated = t"50515253C0C1C2C3C4C5C6C7".deserialize[Hex]
+        val key = "808182838485868788898A8B8C8D8E8F909192939495969798999A9B9C9D9E9F".deserialize[Hex]
+        val nonce = "070000004041424344454647".deserialize[Hex]
+        val associated = "50515253C0C1C2C3C4C5C6C7".deserialize[Hex]
         pure.chaCha20Poly1305.seal(key, nonce, associated, sunscreen.bytestream).serialize[Hex]
-      . assert(_ == t"D31A8D34648E60DB7B86AFBC53EF7EC2A4ADED51296E08FEA9E2B5A736EE62D63DBEA45E8CA9671282FAFB69DA92728B1A71DE0A9E060B2905D6A5B67ECD3B3692DDBD7F2D778B8C9803AEE328091B58FAB324E4FAD675945585808B4831D7BC3FF4DEF08E4B7A9DE576D26586CEC64B61161AE10B594F09E26A7E902ECBD0600691")
+      . assert(_ == "D31A8D34648E60DB7B86AFBC53EF7EC2A4ADED51296E08FEA9E2B5A736EE62D63DBEA45E8CA9671282FAFB69DA92728B1A71DE0A9E060B2905D6A5B67ECD3B3692DDBD7F2D778B8C9803AEE328091B58FAB324E4FAD675945585808B4831D7BC3FF4DEF08E4B7A9DE576D26586CEC64B61161AE10B594F09E26A7E902ECBD0600691")
 
       test(m"ChaCha20-Poly1305 interoperates with the JDK in both directions"):
         List(0, 1, 15, 16, 17, 64, 65).all: length =>
@@ -1520,14 +1520,14 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
         info.in[Der].data
 
       test(m"The pure X25519 agrees on RFC 7748's shared secret"):
-        val romeo = pkcs8(KeyAlgorithm.X25519, t"77076D0A7318A57D3C16C17251B26645DF4C2F87EBC0992AB177FBA51DB92C2A", t"8520F0098930A754748B7DDCB43EF75A0DBF3A0D26381AF4EBA4A98EAA9B4E6A")
-        val juliet = spki(KeyAlgorithm.X25519, t"DE9EDB7D7B7DC1B4D35B61C2ECE435373F8343C85B78674DADFC7E146F882B4F")
+        val romeo = pkcs8(KeyAlgorithm.X25519, "77076D0A7318A57D3C16C17251B26645DF4C2F87EBC0992AB177FBA51DB92C2A", "8520F0098930A754748B7DDCB43EF75A0DBF3A0D26381AF4EBA4A98EAA9B4E6A")
+        val juliet = spki(KeyAlgorithm.X25519, "DE9EDB7D7B7DC1B4D35B61C2ECE435373F8343C85B78674DADFC7E146F882B4F")
         pure.x25519.agree(romeo, juliet).serialize[Hex]
-      . assert(_ == t"4A5D9D5BA4CE2DE1728E3BF480350F25E07E21C947D19E3376F09B3C1E161742")
+      . assert(_ == "4A5D9D5BA4CE2DE1728E3BF480350F25E07E21C947D19E3376F09B3C1E161742")
 
       test(m"The pure X25519 derives RFC 7748's public key from the private scalar"):
-        val romeo = pkcs8(KeyAlgorithm.X25519, t"77076D0A7318A57D3C16C17251B26645DF4C2F87EBC0992AB177FBA51DB92C2A", t"8520F0098930A754748B7DDCB43EF75A0DBF3A0D26381AF4EBA4A98EAA9B4E6A")
-        Array.same(pure.x25519.privateToPublic(romeo), spki(KeyAlgorithm.X25519, t"8520F0098930A754748B7DDCB43EF75A0DBF3A0D26381AF4EBA4A98EAA9B4E6A"))
+        val romeo = pkcs8(KeyAlgorithm.X25519, "77076D0A7318A57D3C16C17251B26645DF4C2F87EBC0992AB177FBA51DB92C2A", "8520F0098930A754748B7DDCB43EF75A0DBF3A0D26381AF4EBA4A98EAA9B4E6A")
+        Array.same(pure.x25519.privateToPublic(romeo), spki(KeyAlgorithm.X25519, "8520F0098930A754748B7DDCB43EF75A0DBF3A0D26381AF4EBA4A98EAA9B4E6A"))
       . assert(identity)
 
       test(m"Pure and JDK X25519 keys agree with each other"):
@@ -1539,19 +1539,19 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
       . assert(identity)
 
       test(m"The pure Ed25519 produces RFC 8032's first test signature"):
-        val key = pkcs8(KeyAlgorithm.Ed25519, t"9D61B19DEFFD5A60BA844AF492EC2CC44449C5697B326919703BAC031CAE7F60", t"D75A980182B10AB7D54BFED3C964073A0EE172F3DAA62325AF021A68F707511A")
+        val key = pkcs8(KeyAlgorithm.Ed25519, "9D61B19DEFFD5A60BA844AF492EC2CC44449C5697B326919703BAC031CAE7F60", "D75A980182B10AB7D54BFED3C964073A0EE172F3DAA62325AF021A68F707511A")
         pure.ed25519.sign(Data(), key).serialize[Hex]
-      . assert(_ == t"E5564300C360AC729086E2CC806E828A84877F1EB8E5D974D873E065224901555FB8821590A33BACC61E39701CF9B46BD25BF5F0595BBE24655141438E7A100B")
+      . assert(_ == "E5564300C360AC729086E2CC806E828A84877F1EB8E5D974D873E065224901555FB8821590A33BACC61E39701CF9B46BD25BF5F0595BBE24655141438E7A100B")
 
       test(m"The pure Ed25519 produces RFC 8032's second test signature and derives its public key"):
-        val key = pkcs8(KeyAlgorithm.Ed25519, t"4CCD089B28FF96DA9DB6C346EC114E0F5B8A319F35ABA624DA8CF6ED4FB8A6FB", t"3D4017C3E843895A92B70AA74D1B7EBC9C982CCF2EC4968CC0CD55F12AF4660C")
-        val public = spki(KeyAlgorithm.Ed25519, t"3D4017C3E843895A92B70AA74D1B7EBC9C982CCF2EC4968CC0CD55F12AF4660C")
-        val message = t"72".deserialize[Hex]
+        val key = pkcs8(KeyAlgorithm.Ed25519, "4CCD089B28FF96DA9DB6C346EC114E0F5B8A319F35ABA624DA8CF6ED4FB8A6FB", "3D4017C3E843895A92B70AA74D1B7EBC9C982CCF2EC4968CC0CD55F12AF4660C")
+        val public = spki(KeyAlgorithm.Ed25519, "3D4017C3E843895A92B70AA74D1B7EBC9C982CCF2EC4968CC0CD55F12AF4660C")
+        val message = "72".deserialize[Hex]
         val signature = pure.ed25519.sign(message, key)
-        signature.serialize[Hex] == t"92A009A9F0D4CAB8720E820B5F642540A2B27B5416503F8FB3762223EBDB69DA085AC1E43E15996E458F3613D0F11D8C387B2EAEB4302AEEB00D291612BB0C00"
+        signature.serialize[Hex] == "92A009A9F0D4CAB8720E820B5F642540A2B27B5416503F8FB3762223EBDB69DA085AC1E43E15996E458F3613D0F11D8C387B2EAEB4302AEEB00D291612BB0C00"
         && Array.same(pure.ed25519.privateToPublic(key), public)
         && pure.ed25519.verify(message, signature, public)
-        && !pure.ed25519.verify(t"73".deserialize[Hex], signature, public)
+        && !pure.ed25519.verify("73".deserialize[Hex], signature, public)
       . assert(identity)
 
       test(m"Pure and JDK Ed25519 signatures verify under each other"):
@@ -1578,15 +1578,15 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
       import chronometries.unixChronometry
 
       val subject = Distinguished
-                     ( commonName = t"asn1.example.com",
-                       organization = t"Propensive",
-                       country = t"GB" )
+                     ( commonName = "asn1.example.com",
+                       organization = "Propensive",
+                       country = "GB" )
 
       val period = Instant(1_600_000_000_000L) ~ Instant(1_900_000_000_000L)
 
       def certificate(): Certificate =
         val key = PrivateKey.generate[Rsa[2048]]()
-        Certificate.selfSigned(subject, key, period, BigInt(1), alternatives = List(t"example.com"))
+        Certificate.selfSigned(subject, key, period, BigInt(1), alternatives = List("example.com"))
 
       // The JDK's X.509 implementation is an independent reader of what enigmatic writes: it
       // parses the structure, decodes every field, and — through `verify` — checks the signature
@@ -1638,10 +1638,10 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
         val parsed = parse(certificate())
 
         List
-         ( parsed.getSubjectX500Principal.nn.getName.nn.tt,
-           Universal.toString(parsed.getSerialNumber.nn).nn.tt,
+         ( parsed.getSubjectX500Principal.nn.getName.nn,
+           Universal.toString(parsed.getSerialNumber.nn).nn,
            parsed.getNotBefore.nn.getTime.show )
-      . assert(_ == List(t"CN=asn1.example.com,O=Propensive,C=GB", t"1", t"1600000000000"))
+      . assert(_ == List("CN=asn1.example.com,O=Propensive,C=GB", "1", "1600000000000"))
 
       test(m"The JDK reads back the subject alternative names"):
         val names = parse(certificate()).getSubjectAlternativeNames.nn
@@ -1782,7 +1782,7 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
       // presents a certificate over a classical key that the ML-DSA key issued, together with the
       // ML-DSA key's own self-signed certificate.
       val issuerName =
-        Distinguished(commonName = t"swarm.example.com", organization = t"Propensive")
+        Distinguished(commonName = "swarm.example.com", organization = "Propensive")
 
       def chain(): (PrivateKey[MlDsa[65]], PrivateKey[Ecdsa[256]], Certificate, Certificate) =
         val root = PrivateKey.generate[MlDsa[65]]()
@@ -1794,7 +1794,7 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
         val leafCertificate =
           Certificate.issued
             ( subject, leaf.public, issuerName, root, period, BigInt(2),
-              alternatives = List(t"localhost") )
+              alternatives = List("localhost") )
 
         (root, leaf, rootCertificate, leafCertificate)
 
@@ -1816,9 +1816,9 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
         ( parsed.getIssuerX500Principal.nn.getName == parse(root).getSubjectX500Principal.nn.getName,
           parsed.getSubjectX500Principal.nn.getName
           == parse(certificate()).getSubjectX500Principal.nn.getName,
-          parsed.getPublicKey.nn.getAlgorithm.nn.tt,
-          parsed.getSigAlgName.nn.tt )
-      . assert(_ == (true, true, t"EC", t"ML-DSA-65"))
+          parsed.getPublicKey.nn.getAlgorithm.nn,
+          parsed.getSigAlgName.nn )
+      . assert(_ == (true, true, "EC", "ML-DSA-65"))
 
       test(m"An issued certificate's authority key identifier is the issuer's"):
         val (_, _, root, leaf) = chain()
@@ -1914,9 +1914,9 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
               socket.setSoTimeout(10000)
               socket.startHandshake()
               socket.getInputStream.nn.read()
-              failure.complete(t"")
+              failure.complete("")
             finally socket.close()
-          catch case error: Exception => failure.complete(Universal.toString(error).tt)
+          catch case error: Exception => failure.complete(Universal.toString(error))
 
         val server = java.lang.Thread(runnable)
         server.start()
@@ -1934,13 +1934,13 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
               socket.getOutputStream.nn.flush()
               failure.get(10, juc.TimeUnit.SECONDS).nn
             finally socket.close()
-          catch case error: Exception => Universal.toString(error).tt
+          catch case error: Exception => Universal.toString(error)
           finally
             serverSocket.close()
             server.join(10000)
 
         val chainOk = presented match
-          case null => t"no chain was presented"
+          case null => "no chain was presented"
           case chain =>
             if chain.length != 2 then t"chain of ${chain.length}" else
               val leaf0 = chain(0).nn
@@ -1949,21 +1949,21 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
               // [java-boundary] fresh array returned by the JDK, retained by nobody else
               val leafDer = Array.unsafeFrozen(leaf0.getEncoded.nn).serialize[Hex]
               val expected = leafCertificate.in[Der].data.serialize[Hex]
-              if leafDer == expected then t"" else t"a different leaf"
+              if leafDer == expected then "" else "a different leaf"
 
         (outcome, chainOk)
-      . assert(_ == (t"", t""))
+      . assert(_ == ("", ""))
 
       test(m"A TLS identity holds the chain it was given, and its certificate's names"):
         val key = PrivateKey.generate[Ecdsa[256]]()
 
         val certificate0 =
           Certificate.selfSigned
-            ( subject, key, period, BigInt(21), alternatives = List(t"Elsinore.example") )
+            ( subject, key, period, BigInt(21), alternatives = List("Elsinore.example") )
 
         val identity = Tls.Identity.certified(key, List(certificate0))
-        (identity.names, identity.key.getAlgorithm.nn.tt, identity.covers(t"elsinore.example"))
-      . assert(_ == (List(t"elsinore.example"), t"EC", true))
+        (identity.names, identity.key.getAlgorithm.nn, identity.covers("elsinore.example"))
+      . assert(_ == (List("elsinore.example"), "EC", true))
 
       test(m"A TLS identity is made from an RSA key and from an Ed25519 key"):
         val rsa = PrivateKey.generate[Rsa[2048]]()
@@ -1972,8 +1972,8 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
         List
           ( Tls.Identity.certified(rsa, List(Certificate.selfSigned(subject, rsa, period, BigInt(22)))),
             Tls.Identity.certified(edwards, List(Certificate.selfSigned(subject, edwards, period, BigInt(23)))) )
-        . map(_.key.getAlgorithm.nn.tt)
-      . assert(_ == List(t"RSA", t"EdDSA"))
+        . map(_.key.getAlgorithm.nn)
+      . assert(_ == List("RSA", "EdDSA"))
 
       test(m"A TLS identity with no certificate is refused"):
         capture[Certificate.Path.Error](Tls.Identity.certified(PrivateKey.generate[Ecdsa[256]](), Nil)).reason
@@ -1982,7 +1982,7 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
       test(m"A TLS identity whose key is not the one certified is refused"):
         val certificate0 = Certificate.selfSigned(subject, PrivateKey.generate[Ecdsa[256]](), period, BigInt(24))
         capture[PrivateKey.Error](Tls.Identity.certified(PrivateKey.generate[Ecdsa[256]](), List(certificate0))).reason
-      . assert(_ == PrivateKey.Error.Reason.Mismatch(t"the certified", t"another"))
+      . assert(_ == PrivateKey.Error.Reason.Mismatch("the certified", "another"))
 
       test(m"A TLS identity over something that is not a certificate is refused"):
         val key = PrivateKey.generate[Ecdsa[256]]()
@@ -1992,7 +1992,7 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
       // Certificate signing requests (PKCS#10). The JDK has no public reader of them, so its part
       // here is the one that matters: an independent provider checking the signature, under the
       // key the request names, over the bytes of the `CertificationRequestInfo`.
-      val names = List(t"elsinore.example", t"www.elsinore.example")
+      val names = List("elsinore.example", "www.elsinore.example")
 
       def info(request: Certificate.Request): Data = request.asn1 match
         case Asn1.Sequence(List(info, _, _)) => info.in[Der].data
@@ -2067,8 +2067,8 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
 
       test(m"A signing request's names are in a subjectAltName extension"):
         val key = PrivateKey.generate[Ecdsa[256]]()
-        val request = Certificate.Request(key, List(t"dunsinane.example"))
-        val name: Asn1 = Asn1.Tagged(2, false, Asn1.Ia5String(t"dunsinane.example"))
+        val request = Certificate.Request(key, List("dunsinane.example"))
+        val name: Asn1 = Asn1.Tagged(2, false, Asn1.Ia5String("dunsinane.example"))
         val expected: Asn1 = Asn1.Sequence(List(name))
         request.extension(List(2, 5, 29, 17)).let(Der(_)) == expected.in[Der]
       . assert(identity)
@@ -2085,10 +2085,10 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
             attributes.in[Der].data.serialize[Hex]
 
           case _ =>
-            t""
+            ""
 
         (request.alternatives, attributes)
-      . assert(_ == (Nil, t"A000"))
+      . assert(_ == (Nil, "A000"))
 
       test(m"A signing request's subject is empty unless one is given"):
         Certificate.Request(PrivateKey.generate[Ecdsa[256]](), names).subject
@@ -2115,8 +2115,8 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
       . assert(_ == (names, true, true))
 
       test(m"A signing request's PEM is labelled as a certificate request"):
-        Certificate.Request(PrivateKey.generate[Ecdsa[256]](), names).pem.serialize.cut(t"\n").head
-      . assert(_ == t"-----BEGIN CERTIFICATE REQUEST-----")
+        Certificate.Request(PrivateKey.generate[Ecdsa[256]](), names).pem.serialize.cut("\n").head
+      . assert(_ == "-----BEGIN CERTIFICATE REQUEST-----")
 
       test(m"A signing request round-trips through PEM"):
         val original = Certificate.Request(PrivateKey.generate[Ecdsa[256]](), names)
@@ -2173,10 +2173,10 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
 
       test(m"A signing request under a digest with no assigned algorithm is refused"):
         capture[Certificate.Error]:
-          given Signature.Digest = Signature.Digest(t"MD5")
+          given Signature.Digest = Signature.Digest("MD5")
           Certificate.Request(PrivateKey.generate[Ecdsa[256]](), names)
         . reason
-      . assert(_ == Certificate.Error.Reason.UnknownAlgorithm(t"MD5"))
+      . assert(_ == Certificate.Error.Reason.UnknownAlgorithm("MD5"))
 
       test(m"A certificate's alternative names are read back"):
         val key = PrivateKey.generate[Ecdsa[256]]()
@@ -2197,13 +2197,13 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
           builder.redirectErrorStream(true)
           val process = builder.start().nn
           val stdin = process.getOutputStream.nn
-          stdin.write(input.s.getBytes("US-ASCII"))
+          stdin.write(Primitive.getBytes(input, "US-ASCII"))
           stdin.close()
-          val output = String(process.getInputStream.nn.readAllBytes().nn, "UTF-8").tt
+          val output = String(process.getInputStream.nn.readAllBytes().nn, "UTF-8")
           (process.waitFor(), output)
         catch case _: ji.IOException => Unset
 
-      if openssl(t"", "version").absent
+      if openssl("", "version").absent
       then
         val notice = "No openssl installed; skipping its signing-request checks."
         java.lang.System.out.nn.println(notice)
@@ -2211,7 +2211,7 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
         // The request is piped to `openssl req`, which reads its standard input.
         def examine(request: Certificate.Request): (Int, Text) =
           openssl(request.pem.serialize, "req", "-inform", "PEM", "-verify", "-noout", "-text")
-          . or((-1, t""))
+          . or((-1, ""))
 
         test(m"OpenSSL verifies an ECDSA signing request"):
           examine(Certificate.Request(PrivateKey.generate[Ecdsa[256]](), names))(0)
@@ -2227,11 +2227,11 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
 
         test(m"OpenSSL reads a signing request's names"):
           examine(Certificate.Request(PrivateKey.generate[Ecdsa[256]](), names))(1)
-        . assert(_.contains(t"DNS:elsinore.example, DNS:www.elsinore.example"))
+        . assert(_.contains("DNS:elsinore.example, DNS:www.elsinore.example"))
 
         test(m"OpenSSL reads a signing request's subject"):
           examine(Certificate.Request(PrivateKey.generate[Ecdsa[256]](), names, subject))(1)
-        . assert(_.contains(t"asn1.example.com"))
+        . assert(_.contains("asn1.example.com"))
 
         test(m"OpenSSL refuses a tampered signing request"):
           examine(tamper(Certificate.Request(PrivateKey.generate[Rsa[2048]](), names)))(0)
@@ -2292,7 +2292,7 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
       test(m"A P-256 COSE_Key is written in CTAP2's canonical order"):
         val key = PrivateKey.generate[Ecdsa[256]]().public
         Cose.Key(key).encoded.let(_.serialize[Hex].keep(20))
-      . assert(_ == t"A5010203262001215820")
+      . assert(_ == "A5010203262001215820")
 
       test(m"An Ed25519 COSE_Key round-trips, and names EdDSA"):
         val key = PrivateKey.generate[Ed25519]().public
@@ -2320,9 +2320,9 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
       val period = Instant(1_600_000_000_000L) ~ Instant(1_900_000_000_000L)
       val during: Clock = Clock.fixed(Instant.of[Unix](1_700_000_000_000L))
       val after: Clock = Clock.fixed(Instant.of[Unix](1_950_000_000_000L))
-      val globe = Distinguished(commonName = t"Globe Root", organization = t"Globe", country = t"GB")
-      val company = Distinguished(commonName = t"King's Men", organization = t"Globe")
-      val player = Distinguished(commonName = t"burbage.example.com", organizationalUnit = t"Players")
+      val globe = Distinguished(commonName = "Globe Root", organization = "Globe", country = "GB")
+      val company = Distinguished(commonName = "King's Men", organization = "Globe")
+      val player = Distinguished(commonName = "burbage.example.com", organizationalUnit = "Players")
 
       val rootKey = PrivateKey.generate[Ecdsa[384]]()
       val companyKey = PrivateKey.generate[Ecdsa[256]]()
@@ -2342,7 +2342,7 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
 
       test(m"A certificate's subject and issuer are read back"):
         (leaf.subject.let(_.commonName), leaf.issuer.let(_.commonName), leaf.serial)
-      . assert(_ == (t"burbage.example.com", t"King's Men", BigInt(3)))
+      . assert(_ == ("burbage.example.com", "King's Men", BigInt(3)))
 
       test(m"A certificate's validity period is read back"):
         (leaf.notBefore.let(_.long), leaf.notAfter.let(_.long))
@@ -2406,7 +2406,7 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
 
       test(m"A certificate issued by one that is not an authority is refused"):
         given Clock = during
-        val pretender = Distinguished(commonName = t"falstaff.example.com")
+        val pretender = Distinguished(commonName = "falstaff.example.com")
         val key = PrivateKey.generate[Ed25519]()
         val forged = Certificate.issued(pretender, key.public, player, playerKey, period, BigInt(4))
 
@@ -2442,44 +2442,44 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
       // `BIT STRING`, which is X.690 §8.6.4.2's worked example.
       val vectors: List[Text] =
         List
-         (t"0500", t"0101FF", t"010100", t"020100", t"02017F", t"02020080", t"0201FF", t"020180",
-          t"0202FF7F", t"02020100", t"04050102030405", t"0304066E5DC0", t"030100",
-          t"06092A864886F70D01010B", t"0603550403", t"06022A03", t"0603813403",
-          t"0C0668C3A96C6C6F", t"130454657374", t"16076140622E636F6D",
-          t"170D3730303130313030303030305A", t"180F31393730303130313030303030305A",
-          t"30050201010500", t"3000", t"3106040101040102", t"310702010102020100", t"A003020102",
-          t"8001AB", t"BF1F020500", t"A30405000500")
+         ("0500", "0101FF", "010100", "020100", "02017F", "02020080", "0201FF", "020180",
+          "0202FF7F", "02020100", "04050102030405", "0304066E5DC0", "030100",
+          "06092A864886F70D01010B", "0603550403", "06022A03", "0603813403",
+          "0C0668C3A96C6C6F", "130454657374", "16076140622E636F6D",
+          "170D3730303130313030303030305A", "180F31393730303130313030303030305A",
+          "30050201010500", "3000", "3106040101040102", "310702010102020100", "A003020102",
+          "8001AB", "BF1F020500", "A30405000500")
 
       test(m"Null, booleans and empty sequences encode as their tag and length"):
         List(der(Asn1.Null), der(Asn1.Boolean(true)), der(Asn1.Boolean(false)),
             der(Asn1.Sequence(Nil)))
-      . assert(_ == List(t"0500", t"0101FF", t"010100", t"3000"))
+      . assert(_ == List("0500", "0101FF", "010100", "3000"))
 
       test(m"Integers encode minimally, with sign extension"):
         List(0, 127, 128, -1, -128, -129, 256).map(value => der(Asn1.Integer(BigInt(value))))
-      . assert(_ == List(t"020100", t"02017F", t"02020080", t"0201FF", t"020180", t"0202FF7F",
-          t"02020100"))
+      . assert(_ == List("020100", "02017F", "02020080", "0201FF", "020180", "0202FF7F",
+          "02020100"))
 
       test(m"Octet strings and bit strings encode their content"):
         List(der(Asn1.OctetString(Array[Byte](1, 2, 3, 4, 5))),
             der(Asn1.BitString(Array[Byte](0x6e, 0x5d, 0xc0.toByte), 6)),
             der(Asn1.BitString(Array[Byte](), 0)))
-      . assert(_ == List(t"04050102030405", t"0304066E5DC0", t"030100"))
+      . assert(_ == List("04050102030405", "0304066E5DC0", "030100"))
 
       test(m"Object identifiers combine their first two arcs"):
         List(List(1, 2, 840, 113549, 1, 1, 11), List(2, 5, 4, 3), List(1, 2, 3), List(2, 100, 3))
         . map(arcs => der(Asn1.ObjectId(arcs)))
-      . assert(_ == List(t"06092A864886F70D01010B", t"0603550403", t"06022A03", t"0603813403"))
+      . assert(_ == List("06092A864886F70D01010B", "0603550403", "06022A03", "0603813403"))
 
       test(m"Strings encode as UTF-8"):
-        List(der(Asn1.Utf8String(t"héllo")), der(Asn1.PrintableString(t"Test")),
-            der(Asn1.Ia5String(t"a@b.com")))
-      . assert(_ == List(t"0C0668C3A96C6C6F", t"130454657374", t"16076140622E636F6D"))
+        List(der(Asn1.Utf8String("héllo")), der(Asn1.PrintableString("Test")),
+            der(Asn1.Ia5String("a@b.com")))
+      . assert(_ == List("0C0668C3A96C6C6F", "130454657374", "16076140622E636F6D"))
 
       test(m"Times encode in DER's single permitted form"):
         List(der(Asn1.UtcTime(0)), der(Asn1.GeneralizedTime(0)))
-      . assert(_ == List(t"170D3730303130313030303030305A",
-          t"180F31393730303130313030303030305A"))
+      . assert(_ == List("170D3730303130313030303030305A",
+          "180F31393730303130313030303030305A"))
 
       test(m"A set's members are sorted by their encodings"):
         val two = Asn1.OctetString(Array[Byte](2.toByte))
@@ -2487,101 +2487,101 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
 
         List(der(Asn1.Set(List(two, one))),
             der(Asn1.Set(List(Asn1.Integer(BigInt(256)), Asn1.Integer(BigInt(1))))))
-      . assert(_ == List(t"3106040101040102", t"310702010102020100"))
+      . assert(_ == List("3106040101040102", "310702010102020100"))
 
       test(m"Context tags encode explicitly, implicitly and in high-tag form"):
         List(der(Asn1.Tagged(0, true, Asn1.Integer(BigInt(2)))),
             der(Asn1.Tagged(0, false, Asn1.OctetString(Array[Byte](0xab.toByte)))),
             der(Asn1.Tagged(31, true, Asn1.Null)))
-      . assert(_ == List(t"A003020102", t"8001AB", t"BF1F020500"))
+      . assert(_ == List("A003020102", "8001AB", "BF1F020500"))
 
       test(m"A long-form length uses the fewest possible bytes"):
         val short = der(Asn1.OctetString(Data.fill(200)(_ => 0)))
         val long = der(Asn1.OctetString(Data.fill(300)(_ => 0)))
-        List(short.s.take(6).tt, long.s.take(8).tt)
-      . assert(_ == List(t"0481C8", t"0482012C"))
+        List(short.keep(6), long.keep(8))
+      . assert(_ == List("0481C8", "0482012C"))
 
       test(m"Every known-answer vector round-trips byte-exactly"):
         vectors.map(roundtrip(_))
       . assert(_ == vectors)
 
       test(m"A value reads directly from bytes tagged with its form"):
-        t"A003020102".deserialize[Hex].read[Asn1 in Der]
+        "A003020102".deserialize[Hex].read[Asn1 in Der]
       . assert(_ == Asn1.Tagged(0, true, Asn1.Integer(BigInt(2))))
 
       test(m"A constructed context tag holding one value is an explicit tag"):
-        decode(t"A003020102")
+        decode("A003020102")
       . assert(_ == Asn1.Tagged(0, true, Asn1.Integer(BigInt(2))))
 
       test(m"A constructed context tag holding two values is opaque"):
-        decode(t"A30405000500") match
+        decode("A30405000500") match
           case Asn1.Unknown(2, 3, true, _) => true
           case _                           => false
       . assert(identity)
 
       test(m"A primitive context tag is opaque"):
-        decode(t"8001AB") match
+        decode("8001AB") match
           case Asn1.Unknown(2, 0, false, _) => true
           case _                            => false
       . assert(identity)
 
       test(m"An unmodelled universal tag is preserved verbatim"):
-        roundtrip(t"1E0400480049")
-      . assert(_ == t"1E0400480049")
+        roundtrip("1E0400480049")
+      . assert(_ == "1E0400480049")
 
       test(m"Indefinite lengths are rejected"):
-        reason(t"0480")
+        reason("0480")
       . assert(_ == Asn1.Error.Reason.IndefiniteLength(1))
 
       test(m"Overlong lengths and tags are rejected"):
-        List(reason(t"018101FF"), reason(t"1F1E00"))
+        List(reason("018101FF"), reason("1F1E00"))
       . assert(_ == List(Asn1.Error.Reason.NonMinimalLength(1), Asn1.Error.Reason.NonMinimalTag(1)))
 
       test(m"A length needing more than four bytes is rejected"):
-        reason(t"048501010101010101")
+        reason("048501010101010101")
       . assert(_ == Asn1.Error.Reason.Overflow(1))
 
       test(m"Non-minimal and empty integers are rejected"):
-        List(reason(t"02020001"), reason(t"0200"))
+        List(reason("02020001"), reason("0200"))
       . assert(_ == List(Asn1.Error.Reason.NonMinimalInteger(0),
           Asn1.Error.Reason.EmptyInteger(0)))
 
       test(m"A boolean other than 0x00 or 0xFF is rejected"):
-        reason(t"010101")
+        reason("010101")
       . assert(_ == Asn1.Error.Reason.BadBoolean(0, 1))
 
       test(m"A null with content is rejected"):
-        reason(t"050100")
+        reason("050100")
       . assert(_ == Asn1.Error.Reason.BadLength(0, 5, 1))
 
       test(m"Invalid bit-string padding is rejected"):
-        List(reason(t"03020801"), reason(t"03020103"))
+        List(reason("03020801"), reason("03020103"))
       . assert(_ == List(Asn1.Error.Reason.BadUnusedBits(0, 8),
           Asn1.Error.Reason.BadUnusedBits(0, 1)))
 
       test(m"Constructed strings and primitive sequences are rejected"):
-        List(reason(t"240404020102"), reason(t"1003020101"))
+        List(reason("240404020102"), reason("1003020101"))
       . assert(_ == List(Asn1.Error.Reason.NotPrimitive(0, 4),
           Asn1.Error.Reason.NotConstructed(0, 16)))
 
       test(m"Malformed object identifiers are rejected"):
-        List(reason(t"06022A80"), reason(t"06062A8FFFFFFF7F"))
+        List(reason("06022A80"), reason("06062A8FFFFFFF7F"))
       . assert(_ == List(Asn1.Error.Reason.BadOid(3), Asn1.Error.Reason.OidArcOverflow(3)))
 
       test(m"An unsorted set is rejected"):
-        reason(t"3106040102040101")
+        reason("3106040102040101")
       . assert(_ == Asn1.Error.Reason.UnsortedSet(5))
 
       test(m"An impossible date is rejected"):
-        reason(t"170D3730303233303030303030305A")
+        reason("170D3730303233303030303030305A")
       . assert(_ == Asn1.Error.Reason.BadTime(0))
 
       test(m"Truncated input and trailing bytes are rejected"):
-        List(reason(t"0101"), reason(t"05000500"))
+        List(reason("0101"), reason("05000500"))
       . assert(_ == List(Asn1.Error.Reason.Truncated(2), Asn1.Error.Reason.Trailing(2)))
 
       test(m"The reserved tag number zero is rejected"):
-        reason(t"0000")
+        reason("0000")
       . assert(_ == Asn1.Error.Reason.ReservedTag(0))
 
       test(m"A real X.509 certificate round-trips byte-exactly"):
@@ -2608,8 +2608,8 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
 
         Inspectable.fallbacks
          ( (Asn1.Integer(BigInt(42)): Asn1).in[Der].inspect,
-           pangram.hmac[Sha2[256]](t"a key".in[Data]).inspect,
-           Password(t"secret").inspect,
+           pangram.hmac[Sha2[256]]("a key".in[Data]).inspect,
+           Password("secret").inspect,
            key.inspect,
            key.public.inspect,
            key.sign(pangram).inspect,
@@ -2619,13 +2619,13 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
 
       test(m"A DER document inspects as its full hexadecimal"):
         (Asn1.Integer(BigInt(42)): Asn1).in[Der].inspect
-      . assert(_ == t"Der(02012a)")
+      . assert(_ == "Der(02012a)")
 
       test(m"A password never reveals its cleartext"):
-        Password(t"secret").inspect
-      . assert(_ == t"Password(\u2022\u2022\u2022)")
+        Password("secret").inspect
+      . assert(_ == "Password(\u2022\u2022\u2022)")
 
       test(m"A private key never reveals its key material"):
         PrivateKey.generate[Rsa[2048]]().inspect
-      . assert(_ == t"PrivateKey(\u2022\u2022\u2022)")
+      . assert(_ == "PrivateKey(\u2022\u2022\u2022)")
 

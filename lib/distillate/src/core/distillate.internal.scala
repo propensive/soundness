@@ -46,7 +46,7 @@ import vacuous.*
 object internal:
   def strictFailure[value: Lucid](format: Term of String): Macro[Nothing] =
     val name = Type[value].dealias.show
-    val library = format.value.or(halt(m"the name of the format is not a literal")).tt
+    val library: Text = format.value.or(halt(m"the name of the format is not a literal"))
 
     halt:
       m"$library: $name has no direct codec, and `codecs.strict` does not take the derived one"
@@ -56,22 +56,22 @@ object internal:
     val symbol = Type[enumeration].classSymbol.or(halt(m"$shown is not an enumeration"))
 
     val selection = symbol.companion.let: companion =>
-      companion.method("values".tt).let(companion.ref.select(_))
+      companion.method("values").let(companion.ref.select(_))
 
     val allValues = selection.or(halt(m"enum $shown is not a simple choice"))
 
     // The cases' names are the texts a value is found by. A format which wants other names
     // transforms them through `Identifiable`, before the value is looked up.
     val cases: List[(Int, String)] =
-      symbol.children.indexed.map: (child, ordinal) => (ordinal.n0, child.name.s)
+      symbol.children.indexed.map: (child, ordinal) => (ordinal.n0, child.name)
 
     ' {
         new Enumerable:
           type Self = enumeration
-          val name: Text = ${Term(shown.s)}.tt
+          val name: Text = ${Term(shown)}
 
           override def value(name: Text): vacuous.Optional[enumeration] =
-            val text: String = name.s
+            val text: String = name
 
             $ {
                 val hashed = PerfectHash.dispatch(cases, 'text, Term(-1))

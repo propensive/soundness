@@ -67,8 +67,11 @@ object Imprintable:
 
       while index < count do
         val start: Int  = boundaries.readUnchecked(index)
-        val piece: Text = self.plain.s.substring(start, boundaries.readUnchecked(index + 1)).nn.tt
-        lambda(Grapheme(piece.s), StyleWord(self.styleAt(start)))
+
+        val piece: Text =
+          Primitive.substring(self.plain, start, boundaries.readUnchecked(index + 1))
+
+        lambda(Grapheme(piece), StyleWord(self.styleAt(start)))
         index += 1
 
 // Content that can be imprinted onto a terminal cell grid: it decomposes into a

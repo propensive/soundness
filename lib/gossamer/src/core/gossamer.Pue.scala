@@ -42,5 +42,5 @@ object Pue:
       var i = 0
 
       while i < length do
-        array(i) = (text.s.charAt(i)%0x100).toByte
+        array(i) = (Primitive.charAt(text, i)%0x100).toByte
         i += 1

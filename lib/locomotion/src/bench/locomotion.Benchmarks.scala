@@ -107,7 +107,7 @@ object Benchmarks extends Suite("protobuf-bench", m"Locomotion Protobuf codec be
 
   // Corpus 1: a small message with three scalar fields — exercises the tag /
   // varint / short-string fast paths.
-  lazy val value1: Small = Small(42L, t"Romeo", true)
+  lazy val value1: Small = Small(42L, "Romeo", true)
 
   // Corpus 2: 100 user records as a repeated (unpacked) message field — the
   // typical "array of records" shape.
@@ -118,7 +118,7 @@ object Benchmarks extends Suite("protobuf-bench", m"Locomotion Protobuf codec be
          t"user$index",
          t"user$index@example.com",
          (index & 1) == 0,
-         if index%10 == 0 then t"admin" else t"user" )
+         if index%10 == 0 then "admin" else "user" )
 
   // Corpus 3: 500 log entries with six fields each — a larger throughput target
   // dominated by short strings and small integers.
@@ -131,17 +131,17 @@ object Benchmarks extends Suite("protobuf-bench", m"Locomotion Protobuf codec be
   // The log-entry record shared by corpora 3 and 7 and the stress message.
   def logEntry(index: Int): LogEntry =
     val level = (index & 3) match
-      case 0 => t"info"
-      case 1 => t"debug"
-      case 2 => t"warn"
-      case _ => t"error"
+      case 0 => "info"
+      case 1 => "debug"
+      case 2 => "warn"
+      case _ => "error"
 
     val service = (index%5) match
-      case 0 => t"auth"
-      case 1 => t"api"
-      case 2 => t"db"
-      case 3 => t"cache"
-      case _ => t"worker"
+      case 0 => "auth"
+      case 1 => "api"
+      case 2 => "db"
+      case 3 => "cache"
+      case _ => "worker"
 
     LogEntry
      ( 1700000000L + index,
@@ -165,7 +165,7 @@ object Benchmarks extends Suite("protobuf-bench", m"Locomotion Protobuf codec be
 
   // Corpus 6: a message nested five levels deep — stresses nested encode/decode.
   lazy val value6: Deep1 =
-    Deep1(t"level0", Deep2(t"level1", Deep3(t"level2", Deep4(t"level3", Deep5(t"level4")))))
+    Deep1("level0", Deep2("level1", Deep3("level2", Deep4("level3", Deep5("level4")))))
 
   lazy val bytes1: Data = value1.in[Protobuf].encode
   lazy val bytes2: Data = value2.in[Protobuf].encode
@@ -246,7 +246,7 @@ object Benchmarks extends Suite("protobuf-bench", m"Locomotion Protobuf codec be
 
   def run(): Unit =
     val bench = Bench()
-    val constrained = Stress(heap = t"512m")
+    val constrained = Stress(heap = "512m")
     val profile = Profile()
 
     val size1 = bytes1.length*Byte

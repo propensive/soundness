@@ -101,11 +101,11 @@ object Tests extends Suite("core", m"Rudiments Tests"):
       . assert(_ == true)
 
       test(m"Map key membership"):
-        Map(t"a" -> 1, t"b" -> 2).defines(t"a")
+        Map("a" -> 1, "b" -> 2).defines("a")
       . assert(_ == true)
 
       test(m"Map missing key"):
-        Map(t"a" -> 1, t"b" -> 2).defines(t"c")
+        Map("a" -> 1, "b" -> 2).defines("c")
       . assert(_ == false)
 
     suite(m"Keyed each tests"):
@@ -127,11 +127,11 @@ object Tests extends Suite("core", m"Rudiments Tests"):
 
       test(m"a ledger's each gives a key and a value apart, in order"):
         var seen: List[Text] = Nil
-        Ledger(t"Cordelia" -> 3, t"Goneril" -> 1, t"Regan" -> 2).each: (name, rank) =>
+        Ledger("Cordelia" -> 3, "Goneril" -> 1, "Regan" -> 2).each: (name, rank) =>
           seen = seen :+ t"$name$rank"
 
         seen
-      . assert(_ == List(t"Cordelia3", t"Goneril1", t"Regan2"))
+      . assert(_ == List("Cordelia3", "Goneril1", "Regan2"))
 
       test(m"a list of pairs still gives each pair untupled"):
         var total = 0
@@ -155,30 +155,30 @@ object Tests extends Suite("core", m"Rudiments Tests"):
       . assert(_ == Set(2, 3, 4))
 
       test(m"Map map transforms values, preserving keys"):
-        val m: Map[Text, Int] = Map(t"a" -> 1, t"b" -> 2)
+        val m: Map[Text, Int] = Map("a" -> 1, "b" -> 2)
         m.map(_ + 10)
-      . assert(_ == Map(t"a" -> 11, t"b" -> 12))
+      . assert(_ == Map("a" -> 11, "b" -> 12))
 
       test(m"Map map operand is the value, not the pair"):
-        val m: Map[Text, Int] = Map(t"a" -> 1, t"b" -> 2)
+        val m: Map[Text, Int] = Map("a" -> 1, "b" -> 2)
         m.map(_*2)
-      . assert(_ == Map(t"a" -> 2, t"b" -> 4))
+      . assert(_ == Map("a" -> 2, "b" -> 4))
 
       test(m"remap transforms entries pairwise into a Map"):
-        val m: Map[Text, Int] = Map(t"a" -> 1, t"b" -> 2)
+        val m: Map[Text, Int] = Map("a" -> 1, "b" -> 2)
         m.remap { (key, value) => value -> key }
-      . assert(_ == Map(1 -> t"a", 2 -> t"b"))
+      . assert(_ == Map(1 -> "a", 2 -> "b"))
 
     suite(m"Query tests"):
       test(m"minimize finds the element with the least key"):
-        val xs: List[Text] = List(t"epsilon", t"mu", t"beta")
+        val xs: List[Text] = List("epsilon", "mu", "beta")
         xs.minimize(_.length)
-      . assert(_ == t"mu")
+      . assert(_ == "mu")
 
       test(m"maximize finds the element with the greatest key"):
-        val xs: List[Text] = List(t"epsilon", t"mu", t"beta")
+        val xs: List[Text] = List("epsilon", "mu", "beta")
         xs.maximize(_.length)
-      . assert(_ == t"epsilon")
+      . assert(_ == "epsilon")
 
       test(m"minimize of empty is Unset"):
         val xs: List[Int] = List()
@@ -186,14 +186,14 @@ object Tests extends Suite("core", m"Rudiments Tests"):
       . assert(_ == Unset)
 
       test(m"maximize keeps the first of equal keys"):
-        val xs: List[Text] = List(t"ab", t"cd", t"e")
+        val xs: List[Text] = List("ab", "cd", "e")
         xs.maximize(_.length)
-      . assert(_ == t"ab")
+      . assert(_ == "ab")
 
       test(m"minimize orders by any Comparable key"):
-        val xs: List[Person] = List(Person(t"Romeo", 16), Person(t"Juliet", 13))
-        xs.minimize(_.name.s)
-      . assert(_ == Person(t"Juliet", 13))
+        val xs: List[Person] = List(Person("Romeo", 16), Person("Juliet", 13))
+        xs.minimize(_.name)
+      . assert(_ == Person("Juliet", 13))
 
       test(m"last on an occupied chain demands the unbounded acknowledgement"):
         import proscenium.dysasymptotics.unboundedSize
@@ -396,24 +396,24 @@ object Tests extends Suite("core", m"Rudiments Tests"):
     suite(m"A queue"):
       def watch(): Queue[Text]^ =
         val queue = Queue[Text]()
-        queue.add(t"Francisco")
-        queue.add(t"Bernardo")
-        queue.add(t"Marcellus")
+        queue.add("Francisco")
+        queue.add("Bernardo")
+        queue.add("Marcellus")
         queue
 
       test(m"elements are taken in the order they were added"):
         val queue = watch()
         (queue.take(), queue.take(), queue.take())
-      . assert(_ == (t"Francisco", t"Bernardo", t"Marcellus"))
+      . assert(_ == ("Francisco", "Bernardo", "Marcellus"))
 
       test(m"the front of a queue is read without being taken"):
         val queue = watch()
         (queue.head, queue.size)
-      . assert(_ == (t"Francisco", 3))
+      . assert(_ == ("Francisco", 3))
 
       test(m"the back of a queue is read without being taken"):
         watch().last
-      . assert(_ == t"Marcellus")
+      . assert(_ == "Marcellus")
 
       test(m"an empty queue has neither a front nor a back"):
         val queue = Queue[Text]()
@@ -422,21 +422,21 @@ object Tests extends Suite("core", m"Rudiments Tests"):
 
       test(m"an element put at the front is the next taken"):
         val queue = watch()
-        queue.prepend(t"Horatio")
+        queue.prepend("Horatio")
         queue.take()
-      . assert(_ == t"Horatio")
+      . assert(_ == "Horatio")
 
       test(m"the newest element is pulled from the back"):
         val queue = watch()
         (queue.pull(), queue.size)
-      . assert(_ == (t"Marcellus", 2))
+      . assert(_ == ("Marcellus", 2))
 
       test(m"taking from an empty queue is an error"):
         try
           Queue[Text]().take()
-          t"taken"
-        catch case error: java.util.NoSuchElementException => t"empty"
-      . assert(_ == t"empty")
+          "taken"
+        catch case error: java.util.NoSuchElementException => "empty"
+      . assert(_ == "empty")
 
       test(m"a queue of integers goes round its array and grows"):
         val queue = Queue[Int]()
@@ -516,7 +516,7 @@ object Tests extends Suite("core", m"Rudiments Tests"):
 
         // Bounded by the steps.
         while step < 200000 do
-          val text = java.lang.Integer.toString(step).nn.tt
+          val text = java.lang.Integer.toString(step).nn
 
           random.nextInt(10) match
             case 0 | 1 | 2 | 3 =>
@@ -551,17 +551,17 @@ object Tests extends Suite("core", m"Rudiments Tests"):
       test(m"a queue which is cleared is empty and may be filled again"):
         val queue = watch()
         queue.clear()
-        queue.add(t"Hamlet")
+        queue.add("Hamlet")
         (queue.size, queue.take())
-      . assert(_ == (1, t"Hamlet"))
+      . assert(_ == (1, "Hamlet"))
 
     suite(m"A buffer"):
       def court(): Buffer[Text]^ =
         val buffer = Buffer[Text]()
-        buffer.add(t"Lear")
-        buffer.add(t"Kent")
-        buffer.add(t"Edgar")
-        buffer.add(t"Oswald")
+        buffer.add("Lear")
+        buffer.add("Kent")
+        buffer.add("Edgar")
+        buffer.add("Oswald")
         buffer
 
       test(m"the place of the first element a predicate holds for"):
@@ -574,11 +574,11 @@ object Tests extends Suite("core", m"Rudiments Tests"):
 
       test(m"the first element a predicate holds for is sought"):
         court().seek(_.length == 6)
-      . assert(_ == t"Oswald")
+      . assert(_ == "Oswald")
 
       test(m"the last element of a buffer is read"):
         court().last
-      . assert(_ == t"Oswald")
+      . assert(_ == "Oswald")
 
       test(m"an empty buffer has no last element"):
         Buffer[Text]().last
@@ -586,14 +586,14 @@ object Tests extends Suite("core", m"Rudiments Tests"):
 
       test(m"a buffer has an element it was given"):
         val buffer = court()
-        (buffer.has(t"Kent"), buffer.has(t"Goneril"))
+        (buffer.has("Kent"), buffer.has("Goneril"))
       . assert(_ == (true, false))
 
       test(m"a buffer is sorted in place"):
         val buffer = court()
         buffer.sort()
         Sequence.freeze(buffer)
-      . assert(_ == Sequence(t"Edgar", t"Kent", t"Lear", t"Oswald"))
+      . assert(_ == Sequence("Edgar", "Kent", "Lear", "Oswald"))
 
       test(m"a buffer of integers is sorted in place and stays unboxed"):
         val buffer = Buffer[Int]()
@@ -604,10 +604,10 @@ object Tests extends Suite("core", m"Rudiments Tests"):
 
       test(m"a scroll is sorted in place, as far as it has been filled"):
         val scroll = Scroll[Text](64)
-        Sequence(t"Lear", t"Kent", t"Oswald", t"Edgar").each(scroll.append(_))
+        Sequence("Lear", "Kent", "Oswald", "Edgar").each(scroll.append(_))
         scroll.sort()
         (scroll.length, scroll(0), scroll(1), scroll(2), scroll(3))
-      . assert(_ == (4, t"Edgar", t"Kent", t"Lear", t"Oswald"))
+      . assert(_ == (4, "Edgar", "Kent", "Lear", "Oswald"))
 
       test(m"a scroll of integers is sorted in place"):
         val scroll = Scroll[Int]()
@@ -620,7 +620,7 @@ object Tests extends Suite("core", m"Rudiments Tests"):
         val buffer = court()
         buffer.order(_.length)
         Sequence.freeze(buffer)
-      . assert(_ == Sequence(t"Lear", t"Kent", t"Edgar", t"Oswald"))
+      . assert(_ == Sequence("Lear", "Kent", "Edgar", "Oswald"))
 
       test(m"a long buffer is sorted across its leaves"):
         val buffer = Buffer[Int]()
@@ -636,16 +636,16 @@ object Tests extends Suite("core", m"Rudiments Tests"):
 
       test(m"a sequence is added to the end of a buffer"):
         val buffer = court()
-        buffer.extend(Sequence(t"Regan", t"Goneril"))
+        buffer.extend(Sequence("Regan", "Goneril"))
         Sequence.freeze(buffer)
-      . assert(_ == Sequence(t"Lear", t"Kent", t"Edgar", t"Oswald", t"Regan", t"Goneril"))
+      . assert(_ == Sequence("Lear", "Kent", "Edgar", "Oswald", "Regan", "Goneril"))
 
       test(m"a buffer emptied and filled again holds only the new elements"):
         val buffer = court()
         buffer.clear()
-        buffer.add(t"Cordelia")
+        buffer.add("Cordelia")
         Sequence.freeze(buffer)
-      . assert(_ == Sequence(t"Cordelia"))
+      . assert(_ == Sequence("Cordelia"))
 
       test(m"elements taken from the end of a long buffer come in reverse"):
         val buffer = Buffer[Int]()
@@ -678,20 +678,20 @@ object Tests extends Suite("core", m"Rudiments Tests"):
       . assert(_ == Unset)
 
       test(m"omit removes a map key"):
-        val m: Map[Text, Int] = Map(t"a" -> 1, t"b" -> 2)
-        m.omit(t"b")
-      . assert(_ == Map(t"a" -> 1))
+        val m: Map[Text, Int] = Map("a" -> 1, "b" -> 2)
+        m.omit("b")
+      . assert(_ == Map("a" -> 1))
 
       test(m"omit of an absent key changes nothing"):
-        val m: Map[Text, Int] = Map(t"a" -> 1)
-        m.omit(t"z")
-      . assert(_ == Map(t"a" -> 1))
+        val m: Map[Text, Int] = Map("a" -> 1)
+        m.omit("z")
+      . assert(_ == Map("a" -> 1))
 
       test(m"maps concatenate right-biased"):
-        val left: Map[Text, Int] = Map(t"a" -> 1, t"b" -> 2)
-        val right: Map[Text, Int] = Map(t"b" -> 20, t"c" -> 3)
+        val left: Map[Text, Int] = Map("a" -> 1, "b" -> 2)
+        val right: Map[Text, Int] = Map("b" -> 20, "c" -> 3)
         left + right
-      . assert(_ == Map(t"a" -> 1, t"b" -> 20, t"c" -> 3))
+      . assert(_ == Map("a" -> 1, "b" -> 20, "c" -> 3))
 
     suite(m"Set algebra tests"):
       test(m"intersect keeps common elements"):
@@ -718,16 +718,16 @@ object Tests extends Suite("core", m"Rudiments Tests"):
       . assert(_ == List(1, 2, 2))
 
       test(m"except keeps the order of the left operand"):
-        val words: List[Text] = List(t"d", t"a", t"c", t"b")
-        val gone: List[Text] = List(t"a")
+        val words: List[Text] = List("d", "a", "c", "b")
+        val gone: List[Text] = List("a")
         words.except(gone)
-      . assert(_ == List(t"d", t"c", t"b"))
+      . assert(_ == List("d", "c", "b"))
 
       test(m"except counts what is new between two runs"):
-        val before: List[Text] = List(t"warn", t"warn", t"note")
-        val after: List[Text] = List(t"warn", t"warn", t"warn", t"note", t"halt")
+        val before: List[Text] = List("warn", "warn", "note")
+        val after: List[Text] = List("warn", "warn", "warn", "note", "halt")
         after.except(before)
-      . assert(_ == List(t"warn", t"halt"))
+      . assert(_ == List("warn", "halt"))
 
       test(m"intersect keeps an element as often as it occurs in both"):
         val left: List[Int] = List(1, 2, 2, 2, 3)
@@ -761,41 +761,41 @@ object Tests extends Suite("core", m"Rudiments Tests"):
       case class Player(name: Text, age: Int)
 
       val players: List[Player] =
-        List(Player(t"Viola", 19), Player(t"Orsino", 31), Player(t"Feste", 44), Player(t"Maria", 28),
-            Player(t"Olivia", 24))
+        List(Player("Viola", 19), Player("Orsino", 31), Player("Feste", 44), Player("Maria", 28),
+            Player("Olivia", 24))
 
       val cast = Sorting(players)(_.name)
 
       test(m"a Sorting holds its elements in the order of their keys"):
         cast.elements.to[List].map(_.name)
-      . assert(_ == List(t"Feste", t"Maria", t"Olivia", t"Orsino", t"Viola"))
+      . assert(_ == List("Feste", "Maria", "Olivia", "Orsino", "Viola"))
 
       test(m"locate finds the position of a key"):
-        cast.locate(t"Olivia")
+        cast.locate("Olivia")
       . assert(_ == 2.z)
 
       test(m"locate gives Unset for a key which is not there"):
-        cast.locate(t"Malvolio")
+        cast.locate("Malvolio")
       . assert(_.absent)
 
       test(m"find gives the element with a key"):
-        cast.find(t"Feste").let(_.age)
+        cast.find("Feste").let(_.age)
       . assert(_ == 44)
 
       test(m"defines says whether a key is there"):
-        (cast.defines(t"Viola"), cast.defines(t"Sebastian"))
+        (cast.defines("Viola"), cast.defines("Sebastian"))
       . assert(_ == (true, false))
 
       test(m"lowerBound is where a missing key would be inserted"):
-        cast.lowerBound(t"N")
+        cast.lowerBound("N")
       . assert(_ == 2.z)
 
       test(m"lowerBound of a key past every element is after the last"):
-        cast.lowerBound(t"Z")
+        cast.lowerBound("Z")
       . assert(_ == 5.z)
 
       test(m"lowerBound of a key before every element is the first position"):
-        cast.lowerBound(t"A")
+        cast.lowerBound("A")
       . assert(_ == 0.z)
 
       test(m"lowerBound and upperBound span the elements with equal keys"):
@@ -822,7 +822,7 @@ object Tests extends Suite("core", m"Rudiments Tests"):
         var names: List[Text] = Nil
         cast.each { player => names = player.name :: names }
         names.reverse
-      . assert(_ == List(t"Feste", t"Maria", t"Olivia", t"Orsino", t"Viola"))
+      . assert(_ == List("Feste", "Maria", "Olivia", "Orsino", "Viola"))
 
       test(m"a Sorting has a size"):
         cast.size
@@ -836,8 +836,8 @@ object Tests extends Suite("core", m"Rudiments Tests"):
     suite(m"Maps with keys kept by a chosen equality"):
       case class Role(name: Text) derives Discernible
 
-      val first: Role = Role(t"Viola")
-      val second: Role = Role(t"Viola")
+      val first: Role = Role("Viola")
+      val second: Role = Role("Viola")
 
       test(m"a map's keys are the same when they are equal, unless another policy is chosen"):
         val map: Map[Role, Int] = Map.build[Role, Int]: map =>
@@ -860,7 +860,7 @@ object Tests extends Suite("core", m"Rudiments Tests"):
       test(m"an identity map does not find an equal key which is another object"):
         import equalities.identityEquality
         val map: Map[Role, Int] = Map.build[Role, Int] { map => map(first) = 1 }
-        (map.at(first), map.at(Role(t"Viola")), map.defines(second))
+        (map.at(first), map.at(Role("Viola")), map.defines(second))
       . assert(_ == (1, Unset, false))
 
       test(m"an identity map keeps its policy when a key is added"):
@@ -939,41 +939,41 @@ object Tests extends Suite("core", m"Rudiments Tests"):
       . assert(_ == (true, false, 1))
 
       test(m"keys can be kept by an equality written for them"):
-        given Text is Discernible = Discernible.by[Text](_.lower.s)
+        given Text is Discernible = Discernible.by[Text](_.lower)
 
         val map: Map[Text, Int] = Map.build[Text, Int]: map =>
-          map(t"Viola") = 1
-          map(t"VIOLA") = 2
-          map(t"Feste") = 3
+          map("Viola") = 1
+          map("VIOLA") = 2
+          map("Feste") = 3
 
-        (map.size, map.at(t"viola"), map.at(t"FESTE"), map.at(t"Maria"))
+        (map.size, map.at("viola"), map.at("FESTE"), map.at("Maria"))
       . assert(_ == (2, 2, 3, Unset))
 
       test(m"a map of many identity keys finds each of them"):
         import equalities.identityEquality
-        val roles: List[Role] = (0 until 500).map { index => Role(t"Viola") }.to(List)
+        val roles: List[Role] = (0 until 500).map { index => Role("Viola") }.to(List)
         val map: Map[Role, Int] = Map.build[Role, Int] { map => roles.each { role => map(role) = 1 } }
         (map.size, roles.all(map.defines(_)))
       . assert(_ == (500, true))
 
     suite(m"Keyed tests"):
       test(m"Map keys are a Set"):
-        val m: Map[Text, Int] = Map(t"a" -> 1, t"b" -> 2)
+        val m: Map[Text, Int] = Map("a" -> 1, "b" -> 2)
         m.keys
-      . assert(_ == Set(t"a", t"b"))
+      . assert(_ == Set("a", "b"))
 
       test(m"Map values are a List"):
-        val m: Map[Text, Int] = Map(t"a" -> 1, t"b" -> 2)
+        val m: Map[Text, Int] = Map("a" -> 1, "b" -> 2)
         m.values.to[Set]
       . assert(_ == Set(1, 2))
 
       test(m"Ledger keys are an insertion-ordered List"):
-        val ledger: Ledger[Text, Int] = Ledger(t"c" -> 3, t"a" -> 1, t"b" -> 2)
+        val ledger: Ledger[Text, Int] = Ledger("c" -> 3, "a" -> 1, "b" -> 2)
         ledger.keys
-      . assert(_ == List(t"c", t"a", t"b"))
+      . assert(_ == List("c", "a", "b"))
 
       test(m"Ledger values preserve insertion order"):
-        val ledger: Ledger[Text, Int] = Ledger(t"c" -> 3, t"a" -> 1, t"b" -> 2)
+        val ledger: Ledger[Text, Int] = Ledger("c" -> 3, "a" -> 1, "b" -> 2)
         ledger.values
       . assert(_ == List(3, 1, 2))
 
@@ -1057,11 +1057,11 @@ object Tests extends Suite("core", m"Rudiments Tests"):
       . assert(_ == 2)
 
       test(m"an unsafeAttested map key reads bare"):
-        val map: Map[Text, Int] = Map(t"one" -> 1, t"two" -> 2)
+        val map: Map[Text, Int] = Map("one" -> 1, "two" -> 2)
 
         unsafely:
           // Defined by construction: the literal above binds the key.
-          val value: Int = map(map.unsafeAttested(t"two"))
+          val value: Int = map(map.unsafeAttested("two"))
           value
       . assert(_ == 2)
 
@@ -1089,14 +1089,14 @@ object Tests extends Suite("core", m"Rudiments Tests"):
       . assert(_ == Sequence(1, 2, 3))
 
       test(m"define replaces a map value by key"):
-        val m: Map[Text, Int] = Map(t"a" -> 1, t"b" -> 2)
-        m.define(t"b", 20)
-      . assert(_ == Map(t"a" -> 1, t"b" -> 20))
+        val m: Map[Text, Int] = Map("a" -> 1, "b" -> 2)
+        m.define("b", 20)
+      . assert(_ == Map("a" -> 1, "b" -> 20))
 
       test(m"define adds an absent key"):
-        val m: Map[Text, Int] = Map(t"a" -> 1)
-        m.define(t"b", 2)
-      . assert(_ == Map(t"a" -> 1, t"b" -> 2))
+        val m: Map[Text, Int] = Map("a" -> 1)
+        m.define("b", 2)
+      . assert(_ == Map("a" -> 1, "b" -> 2))
 
       test(m"define on a list demands the linear-access acknowledgement"):
         import proscenium.dysasymptotics.linearAccess
@@ -1149,42 +1149,42 @@ object Tests extends Suite("core", m"Rudiments Tests"):
       . assert(_ == List(1, 2, 30, 31, 4, 5))
 
       test(m"three-operand concat accepts empty segments"):
-        val xs: Array[Text]^{} = Array(t"a", t"b")
-        Array.concat(xs.before(Prim), Array(t"z"), xs.after(Sec)).to[List]
-      . assert(_ == List(t"z"))
+        val xs: Array[Text]^{} = Array("a", "b")
+        Array.concat(xs.before(Prim), Array("z"), xs.after(Sec)).to[List]
+      . assert(_ == List("z"))
 
     suite(m"Ordered reshaping tests"):
       test(m"Map sorts into a Ledger iterating in sorted order"):
-        val m: Map[Text, Int] = Map(t"b" -> 2, t"c" -> 3, t"a" -> 1)
+        val m: Map[Text, Int] = Map("b" -> 2, "c" -> 3, "a" -> 1)
         m.order { (key, value) => key }.to[List]
-      . assert(_ == List(t"a" -> 1, t"b" -> 2, t"c" -> 3))
+      . assert(_ == List("a" -> 1, "b" -> 2, "c" -> 3))
 
       test(m"Map sort result is a Ledger"):
-        val m: Map[Text, Int] = Map(t"b" -> 2, t"a" -> 1)
+        val m: Map[Text, Int] = Map("b" -> 2, "a" -> 1)
         val sorted: Ledger[Text, Int] = m.order { (key, value) => key }
         sorted.to[List]
-      . assert(_ == List(t"a" -> 1, t"b" -> 2))
+      . assert(_ == List("a" -> 1, "b" -> 2))
 
       test(m"Ledger filter preserves insertion order and shape"):
-        val ledger: Ledger[Text, Int] = Ledger(t"c" -> 3, t"a" -> 1, t"b" -> 2)
+        val ledger: Ledger[Text, Int] = Ledger("c" -> 3, "a" -> 1, "b" -> 2)
         val filtered: Ledger[Text, Int] = ledger.filter { (key, value) => value != 1 }
         filtered.to[List]
-      . assert(_ == List(t"c" -> 3, t"b" -> 2))
+      . assert(_ == List("c" -> 3, "b" -> 2))
 
       test(m"Ledger sorts into a Ledger"):
-        val ledger: Ledger[Text, Int] = Ledger(t"c" -> 3, t"a" -> 1, t"b" -> 2)
+        val ledger: Ledger[Text, Int] = Ledger("c" -> 3, "a" -> 1, "b" -> 2)
         val sorted: Ledger[Text, Int] = ledger.order { (key, value) => value }
         sorted.to[List]
-      . assert(_ == List(t"a" -> 1, t"b" -> 2, t"c" -> 3))
+      . assert(_ == List("a" -> 1, "b" -> 2, "c" -> 3))
 
       test(m"Map non-pair stable reshape still yields a List"):
-        val m: Map[Text, Int] = Map(t"b" -> 2, t"a" -> 1)
+        val m: Map[Text, Int] = Map("b" -> 2, "a" -> 1)
         val traced: List[Int] = m.trace(0) { (total, pair) => total + pair(1) }
         traced
       . assert(_ == List(0, 2, 3))
 
     suite(m"Confined index tests"):
-      val text = t"hello"
+      val text = "hello"
       val array = Array(10, 20, 30)
 
       test(m"Plain `at` returns Optional"):
@@ -1229,7 +1229,7 @@ object Tests extends Suite("core", m"Rudiments Tests"):
 
       test(m"`tail` drops the first character of a text"):
         text.tail
-      . assert(_ == "ello".tt)
+      . assert(_ == "ello")
 
       test(m"`spot(after)` resumes the scan from the interval's limit"):
         // text = "hello": first 'l' after the prefix of non-'l's... then scan again past it
@@ -1287,8 +1287,8 @@ object Tests extends Suite("core", m"Rudiments Tests"):
       test(m"`retrace` visits confined indices in reverse"):
         val builder = java.lang.StringBuilder()
         text.retrace { i => builder.append(text(i)) }
-        String(builder).tt
-      . assert(_ == t"olleh")
+        String(builder)
+      . assert(_ == "olleh")
 
     suite(m"Reserve tests"):
       class Quill extends scala.caps.ExclusiveCapability:
@@ -1340,8 +1340,8 @@ object Tests extends Suite("core", m"Rudiments Tests"):
       test(m"A lent instance cannot be the loan's result"):
         demilitarize:
           val kept: Quill^ = quills.lend { quill => quill }
-        . map(_.message.tt)
-      . assert(_.exists(_.contains(t"outlives its scope")))
+        . map(_.message)
+      . assert(_.exists(_.contains("outlives its scope")))
 
       // What an instance took up for one use is let go as it is given back, however the use
       // ended, so that the reserve keeps nothing a use lent it.
@@ -1428,7 +1428,7 @@ object Tests extends Suite("core", m"Rudiments Tests"):
       . assert(_ == 2)
 
       test(m"a surveyor skips whitespace and reports the run"):
-        val line = t"   indent"
+        val line = "   indent"
         var skipped = -1
         var next = ' '
 
@@ -1453,22 +1453,22 @@ object Tests extends Suite("core", m"Rudiments Tests"):
       . assert(_ == List(3, 2, 1))
 
       test(m"a negated `pace` stops at the delimiter, and `remainder` brands the rest"):
-        val csv = t"key:value"
-        var key = t""
+        val csv = "key:value"
+        var key = ""
         var rest = -1
 
         csv.survey: surveyor =>
           val name = surveyor.pace(_ != ':')
           val builder = java.lang.StringBuilder()
           csv.iterate(name) { i => builder.append(csv(i)) }
-          key = String(builder).tt
+          key = String(builder)
           rest = (surveyor.remainder: Interval).size
 
         (key, rest)
-      . assert(_ == ((t"key", 6)))
+      . assert(_ == (("key", 6)))
 
       test(m"`peek` tests the current element without advancing"):
-        val text = t"-x"
+        val text = "-x"
 
         text.survey: surveyor =>
           val dash = surveyor.peek(_ == '-')
@@ -1478,18 +1478,18 @@ object Tests extends Suite("core", m"Rudiments Tests"):
       . assert(_ == ((true, true, false, true)))
 
       test(m"`matches` compares a pattern without advancing"):
-        val data = t"abcdef"
+        val data = "abcdef"
 
         data.survey: surveyor =>
           surveyor.advance()
-          val hit = surveyor.matches(t"bcd") { (left, right) => left == right }
-          val miss = surveyor.matches(t"bce") { (left, right) => left == right }
-          val long = surveyor.matches(t"bcdefgh") { (left, right) => left == right }
+          val hit = surveyor.matches("bcd") { (left, right) => left == right }
+          val miss = surveyor.matches("bce") { (left, right) => left == right }
+          val long = surveyor.matches("bcdefgh") { (left, right) => left == right }
           (hit, miss, long, surveyor.passed)
       . assert(_ == ((true, false, false, 1)))
 
       test(m"`glimpse` lends a branded lookahead window without advancing"):
-        val text = t"hello"
+        val text = "hello"
 
         text.survey: surveyor =>
           val window = surveyor.glimpse(3).let { interval => (interval: Interval).size }
@@ -1500,22 +1500,22 @@ object Tests extends Suite("core", m"Rudiments Tests"):
       // A surveyor over a sub-interval begins at its start and is exhausted at its limit, so
       // a scan bounded by anything but the collection's own length cannot overrun it.
       test(m"a confined surveyor starts at its interval's start"):
-        val text = t"abcdef"
+        val text = "abcdef"
         text.survey(text.extent.capped(4)) { surveyor => surveyor.passed }
       . assert(_ == 0)
 
       test(m"a confined surveyor is exhausted at its interval's limit"):
-        val text = t"abcdef"
+        val text = "abcdef"
         val builder = java.lang.StringBuilder()
 
         text.survey(text.extent.capped(4)): surveyor =>
           while surveyor.more do surveyor.next(()) { char => builder.append(char) }
 
-        String(builder).tt
-      . assert(_ == t"abcd")
+        String(builder)
+      . assert(_ == "abcd")
 
       test(m"a confined surveyor paces no further than its limit"):
-        val text = t"aaaaaa"
+        val text = "aaaaaa"
 
         text.survey(text.extent.capped(4)): surveyor =>
           (surveyor.pace(_ == 'a'): Interval).size
@@ -1523,28 +1523,28 @@ object Tests extends Suite("core", m"Rudiments Tests"):
       . assert(_ == 4)
 
       test(m"a confined surveyor reads from a later start"):
-        val text = t"abcdef"
+        val text = "abcdef"
         val builder = java.lang.StringBuilder()
 
         text.survey(text.extent.beyond(2)): surveyor =>
           while surveyor.more do surveyor.next(()) { char => builder.append(char) }
 
-        String(builder).tt
-      . assert(_ == t"cdef")
+        String(builder)
+      . assert(_ == "cdef")
 
       test(m"`next` consumes elements one at a time"):
-        val text = t"ab"
+        val text = "ab"
         val builder = java.lang.StringBuilder()
 
         text.survey: surveyor =>
           while surveyor.more do surveyor.next(()) { char => builder.append(char) }
           surveyor.next(builder.append('!')) { char => builder.append(char) }
 
-        String(builder).tt
-      . assert(_ == t"ab!")
+        String(builder)
+      . assert(_ == "ab!")
 
       test(m"`take` consumes a counted, clamped run"):
-        val text = t"abcde"
+        val text = "abcde"
         var sizes: List[Int] = Nil
 
         text.survey: surveyor =>
@@ -1577,11 +1577,11 @@ object Tests extends Suite("core", m"Rudiments Tests"):
       . assert(_ == ((10, 0, 10, 0)))
 
       test(m"`adjacent` visits every overlapping pair"):
-        val text = t"abcd"
+        val text = "abcd"
         val builder = java.lang.StringBuilder()
         text.adjacent { (left, right) => builder.append(left).nn.append(right).nn.append('.') }
-        String(builder).tt
-      . assert(_ == t"ab.bc.cd.")
+        String(builder)
+      . assert(_ == "ab.bc.cd.")
 
       test(m"a lattice mints whole rows within the storage"):
         // 10 elements, rows of 3 spaced 4 apart: rows at 0, 4 — a third row (start 8,
@@ -1618,7 +1618,7 @@ object Tests extends Suite("core", m"Rudiments Tests"):
       . assert(_ == 206)
 
       test(m"an exhausted surveyor has no point and an empty remainder"):
-        val text = t"ab"
+        val text = "ab"
 
         text.survey: surveyor =>
           surveyor.pace { _ => true }
@@ -1701,14 +1701,14 @@ object Tests extends Suite("core", m"Rudiments Tests"):
 
           long
         .map(_.message)
-      . assert(_ == List(t"↯/s.27.5 a binary literal must be 8, 16, 32 or 64 bits long"))
+      . assert(_ == List("↯/s.27.5 a binary literal must be 8, 16, 32 or 64 bits long"))
 
       test(m"Incorrect bit count"):
         demilitarize:
           val x: Long = bin"0101010 10101010 10101010 10101010 00000000 11111111 11111111 11111111"
           x
         .map(_.message)
-      . assert(_ == List(t"↯/s.27.5 a binary literal must be 8, 16, 32 or 64 bits long"))
+      . assert(_ == List("↯/s.27.5 a binary literal must be 8, 16, 32 or 64 bits long"))
 
       test(m"Too many bits for type"):
         demilitarize:
@@ -1720,7 +1720,7 @@ object Tests extends Suite("core", m"Rudiments Tests"):
         demilitarize:
           bin"00011112 11111111"
         .map(_.message)
-      . assert(_ == List(t"↯/s.27.2 a binary value can only contain characters '0' or '1'"))
+      . assert(_ == List("↯/s.27.2 a binary value can only contain characters '0' or '1'"))
 
     suite(m"hex tests"):
       test(m"Specify some bytes"):
@@ -1735,13 +1735,13 @@ object Tests extends Suite("core", m"Rudiments Tests"):
         demilitarize:
           hex"bacdf1e"
         .map(_.message)
-      . assert(_ == List(t"↯/s.27.3 a hexadecimal value must have an even number of digits"))
+      . assert(_ == List("↯/s.27.3 a hexadecimal value must have an even number of digits"))
 
       test(m"Non-hex content"):
         demilitarize:
           hex"bacdf1eg"
         .map(_.message)
-      . assert(_ == List(t"↯/s.27.4 g is not a valid hexadecimal character"))
+      . assert(_ == List("↯/s.27.4 g is not a valid hexadecimal character"))
 
       /*test(m"Convert a byte to hex"):
         126.toByte.hex
@@ -1766,7 +1766,7 @@ object Tests extends Suite("core", m"Rudiments Tests"):
       // .assert(_ == 4660)
 
     suite(m"Collections tests"):
-      val numbers = List(t"one", t"two", t"four", t"six", t"eight", t"nine")
+      val numbers = List("one", "two", "four", "six", "eight", "nine")
 
       // test(m"Index unique numbers by their first letter"):
       //   safely:
@@ -2005,54 +2005,54 @@ object Tests extends Suite("core", m"Rudiments Tests"):
     // receiver these tests exercise; collection receivers activate as the aliases become opaque.
     suite(m"Convertible tests"):
       test(m"Text to List of chars"):
-        "abc".tt.to[List]
+        "abc".to[List]
       . assert(_ == List('a', 'b', 'c'))
 
       test(m"Text to Set of chars deduplicates"):
-        "aba".tt.to[Set]
+        "aba".to[Set]
       . assert(_ == Set('a', 'b'))
 
       test(m"Text to Sequence of chars"):
-        "abc".tt.to[Sequence]
+        "abc".to[Sequence]
       . assert(_ == Sequence('a', 'b', 'c'))
 
       test(m"Text to Text is the identity"):
-        "abc".tt.to[Text]
-      . assert(_ == "abc".tt)
+        "abc".to[Text]
+      . assert(_ == "abc")
 
       test(m"Result type of to[List] is inferred fully applied"):
-        val list: List[Char] = "xy".tt.to[List]
+        val list: List[Char] = "xy".to[List]
         list.size
       . assert(_ == 2)
 
     suite(m"Vacuiscible tests"):
       test(m"non-empty Text is not nil"):
-        "abc".tt.nil
+        "abc".nil
       . assert(_ == false)
 
       test(m"empty Text is nil"):
-        "".tt.nil
+        "".nil
       . assert(_ == true)
 
     suite(m"confine tests"):
       test(m"confined Map key accesses bare value"):
-        val map = Map(1 -> "one".tt, 2 -> "two".tt)
+        val map = Map(1 -> "one", 2 -> "two")
         map.confine(1).let(map(_))
-      . assert(_ == "one".tt)
+      . assert(_ == "one")
 
       test(m"absent Map key does not confine"):
-        val map = Map(1 -> "one".tt)
+        val map = Map(1 -> "one")
         map.confine(9).let(map(_))
       . assert(_ == Unset)
 
     suite(m"pick tests"):
       test(m"pick applies the lambda to a confined key"):
-        val map = Map(1 -> "one".tt, 2 -> "two".tt)
+        val map = Map(1 -> "one", 2 -> "two")
         map.pick(2) { key => map(key).upper }
-      . assert(_ == "TWO".tt)
+      . assert(_ == "TWO")
 
       test(m"pick is absent for an undefined key"):
-        val map = Map(1 -> "one".tt)
+        val map = Map(1 -> "one")
         map.pick(9)(map(_))
       . assert(_ == Unset)
 
@@ -2078,8 +2078,8 @@ object Tests extends Suite("core", m"Rudiments Tests"):
 
       test(m"a block returns its result"):
         val scoped = Scoped[Text]()
-        scoped(t"x")(t"result")
-      . assert(_ == t"result")
+        scoped("x")("result")
+      . assert(_ == "result")
 
       test(m"a scoped value is unbound again after its block"):
         val scoped = Scoped[Int]()
@@ -2119,29 +2119,29 @@ object Tests extends Suite("core", m"Rudiments Tests"):
 
     suite(m"unused tests"):
       test(m"a free base name is returned as it is"):
-        unused(t"name")(_ => false)
-      . assert(_ == t"name")
+        unused("name")(_ => false)
+      . assert(_ == "name")
 
       test(m"a taken base name gets the suffix 2"):
-        unused(t"name")(_ == t"name")
-      . assert(_ == t"name2")
+        unused("name")(_ == "name")
+      . assert(_ == "name2")
 
       test(m"the suffix counts up past every taken name"):
-        val taken = Set(t"name", t"name2", t"name3")
-        unused(t"name")(taken.has(_))
-      . assert(_ == t"name4")
+        val taken = Set("name", "name2", "name3")
+        unused("name")(taken.has(_))
+      . assert(_ == "name4")
 
       test(m"the suffix 1 is never proposed"):
-        unused(t"name")(_ == t"name1")
-      . assert(_ == t"name")
+        unused("name")(_ == "name1")
+      . assert(_ == "name")
 
       test(m"candidates are tried in order"):
         var tried: List[Text] = Nil
-        unused(t"name"): candidate =>
+        unused("name"): candidate =>
           tried ::= candidate
-          candidate != t"name3"
+          candidate != "name3"
         tried.reverse
-      . assert(_ == List(t"name", t"name2", t"name3"))
+      . assert(_ == List("name", "name2", "name3"))
 
     suite(m"Atomic tests"):
       test(m"a count reads back its initial value"):
@@ -2207,14 +2207,14 @@ object Tests extends Suite("core", m"Rudiments Tests"):
       . assert(_ == false)
 
       test(m"a cell reads back its initial value"):
-        Atomic.Ref(t"alpha")()
-      . assert(_ == t"alpha")
+        Atomic.Ref("alpha")()
+      . assert(_ == "alpha")
 
       test(m"a cell is stored through assignment syntax"):
-        val cell = Atomic.Ref(t"alpha")
-        cell() = t"beta"
+        val cell = Atomic.Ref("alpha")
+        cell() = "beta"
         cell()
-      . assert(_ == t"beta")
+      . assert(_ == "beta")
 
       // The `.nn` this replaces would THROW here rather than yielding `Unset`, since `Unset` is
       // `null` at runtime. This test is the guarantee that a vacant cell reads as absent.
@@ -2224,13 +2224,13 @@ object Tests extends Suite("core", m"Rudiments Tests"):
 
       test(m"a vacant cell holds a value once filled"):
         val cell = Atomic.Ref.vacant[Text]
-        cell() = t"filled"
+        cell() = "filled"
         cell()
-      . assert(_ == t"filled")
+      . assert(_ == "filled")
 
       test(m"an emptied cell reads as Unset again"):
         val cell = Atomic.Ref.vacant[Text]
-        cell() = t"filled"
+        cell() = "filled"
         cell() = Unset
         cell()
       . assert(_ == Unset)
@@ -2241,21 +2241,21 @@ object Tests extends Suite("core", m"Rudiments Tests"):
 
       test(m"a cell slot is stored through assignment syntax"):
         val cells = Atomic.Refs[Text](4)
-        cells(Prim) = t"first"
+        cells(Prim) = "first"
         cells(Prim)
-      . assert(_ == t"first")
+      . assert(_ == "first")
 
       test(m"cell slots are independent"):
         val cells = Atomic.Refs[Text](4)
-        cells(Prim) = t"first"
+        cells(Prim) = "first"
         cells(Sec)
       . assert(_ == Unset)
 
       test(m"a published cell slot is readable"):
         val cells = Atomic.Refs[Text](4)
-        cells.publish(Sec, t"second")
+        cells.publish(Sec, "second")
         cells(Sec)
-      . assert(_ == t"second")
+      . assert(_ == "second")
 
       test(m"cells report their size"):
         Atomic.Refs[Text](6).size
@@ -2282,17 +2282,17 @@ object Tests extends Suite("core", m"Rudiments Tests"):
       . assert(_ == false)
 
       test(m"Atomic of a reference type is a cell"):
-        val cell: Atomic[Person] = Atomic(Person(t"Hamlet", 30))
+        val cell: Atomic[Person] = Atomic(Person("Hamlet", 30))
         cell().name
-      . assert(_ == t"Hamlet")
+      . assert(_ == "Hamlet")
 
       // The risky reduction: `Optional[Text]` is the union `Unset | Text`, and the match type
       // must rule out the `Int`/`Long`/`Boolean` arms against a union scrutinee to reach `Cell`.
       test(m"Atomic of an Optional reduces to a cell"):
         val cell: Atomic[Optional[Text]] = Atomic(Unset)
-        cell() = t"present"
+        cell() = "present"
         cell()
-      . assert(_ == t"present")
+      . assert(_ == "present")
 
       test(m"an Optional-typed atomic reads as Unset when vacant"):
         val cell: Atomic[Optional[Text]] = Atomic(Unset)
@@ -2468,22 +2468,22 @@ object Tests extends Suite("core", m"Rudiments Tests"):
       . assert(_ == true)
 
       test(m"a cell transition installs the new value"):
-        val cell = Atomic.Ref(t"alpha")
-        cell.since(_ => t"beta")
-      . assert(_ == t"beta")
+        val cell = Atomic.Ref("alpha")
+        cell.since(_ => "beta")
+      . assert(_ == "beta")
 
       test(m"a cell transition displaces the old value"):
-        val cell = Atomic.Ref(t"alpha")
-        cell.ere(_ => t"beta")
-      . assert(_ == t"alpha")
+        val cell = Atomic.Ref("alpha")
+        cell.ere(_ => "beta")
+      . assert(_ == "alpha")
 
       test(m"a cell transition may call a method on the value"):
-        val cell = Atomic.Ref(t"ALPHA")
+        val cell = Atomic.Ref("ALPHA")
         cell.since(_.lower)
-      . assert(_ == t"alpha")
+      . assert(_ == "alpha")
 
       test(m"a cell transition may construct from the value"):
-        val cell = Atomic.Ref(Person(t"Hamlet", 30))
+        val cell = Atomic.Ref(Person("Hamlet", 30))
         cell.since(p => Person(p.name, p.age + 1)).age
       . assert(_ == 31)
 
@@ -2545,9 +2545,9 @@ object Tests extends Suite("core", m"Rudiments Tests"):
       . assert(_ == true)
 
       test(m"setting a cell displaces the old value"):
-        val cell = Atomic.Ref(t"alpha")
-        cell.ere(t"beta")
-      . assert(_ == t"alpha")
+        val cell = Atomic.Ref("alpha")
+        cell.ere("beta")
+      . assert(_ == "alpha")
 
       test(m"the transition overload still resolves alongside it"):
         val count = Atomic.Int(3)
@@ -2633,7 +2633,7 @@ object Tests extends Suite("core", m"Rudiments Tests"):
       def atomicCalls(bytecode: Bytecode): Set[Text] =
         bytecode.instructions.map(_.opcode).sweep:
           case Bytecode.Opcode.Invokevirtual(owner, name, _)
-          if owner.s.startsWith("java.util.concurrent.atomic") =>
+          if Primitive.startsWith(owner, "java.util.concurrent.atomic") =>
             name
         . to[Set]
 
@@ -2643,7 +2643,7 @@ object Tests extends Suite("core", m"Rudiments Tests"):
       // Any surviving dispatch to the wrapper's own vocabulary would mean an extension had not
       // inlined, and every operation would pay a call it should not.
       def callsWrapper(bytecode: Bytecode): Boolean =
-        val names = Set(t"ere", t"since", t"revise", t"publish", t"swap", t"replace", t"update")
+        val names = Set("ere", "since", "revise", "publish", "swap", "replace", "update")
 
         bytecode.instructions.exists: instruction =>
           instruction.opcode match
@@ -2655,7 +2655,7 @@ object Tests extends Suite("core", m"Rudiments Tests"):
         bytecode.instructions.exists: instruction =>
           instruction.opcode match
             case Bytecode.Opcode.Invokestatic(owner, method, _) =>
-              owner.s.contains("BoxesRunTime") && method.s.contains("box")
+              owner.contains("BoxesRunTime") && method.contains("box")
 
             case _ =>
               false
@@ -2665,87 +2665,87 @@ object Tests extends Suite("core", m"Rudiments Tests"):
       def allocatesClosure(bytecode: Bytecode): Boolean =
         bytecode.instructions.exists: instruction =>
           instruction.opcode match
-            case Bytecode.Opcode.Invokeinterface(owner, t"apply", _, _) =>
-              owner.s.startsWith("scala.Function")
+            case Bytecode.Opcode.Invokeinterface(owner, "apply", _, _) =>
+              Primitive.startsWith(owner, "scala.Function")
 
             case _ =>
               false
 
       test(m"since(_ + 1) becomes incrementAndGet"):
-        calls(t"intSince", t"incrementAndGet")
+        calls("intSince", "incrementAndGet")
       . assert(_ == true)
 
       test(m"ere(_ + 1) becomes getAndIncrement"):
-        calls(t"intEre", t"getAndIncrement")
+        calls("intEre", "getAndIncrement")
       . assert(_ == true)
 
       test(m"since(_ + n) becomes addAndGet"):
-        calls(t"intAdd", t"addAndGet")
+        calls("intAdd", "addAndGet")
       . assert(_ == true)
 
       test(m"ere(_ + n) becomes getAndAdd"):
-        calls(t"intClaim", t"getAndAdd")
+        calls("intClaim", "getAndAdd")
       . assert(_ == true)
 
       test(m"since(_ - 1) becomes decrementAndGet"):
-        calls(t"intDecrement", t"decrementAndGet")
+        calls("intDecrement", "decrementAndGet")
       . assert(_ == true)
 
       test(m"ere(value) becomes getAndSet"):
-        calls(t"intSet", t"getAndSet")
+        calls("intSet", "getAndSet")
       . assert(_ == true)
 
       test(m"a long transition reaches AtomicLong's intrinsic"):
-        calls(t"longSince", t"incrementAndGet")
+        calls("longSince", "incrementAndGet")
       . assert(_ == true)
 
       test(m"raising a flag becomes getAndSet"):
-        calls(t"boolRaise", t"getAndSet")
+        calls("boolRaise", "getAndSet")
       . assert(_ == true)
 
       test(m"a read becomes get"):
-        calls(t"intRead", t"get")
+        calls("intRead", "get")
       . assert(_ == true)
 
       // The release store must stay a release store: promoting it to `set` would silently
       // strengthen the ordering that zephyrine's single-producer rings depend on.
       test(m"publish on an int array becomes lazySet, not set"):
-        calls(t"intsPublish", t"lazySet")
+        calls("intsPublish", "lazySet")
       . assert(_ == true)
 
       test(m"publish on an int array does not become set"):
-        calls(t"intsPublish", t"set")
+        calls("intsPublish", "set")
       . assert(_ == false)
 
       test(m"publish on a long array becomes lazySet"):
-        calls(t"longsPublish", t"lazySet")
+        calls("longsPublish", "lazySet")
       . assert(_ == true)
 
       test(m"an intrinsic transition leaves no dispatch to the wrapper"):
-        methodBytecode(t"intSince").lay(true)(callsWrapper)
+        methodBytecode("intSince").lay(true)(callsWrapper)
       . assert(_ == false)
 
       test(m"a general transition leaves no dispatch to the wrapper"):
-        methodBytecode(t"intGeneral").lay(true)(callsWrapper)
+        methodBytecode("intGeneral").lay(true)(callsWrapper)
       . assert(_ == false)
 
       test(m"a general transition compiles to a compare-and-set loop"):
-        calls(t"intGeneral", t"compareAndSet")
+        calls("intGeneral", "compareAndSet")
       . assert(_ == true)
 
       test(m"a general transition allocates no closure"):
-        methodBytecode(t"intGeneral").lay(true)(allocatesClosure)
+        methodBytecode("intGeneral").lay(true)(allocatesClosure)
       . assert(_ == false)
 
       test(m"an unboxed transition does not box"):
-        methodBytecode(t"intGeneral").lay(true)(hasBoxing)
+        methodBytecode("intGeneral").lay(true)(hasBoxing)
       . assert(_ == false)
 
       test(m"a reference read does not call nnFail"):
-        methodBytecode(t"refRead").lay(true): bytecode =>
+        methodBytecode("refRead").lay(true): bytecode =>
           bytecode.instructions.exists: instruction =>
             instruction.opcode match
-              case Bytecode.Opcode.Invokestatic(_, t"nnFail", _) => true
+              case Bytecode.Opcode.Invokestatic(_, "nnFail", _) => true
               case _                                             => false
 
       . assert(_ == false)
@@ -2771,13 +2771,13 @@ object Tests extends Suite("core", m"Rudiments Tests"):
 
     suite(m"erased value tests"):
       test(m"an erased value satisfies an erased parameter"):
-        def belmont(using erased casket: Casket): Text = t"Belmont"
+        def belmont(using erased casket: Casket): Text = "Belmont"
         belmont(using !!)
-      . assert(_ == t"Belmont")
+      . assert(_ == "Belmont")
 
       test(m"an erased value which would be read does not compile"):
         demilitarize:
-          def venice(using casket: Casket): Text = Universal.toString(casket).tt
+          def venice(using casket: Casket): Text = Universal.toString(casket)
           venice(using !!)
         . map(error => Universal.toString(error.message).contains("is in fact used"))
       . assert(_ == List(true))
@@ -2785,7 +2785,7 @@ object Tests extends Suite("core", m"Rudiments Tests"):
       test(m"the subtypes of a tuple are not a value to be read"):
         demilitarize:
           import rudiments.subtypes
-          val suitors = (t"Morocco", 2, t"Arragon").subtypes[Text]
+          val suitors = ("Morocco", 2, "Arragon").subtypes[Text]
           suitors
         . map(error => Universal.toString(error.message).contains("is in fact used"))
       . assert(_.has(true))

@@ -53,7 +53,7 @@ object Benchmarks extends Suite("ansi-bench", m"Escapade benchmarks"):
   sealed trait Chars[Power <: Nat] extends Units[Power, Information]
   val Char: MetricUnit[Chars[1]] = MetricUnit(1.0)
 
-  given charDesignation: Designation[Chars[1]] = () => t"ch"
+  given charDesignation: Designation[Chars[1]] = () => "ch"
   given decimalizer:     Decimalizer            = Decimalizer(2)
   given device:          BenchmarkDevice        = LocalhostDevice
   given prefixes:        Prefixes               = Prefixes(List(Kilo, Mega, Giga, Tera))
@@ -70,7 +70,7 @@ object Benchmarks extends Suite("ansi-bench", m"Escapade benchmarks"):
     while i < 100 do
       sb.append("the quick brown fox jumps over the lazy dog ")
       i += 1
-    val plain: Text = Universal.toString(sb).nn.tt
+    val plain: Text = Universal.toString(sb).nn
     e"${Bold}(prefix) $plain ${Italic}(suffix)"
 
   // A "many small spans" Teletype: each word styled differently.
@@ -98,9 +98,9 @@ object Benchmarks extends Suite("ansi-bench", m"Escapade benchmarks"):
   def run(): Unit =
     val bench = Bench()
 
-    val fragSize  = fragment.plain.length*Char
-    val paraSize  = paragraph.plain.length*Char
-    val rainSize  = rainbow.plain.length*Char
+    val fragSize  = Primitive.length(fragment.plain)*Char
+    val paraSize  = Primitive.length(paragraph.plain)*Char
+    val rainSize  = Primitive.length(rainbow.plain)*Char
 
     // ─── concat ─────────────────────────────────────────────────────────────
 
@@ -158,7 +158,7 @@ object Benchmarks extends Suite("ansi-bench", m"Escapade benchmarks"):
 
       bench(m"takeChars(half) on a ~4.5k-char paragraph")
         ( target = 1*Second, operationSize = paraSize ):
-        '{ escapade.Benchmarks.paragraph.takeChars(escapade.Benchmarks.paragraph.plain.length/2) }
+        '{ escapade.Benchmarks.paragraph.takeChars(Primitive.length(escapade.Benchmarks.paragraph.plain)/2) }
 
       bench(m"dropChars(100) on a 200-coloured-words rainbow")
         ( target = 1*Second, operationSize = rainSize ):

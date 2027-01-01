@@ -69,7 +69,7 @@ private[facsimile] object PdfWriter:
     def ascii(text: Text): Unit = raw(codepages.iso88591Codepage.encoded(text))
 
     // A binary comment after the header marks the file as containing binary data.
-    ascii(t"%PDF-1.7\n")
+    ascii("%PDF-1.7\n")
     raw(Array[Byte]('%'.toByte, 0xe2.toByte, 0xe3.toByte, 0xcf.toByte, 0xd3.toByte, '\n'.toByte))
 
     val maxNumber = pdf.nextNumber() - 1
@@ -82,7 +82,7 @@ private[facsimile] object PdfWriter:
         offsets(number) = length
         ascii(t"$number 0 obj\n")
         appendObject(pdf, raw, value)
-        ascii(t"\nendobj\n")
+        ascii("\nendobj\n")
 
     val xrefOffset = length
     ascii(t"xref\n0 ${maxNumber + 1}\n0000000000 65535 f \n")
@@ -90,11 +90,11 @@ private[facsimile] object PdfWriter:
     (1 to maxNumber).each: number =>
       offsets.at(number) match
         case offset: Long => ascii(t"${pad(offset, 10)} 00000 n \n")
-        case _            => ascii(t"0000000000 00000 f \n")
+        case _            => ascii("0000000000 00000 f \n")
 
     ascii(t"trailer\n<< /Size ${maxNumber + 1}")
 
-    List(t"Root", t"Info", t"ID").each: (key: Text) =>
+    List("Root", "Info", "ID").each: (key: Text) =>
       pdf.trailerOverrides(_.at(key)).or(pdf.trailer(key)).let: value =>
         ascii(t" /$key ")
         appendObject(pdf, raw, value)
@@ -116,7 +116,7 @@ private[facsimile] object PdfWriter:
     def ascii(text: Text): Unit = raw(codepages.iso88591Codepage.encoded(text))
 
     // A leading end-of-line guards against the original file not ending in one.
-    ascii(t"\n")
+    ascii("\n")
 
     val changed = pdf.overlay(_.keys).to[List].sort
     val offsets = Registry[Int, Long]()
@@ -140,7 +140,7 @@ private[facsimile] object PdfWriter:
         guard => encryptStrings(plain, guard, number, generation)
 
       appendObject(pdf, raw, value, encryption)
-      ascii(t"\nendobj\n")
+      ascii("\nendobj\n")
 
     val xrefOffset = baseOffset + length
     val freed = pdf.freed(_.snapshot()).to[List].sort
@@ -152,7 +152,7 @@ private[facsimile] object PdfWriter:
 
     // The trailer carries forward the original `/Root`, `/Info`, `/Encrypt` and `/ID`, with
     // any write-scope overrides (e.g. a newly-created `/Info`) taking precedence.
-    val carried = List(t"Root", t"Info", t"Encrypt", t"ID").bind: key =>
+    val carried = List("Root", "Info", "Encrypt", "ID").bind: key =>
       pdf.trailer(key).let{ value => List(key -> value) }.or(Nil)
 
     // Through a `Map` so a write-scope override replaces the carried-forward entry of the same
@@ -166,13 +166,13 @@ private[facsimile] object PdfWriter:
     // others reject outright.
     if pdf.xref.streamed then streamed(pdf, raw, xrefOffset, numbers, offsets, entries)
     else
-      ascii(t"xref\n")
+      ascii("xref\n")
 
       subsections(numbers).each: (first, run) =>
         ascii(t"$first ${run.size}\n")
 
         run.each: number =>
-          if number == 0 then ascii(t"0000000000 65535 f \n")
+          if number == 0 then ascii("0000000000 65535 f \n")
           else if pdf.freed(_.has(number)) then
             val generation = pdf.xref.entries(number) match
               case Xref.Entry.Direct(_, gen) => gen + 1
@@ -236,7 +236,7 @@ private[facsimile] object PdfWriter:
     val index = subsections(rows).flatMap: (first, run) => List(first, run.size)
 
     ascii(t"$number 0 obj\n<< /Type /XRef /Size ${number + 1} /W [1 4 2] /Index [")
-    ascii(index.map(_.show).join(t" "))
+    ascii(index.map(_.show).join(" "))
     ascii(t"] /Length ${rows.size*7}")
 
     entries.each: (key, value) =>
@@ -245,7 +245,7 @@ private[facsimile] object PdfWriter:
 
     pdf.xref.startxref.let: previous => ascii(t" /Prev $previous")
 
-    ascii(t" >>\nstream\n")
+    ascii(" >>\nstream\n")
 
     rows.each: entry =>
       if entry == number then row(1, offset, 0)
@@ -285,11 +285,11 @@ private[facsimile] object PdfWriter:
 
         // one entry of a stream's small dictionary is set
         import proscenium.dysasymptotics.linearEdit
-        val entries = body.entries.define(t"Length", Cos.Integral(payload.length.toLong))
+        val entries = body.entries.define("Length", Cos.Integral(payload.length.toLong))
         raw(CosWriter.dictionaryBytes(entries))
-        ascii(t"\nstream\n")
+        ascii("\nstream\n")
         raw(payload)
-        ascii(t"\nendstream")
+        ascii("\nendstream")
 
       case _ =>
         raw(CosWriter.write(cos))

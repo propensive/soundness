@@ -45,7 +45,6 @@ import hieroglyph.*
 import prepositional.*
 import rudiments.*
 import spectacular.*
-import symbolism.*
 import turbulence.*
 import vacuous.*
 import zephyrine.*
@@ -70,8 +69,8 @@ object Sheet:
       def genericize(dsv: Sheet): HttpStreams.Content =
         val mediaType: Text =
           dsv.format.let(_.delimiter) match
-            case '\t' => t"text/tab-separated-values"
-            case _    => t"text/csv"
+            case '\t' => "text/tab-separated-values"
+            case _    => "text/csv"
 
         val stream: (Stream[Data] over Credit)^ =
           dsv.source[Text].via(summon[Codepage])
@@ -93,7 +92,7 @@ object Sheet:
       Scaffold[Dsv]
         ( ( columns.map: name =>
               Column[Dsv, Text, Text](name, sizing = columnar.Collapsible(0.5))
-                ( _[Text](name).or(t"") ) )* )
+                ( _[Text](name).or("") ) )* )
 
   // Captures the tactic it raises through, and the tasks of a `Dsv.Parallelism` which has
   // them. A sheet is read from its source as it arrives, a block at a time, unless it may be
@@ -126,7 +125,7 @@ object Sheet:
   =>  ( (Text is Readable to Sheet)^{tactic, parallelism} ) =
     text => entire(text)
 
-  given showable: Dsv.Format => Sheet is Showable = _.rows.to[List].map(_.show).join(t"\n")
+  given showable: Dsv.Format => Sheet is Showable = _.rows.to[List].map(_.show).join("\n")
 
   // The `Showable` above needs a `Dsv.Format` to know which delimiter to write and which cells
   // to quote, and it produces the serialized form — in which a cell containing a delimiter is
@@ -135,15 +134,15 @@ object Sheet:
   // by the column headings and the format, if either is set.
   given inspectable: [sheet <: Sheet] => sheet is Inspectable = sheet =>
     def cells(row: Array[Text]^{}): Text =
-      row.to[List].map(_.inspect).join(t"⟨ ", t" ", t" ⟩")
+      row.to[List].map(_.inspect).join("⟨ ", " ", " ⟩")
 
-    val rows = sheet.rows.to[List].map { row => cells(row.data) }.join(t"⟦", t", ", t"⟧")
-    val columns = sheet.columns.lay(t"○")(cells(_))
+    val rows = sheet.rows.to[List].map { row => cells(row.data) }.join("⟦", ", ", "⟧")
+    val columns = sheet.columns.lay("○")(cells(_))
 
-    t"Sheet(format:${sheet.format.lay(t"○")(_.inspect)} ╱ columns:$columns ╱ rows:$rows)"
+    t"Sheet(format:${sheet.format.lay("○")(_.inspect)} ╱ columns:$columns ╱ rows:$rows)"
 
   given streamable: Dsv.Format => Sheet is Streamable by Text over Credit = sheet =>
-    Stream(sheet.rows.map(_.show+t"\n").to[Chain])
+    Stream(sheet.rows.map(_.show+"\n").to[Chain])
 
   // The sheet of a text which is all in memory: read in parts, where the `Dsv.Parallelism`
   // would, and could; and by one parser otherwise.
@@ -259,7 +258,7 @@ object Sheet:
 
           if next.absent then continue = false else
             consumed += currentLen
-            current = next.or(t"").s
+            current = next.or("")
             currentLen = current.length
             pos = 0
 
@@ -306,10 +305,10 @@ object Sheet:
       var p = s
 
       while p < len do
-        val ch = str.charAt(p)
+        val ch = Primitive.charAt(str, p)
 
         if ch == d || ch == q || ch == '\n' || ch == '\r' then
-          if p > s then builder.append(str.tt, s, p)
+          if p > s then builder.append(str, s, p)
           pos = p + 1
 
           if ch == d then
@@ -337,7 +336,7 @@ object Sheet:
 
         p += 1
 
-      if p > s then builder.append(str.tt, s, p)
+      if p > s then builder.append(str, s, p)
       pos = p
       false
 
@@ -349,8 +348,8 @@ object Sheet:
       val q = quoteChar
       val s = pos
       var p = s
-      while p < len && str.charAt(p) != q do p += 1
-      if p > s then builder.append(str.tt, s, p)
+      while p < len && Primitive.charAt(str, p) != q do p += 1
+      if p > s then builder.append(str, s, p)
 
       if p < len then
         pos = p + 1
@@ -359,7 +358,7 @@ object Sheet:
         pos = p
 
     update private def handleDoubleQuoted(): Boolean =
-      val ch = current.charAt(pos)
+      val ch = Primitive.charAt(current, pos)
       pos += 1
 
       if ch == quoteChar then
@@ -431,7 +430,7 @@ object Sheet:
     private[caesura] update def resume(text: Text, start: Int, columns: Optional[Headings])
     :   Unit =
 
-      current = text.s
+      current = text
       currentLen = current.length
       pos = start
       consumed = 0
@@ -447,7 +446,7 @@ object Sheet:
     // Passes the line breaks which follow a row, each of them an empty line, which is no row:
     // the position it returns is where the next row begins, or the end of the input.
     private[caesura] update def margin(): Int =
-      val text = current.tt
+      val text = current
 
       pos =
         text.survey: surveyor =>

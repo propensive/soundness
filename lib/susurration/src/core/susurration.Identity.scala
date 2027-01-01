@@ -51,7 +51,7 @@ import vacuous.*
 object Identity:
   given ed25519: (crypto: Ssh.Provider) => Ed25519 is Identity = new Identity:
     type Self = Ed25519
-    def algorithm: Text = t"ssh-ed25519"
+    def algorithm: Text = "ssh-ed25519"
 
     def sign(key: PrivateKey[Ed25519]^, data: Data): Data =
       given Ed25519 = Ed25519(crypto.ed25519)
@@ -66,9 +66,9 @@ object Identity:
 
       def sign(key: PrivateKey[Ecdsa[bits]]^, data: Data): Data =
         val digest = valueOf[bits] match
-          case 256 => t"SHA256"
-          case 384 => t"SHA384"
-          case _   => t"SHA512"
+          case 256 => "SHA256"
+          case 384 => "SHA384"
+          case _   => "SHA512"
 
         given Ecdsa[bits] = Ecdsa(crypto.ecdsa(digest))
 
@@ -88,10 +88,10 @@ object Identity:
   =>  Rsa[bits] is Identity =
     new Identity:
       type Self = Rsa[bits]
-      def algorithm: Text = t"rsa-sha2-256"
+      def algorithm: Text = "rsa-sha2-256"
 
       def sign(key: PrivateKey[Rsa[bits]]^, data: Data): Data =
-        given Rsa[bits] = Rsa(crypto.rsa, crypto.rsaSignature(t"SHA256"))
+        given Rsa[bits] = Rsa(crypto.rsa, crypto.rsaSignature("SHA256"))
         key.sign(data).bytes
 
 // Reached from the umbrella as a member of `Ssh`: see `soundness_susurration_core.scala`.

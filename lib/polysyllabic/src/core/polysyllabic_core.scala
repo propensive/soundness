@@ -56,8 +56,8 @@ extension (text: Text)
     ( using hyphenation: Hyphenation )
   :   Text =
 
-    val source = text.s
-    val length = source.length
+    val source = text
+    val length = Primitive.length(source)
     val effectiveLeft = leftMin.or(hyphenation.leftMin)
     val effectiveRight = rightMin.or(hyphenation.rightMin)
     val out = TextBuilder(length + (length >> 3))
@@ -79,11 +79,11 @@ extension (text: Text)
       var needed = 0
 
       while i < length && needed == 0 do
-        val c = source.charAt(i)
+        val c = Primitive.charAt(source, i)
 
         if c.letter then
           var end = i
-          while end < length && source.charAt(end).letter do end += 1
+          while end < length && Primitive.charAt(source, end).letter do end += 1
           val wordOffset = i
           val wordLength = end - i
 
@@ -126,18 +126,18 @@ extension (text: Text)
   // input, non-letter regions and letter regions are treated as opaque
   // segments — only letter regions are split into syllables.
   def syllables(using hyphenation: Hyphenation): Sequence[Text] =
-    val source = text.s
-    val length = source.length
+    val source = text
+    val length = Primitive.length(source)
     val parts: Buffer[Text]^ = Buffer[Text]()
     var i = 0
 
     while i < length do
-      val c = source.charAt(i)
+      val c = Primitive.charAt(source, i)
 
       if c.letter then
         var end = i
-        while end < length && source.charAt(end).letter do end += 1
-        val word = source.substring(i, end).nn.tt
+        while end < length && Primitive.charAt(source, end).letter do end += 1
+        val word = Primitive.substring(source, i, end)
 
         val breaks =
           Hyphenation.breakPoints(word, hyphenation, hyphenation.leftMin, hyphenation.rightMin)
@@ -148,17 +148,17 @@ extension (text: Text)
           var k = 0
 
           while k < breaks.length do
-            parts.add(word.s.substring(prev, breaks.readUnchecked(k)).nn.tt)
+            parts.add(Primitive.substring(word, prev, breaks.readUnchecked(k)))
             prev = breaks.readUnchecked(k)
             k += 1
 
-          parts.add(word.s.substring(prev).nn.tt)
+          parts.add(Primitive.substring(word, prev))
 
         i = end
       else
         var end = i
-        while end < length && !source.charAt(end).letter do end += 1
-        parts.add(source.substring(i, end).nn.tt)
+        while end < length && !Primitive.charAt(source, end).letter do end += 1
+        parts.add(Primitive.substring(source, i, end))
         i = end
 
     Sequence.freeze(parts)
@@ -177,5 +177,5 @@ package hyphenations:
     else
       val safe = stream.nn
 
-      try Hyphenation.fromTex(scala.io.Source.fromInputStream(safe, "UTF-8").mkString.nn.tt)
+      try Hyphenation.fromTex(scala.io.Source.fromInputStream(safe, "UTF-8").mkString.nn)
       finally safe.close()

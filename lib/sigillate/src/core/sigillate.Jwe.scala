@@ -77,13 +77,13 @@ object Jwe:
   // The AES key-wrapping step several families share: `A128KW`, `A192KW` or `A256KW`, as the
   // suffix of an algorithm name, with a raw key-encryption key.
   private def wrapper(suffix: Text)(using Crypto, Tactic[Jose.Error], Diagnostics): Wrapping =
-    if suffix == t"A128KW" then summon[AesKeyWrap[128]]
-    else if suffix == t"A192KW" then summon[AesKeyWrap[192]]
-    else if suffix == t"A256KW" then summon[AesKeyWrap[256]]
+    if suffix == "A128KW" then summon[AesKeyWrap[128]]
+    else if suffix == "A192KW" then summon[AesKeyWrap[192]]
+    else if suffix == "A256KW" then summon[AesKeyWrap[256]]
     else unsupported(suffix)
 
   private def wrapSize(suffix: Text): Int =
-    if suffix == t"A128KW" then 16 else if suffix == t"A192KW" then 24 else 32
+    if suffix == "A128KW" then 16 else if suffix == "A192KW" then 24 else 32
 
   object Transport:
     // A family with one algorithm, in which the content-encryption key is encrypted to the
@@ -121,7 +121,7 @@ object Jwe:
     // failing to authenticate — is the same whether or not the padding was valid.
     given rsa: [bits <: 2048 | 3072 | 4096: ValueOf] => (cipher: Rsa[bits], crypto: Crypto)
     =>  Rsa[bits] is Transport =
-      new Encrypting[Rsa[bits]](t"RSA1_5", cipher):
+      new Encrypting[Rsa[bits]]("RSA1_5", cipher):
         protected def decrypt(key: PrivateKey[Rsa[bits]]^, wrapped: Data, size: Int)
         :   Optional[Data] =
 
@@ -130,7 +130,7 @@ object Jwe:
     // RSAES-OAEP: `RSA-OAEP` with SHA-1, `RSA-OAEP-256` with SHA-256.
     given rsaOaep: [bits <: 2048 | 3072 | 4096: ValueOf] => (cipher: RsaOaep[bits, Sha1])
     =>  RsaOaep[bits, Sha1] is Transport =
-      new Encrypting[RsaOaep[bits, Sha1]](t"RSA-OAEP", cipher):
+      new Encrypting[RsaOaep[bits, Sha1]]("RSA-OAEP", cipher):
         protected def decrypt(key: PrivateKey[RsaOaep[bits, Sha1]]^, wrapped: Data, size: Int)
         :   Optional[Data] =
 
@@ -139,7 +139,7 @@ object Jwe:
     given rsaOaep256: [bits <: 2048 | 3072 | 4096: ValueOf]
     =>  ( cipher: RsaOaep[bits, Sha2[256]] )
     =>  RsaOaep[bits, Sha2[256]] is Transport =
-      new Encrypting[RsaOaep[bits, Sha2[256]]](t"RSA-OAEP-256", cipher):
+      new Encrypting[RsaOaep[bits, Sha2[256]]]("RSA-OAEP-256", cipher):
         protected def decrypt
           ( key: PrivateKey[RsaOaep[bits, Sha2[256]]]^, wrapped: Data, size: Int )
         :   Optional[Data] =
@@ -157,7 +157,7 @@ object Jwe:
       type Self = cipher
 
       def algorithms: List[Text] =
-        List(t"ECDH-ES", t"ECDH-ES+A128KW", t"ECDH-ES+A192KW", t"ECDH-ES+A256KW")
+        List("ECDH-ES", "ECDH-ES+A128KW", "ECDH-ES+A192KW", "ECDH-ES+A256KW")
 
       // Generates an ephemeral key and lends its public half, as a JWK, and the secret agreed
       // with the peer.
@@ -176,7 +176,7 @@ object Jwe:
         ( using Tactic[Jose.Error], Diagnostics )
       :   Data =
 
-        val direct = algorithm == t"ECDH-ES"
+        val direct = algorithm == "ECDH-ES"
         val size = if direct then encryption.size else wrapSize(algorithm.skip(8))
         val identifier = Jose.ascii(if direct then encryption.name else algorithm)
         val producer = header.producer.lay(Data())(Jose.decode(_))
@@ -199,7 +199,7 @@ object Jwe:
           val derived = derive(secret, algorithm, header, encryption)
           val updated = header.copy(ephemeralKey = ephemeral)
 
-          if algorithm == t"ECDH-ES" then Envelope(derived, Data(), updated) else
+          if algorithm == "ECDH-ES" then Envelope(derived, Data(), updated) else
             val content = encryption.fresh()
             Envelope(content, wrapper(algorithm.skip(8)).wrap(derived, content), updated)
 
@@ -213,12 +213,12 @@ object Jwe:
       :   Optional[Data] =
 
         val ephemeral = header.ephemeralKey.or:
-          abort(Jose.Error(Jose.Error.Reason.Malformed(t"the header has no ephemeral key")))
+          abort(Jose.Error(Jose.Error.Reason.Malformed("the header has no ephemeral key")))
 
         receiving(key, ephemeral): secret =>
           val derived = derive(secret, algorithm, header, encryption)
 
-          if algorithm == t"ECDH-ES" then derived
+          if algorithm == "ECDH-ES" then derived
           else wrapper(algorithm.skip(8)).unwrap(derived, encryptedKey)
 
     // The ephemeral key is held on the heap for the one agreement it exists for, whatever
@@ -322,7 +322,7 @@ object Jwe:
       new Sharing:
         type Self = AesGcm[bits]
         private val direct: Text = t"A${valueOf[bits]}GCM"
-        def algorithms: List[Text] = List(t"dir", t"A${valueOf[bits]}GCMKW")
+        def algorithms: List[Text] = List("dir", t"A${valueOf[bits]}GCMKW")
 
         def envelop
           ( key:        SymmetricKey[AesGcm[bits]]^,
@@ -332,7 +332,7 @@ object Jwe:
           ( using Tactic[Jose.Error], Diagnostics )
         :   Envelope =
 
-          if algorithm == t"dir" then
+          if algorithm == "dir" then
             if encryption.name != direct
             then abort(Jose.Error(Jose.Error.Reason.Mismatch(direct, encryption.name)))
 
@@ -357,7 +357,7 @@ object Jwe:
           ( using Tactic[Jose.Error], Diagnostics )
         :   Optional[Data] =
 
-          if algorithm == t"dir" then
+          if algorithm == "dir" then
             if encryption.name != direct
             then abort(Jose.Error(Jose.Error.Reason.Mismatch(direct, encryption.name)))
 
@@ -365,11 +365,11 @@ object Jwe:
           else
             val nonce = Jose.decode:
               header.vector.or:
-                abort(Jose.Error(Jose.Error.Reason.Malformed(t"the header has no iv parameter")))
+                abort(Jose.Error(Jose.Error.Reason.Malformed("the header has no iv parameter")))
 
             val tag = Jose.decode:
               header.tag.or:
-                abort(Jose.Error(Jose.Error.Reason.Malformed(t"the header has no tag parameter")))
+                abort(Jose.Error(Jose.Error.Reason.Malformed("the header has no tag parameter")))
 
             safely(key.unseal(nonce, Data(), Array.concat(encryptedKey, tag)))
 
@@ -380,7 +380,7 @@ object Jwe:
       new Sharing:
         type Self = AesCbcHmac[bits]
         private val direct: Text = t"A${valueOf[bits]/2}CBC-HS${valueOf[bits]}"
-        def algorithms: List[Text] = List(t"dir")
+        def algorithms: List[Text] = List("dir")
 
         private def content(key: SymmetricKey[AesCbcHmac[bits]]^, encryption: Jose.Encryption)
           ( using Tactic[Jose.Error], Diagnostics )
@@ -439,7 +439,7 @@ object Jwe:
   // `p2c`. An iteration count above `MaximumIterations` is refused when decrypting, since the
   // header is the sender's to write and each iteration is the recipient's to pay for.
   private val Passwords: List[Text] =
-    List(t"PBES2-HS256+A128KW", t"PBES2-HS384+A192KW", t"PBES2-HS512+A256KW")
+    List("PBES2-HS256+A128KW", "PBES2-HS384+A192KW", "PBES2-HS512+A256KW")
 
   val DefaultIterations: Int = 600000
   val MaximumIterations: Int = 10000000
@@ -452,9 +452,9 @@ object Jwe:
     val separator: Data = Array.fill[Byte](1)(0)
     val input: Data = Array.concat(Jose.ascii(algorithm), separator, salt)
 
-    if algorithm == t"PBES2-HS256+A128KW"
+    if algorithm == "PBES2-HS256+A128KW"
     then KeyDerivation.pbkdf2[Sha2[256]](password, input, iterations, 16)
-    else if algorithm == t"PBES2-HS384+A192KW"
+    else if algorithm == "PBES2-HS384+A192KW"
     then KeyDerivation.pbkdf2[Sha2[384]](password, input, iterations, 24)
     else KeyDerivation.pbkdf2[Sha2[512]](password, input, iterations, 32)
 
@@ -623,10 +623,10 @@ object Jwe:
 
       val salt = Jose.decode:
         header.salt.or:
-          abort(Jose.Error(Jose.Error.Reason.Malformed(t"the header has no p2s parameter")))
+          abort(Jose.Error(Jose.Error.Reason.Malformed("the header has no p2s parameter")))
 
       val iterations = header.iterations.or:
-        abort(Jose.Error(Jose.Error.Reason.Malformed(t"the header has no p2c parameter")))
+        abort(Jose.Error(Jose.Error.Reason.Malformed("the header has no p2c parameter")))
 
       if iterations < 1 || iterations > MaximumIterations
       then unsupported(t"PBES2 with $iterations iterations")
@@ -640,11 +640,11 @@ object Jwe:
     val key = Jose.encode(jwe.encryptedKey)
     val vector = Jose.encode(jwe.vector)
     val ciphertext = Jose.encode(jwe.ciphertext)
-    t"${jwe.protection.or(t"")}.$key.$vector.$ciphertext.${Jose.encode(jwe.tag)}"
+    t"${jwe.protection.or("")}.$key.$vector.$ciphertext.${Jose.encode(jwe.tag)}"
 
   given decodable: (tactic: Tactic[Jose.Error], diagnostics: Diagnostics)
   =>  ( (Jwe is Decodable in Text)^{tactic} ) =
-    text => text.cut(t".") match
+    text => text.cut(".") match
       case List(protection, encryptedKey, vector, ciphertext, tag) =>
         Jwe
           ( protection,
@@ -657,38 +657,38 @@ object Jwe:
             Unset )
 
       case _ =>
-        abort(Jose.Error(Jose.Error.Reason.Malformed(t"a compact JWE has five parts")))
+        abort(Jose.Error(Jose.Error.Reason.Malformed("a compact JWE has five parts")))
 
   // The members of the JSON serializations (RFC 7516 §7.2).
   private case class Recipient
     ( header:                                    Optional[Jose.Header],
-      @name[Json](t"encrypted_key") encryptedKey: Optional[Text] )
+      @name[Json]("encrypted_key") encryptedKey: Optional[Text] )
 
   private case class Flattened
-    ( @name[Json](t"protected")     protection:   Optional[Text],
+    ( @name[Json]("protected")     protection:   Optional[Text],
       unprotected:                               Optional[Jose.Header],
       header:                                    Optional[Jose.Header],
-      @name[Json](t"encrypted_key") encryptedKey: Optional[Text],
-      @name[Json](t"iv")            vector:       Optional[Text],
+      @name[Json]("encrypted_key") encryptedKey: Optional[Text],
+      @name[Json]("iv")            vector:       Optional[Text],
       ciphertext:                                Text,
       tag:                                       Optional[Text],
-      @name[Json](t"aad")           associated:   Optional[Text] )
+      @name[Json]("aad")           associated:   Optional[Text] )
 
   private case class General
-    ( @name[Json](t"protected") protection: Optional[Text],
+    ( @name[Json]("protected") protection: Optional[Text],
       unprotected:                         Optional[Jose.Header],
       recipients:                          List[Recipient],
-      @name[Json](t"iv")        vector:     Optional[Text],
+      @name[Json]("iv")        vector:     Optional[Text],
       ciphertext:                          Text,
       tag:                                 Optional[Text],
-      @name[Json](t"aad")       associated: Optional[Text] )
+      @name[Json]("aad")       associated: Optional[Text] )
 
   // The general JSON serialization of one message for several recipients. Every `Jwe` must
   // be the same message — one content-encryption key, conveyed to each recipient in turn —
   // which `Jwe.read` gives and nothing here constructs: this is for writing back what was read.
   def general(recipients: List[Jwe])(using Tactic[Jose.Error], Diagnostics): Json =
     val first = recipients.head.or:
-      abort(Jose.Error(Jose.Error.Reason.Malformed(t"a JWE has at least one recipient")))
+      abort(Jose.Error(Jose.Error.Reason.Malformed("a JWE has at least one recipient")))
 
     General
       ( first.protection,
@@ -708,10 +708,10 @@ object Jwe:
     def binary(text: Optional[Text]): Data = text.lay(Data())(Jose.decode(_))
 
     mitigate:
-      case Json.Error(_) => Jose.Error(Jose.Error.Reason.Malformed(t"it is not a JWE in JSON"))
+      case Json.Error(_) => Jose.Error(Jose.Error.Reason.Malformed("it is not a JWE in JSON"))
 
     . protect:
-        if safely(json(t"recipients").as[List[Json]]).present then
+        if safely(json("recipients").as[List[Json]]).present then
           val general = json.as[General]
 
           general.recipients.map: recipient =>
@@ -779,7 +779,7 @@ case class Jwe
   // The additional authenticated data: the protected header as it was sent and, in the JSON
   // serializations, the `aad` member after a period (RFC 7516 §5.1 step 14).
   private def authenticated: Data =
-    Jose.ascii(associated.lay(protection.or(t"")){ aad => t"${protection.or(t"")}.$aad" })
+    Jose.ascii(associated.lay(protection.or("")){ aad => t"${protection.or("")}.$aad" })
 
   private[sigillate] def vet
     ( parameters: Jose.Header, family: List[Text], encryption: Jose.Encryption )
@@ -789,13 +789,13 @@ case class Jwe
     val expected = family.head.or(panic(m"every family has an algorithm"))
 
     val algorithm = parameters.algorithm.or:
-      abort(Jose.Error(Jose.Error.Reason.Malformed(t"the header names no algorithm")))
+      abort(Jose.Error(Jose.Error.Reason.Malformed("the header names no algorithm")))
 
     if !family.has(algorithm)
     then abort(Jose.Error(Jose.Error.Reason.Mismatch(expected, algorithm)))
 
     val found = parameters.encryption.or:
-      abort(Jose.Error(Jose.Error.Reason.Malformed(t"the header names no content encryption")))
+      abort(Jose.Error(Jose.Error.Reason.Malformed("the header names no content encryption")))
 
     if found != encryption.name
     then abort(Jose.Error(Jose.Error.Reason.Mismatch(encryption.name, found)))

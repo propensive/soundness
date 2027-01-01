@@ -56,7 +56,7 @@ private[coaxial] object IdentityManager:
 
       while found.absent && names.hasNext do
         names.next() match
-          case name: jns.SNIHostName => found = name.getAsciiName.nn.tt
+          case name: jns.SNIHostName => found = name.getAsciiName.nn
           case _                     => ()
 
       found
@@ -69,7 +69,7 @@ private[coaxial] object IdentityManager:
   // reaches the key manager, and is given the fallback or refused there.
   def matcher(identities: Tls.Identities): jns.SNIMatcher = new jns.SNIMatcher(0):
     def matches(name: jns.SNIServerName | Null): Boolean = name match
-      case name: jns.SNIHostName => identities.serves(name.getAsciiName.nn.tt)
+      case name: jns.SNIHostName => identities.serves(name.getAsciiName.nn)
       case _                     => true
 
 private[coaxial] class IdentityManager(identities: Tls.Identities)
@@ -81,7 +81,7 @@ extends jns.X509ExtendedKeyManager:
 
   private def choose(name: Optional[Text], keyType: String | Null): String | Null =
     if keyType == null then null
-    else identities.select(name, keyType.tt).lay(null: String | Null)(_.alias.s)
+    else identities.select(name, keyType).lay(null: String | Null)(_.alias)
 
   private def offer(keyTypes: scala.Array[String | Null] | Null): String | Null =
     var found: String | Null = null
@@ -127,11 +127,11 @@ extends jns.X509ExtendedKeyManager:
 
   def getPrivateKey(alias: String | Null): js.PrivateKey | Null =
     if alias == null then null
-    else identities.known(alias.tt).lay(null: js.PrivateKey | Null)(_.key)
+    else identities.known(alias).lay(null: js.PrivateKey | Null)(_.key)
 
   def getCertificateChain(alias: String | Null): scala.Array[jsc.X509Certificate | Null] | Null =
     if alias == null then null
-    else identities.known(alias.tt).absolve match
+    else identities.known(alias).absolve match
       case Unset => null
 
       // The array is new, so it is made in its own branch: a fresh array cannot be the one result

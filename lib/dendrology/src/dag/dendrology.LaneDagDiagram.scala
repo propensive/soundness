@@ -212,7 +212,7 @@ object LaneDagDiagram extends LaneDagStyles:
 
   given printable: [node: Showable] => (style: LaneDagDiagram.Style[Text])
   =>  LaneDagDiagram[node] is Printable =
-    (diagram, termcap) => diagram.render[Text]{ node => t" $node" }.join(t"\n")
+    (diagram, termcap) => diagram.render[Text]{ node => t" $node" }.join("\n")
 
   private def keepRow[node](row: (List[DagDiagram.Tile], Optional[node])): Boolean =
     val (tiles, node) = row

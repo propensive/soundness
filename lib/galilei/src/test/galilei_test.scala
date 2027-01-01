@@ -75,13 +75,13 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
 
     suite(m"Windows names"):
       test(m"A device name is refused on Windows, and named"):
-        capture[Name.Error](Name[Windows](t"aux.txt")).message.show
+        capture[Name.Error](Name[Windows]("aux.txt")).message.show
       . assert:
-          _ == t"the name aux.txt is not valid because it must not be AUX, with or without an "+
-            t"extension, since that name is reserved"
+          _ == "the name aux.txt is not valid because it must not be AUX, with or without an "+
+            "extension, since that name is reserved"
 
       test(m"A numbered device name is refused on Windows in any case"):
-        safely(Name[Windows](t"Com7.log")).absent
+        safely(Name[Windows]("Com7.log")).absent
       . assert(_ == true)
 
     suite(m"Direct read and write"):
@@ -90,17 +90,17 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
 
         test(m"Writing then reading a file round-trips its content"):
           unsafely:
-            dest.write(t"Hello world")
+            dest.write("Hello world")
             dest.read[Text]
-        . check(_ == t"Hello world")
+        . check(_ == "Hello world")
 
         val unascribed = unsafely((scratch / "fixture").on[Linux])
 
         test(m"A path bound with `on` reads and writes with no ascription"):
           unsafely:
-            unascribed.write(t"unascribed")
+            unascribed.write("unascribed")
             unascribed.read[Text]
-        . check(_ == t"unascribed")
+        . check(_ == "unascribed")
 
         test(m"A path literal reads and writes with no ascription"):
           unsafely:
@@ -109,25 +109,25 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
             val path = p"/tmp/galilei-literal.txt"
 
             try
-              path.write(t"literal")
+              path.write("literal")
               path.read[Text]
             finally java.nio.file.Files.deleteIfExists(path.nioPath)
-        . check(_ == t"literal")
+        . check(_ == "literal")
 
         test(m"A path literal's elements are its type"):
           val path = p"/verona/capulet/juliet"
           summon[path.Topic =:= ("juliet", "capulet", "verona")]
           List.from(path.descent)
-        . check(_ == List(t"juliet", t"capulet", t"verona"))
+        . check(_ == List("juliet", "capulet", "verona"))
 
         // A path is not streamable, so `load` reads it whole as bytes and hands them to the
         // document type's byte-native `Loadable`.
         test(m"Loading a file hands its bytes to the document's loader"):
           unsafely:
-            dest.write(t"Hello world")
+            dest.write("Hello world")
             val document = dest.load[Manifest]
             (document.root.text, document.metadata)
-        . check(_ == (t"Hello world", 11))
+        . check(_ == ("Hello world", 11))
 
     // A table governing one path, `/virtual/input`, backed by a buffer in memory: what a
     // daemon supplies for the client's descriptors, here in miniature.
@@ -137,7 +137,7 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
       val virtual: Path on Linux = unsafely((% / "virtual" / "input").on[Linux])
       val other: Path on Linux = unsafely((% / "virtual" / "other").on[Linux])
       val buffer: java.io.ByteArrayOutputStream = java.io.ByteArrayOutputStream()
-      buffer.write(Array.unsafeJvm(t"from the table".in[Data]))
+      buffer.write(Array.unsafeJvm("from the table".in[Data]))
 
       val descriptor: Fdtable.Descriptor = new Fdtable.Descriptor:
         def open[result](flags: List[OpenFlag])(lambda: Handle => result): result =
@@ -153,8 +153,8 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
           throw Fdtable.Refusal(Io.Error.Reason.Nonexistent)
 
       given table: Fdtable = path =>
-        if path == t"/virtual/input" then descriptor
-        else if path == t"/virtual/other" then missing
+        if path == "/virtual/input" then descriptor
+        else if path == "/virtual/other" then missing
         else Unset
 
       test(m"A governed path exists without a filesystem entry"):
@@ -163,11 +163,11 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
 
       test(m"A governed path is read through its descriptor"):
         unsafely(virtual.read[Text])
-      . assert(_ == t"from the table")
+      . assert(_ == "from the table")
 
       test(m"A governed path is opened through its descriptor"):
         unsafely(virtual.open[File]()(file.read[Data]).utf8)
-      . assert(_ == t"from the table")
+      . assert(_ == "from the table")
 
       // A lazy `Chain` of the file's content was pure, and left the block to be read after the
       // file had closed (#2565); the handle's stream is a capability, which cannot.
@@ -176,7 +176,7 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
           import strategies.throwUnsafely
           val escaped = virtual.open[File]()(file.stream)
         . map(_.message)
-      . assert(_.exists(_.tt.contains(t"outlives its scope")))
+      . assert(_.exists(text => text.contains("outlives its scope")))
 
       test(m"A handle reads its content under capture checking"):
         demilitarize:
@@ -187,9 +187,9 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
 
       test(m"A governed path is written through its descriptor"):
         unsafely:
-          virtual.write(t"replaced")
+          virtual.write("replaced")
           virtual.read[Text]
-      . assert(_ == t"replaced")
+      . assert(_ == "replaced")
 
       test(m"A descriptor's refusal is the path's Io.Error"):
         unsafely:
@@ -213,10 +213,10 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
         test(m"A file opened for writing can be written and read back"):
           unsafely:
             dest.open[File](Write, OpenFlag.Create): handle ?=>
-              handle.write(Chain(t"Hello world".in[Data]))
+              handle.write(Chain("Hello world".in[Data]))
 
             dest.read[Text]
-        . check(_ == t"Hello world")
+        . check(_ == "Hello world")
 
         test(m"The path exists after writing"):
           dest
@@ -225,15 +225,15 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
         test(m"Opening an Eof appends to the file"):
           unsafely:
             Eof(dest).open(Write): handle ?=>
-              handle.write(Chain(t"!".in[Data]))
+              handle.write(Chain("!".in[Data]))
 
             dest.read[Text]
-        . check(_ == t"Hello world!")
+        . check(_ == "Hello world!")
 
         test(m"The file accessor reaches the contextual handle"):
           unsafely:
             dest.open[File]()(file.read[Data]).utf8
-        . check(_ == t"Hello world!")
+        . check(_ == "Hello world!")
 
     suite(m"Opening directories"):
       import filesystemOptions.createParents
@@ -247,9 +247,9 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
           unsafely:
             root.open[Directory](Read & Write): dir ?=>
              val target = dir / "greeting.txt"
-             target.overwrite(t"Hello directory")
+             target.overwrite("Hello directory")
              target.contents[Text]
-        . check(_ == t"Hello directory")
+        . check(_ == "Hello directory")
 
         test(m"An entry is extant after writing, and a missing one is not"):
           unsafely:
@@ -261,13 +261,13 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
           unsafely:
             root.open[Directory](): dir ?=>
              dir.base.entries.to[List].map(_.name)
-        . check(_ == List(t"greeting.txt"))
+        . check(_ == List("greeting.txt"))
 
         test(m"A removed entry is no longer extant"):
           unsafely:
             root.open[Directory](Read & Write): dir ?=>
              val doomed = dir / "doomed.txt"
-             doomed.overwrite(t"temporary")
+             doomed.overwrite("temporary")
              doomed.remove()
              doomed.extant()
         . check(_ == false)
@@ -276,7 +276,7 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
           import errorDiagnostics.emptyDiagnostics
           unsafely:
             val plainFile: Path on Linux = root / "plain.txt"
-            plainFile.write(t"not a directory")
+            plainFile.write("not a directory")
             capture[Io.Error](plainFile.open[Directory]() { () }).reason
         . check(_ == Io.Error.Reason.IsNotDirectory)
 
@@ -284,7 +284,7 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
           demilitarize:
             import strategies.throwUnsafely
             root.open[Directory](): dir ?=>
-              (dir / "nope.txt").overwrite(t"nope")
+              (dir / "nope.txt").overwrite("nope")
           . map(_.message)
         . check(!_.nil)
 
@@ -301,7 +301,7 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
             import strategies.throwUnsafely
             root.open[Directory](): first ?=>
               root.open[Directory](Read & Write): second ?=>
-                (first / "stolen.txt").overwrite(t"nope")
+                (first / "stolen.txt").overwrite("nope")
           . map(_.message)
         . check(!_.nil)
 
@@ -310,23 +310,23 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
       scratchDirectory: scratch =>
         val casRoot: Path on Linux = unsafely(scratch / "cas")
         unsafely(casRoot.create[Directory]())
-        val cas: Cas in Sha2[256] on (Path on Linux) = Cas[Sha2[256]](casRoot, t".blob")
-        val content: Data = t"content".in[Data]
+        val cas: Cas in Sha2[256] on (Path on Linux) = Cas[Sha2[256]](casRoot, ".blob")
+        val content: Data = "content".in[Data]
         val expected: Digest in Sha2[256] = content.digest[Sha2[256]]
-        val other: Digest in Sha2[256] = t"other".in[Data].digest[Sha2[256]]
-        val unstored: Digest in Sha2[256] = t"unstored".in[Data].digest[Sha2[256]]
+        val other: Digest in Sha2[256] = "other".in[Data].digest[Sha2[256]]
+        val unstored: Digest in Sha2[256] = "unstored".in[Data].digest[Sha2[256]]
 
         test(m"A blob is stored under its own digest"):
           unsafely(cas() = content)
         . check(_ == expected)
 
         test(m"A stored blob is present and reads back"):
-          unsafely(cas.has(expected) && cas(expected).let(_.utf8) == t"content")
+          unsafely(cas.has(expected) && cas(expected).let(_.utf8) == "content")
         . check(_ == true)
 
         test(m"The blob's name is lowercase hex plus the suffix"):
           cas.name(expected)
-        . check(_ == t"ed7002b439e9ac845f22357d822bac1444730fbdb6016d3ec9432297b9ec9f73.blob")
+        . check(_ == "ed7002b439e9ac845f22357d822bac1444730fbdb6016d3ec9432297b9ec9f73.blob")
 
         test(m"Storing data under a digest it does not have is an error"):
           unsafely(capture[Cas.Error](cas(other) = content))
@@ -337,7 +337,7 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
         . check(_ == false)
 
         test(m"Storing data under its true digest succeeds"):
-          val other: Data = t"other".in[Data]
+          val other: Data = "other".in[Data]
           unsafely(cas(other.digest[Sha2[256]]) = other)
           cas.has(other.digest[Sha2[256]])
         . check(_ == true)
@@ -347,13 +347,13 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
         . check(_ == List(unstored))
 
         test(m"The digests listed are those stored, ignoring other files"):
-          unsafely((casRoot / "stray.txt").write(t"stray"))
+          unsafely((casRoot / "stray.txt").write("stray"))
           unsafely(cas.digests.to[Set])
-        . check(_ == Set(expected, t"other".in[Data].digest[Sha2[256]]))
+        . check(_ == Set(expected, "other".in[Data].digest[Sha2[256]]))
 
         test(m"The store is a collection of its digests"):
           (cas.size, cas.has(expected), cas.defines(expected), cas.at(expected).let(_.utf8))
-        . check(_ == (2, true, true, t"content"))
+        . check(_ == (2, true, true, "content"))
 
         test(m"Pruning deletes every blob not kept, and counts them"):
           unsafely((cas.prune(Set(expected)), cas.digests))
@@ -429,11 +429,11 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
             val target: Path on Linux = base / "authored"
 
             target.create[Directory](): dir ?=>
-             (dir / "inner.txt").overwrite(t"hello")
+             (dir / "inner.txt").overwrite("hello")
 
             val inner: Path on Linux = target / "inner.txt"
             inner.read[Text]
-        . check(_ == t"hello")
+        . check(_ == "hello")
 
         test(m"A failed directory authoring scope leaves nothing behind"):
           unsafely:
@@ -441,7 +441,7 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
 
             capture[Io.Error]:
               target.create[Directory](): dir ?=>
-               (dir / "x.txt").overwrite(t"data")
+               (dir / "x.txt").overwrite("data")
                abort(Io.Error(target, Io.Error.Operation.Write, Io.Error.Reason.Unsupported))
 
             target.existent()
@@ -452,10 +452,10 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
             val target: Path on Linux = base / "staged.txt"
 
             target.create[File](): handle ?=>
-              handle.write(Chain(t"payload".in[Data]))
+              handle.write(Chain("payload".in[Data]))
 
             target.read[Text]
-        . check(_ == t"payload")
+        . check(_ == "payload")
 
         test(m"A failed file authoring scope leaves nothing behind"):
           unsafely:
@@ -463,7 +463,7 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
 
             capture[Io.Error]:
               target.create[File](): handle ?=>
-               handle.write(Chain(t"data".in[Data]))
+               handle.write(Chain("data".in[Data]))
                abort(Io.Error(target, Io.Error.Operation.Write, Io.Error.Reason.Unsupported))
 
             target.existent()
@@ -478,7 +478,7 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
 
         def mode(path: Path on Linux): Text =
           val permissions = java.nio.file.Files.getPosixFilePermissions(path.nioPath).nn
-          java.nio.file.attribute.PosixFilePermissions.toString(permissions).nn.tt
+          java.nio.file.attribute.PosixFilePermissions.toString(permissions).nn
 
         test(m"a file created under a mask withholds the masked bits"):
           unsafely:
@@ -486,7 +486,7 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
             val target: Path on Linux = base / "private.txt"
             target.create[File]()
             mode(target)
-        . check(_ == t"rw-------")
+        . check(_ == "rw-------")
 
         test(m"a directory created under a mask withholds the masked bits"):
           unsafely:
@@ -494,19 +494,19 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
             val target: Path on Linux = base / "group"
             target.create[Directory]()
             mode(target)
-        . check(_ == t"rwxr-x---")
+        . check(_ == "rwxr-x---")
 
         test(m"a file authored in a creation scope keeps the mask"):
           unsafely:
             given Umask = galilei.Umask(0x3f)
             val target: Path on Linux = base / "authored.txt"
-            target.create[File](): handle ?=> handle.write(Chain(t"content".in[Data]))
+            target.create[File](): handle ?=> handle.write(Chain("content".in[Data]))
             mode(target)
-        . check(_ == t"rw-------")
+        . check(_ == "rw-------")
 
         test(m"a mask renders in octal"):
-          galilei.Umask.parse(t"22").let(_.octal)
-        . check(_ == t"022")
+          galilei.Umask.parse("22").let(_.octal)
+        . check(_ == "022")
 
         test(m"the process mask requests no mode"):
           galilei.Umask.process.mode(galilei.Umask.fileBits)
@@ -521,11 +521,11 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
         test(m"A scratch file exists and reads back within its scope, and vanishes afterwards"):
           unsafely:
             val (content, path) = base.open[Scratch.File](Read & Write): file ?=>
-              file.write(Chain(t"payload".in[Data]))
+              file.write(Chain("payload".in[Data]))
               (file.path.read[Text], file.path)
 
             (content, path.existent())
-        . check(_ == (t"payload", false))
+        . check(_ == ("payload", false))
 
         test(m"A scratch file is removed even when the scope fails"):
           import errorDiagnostics.emptyDiagnostics
@@ -549,7 +549,7 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
         test(m"A scratch directory works within its scope and vanishes afterwards"):
           unsafely:
             val (written, stem) = base.open[Scratch](Read & Write): scratch ?=>
-              (scratch / "file.txt").overwrite(t"data")
+              (scratch / "file.txt").overwrite("data")
               ((scratch / "file.txt").extant(), scratch.stem)
 
             (written, stem.existent())
@@ -571,47 +571,47 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
     suite(m"Memory-mapped access"):
       scratchDirectory: scratch =>
         val ramFile: Path on Linux = unsafely(scratch / "ram")
-        unsafely(ramFile.write(t"0123456789"))
+        unsafely(ramFile.write("0123456789"))
 
         test(m"A mapped file serves positional reads"):
           unsafely:
             ramFile.open[Ram](): ram ?=>
               ram(2, 3).utf8
-        . check(_ == t"234")
+        . check(_ == "234")
 
         test(m"A mapped file accepts positional writes and persists them"):
           unsafely:
             ramFile.open[Ram](Read & Write): ram ?=>
-              ram(3L) = t"XYZ".in[Data]
+              ram(3L) = "XYZ".in[Data]
 
             ramFile.read[Text]
-        . check(_ == t"012XYZ6789")
+        . check(_ == "012XYZ6789")
 
         test(m"The expanse view reads consistently"):
           unsafely:
             ramFile.open[Ram](): ram ?=>
               val source = ram.expanse
               (source.size, source.read(0, 3).utf8)
-        . check(_ == (10L, t"012"))
+        . check(_ == (10L, "012"))
 
         test(m"A positional write without the Write grant does not compile"):
           demilitarize:
             import strategies.throwUnsafely
             ramFile.open[Ram](): ram ?=>
-              ram(0L) = t"no".in[Data]
+              ram(0L) = "no".in[Data]
           . map(_.message)
         . check(!_.nil)
 
         test(m"Growing a mapping extends the file for positional writes past the old end"):
           val growFile: Path on Linux = unsafely(scratch / "grow")
-          unsafely(growFile.write(t"0123456789"))
+          unsafely(growFile.write("0123456789"))
           unsafely:
             growFile.open[Ram](Read & Write): ram ?=>
               ram.grow(13L)
-              ram(10L) = t"abc".in[Data]
+              ram(10L) = "abc".in[Data]
 
             growFile.read[Text]
-        . check(_ == t"0123456789abc")
+        . check(_ == "0123456789abc")
 
         test(m"Growing does not shrink when passed a smaller size"):
           unsafely:
@@ -633,7 +633,7 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
 
       scratchDirectory: scratch =>
         val viewFile: Path on Linux = unsafely(scratch / "view")
-        unsafely(viewFile.write(t"0123456789ABCDEF"))
+        unsafely(viewFile.write("0123456789ABCDEF"))
 
         test(m"A mapped view reports the file's size"):
           unsafely(viewFile.mapped(_.size))
@@ -678,31 +678,31 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
 
         test(m"Copying from a mapped view yields the bytes as data"):
           unsafely(viewFile.mapped(_.read(4L, 6).utf8))
-        . check(_ == t"456789")
+        . check(_ == "456789")
 
         test(m"A mapped view compares its bytes with data in place"):
           unsafely:
             viewFile.mapped: view =>
-              (view.same(10L, t"ABC".in[Data]), view.same(10L, t"ABD".in[Data]))
+              (view.same(10L, "ABC".in[Data]), view.same(10L, "ABD".in[Data]))
         . check(_ == (true, false))
 
         test(m"A comparison running past the end of the view is false"):
-          unsafely(viewFile.mapped(_.same(14L, t"EFG".in[Data])))
+          unsafely(viewFile.mapped(_.same(14L, "EFG".in[Data])))
         . check(_ == false)
 
         test(m"A mapped view orders its bytes against data in place"):
           unsafely:
             viewFile.mapped: view =>
-              ( view.compare(10L, 3L, t"ABC".in[Data]),
-                view.compare(10L, 3L, t"ABD".in[Data]).sign,
-                view.compare(10L, 3L, t"ABB".in[Data]).sign )
+              ( view.compare(10L, 3L, "ABC".in[Data]),
+                view.compare(10L, 3L, "ABD".in[Data]).sign,
+                view.compare(10L, 3L, "ABB".in[Data]).sign )
         . check(_ == (0, -1, 1))
 
         test(m"A proper prefix sorts before what it is a prefix of"):
           unsafely:
             viewFile.mapped: view =>
-              ( view.compare(10L, 2L, t"ABC".in[Data]).sign,
-                view.compare(10L, 4L, t"ABC".in[Data]).sign )
+              ( view.compare(10L, 2L, "ABC".in[Data]).sign,
+                view.compare(10L, 4L, "ABC".in[Data]).sign )
         . check(_ == (-1, 1))
 
         test(m"Bytes are ordered as unsigned"):
@@ -714,7 +714,7 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
           val emptyFile: Path on Linux = unsafely(scratch / "empty")
 
           unsafely:
-            emptyFile.write(t"")
+            emptyFile.write("")
             emptyFile.mapped(_.size)
         . check(_ == 0L)
 
@@ -730,8 +730,8 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
           val successor: Path on Linux = unsafely(scratch / "new")
 
           unsafely:
-            replaced.write(t"first")
-            successor.write(t"second")
+            replaced.write("first")
+            successor.write("second")
 
             replaced.mapped: view =>
               java.nio.file.Files.move
@@ -740,28 +740,28 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
                   java.nio.file.StandardCopyOption.ATOMIC_MOVE )
 
               (view.read(0L, 5).utf8, replaced.read[Text])
-        . check(_ == (t"first", t"second"))
+        . check(_ == ("first", "second"))
 
         test(m"A mapped view cannot escape its scope"):
           demilitarize:
             import strategies.throwUnsafely
             val escaped: Offheap^ = viewFile.mapped(identity(_))
           . map(_.message)
-        . check(_.exists(_.tt.contains(t"outlives its scope")))
+        . check(_.exists(text => text.contains("outlives its scope")))
 
         test(m"A slice of a mapped view cannot escape its scope"):
           demilitarize:
             import strategies.throwUnsafely
             val escaped = viewFile.mapped { view => view.slice(0L, 1L) }
           . map(_.message)
-        . check(_.exists(_.tt.contains(t"outlives its scope")))
+        . check(_.exists(text => text.contains("outlives its scope")))
 
         test(m"A mapped file over a writable Ram mapping sees the same bytes"):
           val shared: Path on Linux = unsafely(scratch / "shared")
 
           unsafely:
-            shared.write(t"0123456789")
-            shared.open[Ram](Read & Write) { ram ?=> ram(0L) = t"AB".in[Data] }
+            shared.write("0123456789")
+            shared.open[Ram](Read & Write) { ram ?=> ram(0L) = "AB".in[Data] }
             shared.mapped(_.u16(0L))
         . check(_ == 0x4241)
 
@@ -782,9 +782,9 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
 
         test(m"Publishing writes the encoded value under the name"):
           unsafely:
-            indexFile.claim[Text](_.publish(t"first"))
+            indexFile.claim[Text](_.publish("first"))
             indexFile.read[Text]
-        . check(_ == t"first")
+        . check(_ == "first")
 
         test(m"Publishing leaves no temporary file behind"):
           partFile.existent()
@@ -797,40 +797,40 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
         test(m"A name which is owned cannot be owned again"):
           unsafely:
             indexFile.claim[Text]: owner =>
-              capture[Io.Error](indexFile.claim[Text](_.publish(t"usurped"))).reason
+              capture[Io.Error](indexFile.claim[Text](_.publish("usurped"))).reason
         . check(_ == Io.Error.Reason.Busy)
 
         test(m"A refused owner publishes nothing"):
           unsafely(indexFile.read[Text])
-        . check(_ == t"first")
+        . check(_ == "first")
 
         test(m"Ownership is released when its scope ends"):
           unsafely:
-            indexFile.claim[Text](_.publish(t"second"))
+            indexFile.claim[Text](_.publish("second"))
             indexFile.read[Text]
-        . check(_ == t"second")
+        . check(_ == "second")
 
         test(m"Two names are owned independently"):
           unsafely:
             indexFile.claim[Text]: owner =>
-              otherFile.claim[Text](_.publish(t"other"))
+              otherFile.claim[Text](_.publish("other"))
               otherFile.read[Text]
-        . check(_ == t"other")
+        . check(_ == "other")
 
         test(m"Each publication has an edition of its own"):
           unsafely:
             indexFile.claim[Text]: owner =>
-              owner.publish(t"third") == owner.publish(t"fourth")
+              owner.publish("third") == owner.publish("fourth")
         . check(_ == false)
 
         test(m"A reader maps the published version"):
           unsafely(indexFile.observe[Text](_.map(text)))
-        . check(_ == t"fourth")
+        . check(_ == "fourth")
 
         test(m"A reader's edition is the edition which was published"):
           unsafely:
             indexFile.claim[Text]: owner =>
-              val edition = owner.publish(t"fifth")
+              val edition = owner.publish("fifth")
               indexFile.observe[Text](_.edition == edition)
         . check(_ == true)
 
@@ -838,11 +838,11 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
           unsafely:
             indexFile.observe[Text]: reader =>
               val before = reader.map(text)
-              indexFile.claim[Text](_.publish(t"sixth"))
+              indexFile.claim[Text](_.publish("sixth"))
               val unrefreshed = reader.map(text)
               val refreshed = reader.refresh()
               (before, unrefreshed, refreshed, reader.map(text))
-        . check(_ == (t"fifth", t"fifth", true, t"sixth"))
+        . check(_ == ("fifth", "fifth", true, "sixth"))
 
         test(m"Refreshing with nothing new published does nothing"):
           unsafely(indexFile.observe[Text](_.refresh()))
@@ -852,17 +852,17 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
           unsafely:
             indexFile.observe[Text]: reader =>
               reader.map: view =>
-                indexFile.claim[Text](_.publish(t"seventh"))
+                indexFile.claim[Text](_.publish("seventh"))
                 reader.refresh()
                 (text(view), reader.map(text))
-        . check(_ == (t"sixth", t"seventh"))
+        . check(_ == ("sixth", "seventh"))
 
         test(m"A reader does not prevent the owner publishing, nor take the lock"):
           unsafely:
             indexFile.observe[Text]: reader =>
-              indexFile.claim[Text](_.publish(t"eighth"))
+              indexFile.claim[Text](_.publish("eighth"))
               indexFile.read[Text]
-        . check(_ == t"eighth")
+        . check(_ == "eighth")
 
         test(m"A name with nothing published cannot be read"):
           unsafely(capture[Io.Error](absentFile.observe[Text](_.edition)).reason)
@@ -873,21 +873,21 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
             import strategies.throwUnsafely
             val escaped = indexFile.claim[Text](identity(_))
           . map(_.message)
-        . check(_.exists(_.tt.contains(t"outlives its scope")))
+        . check(_.exists(text => text.contains("outlives its scope")))
 
         test(m"A reader cannot escape its scope"):
           demilitarize:
             import strategies.throwUnsafely
             val escaped = indexFile.observe[Text](identity(_))
           . map(_.message)
-        . check(_.exists(_.tt.contains(t"outlives its scope")))
+        . check(_.exists(text => text.contains("outlives its scope")))
 
         test(m"A published view cannot escape its scope"):
           demilitarize:
             import strategies.throwUnsafely
             val escaped = indexFile.observe[Text](_.map(identity(_)))
           . map(_.message)
-        . check(_.exists(_.tt.contains(t"outlives its scope")))
+        . check(_.exists(text => text.contains("outlives its scope")))
 
         test(m"An observer opens its version as the form it was given"):
           // A form which is read in place: here, the first bytes of the view, as a number.
@@ -937,11 +937,11 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
         test(m"Bytes are written, moved over themselves and zeroed"):
           unsafely:
             ledger.hold(): holding =>
-              holding.write(32L, t"Hamlet".in[Data])
+              holding.write(32L, "Hamlet".in[Data])
               holding.move(32L, 34L, 6L)
               holding.zero(32L, 2L)
               (holding.read(32L, 2).to[List].map(_.toInt), holding.read(34L, 6).utf8)
-        . check(_ == (List(0, 0), t"Hamlet"))
+        . check(_ == (List(0, 0), "Hamlet"))
 
         test(m"A holding is expanded, and the file with it"):
           unsafely:
@@ -981,22 +981,22 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
             import strategies.throwUnsafely
             val escaped = ledger.hold()(identity(_))
           . map(_.message)
-        . check(_.exists(_.tt.contains(t"outlives its scope")))
+        . check(_.exists(text => text.contains("outlives its scope")))
 
         test(m"A holding on the heap is stored to, loaded from and expanded"):
           val holding = Holding(16L)
           holding.set64(8L, 42L)
           holding.expand(24L)
-          holding.write(16L, t"Yorick".in[Data])
+          holding.write(16L, "Yorick".in[Data])
           holding.move(16L, 18L, 6L)
-          (holding.size, holding.u64(8L), holding.read(18L, 6).utf8, holding.compare(18L, 6L, t"Yorick".in[Data]))
-        . check(_ == (24L, 42L, t"Yorick", 0))
+          (holding.size, holding.u64(8L), holding.read(18L, 6).utf8, holding.compare(18L, 6L, "Yorick".in[Data]))
+        . check(_ == (24L, 42L, "Yorick", 0))
 
         test(m"A holding on the heap begins as a copy of the bytes it is given"):
-          val holding = Holding(t"Ophelia".in[Data])
+          val holding = Holding("Ophelia".in[Data])
           holding.set8(0L, 'o'.toInt)
-          (holding.read(0L, 7).utf8, holding.same(0L, t"ophelia".in[Data]))
-        . check(_ == (t"ophelia", true))
+          (holding.read(0L, 7).utf8, holding.same(0L, "ophelia".in[Data]))
+        . check(_ == ("ophelia", true))
 
     suite(m"Creating mapped files"):
       import errorDiagnostics.emptyDiagnostics
@@ -1010,10 +1010,10 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
             val target: Path on Linux = ramBase / "fresh.bin"
 
             target.create[Ram](Ram.Flag.Size(16L)): ram ?=>
-              ram(0L) = t"ABCD".in[Data]
+              ram(0L) = "ABCD".in[Data]
 
             (target.read[Data].length, target.read[Data].segment(0.z till 4.z).utf8)
-        . check(_ == (16, t"ABCD"))
+        . check(_ == (16, "ABCD"))
 
         test(m"Creating a mapping without Size is refused"):
           unsafely:
@@ -1080,18 +1080,18 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
 
         unsafely:
           root.create[Directory]()
-          (root / "a.txt").write(t"alpha")
+          (root / "a.txt").write("alpha")
           (root / "sub").create[Directory]()
-          (root / "sub" / "b.txt").write(t"beta")
+          (root / "sub" / "b.txt").write("beta")
           twin.create[Directory]()
           (twin / "sub").create[Directory]()
-          (twin / "sub" / "b.txt").write(t"beta")
-          (twin / "a.txt").write(t"alpha")
+          (twin / "sub" / "b.txt").write("beta")
+          (twin / "a.txt").write("alpha")
           empty.create[Directory]()
 
         test(m"A file's checksum is the digest of its bytes"):
           unsafely((root / "a.txt").checksum[Sha2[256]])
-        . check(_ == t"alpha".in[Data].digest[Sha2[256]])
+        . check(_ == "alpha".in[Data].digest[Sha2[256]])
 
         test(m"Directories with the same files checksum alike, wherever they are"):
           unsafely(root.checksum[Sha2[256]] == twin.checksum[Sha2[256]])
@@ -1103,13 +1103,13 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
 
         test(m"Adding a file changes a directory's checksum"):
           val before: Digest in Sha2[256] = unsafely(twin.checksum[Sha2[256]])
-          unsafely((twin / "c.txt").write(t"gamma"))
+          unsafely((twin / "c.txt").write("gamma"))
           unsafely(twin.checksum[Sha2[256]]) == before
         . check(_ == false)
 
         test(m"Changing a file's content changes a directory's checksum"):
           val before: Digest in Sha2[256] = unsafely(root.checksum[Sha2[256]])
-          unsafely((root / "a.txt").write(t"ALPHA"))
+          unsafely((root / "a.txt").write("ALPHA"))
           unsafely(root.checksum[Sha2[256]]) == before
         . check(_ == false)
 
@@ -1123,43 +1123,43 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
 
         unsafely:
           root.create[Directory]()
-          (root / "a.jar").write(t"a")
-          (root / "a.txt").write(t"a")
+          (root / "a.jar").write("a")
+          (root / "a.txt").write("a")
           (root / "sub1").create[Directory]()
-          (root / "sub1" / "b.jar").write(t"b")
+          (root / "sub1" / "b.jar").write("b")
           (root / "sub1" / "inner").create[Directory]()
-          (root / "sub1" / "inner" / "c.jar").write(t"c")
+          (root / "sub1" / "inner" / "c.jar").write("c")
           (root / "sub2").create[Directory]()
-          (root / "sub2" / "d.jar").write(t"d")
+          (root / "sub2" / "d.jar").write("d")
 
         def names(paths: List[Path on Linux]): List[Text] = paths.map(_.name).sort
 
         test(m"A star glob matches entries of the root only"):
-          unsafely(names(root.glob(Glob.parse(t"*.jar"))))
-        . check(_ == List(t"a.jar"))
+          unsafely(names(root.glob(Glob.parse("*.jar"))))
+        . check(_ == List("a.jar"))
 
         test(m"A question mark matches a single character"):
-          unsafely(names(root.glob(Glob.parse(t"?.txt"))))
-        . check(_ == List(t"a.txt"))
+          unsafely(names(root.glob(Glob.parse("?.txt"))))
+        . check(_ == List("a.txt"))
 
         test(m"A character range filters a wildcard segment"):
-          unsafely(names(root.glob(Glob.parse(t"*/[bd].jar"))))
-        . check(_ == List(t"b.jar", t"d.jar"))
+          unsafely(names(root.glob(Glob.parse("*/[bd].jar"))))
+        . check(_ == List("b.jar", "d.jar"))
 
         test(m"A literal segment descends directly"):
-          unsafely(names(root.glob(Glob.parse(t"sub1/*.jar"))))
-        . check(_ == List(t"b.jar"))
+          unsafely(names(root.glob(Glob.parse("sub1/*.jar"))))
+        . check(_ == List("b.jar"))
 
         test(m"A globstar spans any number of directories"):
-          unsafely(names(root.glob(Glob.parse(t"**/*.jar"))))
-        . check(_ == List(t"a.jar", t"b.jar", t"c.jar", t"d.jar"))
+          unsafely(names(root.glob(Glob.parse("**/*.jar"))))
+        . check(_ == List("a.jar", "b.jar", "c.jar", "d.jar"))
 
         test(m"A globstar below a literal segment spans its subtree only"):
-          unsafely(names(root.glob(Glob.parse(t"sub1/**/*.jar"))))
-        . check(_ == List(t"b.jar", t"c.jar"))
+          unsafely(names(root.glob(Glob.parse("sub1/**/*.jar"))))
+        . check(_ == List("b.jar", "c.jar"))
 
         test(m"A pattern matching nothing yields an empty list"):
-          unsafely(root.glob(Glob.parse(t"nowhere/*.jar")))
+          unsafely(root.glob(Glob.parse("nowhere/*.jar")))
         . check(_ == List())
 
     suite(m"File locking"):
@@ -1172,14 +1172,14 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
 
         unsafely:
           lockDir.create[Directory]()
-          (lockDir / "target.txt").write(t"content")
+          (lockDir / "target.txt").write("content")
 
         val target: Path on Linux = unsafely(lockDir / "target.txt")
 
         test(m"An Exclusive file open succeeds and reads its content"):
           unsafely:
             target.open[File](Read & Exclusive)(file.read[Data]).utf8
-        . check(_ == t"content")
+        . check(_ == "content")
 
         test(m"A second Exclusive open of the same file is Busy"):
           unsafely:
@@ -1214,7 +1214,7 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
 
       scratchDirectory: scratch =>
         val source: Path on Linux = unsafely(scratch / "source")
-        unsafely(source.write(t"0123456789abcdef"))
+        unsafely(source.write("0123456789abcdef"))
 
         test(m"The expanse reports the file's size"):
           unsafely(source.expanse(_.size))
@@ -1222,17 +1222,17 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
 
         test(m"A positional read returns the requested slice"):
           unsafely(source.expanse(_.read(4L, 6)).utf8)
-        . check(_ == t"456789")
+        . check(_ == "456789")
 
         test(m"Reads at different offsets are independent"):
           unsafely:
             source.expanse: expanse =>
               (expanse.read(10L, 3).utf8, expanse.read(0L, 3).utf8)
-        . check(_ == (t"abc", t"012"))
+        . check(_ == ("abc", "012"))
 
         test(m"A read overlapping the end returns the bytes which exist"):
           unsafely(source.expanse(_.read(12L, 100)).utf8)
-        . check(_ == t"cdef")
+        . check(_ == "cdef")
 
     suite(m"Storage filesystem axis"):
       import anticipation.instantiables.epochMillisecondsInstantiable
@@ -1256,7 +1256,7 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
 
       test(m"A drive and the path which is its root are the same, either way round"):
         val drive: Path = Drive('C')
-        val path: Path = Path(t"C:\\")
+        val path: Path = Path("C:\\")
 
         (drive == path, path == drive, Universal.equal(drive, path), Universal.equal(path, drive))
       . assert(_ == (true, true, true, true))
@@ -1285,8 +1285,8 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
         val identified: Path on Linux = unsafely(scratch / "identified")
         val linked: Path on Linux = unsafely(scratch / "linked")
         val separate: Path on Linux = unsafely(scratch / "separate")
-        unsafely(identified.write(t"content"))
-        unsafely(separate.write(t"content"))
+        unsafely(identified.write("content"))
+        unsafely(separate.write("content"))
         unsafely(identified.hardLinkTo(linked))
 
         test(m"An entry has a device and inode number"):
@@ -1311,7 +1311,7 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
       scratchDirectory: scratch =>
         val file: Path on Linux = unsafely(scratch / "file")
         val link: Path on Linux = unsafely(scratch / "link")
-        unsafely(file.write(t"content"))
+        unsafely(file.write("content"))
         unsafely(file.symlinkTo(link))
 
         test(m"A symlink's canonical path is its target's"):
@@ -1323,14 +1323,14 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
           val dirLink: Path on Linux = unsafely(scratch / "dirlink")
           unsafely:
             dir.create[Directory]()
-            (dir / "inner.txt").write(t"inner")
+            (dir / "inner.txt").write("inner")
             dir.symlinkTo(dirLink)
             (dirLink / "inner.txt").canonical() == (dir / "inner.txt").canonical()
         . check(_ == true)
 
         test(m"A canonical path reads back the same content"):
           unsafely(link.canonical().read[Text])
-        . check(_ == t"content")
+        . check(_ == "content")
 
         test(m"An absent path has no canonical form"):
           unsafely(capture[Io.Error](unsafely(scratch / "absent").canonical()).reason)
@@ -1359,7 +1359,7 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
 
       scratchDirectory: scratch =>
         val shared: Path on Linux = unsafely(scratch / "shared")
-        unsafely(shared.write(t"content"))
+        unsafely(shared.write("content"))
 
         test(m"Shared opens of one file coexist"):
           unsafely:
@@ -1388,7 +1388,7 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
 
       scratchDirectory: scratch =>
         val awaited: Path on Linux = unsafely(scratch / "awaited")
-        unsafely(awaited.write(t"content"))
+        unsafely(awaited.write("content"))
 
         test(m"An awaited open blocks until the holder's scope ends, then proceeds"):
           unsafely:
@@ -1418,13 +1418,13 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
 
       scratchDirectory: scratch =>
         val sliced: Path on Linux = unsafely(scratch / "sliced")
-        unsafely(sliced.write(t"0123456789abcdef"))
+        unsafely(sliced.write("0123456789abcdef"))
 
         test(m"A slice view is windowed to its range"):
           unsafely:
             Slice(sliced, 4L, 6L).open[File](Read): view ?=>
               (view.size, view.read(0L, 6).utf8, view.read(4L, 100).utf8)
-        . check(_ == (6L, t"456789", t"89"))
+        . check(_ == (6L, "456789", "89"))
 
         test(m"Overlapping exclusive slices conflict"):
           unsafely:
@@ -1453,25 +1453,25 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
 
       scratchDirectory: scratch =>
         val xattred: Path on Linux = unsafely(scratch / "xattred")
-        unsafely(xattred.write(t"content"))
+        unsafely(xattred.write("content"))
 
         test(m"An attribute round-trips on a matched attributed filesystem"):
           def roundtrip[transport <: Attributed](path: Path on Linux over transport)
           :   (Optional[Text], Boolean) =
             unsafely:
-              path.attribute(t"origin", t"soundness".in[Data])
-              (path.attribute[Data](t"origin").let(_.utf8), path.attributes().has(t"origin"))
+              path.attribute("origin", "soundness".in[Data])
+              (path.attribute[Data]("origin").let(_.utf8), path.attributes().has("origin"))
 
           xattred match
             case Apfs(path)  => roundtrip(path)
             case Btrfs(path) => roundtrip(path)
             case Ext4(path)  => roundtrip(path)
-            case _           => (t"soundness", true) // no attributed filesystem here; gate held
-        . check(_ == (t"soundness", true))
+            case _           => ("soundness", true) // no attributed filesystem here; gate held
+        . check(_ == ("soundness", true))
 
         test(m"An unset attribute is absent"):
           xattred match
-            case Apfs(path) => unsafely(path.attribute[Data](t"missing")).absent
+            case Apfs(path) => unsafely(path.attribute[Data]("missing")).absent
             case _          => true
         . check(_ == true)
 
@@ -1482,30 +1482,30 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
 
       scratchDirectory: scratch =>
         val windowed: Path on Linux = unsafely(scratch / "windowed")
-        unsafely(windowed.write(t"0123456789abcdef"))
+        unsafely(windowed.write("0123456789abcdef"))
 
         test(m"A write lands at the window-adjusted offset and reads back"):
           unsafely:
             Slice(windowed, 4L, 6L).open[File](Read & Write & Exclusive): window ?=>
-              window.write(2L, t"XY".in[Data]) yet ()
+              window.write(2L, "XY".in[Data]) yet ()
 
             windowed.read[Text]
-        . check(_ == t"012345XY89abcdef")
+        . check(_ == "012345XY89abcdef")
 
         test(m"A write is clamped to the window and reports the count"):
           unsafely:
             Slice(windowed, 12L, 4L).open[File](Read & Write & Exclusive): window ?=>
-              window.write(2L, t"WXYZ".in[Data])
+              window.write(2L, "WXYZ".in[Data])
         . check(_ == 2)
 
         test(m"A clamped write stores only the bytes which fit"):
           unsafely(windowed.read[Text])
-        . check(_ == t"012345XY89abcdWX")
+        . check(_ == "012345XY89abcdWX")
 
         test(m"A write past the window's end stores nothing"):
           unsafely:
             Slice(windowed, 0L, 4L).open[File](Read & Write & Exclusive): window ?=>
-              window.write(4L, t"zz".in[Data])
+              window.write(4L, "zz".in[Data])
         . check(_ == 0)
 
     suite(m"Searchpaths"):
@@ -1522,9 +1522,9 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
           stemB.create[Directory]()
           (stemA / "icons").create[Directory]()
           (stemB / "icons").create[Directory]()
-          (stemA / "icons" / "app.png").write(t"A")
-          (stemB / "icons" / "app.png").write(t"B")
-          (stemB / "icons" / "extra.png").write(t"B2")
+          (stemA / "icons" / "app.png").write("A")
+          (stemB / "icons" / "app.png").write("B")
+          (stemB / "icons" / "extra.png").write("B2")
           (stemB / "themes").create[Directory]()
 
         given Searchpaths.Stems on Xdg.Data onto Linux = new Searchpaths.Stems:
@@ -1550,7 +1550,7 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
 
         test(m"entries merge across stems, earlier shadowing later"):
           unsafely((% / "icons").on[Xdg.Data].listing().map(_.name).sort)
-        . check(_ == List(t"app.png", t"extra.png"))
+        . check(_ == List("app.png", "extra.png"))
 
         test(m"a later-stem-only directory is found"):
           unsafely((% / "themes").on[Xdg.Data].discover().present)
@@ -1563,8 +1563,8 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
         test(m"the Xdg constructor reads the variables in spec order"):
           import systems.javaBaseSystem
           given Environment = name =>
-            if name == t"XDG_DATA_HOME" then stemA.encode
-            else if name == t"XDG_DATA_DIRS" then stemB.encode
+            if name == "XDG_DATA_HOME" then stemA.encode
+            else if name == "XDG_DATA_DIRS" then stemB.encode
             else Unset
 
           Xdg.dataSearch().stems

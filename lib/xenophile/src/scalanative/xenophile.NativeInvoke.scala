@@ -82,7 +82,7 @@ object NativeInvoke extends Materializer:
     proscenium.List.iterator(method.parameters).map(proscenium.List.iterator(_).toList).toList
 
   private def cast(term: Term, tpe: Type)(using Quotes): Term =
-    Term.TypeApply(term.select(t"asInstanceOf"), tpe)
+    Term.TypeApply(term.select("asInstanceOf"), tpe)
 
   def materialize[result: Lucid](navigated: Term of Foreign): Macro[result] =
     // The native runtime entry points, resolved from the downstream `nativelib`/`posixlib` so this
@@ -90,16 +90,16 @@ object NativeInvoke extends Materializer:
     // `dlopen` is retained only for its `CString` parameter type (read off below); symbol
     // resolution itself goes through `xenophile.ForeignLibrary.resolve` (its native twin), which
     // searches the libraries loaded at runtime by `register` before the process-default lookup.
-    val dlfcn = module(t"scala.scalanative.posix.dlfcn")
-    val dlopen = first(t"dlopen", dlfcn.methods(t"dlopen"))
+    val dlfcn = module("scala.scalanative.posix.dlfcn")
+    val dlopen = first("dlopen", dlfcn.methods("dlopen"))
 
-    val resolve = Symbol.Method.named(t"xenophile.ForeignLibrary.resolve").or:
+    val resolve = Symbol.Method.named("xenophile.ForeignLibrary.resolve").or:
       halt(m"xenophile.ForeignLibrary.resolve is not on the classpath")
 
-    val cfuncPtr = module(t"scala.scalanative.unsafe.CFuncPtr")
-    val fromPtr = first(t"fromPtr", cfuncPtr.methods(t"fromPtr"))
-    val cquote = required(t"scala.scalanative.unsafe.CQuote")
-    val cMethod = first(t"c", cquote.methods(t"c"))
+    val cfuncPtr = module("scala.scalanative.unsafe.CFuncPtr")
+    val fromPtr = first("fromPtr", cfuncPtr.methods("fromPtr"))
+    val cquote = required("scala.scalanative.unsafe.CQuote")
+    val cMethod = first("c", cquote.methods("c"))
 
     // The receiver carries the source language (`Origin`) in its refined type; the C function it
     // was reached through is recovered from the `Foreign.Expression` the navigation built.
@@ -126,23 +126,23 @@ object NativeInvoke extends Materializer:
     // returns the `CFuncPtr` slot type and the marshalling `Kind` it needs. The `CString` type is
     // read off `dlopen`'s own `CString` parameter, so no Native type is named here.
     val cstringType = parameters(dlopen).head.head.info
-    val ptrByteType = Type.Applied(required(t"scala.scalanative.unsafe.Ptr").tpe, Type[Byte])
+    val ptrByteType = Type.Applied(required("scala.scalanative.unsafe.Ptr").tpe, Type[Byte])
 
     enum Kind derives Discernible:
       case Plain, Str, Address
 
     def cType(tpe: Foreign.Type): (Type, Kind) = tpe match
-      case Foreign.Type.Named(t"int")    => (Type[Int], Kind.Plain)
-      case Foreign.Type.Named(t"long")   => (Type[Long], Kind.Plain)
-      case Foreign.Type.Named(t"short")  => (Type[Short], Kind.Plain)
-      case Foreign.Type.Named(t"char")   => (Type[Byte], Kind.Plain)
-      case Foreign.Type.Named(t"double") => (Type[Double], Kind.Plain)
-      case Foreign.Type.Named(t"float")  => (Type[Float], Kind.Plain)
-      case Foreign.Type.Named(t"bool")   => (Type[Boolean], Kind.Plain)
-      case Foreign.Type.Named(t"void")   => (Type[Unit], Kind.Plain)
-      case Foreign.Type.Named(t"string") => (cstringType, Kind.Str)
+      case Foreign.Type.Named("int")    => (Type[Int], Kind.Plain)
+      case Foreign.Type.Named("long")   => (Type[Long], Kind.Plain)
+      case Foreign.Type.Named("short")  => (Type[Short], Kind.Plain)
+      case Foreign.Type.Named("char")   => (Type[Byte], Kind.Plain)
+      case Foreign.Type.Named("double") => (Type[Double], Kind.Plain)
+      case Foreign.Type.Named("float")  => (Type[Float], Kind.Plain)
+      case Foreign.Type.Named("bool")   => (Type[Boolean], Kind.Plain)
+      case Foreign.Type.Named("void")   => (Type[Unit], Kind.Plain)
+      case Foreign.Type.Named("string") => (cstringType, Kind.Str)
 
-      case Foreign.Type.Applied(t"ptr", _) =>
+      case Foreign.Type.Applied("ptr", _) =>
         (ptrByteType, Kind.Address)
 
       case _ =>
@@ -157,14 +157,14 @@ object NativeInvoke extends Materializer:
     // The `Ptr`↔`Long` bridges for `Address` arguments and results: `fromRawPtr`/`toRawPtr` (from
     // the `scala.scalanative.runtime` package object, whose members are the package's own) and
     // the `Intrinsics` casts.
-    val runtimePackage = Symbol.Package.named(t"scala.scalanative.runtime").or:
+    val runtimePackage = Symbol.Package.named("scala.scalanative.runtime").or:
       halt(m"the package scala.scalanative.runtime is not on the classpath")
 
-    val fromRawPtr = first(t"fromRawPtr", runtimePackage.methods(t"fromRawPtr"))
-    val toRawPtr = first(t"toRawPtr", runtimePackage.methods(t"toRawPtr"))
-    val intrinsics = module(t"scala.scalanative.runtime.Intrinsics")
-    val castLongToRawPtr = first(t"castLongToRawPtr", intrinsics.methods(t"castLongToRawPtr"))
-    val castRawPtrToLong = first(t"castRawPtrToLong", intrinsics.methods(t"castRawPtrToLong"))
+    val fromRawPtr = first("fromRawPtr", runtimePackage.methods("fromRawPtr"))
+    val toRawPtr = first("toRawPtr", runtimePackage.methods("toRawPtr"))
+    val intrinsics = module("scala.scalanative.runtime.Intrinsics")
+    val castLongToRawPtr = first("castLongToRawPtr", intrinsics.methods("castLongToRawPtr"))
+    val castRawPtrToLong = first("castRawPtrToLong", intrinsics.methods("castRawPtrToLong"))
 
     // `CFuncPtr<arity>[param…, result]`.
     val cfuncPtrN = required(t"scala.scalanative.unsafe.CFuncPtr$arity")
@@ -173,7 +173,7 @@ object NativeInvoke extends Materializer:
     // `new CQuote(StringContext("function")).c()` — the interned C string of the symbol name. The
     // `StringContext` is built with a quote (it is plain stdlib, so its varargs are spread by the
     // quote compiler correctly) and only the Scala Native `CQuote`/`c` around it are name-resolved.
-    val context: Term = '{_root_.scala.StringContext(${Term(function.s)})}
+    val context: Term = '{_root_.scala.StringContext(${Term(function)})}
     val symbolName = Term.Apply(Term.construct(cquote.tpe, context).select(cMethod))
 
     // `ForeignLibrary.resolve(c"function")` — the symbol pointer from the registered libraries (or
@@ -210,7 +210,7 @@ object NativeInvoke extends Materializer:
       case Symbol.Package(unsafe) => unsafe.methods(name)
       case _                      => halt(m"the method $name is not on the classpath")
 
-    val toCStrings = proscenium.List.iterator(marshallers(t"toCString")).filter: method =>
+    val toCStrings = proscenium.List.iterator(marshallers("toCString")).filter: method =>
       parameters(method) match
         case List(List(parameter), List(_)) => parameter.info =:= Type[String]
         case _                              => false
@@ -218,7 +218,7 @@ object NativeInvoke extends Materializer:
     val toCString = toCStrings.nextOption().getOrElse:
       halt(m"the method toCString is not on the classpath")
 
-    val fromCString = first(t"fromCString", marshallers(t"fromCString"))
+    val fromCString = first("fromCString", marshallers("fromCString"))
     val charset: Term = '{_root_.java.nio.charset.Charset.defaultCharset().nn}
 
     // The invocation: each argument is unwrapped from the navigation's `Literal` (the cast unboxes
@@ -244,7 +244,7 @@ object NativeInvoke extends Materializer:
             cast(value, tpe)
 
       val raw =
-        Term.Apply(funcPtr.select(first(t"apply", cfuncPtrN.methods(t"apply"))), callArgs*)
+        Term.Apply(funcPtr.select(first("apply", cfuncPtrN.methods("apply"))), callArgs*)
 
       resultKind match
         case Kind.Str => Term.Apply(fromCString.ref, raw, charset)
@@ -265,10 +265,10 @@ object NativeInvoke extends Materializer:
     val call =
       if !hasStringArg then invocation(Unset)
       else
-        val zoneType = required(t"scala.scalanative.unsafe.Zone").tpe
-        val zoneModule = module(t"scala.scalanative.unsafe.Zone")
-        val acquire = first(t"acquire", zoneModule.methods(t"acquire"))
-        val lambda = Term.lambda((t"zone", zoneType))(innerType)(invocation(_))
+        val zoneType = required("scala.scalanative.unsafe.Zone").tpe
+        val zoneModule = module("scala.scalanative.unsafe.Zone")
+        val acquire = first("acquire", zoneModule.methods("acquire"))
+        val lambda = Term.lambda(("zone", zoneType))(innerType)(invocation(_))
 
         Term.Apply(Term.TypeApply(acquire.ref, innerType), lambda)
 

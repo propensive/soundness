@@ -68,27 +68,28 @@ object Session:
   // process refers to its own descriptor table. Any such path is the table's to answer
   // for, whether or not the client holds the descriptor, so that the daemon's own table is
   // never reached through it.
-  def governed(path: Text): Optional[Int] = path.s match
+  def governed(path: Text): Optional[Int] = path match
     case "/dev/stdin"  => 0
     case "/dev/stdout" => 1
     case "/dev/stderr" => 2
 
     case other =>
       val prefix =
-        if other.startsWith("/dev/fd/") then "/dev/fd/"
-        else if other.startsWith("/proc/self/fd/") then "/proc/self/fd/"
+        if Primitive.startsWith(other, "/dev/fd/") then "/dev/fd/"
+        else if Primitive.startsWith(other, "/proc/self/fd/") then "/proc/self/fd/"
         else ""
 
-      if prefix.isEmpty then Unset else
-        val number = other.substring(prefix.length).nn
+      if Primitive.isEmpty(prefix) then Unset else
+        val number = Primitive.substring(other, prefix.length)
 
-        if number.nonEmpty && number.forall(_.isDigit) && number.length < 8 then number.toInt
+        if !Primitive.isEmpty(number) && number.stdlib.forall(_.isDigit) && number.length < 8
+        then Integer.parseInt(number)
         else Unset
 
   // A daemon thread, named.
   private[ethereal] def thread(name: Text)(body: -> Unit): jl.Thread =
     val runnable: jl.Runnable = () => body
-    jl.Thread.ofPlatform().nn.daemon(true).nn.name(name.s).nn.start(runnable).nn
+    jl.Thread.ofPlatform().nn.daemon(true).nn.name(name).nn.start(runnable).nn
 
 // The chunks of one stream the launcher sends, between the session's reader thread and
 // whatever reads the invocation's stdin, or a descriptor opened to read. Bounded by the
@@ -313,7 +314,7 @@ class Session
       closing = true
       pending.broadcast()
 
-  private lazy val writer: jl.Thread = Session.thread(t"session-writer"):
+  private lazy val writer: jl.Thread = Session.thread("session-writer"):
     var running = true
 
     while running do
@@ -386,8 +387,8 @@ class Session
   private def input(stream: Text): SessionInput =
     val credit: Long -> Unit = count => send(Message.Credit(stream, count))
 
-    val reading0: () -> Unit = if stream == t"stdin" then () => reading() else () => ()
-    val closed0: () -> Unit = if stream == t"stdin" then () => released() else () => ()
+    val reading0: () -> Unit = if stream == "stdin" then () => reading() else () => ()
+    val closed0: () -> Unit = if stream == "stdin" then () => released() else () => ()
 
     val stream0 = SessionInput(stream, credit, reading0, closed0)
     inputs(_(stream) = stream0)
@@ -404,9 +405,9 @@ class Session
     outputs(_(stream) = stream0)
     stream0
 
-  val stdin: SessionInput = input(t"stdin")
-  val stdout: SessionOutput = output(t"stdout")
-  val stderr: SessionOutput = output(t"stderr")
+  val stdin: SessionInput = input("stdin")
+  val stdout: SessionOutput = output("stdout")
+  val stderr: SessionOutput = output("stderr")
 
   // The client terminal's size, as the launcher last measured it: at connection, and again
   // with every `WINCH` and `CONT`.
@@ -454,7 +455,7 @@ class Session
 
   def start(): Unit =
     writer
-    Session.thread(t"session-reader")(read())
+    Session.thread("session-reader")(read())
 
   private def read(): Unit =
     var running = true
@@ -499,7 +500,7 @@ class Session
 
           // Off the reader: a trap may take its time, and the launcher's next document must
           // not wait on it. One signal is outstanding at a time; the launcher sees to that.
-          Session.thread(t"session-signal"):
+          Session.thread("session-signal"):
             val response = dispatch(signal)
             send(Message.SignalAck(response == Signal.Response.Accept))
 
@@ -535,7 +536,7 @@ class Session
       then throw Fdtable.Refusal(Reason.PermissionDenied)
 
       advertised.path match
-        case real: Text if advertised.kind == t"file" => file(real)(lambda)
+        case real: Text if advertised.kind == "file" => file(real)(lambda)
 
         case _ => fd match
           case 0 => lambda(handle(stdin, Unset))
@@ -546,7 +547,7 @@ class Session
   // A regular file the client holds open: its real path, in this process. Opened for
   // writing only on the first write, so a file the client holds read-only is never touched.
   private def file[result](real: Text)(lambda: Handle => result): result =
-    val path = jnf.Path.of(real.s).nn
+    val path = jnf.Path.of(real).nn
     val reader: () -> Chain[Data] = () => Chain(Array.unsafeFrozen(jnf.Files.readAllBytes(path).nn))
 
     val out: ji.OutputStream = new ji.OutputStream:

@@ -35,7 +35,6 @@ package honeycomb
 import anticipation.*
 import digression.*
 import fulminate.*
-import gossamer.*
 import htmlDoms.whatwg.*
 import prepositional.*
 import rudiments.{bind, map}
@@ -60,13 +59,13 @@ object Renderable:
 
     val rows = stackTrace.frames.map: (frame: StackTrace.Frame) =>
       Tr
-        ( Td(Code(t"at")),
+        ( Td(Code("at")),
           Td.`class`(Code(frame.displayClass)),
           Td.method(Code(frame.displayMethod)),
           Td.file(Code(frame.file)),
-          Td(Code(t":")),
-          Td.line(Code(frame.line.let(_.show).or(t""))),
-          Td.code(Code(frame.source.let(_.code).or(t""))) )
+          Td(Code(":")),
+          Td.line(Code(frame.line.let(_.show).or(""))),
+          Td.code(Code(frame.source.let(_.code).or(""))) )
 
     Div.stack
       ( H2(stackTrace.component),

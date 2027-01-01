@@ -58,7 +58,7 @@ object RivalCask:
 
     @cask.get("/user/:id")
     def user(id: String, request: cask.Request): String =
-      val requestId = request.headers.get(HttpWorkload.requestIdHeader.toLowerCase.nn)
+      val requestId = request.headers.get(Primitive.toLowerCase(HttpWorkload.requestIdHeader))
       s"$id:${requestId.flatMap(_.headOption).getOrElse("")}"
 
     initialize()

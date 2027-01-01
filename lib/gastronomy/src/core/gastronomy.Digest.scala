@@ -72,8 +72,8 @@ object Digest:
 
     while index < bytes.length do
       val byte = bytes.readUnchecked(index)
-      builder.append(hexadecimal.charAt((byte & 0xf0) >>> 4))
-      builder.append(hexadecimal.charAt(byte & 0x0f))
+      builder.append(Primitive.charAt(hexadecimal, (byte & 0xf0) >>> 4))
+      builder.append(Primitive.charAt(hexadecimal, byte & 0x0f))
       index += 1
 
     builder.append('ᴰ')

@@ -73,7 +73,7 @@ class DiceActivity extends Activity:
       right.textColor = color
 
       history = (t"${faces(first)}${faces(second)}" :: history).take(6)
-      historyView.text = history.map(_.s).mkString("  ").tt
+      historyView.text = history.mkString("  ")
 
       val mean = ((total.toDouble/rolls*100).toInt/100.0).show
       stats.text = t"Rolls: $rolls   Total: $total   Mean: $mean"

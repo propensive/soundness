@@ -191,14 +191,14 @@ extends Interactivity[Terminal.Event], caps.ExclusiveCapability, caps.Stateful:
   val metrics: Terminal.Metrics = new Terminal.Metrics()
 
   metrics.mode = safely:
-    def hex(text: Text): Int = Integer.parseInt(text.s, 16)
+    def hex(text: Text): Int = Integer.parseInt(text, 16)
 
-    Environment.terminalBg.cut(t"/") match
+    Environment.terminalBg.cut("/") match
       case red :: green :: blue :: Nil =>
         if Terminal.dark(hex(red), hex(green), hex(blue)) then Brightness.Dark else Brightness.Light
 
       case _ =>
-        abort(Environment.Error(t"TERMINAL_BG"))
+        abort(Environment.Error("TERMINAL_BG"))
 
   // The size the termcap carries, when it carries one — a daemon invocation's termcap is fed
   // by the launcher, which measured the client's terminal — and otherwise whatever `LINES` and

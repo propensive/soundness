@@ -74,7 +74,7 @@ object internal:
     // runtime (only `java.*` and the prelude), and the elements are `String`, which the native
     // `join` — defined for `Text` only — could not take anyway.
     val content: String = hashes.stdlib.mkString("\n")
-    jnf.Files.write(metaInf.resolve("burdock.deps").nn, content.getBytes("UTF-8").nn)
+    jnf.Files.write(metaInf.resolve("burdock.deps").nn, Primitive.getBytes(content, "UTF-8"))
 
   // Runs at compile time, in the compiler JVM: pure java.* so it needs nothing from the
   // soundness runtime. Hard-links fall back to a copy across filesystems.
@@ -83,7 +83,7 @@ object internal:
     val cacheDir: jnf.Path = jnf.Paths.get(home, ".cache", "soundness", "jars").nn
     jnf.Files.createDirectories(cacheDir)
 
-    val entries: scala.Array[String | Null] = classpath.split(java.io.File.pathSeparator).nn
+    val entries = Primitive.split(classpath, java.io.File.pathSeparator.nn)
     val hashes = scala.collection.immutable.List.newBuilder[String]
     var i = 0
 
@@ -92,7 +92,7 @@ object internal:
       i += 1
       val path: jnf.Path = jnf.Paths.get(entry).nn
 
-      if entry.endsWith(".jar") && jnf.Files.isRegularFile(path) then
+      if Primitive.endsWith(entry, ".jar") && jnf.Files.isRegularFile(path) then
         val bytes: scala.Array[Byte] = jnf.Files.readAllBytes(path).nn
         val digest: scala.Array[Byte] = js.MessageDigest.getInstance("SHA-256").nn.digest(bytes).nn
         val hex: String = ju.HexFormat.of().nn.formatHex(digest).nn

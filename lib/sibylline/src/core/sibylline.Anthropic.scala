@@ -63,7 +63,7 @@ object Anthropic:
   // The provider for a model and a key, with the defaults for everything else.
   def apply(model: Text, key: Text): Anthropic =
     new Anthropic
-      ( model, key, url"https://api.anthropic.com", t"2023-06-01", Unset, Unset, Llm.Settings(),
+      ( model, key, url"https://api.anthropic.com", "2023-06-01", Unset, Unset, Llm.Settings(),
         List(), List(), false )
 
   // A named instance class rather than an anonymous given: an anonymous subclass would freshen
@@ -163,72 +163,72 @@ object Anthropic:
   // How the wire spells each neutral stop reason, decoded totally: an unrecognized reason
   // becomes `Other` and the code the API sent is never lost.
   private[sibylline] def stop(code: Text, sequence: Optional[Text]): Llm.Stop = code match
-    case t"end_turn"      => Llm.Stop.Ended
-    case t"max_tokens"    => Llm.Stop.Exhausted
-    case t"tool_use"      => Llm.Stop.ToolCall
-    case t"refusal"       => Llm.Stop.Refused
-    case t"stop_sequence" => Llm.Stop.Sequence(sequence.or(t""))
-    case other            => Llm.Stop.Other(other)
+    case "end_turn"      => Llm.Stop.Ended
+    case "max_tokens"    => Llm.Stop.Exhausted
+    case "tool_use"      => Llm.Stop.ToolCall
+    case "refusal"       => Llm.Stop.Refused
+    case "stop_sequence" => Llm.Stop.Sequence(sequence.or(""))
+    case other           => Llm.Stop.Other(other)
 
   // One neutral content block, encoded as the wire wants it — or `Unset` for another
   // provider's opaque block, which this dialect cannot honestly replay.
   private[sibylline] def encode(content: Llm.Content): Optional[Json] = content match
     case Llm.Content.Textual(text) =>
-      Json.make(`type` = t"text".in[Json], text = text.in[Json])
+      Json.make(`type` = "text".in[Json], text = text.in[Json])
 
     case Llm.Content.Graphic(source) =>
-      Json.make(`type` = t"image".in[Json], source = origin(source))
+      Json.make(`type` = "image".in[Json], source = origin(source))
 
     case Llm.Content.Document(source) =>
-      Json.make(`type` = t"document".in[Json], source = origin(source))
+      Json.make(`type` = "document".in[Json], source = origin(source))
 
     case Llm.Content.ToolUse(id, tool, arguments) =>
       Json.make
-        ( `type` = t"tool_use".in[Json], id = id.in[Json], name = tool.in[Json],
+        ( `type` = "tool_use".in[Json], id = id.in[Json], name = tool.in[Json],
           input  = arguments )
 
     case Llm.Content.ToolResult(id, content, failure) =>
       Json.make
-        ( `type`      = t"tool_result".in[Json],
+        ( `type`      = "tool_result".in[Json],
           tool_use_id = id.in[Json],
           content     = content.bind { block => encode(block).let(List(_)).or(List()) }.in[Json],
           is_error    = (if failure then failure else Unset).in[Json] )
 
     case Llm.Content.Thinking(text, signature) =>
       Json.make
-        ( `type`    = t"thinking".in[Json], thinking = text.in[Json],
+        ( `type`    = "thinking".in[Json], thinking = text.in[Json],
           signature = signature.in[Json] )
 
     case Llm.Content.Redacted(data) =>
-      Json.make(`type` = t"redacted_thinking".in[Json], data = data.in[Json])
+      Json.make(`type` = "redacted_thinking".in[Json], data = data.in[Json])
 
     case Llm.Content.Opaque(provider, json) =>
-      if provider == t"anthropic" then json else Unset
+      if provider == "anthropic" then json else Unset
 
   private def origin(source: Llm.Content.Source): Json = source match
     case Llm.Content.Source.Inline(data, mediaType) =>
       Json.make
-        ( `type`     = t"base64".in[Json], media_type = mediaType.show.in[Json],
+        ( `type`     = "base64".in[Json], media_type = mediaType.show.in[Json],
           data       = data.serialize[Base64].in[Json] )
 
     case Llm.Content.Source.Remote(url) =>
-      Json.make(`type` = t"url".in[Json], url = url.show.in[Json])
+      Json.make(`type` = "url".in[Json], url = url.show.in[Json])
 
   private[sibylline] def message(message: Llm.Message): Json =
     val role = message.role match
-      case Llm.Role.User      => t"user"
-      case Llm.Role.Assistant => t"assistant"
+      case Llm.Role.User      => "user"
+      case Llm.Role.Assistant => "assistant"
 
     val content = message.content.bind: block => encode(block).let(List(_)).or(List())
     Json.make(role = role.in[Json], content = content.in[Json])
 
   private[sibylline] def choice(choice: Llm.ToolChoice): Json = choice match
-    case Llm.ToolChoice.Auto        => Json.make(`type` = t"auto".in[Json])
-    case Llm.ToolChoice.Forbidden   => Json.make(`type` = t"none".in[Json])
-    case Llm.ToolChoice.Required    => Json.make(`type` = t"any".in[Json])
+    case Llm.ToolChoice.Auto      => Json.make(`type` = "auto".in[Json])
+    case Llm.ToolChoice.Forbidden => Json.make(`type` = "none".in[Json])
+    case Llm.ToolChoice.Required  => Json.make(`type` = "any".in[Json])
 
     case Llm.ToolChoice.Named(tool) =>
-      Json.make(`type` = t"tool".in[Json], name = tool.in[Json])
+      Json.make(`type` = "tool".in[Json], name = tool.in[Json])
 
   private[sibylline] def tool(tool: Llm.Tool): Json =
     Json.make
@@ -239,21 +239,21 @@ object Anthropic:
   // One wire content block, decoded into the neutral vocabulary. A block this vocabulary does
   // not model is preserved verbatim as `Opaque`, so a transcript never lies.
   private[sibylline] def block(json: Json)(using Diagnostics): Llm.Content raises Json.Error =
-    safely(text(json.`type`)).or(t"") match
-      case t"text"     => Llm.Content.Textual(text(json.text))
-      case t"tool_use" => Llm.Content.ToolUse(text(json.id), text(json.name), json.input)
+    safely(text(json.`type`)).or("") match
+      case "text"     => Llm.Content.Textual(text(json.text))
+      case "tool_use" => Llm.Content.ToolUse(text(json.id), text(json.name), json.input)
 
-      case t"thinking" =>
+      case "thinking" =>
         Llm.Content.Thinking(text(json.thinking), safely(text(json.signature)))
 
-      case t"redacted_thinking" => Llm.Content.Redacted(text(json.data))
-      case _                    => Llm.Content.Opaque(t"anthropic", json)
+      case "redacted_thinking" => Llm.Content.Redacted(text(json.data))
+      case _                   => Llm.Content.Opaque("anthropic", json)
 
   // The whole non-streamed reply.
   private[sibylline] def reply(json: Json)(using Diagnostics): Llm.Reply raises Json.Error =
     Llm.Reply
       ( Llm.Message(Llm.Role.Assistant, list(json.content).map(block(_))),
-        stop(safely(text(json.stop_reason)).or(t"end_turn"), safely(text(json.stop_sequence))),
+        stop(safely(text(json.stop_reason)).or("end_turn"), safely(text(json.stop_sequence))),
         Tokens.usage(tokens(json.usage)),
         safely(text(json.model)),
         safely(text(json.id)).let(Llm.Id(_)) )
@@ -263,12 +263,12 @@ object Anthropic:
   // and output-only updates, which the accumulator sums without double-counting.
   private[sibylline] def events(sse: Sse)(using Tactic[Llm.Error], Diagnostics): List[Llm.Event] =
     given jsonTactic: (Tactic[Json.Error]^) = summon[Tactic[Llm.Error]].contramap: _ =>
-      Llm.Error(Llm.Error.Reason.Malformed, t"a stream event had an unexpected shape")
+      Llm.Error(Llm.Error.Reason.Malformed, "a stream event had an unexpected shape")
 
-    val json: Json = Llm.parsed(sse.data.join(t"\n"))
+    val json: Json = Llm.parsed(sse.data.join("\n"))
 
     sse.event match
-      case t"message_start" =>
+      case "message_start" =>
         val usage = safely(tokens(json.message.usage)).let(Tokens.usage(_))
 
         List
@@ -277,28 +277,28 @@ object Anthropic:
                 safely(text(json.message.model)) ),
             Llm.Event.Update(Unset, usage.let(_.copy(output = 0))) )
 
-      case t"content_block_start" =>
+      case "content_block_start" =>
         List(Llm.Event.Opened(integer(json.index), block(json.content_block)))
 
-      case t"content_block_delta" =>
+      case "content_block_delta" =>
         val index = integer(json.index)
 
         val increment = text(json.delta.`type`) match
-          case t"text_delta"      => Llm.Event.Increment.Textual(text(json.delta.text))
+          case "text_delta"      => Llm.Event.Increment.Textual(text(json.delta.text))
 
-          case t"input_json_delta" =>
+          case "input_json_delta" =>
             Llm.Event.Increment.Arguments(text(json.delta.partial_json))
 
-          case t"thinking_delta"  => Llm.Event.Increment.Thinking(text(json.delta.thinking))
-          case t"signature_delta" => Llm.Event.Increment.Signature(text(json.delta.signature))
-          case other              => Llm.Event.Increment.Textual(t"")
+          case "thinking_delta"  => Llm.Event.Increment.Thinking(text(json.delta.thinking))
+          case "signature_delta" => Llm.Event.Increment.Signature(text(json.delta.signature))
+          case other             => Llm.Event.Increment.Textual("")
 
         List(Llm.Event.Delta(index, increment))
 
-      case t"content_block_stop" =>
+      case "content_block_stop" =>
         List(Llm.Event.Closed(integer(json.index)))
 
-      case t"message_delta" =>
+      case "message_delta" =>
         val stopped =
           safely(text(json.delta.stop_reason))
           . let(stop(_, safely(text(json.delta.stop_sequence))))
@@ -306,10 +306,10 @@ object Anthropic:
         val usage = safely(tokens(json.usage)).let(Tokens.usage(_)).let(_.copy(input = 0))
         List(Llm.Event.Update(stopped, usage))
 
-      case t"message_stop" => List(Llm.Event.Finished)
-      case t"ping"         => List()
+      case "message_stop" => List(Llm.Event.Finished)
+      case "ping"         => List()
 
-      case t"error" =>
+      case "error" =>
         abort(failure(Http.Status.InternalServerError, json))
 
       case other => List()
@@ -349,7 +349,7 @@ object Anthropic:
         ( description, properties, _, required, enumeration, additional, oneOf, _, allOf, anyOf,
           not, const ) =>
         Node
-          ( `type`               = t"object",
+          ( `type`               = "object",
             description          = description,
             properties           = properties.map(schema(_)),
             required             = required,
@@ -362,26 +362,26 @@ object Anthropic:
             const                = const )
 
       case JsonSchema.Array(description, items, _, _, _, _, _) =>
-        Node(`type` = t"array", description = description, items = items.let(schema(_)))
+        Node(`type` = "array", description = description, items = items.let(schema(_)))
 
       case JsonSchema.String(description, _, _, pattern, format, _) =>
         Node
-          ( `type`      = t"string",
+          ( `type`      = "string",
             description = description,
             pattern     = pattern,
             format      = format.let(_.encode) )
 
       case JsonSchema.Number(description, _, _, _, _, _, _) =>
-        Node(`type` = t"number", description = description)
+        Node(`type` = "number", description = description)
 
       case JsonSchema.Integer(description, _, _, _, _, _, _) =>
-        Node(`type` = t"integer", description = description)
+        Node(`type` = "integer", description = description)
 
       case JsonSchema.Boolean(description, _) =>
-        Node(`type` = t"boolean", description = description)
+        Node(`type` = "boolean", description = description)
 
       case JsonSchema.Null(description, _) =>
-        Node(`type` = t"null", description = description)
+        Node(`type` = "null", description = description)
 
       case JsonSchema.Ref(pointer, description, _) =>
         Node(`$ref` = pointer.encode, description = description)
@@ -396,17 +396,17 @@ object Anthropic:
     val kind: Optional[Text] = json.let: json => safely(text(json.error.`type`))
 
     val detail: Text =
-      json.let { json => safely(text(json.error.message)) }.or(t"the request failed")
+      json.let { json => safely(text(json.error.message)) }.or("the request failed")
 
     val reason = kind match
-      case t"authentication_error"  => Llm.Error.Reason.Unauthorized
-      case t"permission_error"      => Llm.Error.Reason.Unauthorized
-      case t"invalid_request_error" => Llm.Error.Reason.Invalid
-      case t"not_found_error"       => Llm.Error.Reason.NotFound
-      case t"request_too_large"     => Llm.Error.Reason.TooLarge
-      case t"rate_limit_error"      => Llm.Error.Reason.RateLimited
-      case t"overloaded_error"      => Llm.Error.Reason.Overloaded
-      case code: Text               => Llm.Error.Reason.Provider(code)
+      case "authentication_error"  => Llm.Error.Reason.Unauthorized
+      case "permission_error"      => Llm.Error.Reason.Unauthorized
+      case "invalid_request_error" => Llm.Error.Reason.Invalid
+      case "not_found_error"       => Llm.Error.Reason.NotFound
+      case "request_too_large"     => Llm.Error.Reason.TooLarge
+      case "rate_limit_error"      => Llm.Error.Reason.RateLimited
+      case "overloaded_error"      => Llm.Error.Reason.Overloaded
+      case code: Text              => Llm.Error.Reason.Provider(code)
 
       case _ => status.code match
         case 401 | 403 => Llm.Error.Reason.Unauthorized
@@ -430,10 +430,10 @@ object Anthropic:
     case class Counts(processing: Int, succeeded: Int, errored: Int, canceled: Int, expired: Int)
 
     private[sibylline] def status(code: Text): Status = code match
-      case t"in_progress" => Status.Processing
-      case t"canceling"   => Status.Canceling
-      case t"ended"       => Status.Ended
-      case other          => Status.Other(other)
+      case "in_progress" => Status.Processing
+      case "canceling"   => Status.Canceling
+      case "ended"       => Status.Ended
+      case other         => Status.Other(other)
 
     private[sibylline] def counts(json: Json): Counts raises Json.Error =
       Counts
@@ -446,7 +446,7 @@ object Anthropic:
     :   Batch[value] =
 
       given jsonTactic: (Tactic[Json.Error]^) = summon[Tactic[Llm.Error]].contramap: _ =>
-        Llm.Error(Llm.Error.Reason.Malformed, t"the batch had an unexpected shape")
+        Llm.Error(Llm.Error.Reason.Malformed, "the batch had an unexpected shape")
 
       Batch[value]
         ( target, Llm.Id(text(json.id)), status(text(json.processing_status)),
@@ -459,25 +459,25 @@ object Anthropic:
     :   Llm.Outcome[value] =
 
       given jsonTactic: (Tactic[Json.Error]^) = summon[Tactic[Llm.Error]].contramap: _ =>
-        Llm.Error(Llm.Error.Reason.Malformed, t"a batch outcome had an unexpected shape")
+        Llm.Error(Llm.Error.Reason.Malformed, "a batch outcome had an unexpected shape")
 
       val id: Llm.Id[Llm.Request] = Llm.Id(text(json.custom_id))
 
       val result: value | Llm.Error = text(json.result.`type`) match
-        case t"succeeded" =>
+        case "succeeded" =>
           val document: Json = Llm.parsed(reply(json.result.message).text)
 
           safely(document.as[value]).or:
-            Llm.Error(Llm.Error.Reason.Malformed, t"the answer did not match its schema")
+            Llm.Error(Llm.Error.Reason.Malformed, "the answer did not match its schema")
 
-        case t"errored" =>
+        case "errored" =>
           failure(Http.Status.BadRequest, json.result.error)
 
-        case t"canceled" =>
-          Llm.Error(Llm.Error.Reason.Provider(t"canceled"), t"the request was canceled")
+        case "canceled" =>
+          Llm.Error(Llm.Error.Reason.Provider("canceled"), "the request was canceled")
 
-        case t"expired" =>
-          Llm.Error(Llm.Error.Reason.Provider(t"expired"), t"the batch expired before it ran")
+        case "expired" =>
+          Llm.Error(Llm.Error.Reason.Provider("expired"), "the batch expired before it ran")
 
         case other =>
           Llm.Error(Llm.Error.Reason.Malformed, t"the outcome $other is not recognized")
@@ -503,7 +503,7 @@ object Anthropic:
     :   Batch[value] =
 
       given connectTactic: (Tactic[Connect.Error]^) = tactic.contramap: _ =>
-        Llm.Error(Llm.Error.Reason.Unreachable, t"the provider could not be reached")
+        Llm.Error(Llm.Error.Reason.Unreachable, "the provider could not be reached")
 
       // As in `countTokens`: the send thunk captures the tactic `fetch` raises through.
       val response =
@@ -542,7 +542,7 @@ object Anthropic:
     :   List[Llm.Outcome[value]] =
 
       given connectTactic: (Tactic[Connect.Error]^) = tactic.contramap: _ =>
-        Llm.Error(Llm.Error.Reason.Unreachable, t"the provider could not be reached")
+        Llm.Error(Llm.Error.Reason.Unreachable, "the provider could not be reached")
 
       val response =
         Llm.fetch(Anthropic.failure(_, _)):
@@ -615,9 +615,9 @@ class Anthropic private
       then
         val block: Json =
           Json.make
-            ( `type`        = t"text".in[Json],
+            ( `type`        = "text".in[Json],
               text          = system.in[Json],
-              cache_control = Json.make(`type` = t"ephemeral".in[Json]) )
+              cache_control = Json.make(`type` = "ephemeral".in[Json]) )
 
         // Ascribed: a list literal's `Populated` refinement has no JSON encoder of its own.
         val blocks: List[Json] = List(block)
@@ -628,7 +628,7 @@ class Anthropic private
     val format: Optional[Json] = turn.format.let: schema =>
       Json.make
         ( format =
-            Json.make(`type` = t"json_schema".in[Json], schema = Anthropic.schema(schema)) )
+            Json.make(`type` = "json_schema".in[Json], schema = Anthropic.schema(schema)) )
 
     Anthropic.Payload
       ( model          = model,
@@ -661,7 +661,7 @@ class Anthropic private
   :   Anthropic.Batch[value] =
 
     given connectTactic: (Tactic[Connect.Error]^) = tactic.contramap: _ =>
-      Llm.Error(Llm.Error.Reason.Unreachable, t"the provider could not be reached")
+      Llm.Error(Llm.Error.Reason.Unreachable, "the provider could not be reached")
 
     val schema: JsonSchema = schematic.schema()
 
@@ -675,7 +675,7 @@ class Anthropic private
     // As in `countTokens`: the send thunk captures the tactic `fetch` raises through.
     val response =
       Llm.fetch(Anthropic.failure(_, _)):
-        submit(address(t"v1/messages/batches"), body)
+        submit(address("v1/messages/batches"), body)
 
     Anthropic.Batch.parse[value](this, Llm.receive(response))
 
@@ -691,7 +691,7 @@ class Anthropic private
   :   Anthropic.Batch[value] =
 
     Anthropic.Batch[value]
-      ( this, id, Anthropic.Batch.Status.Other(t"unknown"), Anthropic.Batch.Counts(0, 0, 0, 0, 0) )
+      ( this, id, Anthropic.Batch.Status.Other("unknown"), Anthropic.Batch.Counts(0, 0, 0, 0, 0) )
 
     . refresh()
 
@@ -707,7 +707,7 @@ class Anthropic private
 
     given connectTactic: (Tactic[Connect.Error]^) =
       summon[Tactic[Llm.Error]].contramap: _ =>
-        Llm.Error(Llm.Error.Reason.Unreachable, t"the provider could not be reached")
+        Llm.Error(Llm.Error.Reason.Unreachable, "the provider could not be reached")
 
     val body =
       Json.make
@@ -719,10 +719,10 @@ class Anthropic private
     // retrying call shares; each is a single synchronous round trip.
     val response =
       Llm.fetch(Anthropic.failure(_, _)):
-        submit(address(t"v1/messages/count_tokens"), body)
+        submit(address("v1/messages/count_tokens"), body)
 
     safely(Anthropic.integer(Llm.receive(response).input_tokens)).lest:
-      Llm.Error(Llm.Error.Reason.Malformed, t"the token count was missing from the reply")
+      Llm.Error(Llm.Error.Reason.Malformed, "the token count was missing from the reply")
 
   private[sibylline] def submit(endpoint: HttpUrl, body: Json)
     ( using Online, Http.Backend, (Http.Event is Loggable)^, Tactic[Connect.Error] )
@@ -733,7 +733,7 @@ class Anthropic private
     if beta.absent then endpoint.submit(Http.Post, xApiKey = key, anthropicVersion = version)(body)
     else
       endpoint.submit
-        ( Http.Post, xApiKey = key, anthropicVersion = version, anthropicBeta = beta.or(t"") )
+        ( Http.Post, xApiKey = key, anthropicVersion = version, anthropicBeta = beta.or("") )
         ( body )
 
   // A `GET` of one of the API's resources, with the same headers `submit` sends.
@@ -745,7 +745,7 @@ class Anthropic private
     val endpoint = address(path)
 
     if beta.absent then endpoint.fetch(xApiKey = key, anthropicVersion = version)
-    else endpoint.fetch(xApiKey = key, anthropicVersion = version, anthropicBeta = beta.or(t""))
+    else endpoint.fetch(xApiKey = key, anthropicVersion = version, anthropicBeta = beta.or(""))
 
 // The `Llm.Dialect` for the Messages API: constructed per session by the `Sessional`,
 // capturing the HTTP capabilities and the caller's tactic, so the session itself never
@@ -758,21 +758,21 @@ private[sibylline] class AnthropicDialect(target: Anthropic)
           diagnostics: Diagnostics )
 extends Llm.Dialect, caps.ExclusiveCapability:
 
-  def name: Text = t"anthropic"
+  def name: Text = "anthropic"
 
   // The Messages API constrains a reply to a JSON schema natively, through `output_config`.
   override def structured: Boolean = true
 
-  private def endpoint: HttpUrl = target.address(t"v1/messages")
+  private def endpoint: HttpUrl = target.address("v1/messages")
 
   private given connectTactic: (Tactic[Connect.Error]^) = tactic.contramap: _ =>
-    Llm.Error(Llm.Error.Reason.Unreachable, t"the provider could not be reached")
+    Llm.Error(Llm.Error.Reason.Unreachable, "the provider could not be reached")
 
   private given jsonTactic: (Tactic[Json.Error]^) = tactic.contramap: _ =>
-    Llm.Error(Llm.Error.Reason.Malformed, t"the reply had an unexpected shape")
+    Llm.Error(Llm.Error.Reason.Malformed, "the reply had an unexpected shape")
 
   private given sseTactic: (Tactic[Sse.Error]^) = tactic.contramap: _ =>
-    Llm.Error(Llm.Error.Reason.Malformed, t"a server-sent event was not valid")
+    Llm.Error(Llm.Error.Reason.Malformed, "a server-sent event was not valid")
 
   def exchange(turn: Llm.Exchange): Llm.Reply =
     // As in `countTokens`: the send thunk captures the tactic `fetch` raises through.

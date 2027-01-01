@@ -104,7 +104,7 @@ object RatelBenchmarks extends Suite("ratel-bench", m"Stratiform RaTEL benchmark
 
     while index < parts do
       val number = index*7919%parts
-      builder.append("\npart\n  name part-").append("%06d".format(number)).append('\n')
+      builder.append("\npart\n  name part-").append("%06d".stdlib.format(number)).append('\n')
       builder.append("  play  ").append(plays(number%plays.length)).append('\n')
       var line = 0
 
@@ -115,7 +115,7 @@ object RatelBenchmarks extends Suite("ratel-bench", m"Stratiform RaTEL benchmark
       if number%3 == 0 then builder.append("  note  Enter, attended\n")
       index += 1
 
-    Universal.toString(builder).nn.tt.read[Tel]
+    Universal.toString(builder).nn.read[Tel]
 
   lazy val element: Tel.Element = Tel.Type.assign(document, schema)
   lazy val image: Data = Ratel.encode(element, schema).data

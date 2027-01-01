@@ -34,8 +34,6 @@ package enigmatic
 
 import scala.reflect.Selectable.reflectiveSelectable
 
-import anticipation.*
-import gossamer.*
 import prepositional.*
 
 object Rc2:
@@ -49,6 +47,6 @@ object Rc2:
 
 class Rc2[bits <: 40 | 64 | 128: ValueOf]
   ( mode: BlockCipher.Mode, padding: BlockCipher.Padding, cipher: Crypto.SymmetricCipher )
-extends BlockCipher(t"RC2", mode, padding, cipher):
+extends BlockCipher("RC2", mode, padding, cipher):
   type Size = bits
   def keySize: bits = valueOf[bits]

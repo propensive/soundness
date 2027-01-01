@@ -33,15 +33,14 @@
 package charisma
 
 import anticipation.*
-import gossamer.*
 import spectacular.*
 
 object PhysicalState:
   given showable: PhysicalState is Showable =
-    case Solid   => t"(s)"
-    case Liquid  => t"(l)"
-    case Gas     => t"(g)"
-    case Aqueous => t"(aq)"
+    case Solid   => "(s)"
+    case Liquid  => "(l)"
+    case Gas     => "(g)"
+    case Aqueous => "(aq)"
 
 enum PhysicalState derives Discernible:
   case Solid, Liquid, Gas, Aqueous

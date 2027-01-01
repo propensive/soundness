@@ -44,11 +44,12 @@ object Measurable:
         "one column, or `textMetrics.eastAsianScriptsMetric`" )
 
   given general: (measurable: Char is Measurable) => Text is Measurable = text =>
-    val string = text.s
+    val string = text
 
     @tailrec
     def recur(index: Int, total: Int): Int =
-      if index < string.length then recur(index + 1, total + measurable.width(string.charAt(index)))
+      if index < Primitive.length(string)
+      then recur(index + 1, total + measurable.width(Primitive.charAt(string, index)))
       else total
 
     recur(0, 0)

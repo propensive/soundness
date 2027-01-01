@@ -99,7 +99,7 @@ private[octogenarian] object Store:
         def recur(paths: List[Path on Local], acc: List[Packfile]): List[Packfile] =
           paths match
             case path :: rest =>
-              if path.name.ends(t".idx") then
+              if path.name.ends(".idx") then
                 val pack = Refstore.descend(directory, List(t"${path.name.skip(4, Rtl)}.pack"))
                 val same = known.find(_.pack.encode == pack.encode)
 
@@ -136,7 +136,7 @@ private[octogenarian] object Store:
 
         case _ => acc.reverse
 
-      recur(Objects.text(file.read[Data]).cut(t"\n"), Nil)
+      recur(Objects.text(file.read[Data]).cut("\n"), Nil)
 
   def exists(objects: Path on Local, hash: Git.Hash)
     ( using Tactic[Git.Error], Tactic[Io.Error] )
@@ -245,9 +245,9 @@ private[octogenarian] object Store:
       if index >= whole.length || whole(index) == 0 then index else nul(index + 1)
 
     val boundary = nul(0)
-    val header = String(whole, 0, boundary, "UTF-8").nn.tt
+    val header = String(whole, 0, boundary, "UTF-8").nn
 
-    header.cut(t" ") match
+    header.cut(" ") match
       case List(kind, _) =>
         Git.Object.Kind.parse(kind).let: kind =>
           val content = java.util.Arrays.copyOfRange(whole, boundary + 1, whole.length).nn

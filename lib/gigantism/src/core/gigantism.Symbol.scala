@@ -90,7 +90,7 @@ object Symbol extends scala.caps.Pure:
   :   Optional[Symbol] =
 
     val named = scope.info.decls.toList.filter: member =>
-      member.isTerm && !member.isConstructor && scala.Universal.toString(member.name) == name.s
+      member.isTerm && !member.isConstructor && scala.Universal.toString(member.name) == name
 
     named.find(_.is(Flags.Method)).orElse(named.headOption) match
       case Some(member) => optional(member)
@@ -114,7 +114,7 @@ object Symbol extends scala.caps.Pure:
       if scope.is(Flags.Package) then scope.info
       else scope.typeRef.appliedTo(scope.typeParams.map(_.typeRef))
 
-    self.member(Names.termName(name.s)).alternatives.map(_.symbol)
+    self.member(Names.termName(name)).alternatives.map(_.symbol)
 
   private def methodsNamed(scope: Symbols.Symbol, name: Text)(using Contexts.Context)
   :   List[Method] =
@@ -143,7 +143,7 @@ object Symbol extends scala.caps.Pure:
     // The class of a given name in full, `scala.Option`, if there is one.
     def named(name: Text)(using Quotes): Optional[Class] =
       given Contexts.Context = context
-      val found = Symbols.getClassIfDefined(name.s)
+      val found = Symbols.getClassIfDefined(name)
 
       // An object has a class file of its own name, which the compiler takes for a class
       // until it is asked what the class is.
@@ -290,7 +290,7 @@ object Symbol extends scala.caps.Pure:
     // The object of a given name in full, `scala.None`, if there is one.
     def named(name: Text)(using Quotes): Optional[Module] =
       given Contexts.Context = context
-      val found = Symbols.getModuleIfDefined(name.s)
+      val found = Symbols.getModuleIfDefined(name)
 
       if !found.exists || found.isAbsent() || !found.is(Flags.Module) then Unset
       else Universal.cast[Optional[Module]](optional(found))
@@ -350,11 +350,11 @@ object Symbol extends scala.caps.Pure:
     // if there is one; the first, where it is overloaded.
     def named(name: Text)(using Quotes): Optional[Method] =
       given Contexts.Context = context
-      val separator = name.s.lastIndexOf('.')
+      val separator = Primitive.lastIndexOf(name, '.')
 
       if separator < 0 then Unset else
-        val owner = name.s.substring(0, separator).nn
-        val member = Names.termName(name.s.substring(separator + 1).nn)
+        val owner = Primitive.substring(name, 0, separator)
+        val member = Names.termName(Primitive.substring(name, separator + 1))
         val module = Symbols.getModuleIfDefined(owner)
 
         val scope =
@@ -375,7 +375,7 @@ object Symbol extends scala.caps.Pure:
       val signature = Type.Method(parameters, result).rawType
 
       Universal.cast[Method]:
-        Symbols.newSymbol(context.owner, Names.termName(name.s), Flags.Method, signature)
+        Symbols.newSymbol(context.owner, Names.termName(name), Flags.Method, signature)
 
     // A method is also a term, where it is in scope by its name alone — a local method, or one
     // of an object — to be applied to its arguments. A method of an instance is selected from
@@ -451,7 +451,7 @@ object Symbol extends scala.caps.Pure:
     // The package of a given name in full, `scala.collection`, if there is one.
     def named(name: Text)(using Quotes): Optional[Package] =
       given Contexts.Context = context
-      val found = Symbols.getModuleIfDefined(name.s)
+      val found = Symbols.getModuleIfDefined(name)
 
       // A package is the same symbol here as the one a definition in it has for its owner.
       if !found.exists || found.isAbsent() || !found.is(Flags.Package) then Unset
@@ -507,15 +507,15 @@ object Symbol extends scala.caps.Pure:
   extension (symbol: Symbol)
     def name(using Quotes): Text =
       given Contexts.Context = context
-      scala.Universal.toString(symbol.raw.name).tt
+      scala.Universal.toString(symbol.raw.name)
 
     def fullName(using Quotes): Text =
       given Contexts.Context = context
-      scala.Universal.toString(symbol.raw.fullName).tt
+      scala.Universal.toString(symbol.raw.fullName)
 
     def show(using Quotes): Text =
       given Contexts.Context = context
-      symbol.raw.show.tt
+      symbol.raw.show
 
     // The type a definition is, where it is one — a class, an alias or an abstract type — as
     // its name alone refers to it, with no arguments; a value has none. A symbol whose kind is
@@ -653,7 +653,7 @@ object Symbol extends scala.caps.Pure:
     // The type of a given name which a definition has as a member, if it has one.
     def typeMember(name: Text)(using Quotes): Optional[Symbol] =
       given Contexts.Context = context
-      optional(symbol.raw.info.member(Names.typeName(name.s)).symbol)
+      optional(symbol.raw.info.member(Names.typeName(name)).symbol)
 
 // A definition in a program, as a macro sees it: a class, an object, a method, a field, a
 // package or a type alias, which a `Symbol.Class` and its like say it is known to be.

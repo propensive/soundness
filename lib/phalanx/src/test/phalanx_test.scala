@@ -392,7 +392,7 @@ object Tests extends Suite("simd", m"Phalanx tests"):
           val octets: Array[U8]^{} = Array.tabulate(size)(index => U8(number(index).toByte.bits))
           val longs: Array[Long]^{} = Array.tabulate(size)(long(_))
 
-          octets.simd(_.disjunction).text.s.toInt == folded(size, 0)(_ | _)(number(_)) &&
+          Integer.parseInt(octets.simd(_.disjunction).text) == folded(size, 0)(_ | _)(number(_)) &&
             longs.simd(_.exclusion) == folded(size, 0)(_ ^ _)(long(_))
       . assert(_ == List())
 
@@ -634,7 +634,7 @@ object Tests extends Suite("simd", m"Phalanx tests"):
       def short(index: Int): Short = (index*1237 + 5).toShort
       def number(index: Int): Int = (index*37 + 11)%256
       def u8(value: Int): U8 = U8(value.toByte.bits)
-      def shown(value: U8): Int = value.text.s.toInt
+      def shown(value: U8): Int = Integer.parseInt(value.text)
 
       // Each of these is in reach of the overflows: a sum of two bytes from `one` and `two` is
       // outside a byte's range for a fifth of the positions.
@@ -776,8 +776,10 @@ object Tests extends Suite("simd", m"Phalanx tests"):
 
     suite(m"Lookup tables"):
       // The hexadecimal digit of a number from nought to fifteen.
-      val digits: Data = Array.tabulate(16)(index => "0123456789abcdef".charAt(index).toByte)
-      def digit(nibble: Int): Byte = "0123456789abcdef".charAt(nibble & 15).toByte
+      val digits: Data =
+        Array.tabulate(16)(index => Primitive.charAt("0123456789abcdef", index).toByte)
+
+      def digit(nibble: Int): Byte = Primitive.charAt("0123456789abcdef", nibble & 15).toByte
 
       test(m"Each element is looked up by its low four bits"):
         failures: size =>
@@ -963,8 +965,10 @@ object Tests extends Suite("simd", m"Phalanx tests"):
       . assert(_ == List())
 
     suite(m"Groups of elements"):
-      val digits: Data = Array.tabulate(16)(index => "0123456789abcdef".charAt(index).toByte)
-      def digit(nibble: Int): Byte = "0123456789abcdef".charAt(nibble & 15).toByte
+      val digits: Data =
+        Array.tabulate(16)(index => Primitive.charAt("0123456789abcdef", index).toByte)
+
+      def digit(nibble: Int): Byte = Primitive.charAt("0123456789abcdef", nibble & 15).toByte
 
       // The two hexadecimal digits of each byte, the upper first.
       def letter(index: Int): Byte =
@@ -1170,7 +1174,9 @@ object Tests extends Suite("simd", m"Phalanx tests"):
       . assert(_ == (List(256, 2, 768), 516))
 
       test(m"Hexadecimal digits are read as the text they spell"):
-        def bytes(text: String): Data = Array.tabulate(text.length)(text.charAt(_).toByte)
+        def bytes(text: String): Data =
+          Array.tabulate(text.length)(Primitive.charAt(text, _).toByte)
+
         val written: Data = bytes("546f2062652c206f72206e6f7420746f206265")
 
         val decoded: Data = written.simd: digit =>
@@ -1376,8 +1382,10 @@ object Tests extends Suite("simd", m"Phalanx tests"):
       . assert(_ == List())
 
       test(m"Each byte of an array becomes two digits in a holding"):
-        val digits: Data = Array.tabulate(16)(index => "0123456789abcdef".charAt(index).toByte)
-        def digit(nibble: Int): Byte = "0123456789abcdef".charAt(nibble & 15).toByte
+        val digits: Data =
+          Array.tabulate(16)(index => Primitive.charAt("0123456789abcdef", index).toByte)
+
+        def digit(nibble: Int): Byte = Primitive.charAt("0123456789abcdef", nibble & 15).toByte
 
         failures: size =>
           both(1, 2*size): holding =>
@@ -1664,7 +1672,7 @@ object Tests extends Suite("simd", m"Phalanx tests"):
       def number(index: Int): Int = (index*37 + 11)%256
       def u8(value: Int): U8 = U8(value.toByte.bits)
       def octets(size: Int): Array[U8]^{} = Array.tabulate(size)(index => u8(number(index)))
-      def shown(value: U8): Int = value.text.s.toInt
+      def shown(value: U8): Int = Integer.parseInt(value.text)
 
       def bound(size: Int)(choose: (Int, Int) => Int): Int =
         def recur(index: Int, best: Int): Int =
@@ -1738,8 +1746,8 @@ object Tests extends Suite("simd", m"Phalanx tests"):
             if size == 0 then -1L else recur(1, word(0))
 
           words.simd(x => (x >= 0x80000000L).count) == tally(size)(word(_) >= 0x80000000L) &&
-            least.lay(-1L)(_.text.s.toLong) == extreme(_.min(_)) &&
-            greatest.lay(-1L)(_.text.s.toLong) == extreme(_.max(_))
+            least.lay(-1L)(value => java.lang.Long.parseLong(value.text)) == extreme(_.min(_)) &&
+            greatest.lay(-1L)(value => java.lang.Long.parseLong(value.text)) == extreme(_.max(_))
       . assert(_ == List())
 
       test(m"Unsigned longs above the sign bit are the greater"):

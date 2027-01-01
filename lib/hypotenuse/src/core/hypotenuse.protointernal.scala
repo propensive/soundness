@@ -37,7 +37,6 @@ import java.lang.{Integer as JInt, Long as JLong}
 import scala.language.experimental.genericNumberLiterals
 import scala.quoted.Quotes
 
-import anticipation.*
 import fulminate.*
 import gigantism.*
 import prepositional.*
@@ -47,7 +46,7 @@ object protointernal:
   def bin(context: Term of StringContext): Macro[AnyVal] =
     val bits = context.value.or(halt(m"the binary value is not a literal")).parts.head
 
-    bits.indexWhere { ch => ch != '0' && ch != '1' && ch != ' ' }.match
+    bits.stdlib.indexWhere { ch => ch != '0' && ch != '1' && ch != ' ' }.match
       case -1 => ()
 
       case index =>
@@ -56,10 +55,10 @@ object protointernal:
 
         halt(27, 2, m"a binary value can only contain characters '0' or '1'", position)
 
-    val bits2 = bits.filter(_ != ' ')
+    val bits2 = bits.stdlib.filter(_ != ' ')
     val long: Long = java.lang.Long.parseUnsignedLong(bits2, 2)
 
-    bits2.length match
+    Primitive.length(bits2) match
       case 8  => Term(long.toByte)
       case 16 => Term(long.toShort)
       case 32 => Term(long.toInt)
@@ -68,9 +67,9 @@ object protointernal:
 
   def hex(context: Term of StringContext): Macro[Array[Byte]^{}] =
     val nibbles = context.value.or(halt(m"the hexadecimal value is not a literal")).parts.head
-    val nibbles2 = nibbles.map(_.toLower)
+    val nibbles2 = nibbles.stdlib.map(_.toLower)
 
-    nibbles2.indexWhere: char =>
+    nibbles2.stdlib.indexWhere: char =>
       !(char >= '0' && char <= '9') && !(char >= 'a' && char <= 'f') && char != ' ' && char != '\n'
 
     . match
@@ -80,18 +79,20 @@ object protointernal:
           val start = context.position.start + index
           val position = context.position.span(start, start + 1)
 
-          halt(27, 4, m"${nibbles(index)} is not a valid hexadecimal character", position)
+          val nibble = Primitive.charAt(nibbles, index)
+          halt(27, 4, m"$nibble is not a valid hexadecimal character", position)
 
-    val nibbles3 = nibbles2.filterNot: ch => ch == ' ' || ch == '\n'
+    val nibbles3 = nibbles2.stdlib.filterNot: ch => ch == ' ' || ch == '\n'
 
-    if nibbles3.length%2 != 0
+    if Primitive.length(nibbles3)%2 != 0
     then halt
       ( 27, 3,
         m"a hexadecimal value must have an even number of digits",
         Position.expansion )
 
     val bytes: List[Term of Byte] =
-      nibbles3.grouped(2).map(Integer.parseInt(_, 16).toByte).map(Term[Byte, Byte](_)).to(List)
+      nibbles3.stdlib.grouped
+        ( 2).map(Integer.parseInt(_, 16).toByte).map(Term[Byte, Byte](_)).to(List )
 
     Term.array[Byte](bytes*)
 

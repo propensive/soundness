@@ -37,7 +37,6 @@ import java.util.concurrent.atomic as juca
 import scala.collection.immutable as sci
 import scala.quoted.Quotes
 
-import anticipation.*
 import denominative.*
 import fulminate.*
 import gigantism.*
@@ -155,8 +154,9 @@ object atomicMacros:
           // the idiom this collection is written in.
           case applied@Term.Apply(function, arguments*) =>
             val opaqueFunction = applied.symbol.lay(false): method =>
-              method.name == "apply".tt &&
-                method.owner.lay(false)(_.fullName.s.startsWith("scala.Function"))
+              method.name == "apply" &&
+                method.owner.lay(false): value =>
+                  Primitive.startsWith(value.fullName, "scala.Function")
 
             val receiver: Optional[Term] = function match
               case Term.Select(Term.New(_), _)               => Unset
@@ -192,11 +192,11 @@ object atomicMacros:
           case ident: Term.Ident if isParam(ident, symbol) => Shape.Identity
 
           case Term.Apply(Term.Select(left, name), argument)
-          if numeric && name == "+".tt && isParam(left, symbol) && !mentions(argument, roots) =>
+          if numeric && name == "+" && isParam(left, symbol) && !mentions(argument, roots) =>
             Shape.Increase(argument)
 
           case Term.Apply(Term.Select(left, name), argument)
-          if numeric && name == "-".tt && isParam(left, symbol) && !mentions(argument, roots) =>
+          if numeric && name == "-" && isParam(left, symbol) && !mentions(argument, roots) =>
             Shape.Decrease(argument)
 
           case other =>

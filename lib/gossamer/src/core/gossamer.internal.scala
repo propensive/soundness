@@ -66,7 +66,7 @@ object internal:
       . parts.toList
 
     val escapedParts: List[String] = rawParts.map: part =>
-      try TextEscapes.escape(part.tt).s catch case error: TextEscapes.Error => error match
+      try TextEscapes.escape(part) catch case error: TextEscapes.Error => error match
         case TextEscapes.Error(msg) => halt(msg)
 
     val insertionTerms: List[Term of Any] = insertions.absolve match
@@ -93,7 +93,7 @@ object internal:
               halt(m"a value of ${widened.repr.show} is not Showable", term.position)
 
           showable.absolve match
-            case '{$showable: Showable} => '{$showable.text($value).s}
+            case '{$showable: Showable} => '{$showable.text($value)}
 
     var concatenation: Term of String = Term(escapedParts.head)
     var i = 0
@@ -109,13 +109,13 @@ object internal:
       // A manual join, not `String.join(_, array*)`: a Java varargs splice of an array value
       // is rejected under separation checking (the formal is a pure array).
       ' {
-          val parts = $concatenation.split("\\n\\s*\\n").nn
+          val parts = Primitive.split($concatenation, "\\n\\s*\\n")
           val builder = new java.lang.StringBuilder()
           var index = 0
 
           while index < parts.length do
             if index > 0 then builder.append('\n')
-            builder.append(parts(index).nn.replaceAll("\\s\\s*", " ").nn.trim.nn)
+            builder.append(Primitive.trim(Primitive.replaceAll(parts(index).nn, "\\s\\s*", " ")))
             index += 1
 
           anticipation.Text(String(builder))
@@ -141,7 +141,7 @@ object internal:
 
       def apply(string: String): Grapheme = string
 
-      given showable: Grapheme is Showable = grapheme => grapheme.tt
+      given showable: Grapheme is Showable = grapheme => grapheme
 
       // A grapheme is a *cluster* of codepoints, and escaping it the way a `Text` is escaped
       // would hide exactly the structure a reader is looking at (a ZWJ sequence would become a
@@ -150,7 +150,7 @@ object internal:
       // `Grapheme` before `text` is called: the accessor is an inline extension on an opaque
       // type, and its expansion is not available through a subtype.
       given inspectable: [grapheme <: Grapheme] => grapheme is Inspectable = grapheme =>
-        ("‹"+(grapheme: Grapheme).text.s+"›").tt
+        ("‹"+(grapheme: Grapheme).text+"›")
 
       // Width of a grapheme is the maximum width of its constituent codepoints. For
       // combining-mark sequences (e.g. e + ́) this gives the base character's width;
@@ -168,8 +168,8 @@ object internal:
 
           val w =
             if java.lang.Character.charCount(cp) == 2
-            then charM.width(s.charAt(i)) + charM.width(s.charAt(i + 1))
-            else charM.width(s.charAt(i))
+            then charM.width(Primitive.charAt(s, i)) + charM.width(Primitive.charAt(s, i + 1))
+            else charM.width(Primitive.charAt(s, i))
 
           if w > max then max = w
           i += java.lang.Character.charCount(cp)
@@ -177,7 +177,7 @@ object internal:
         max
 
       extension (grapheme: Grapheme)
-        def text: Text = grapheme.tt
+        def text: Text = grapheme
         def chars: Int = grapheme.length
 
     object Ascii:
@@ -200,7 +200,7 @@ object internal:
 
       given showable: Ascii is Showable =
         // Read-only use of the underlying JVM array: the `String` constructor copies.
-        ascii => Strings.ascii(Universal.cast[scala.Array[Byte]](ascii)).tt
+        ascii => Strings.ascii(Universal.cast[scala.Array[Byte]](ascii))
 
       // `Ascii` erases to an array of bytes, so without an instance it renders as an array of
       // numbers, and its `Showable` produces bare text, indistinguishable from a `Text`. The
@@ -208,7 +208,7 @@ object internal:
       // are escaped, and marked `ascii"…"`, which is close to the source form.
       given inspectable: [ascii <: Ascii] => ascii is Inspectable = ascii =>
         val builder: TextBuilder^ = TextBuilder()
-        builder.append("ascii\"".tt)
+        builder.append("ascii\"")
         showable.text(ascii).each: char => builder.append(Inspectable.escape(char, true))
 
         builder.append('"')
@@ -243,7 +243,7 @@ object internal:
         def length(ascii: Ascii): Int = Universal.cast[scala.Array[Byte]](ascii).length
 
         def text(ascii: Ascii): Text =
-          Strings.ascii(Universal.cast[scala.Array[Byte]](ascii)).tt
+          Strings.ascii(Universal.cast[scala.Array[Byte]](ascii))
 
         def access(ascii: Ascii, index: Ordinal): Byte =
           ascii.readUnchecked(index.n0)
@@ -360,7 +360,7 @@ object internal:
     // Deliberate stdlib opt-out: this file works in `sci.List` (imported above), so the opaque
     // `origins` list bridges at this boundary.
     val staticParts: List[Term of Ascii] = literalParts.zip(origins.stdlib).map: (part, origin) =>
-      val bytes: Array[Term of Byte]^{} = part.tt.chars.indexed.remap: (char, ordinal) =>
+      val bytes: Array[Term of Byte]^{} = part.chars.indexed.remap: (char, ordinal) =>
         if char >= 128 then
           val position =
             contextual.Interpolation.sourcePosition
@@ -412,12 +412,12 @@ object internal:
             val input = $textual.text($text)
 
             def step(from: Int): Chain[value] =
-              if from >= input.s.length then Chain() else
+              if from >= input.length then Chain() else
                 val scanner = Scanner(from)
 
                 $lambda(using scanner).lift($text) match
                   case Some(head) =>
-                    head #:: step(scanner.matchEnd.or(input.s.length).max(from + 1))
+                    head #:: step(scanner.matchEnd.or(input.length).max(from + 1))
 
                   case _ =>
                     Chain()
@@ -459,7 +459,7 @@ object internal:
 
         ' {
             val input = $textual.text($text)
-            val length = input.s.length
+            val length = input.length
             val cases = ${Expr.ofList(closures)}
 
             def step(from: Int): Chain[value] =
@@ -501,8 +501,6 @@ object internal:
       case _                                   => false
 
     // Find the first String literal anywhere in the pattern tree.
-    // Works for both `case "puck"` (a literal) and `case t"puck"` (an extractor built from the
-    // literal).
     def literal(pattern: Pattern): Option[String] =
       proscenium.List.iterator(pattern.sweep { case Term.Literal(text: String) => text })
       . nextOption()
@@ -522,7 +520,7 @@ object internal:
           '{Text(${Term(text)})}
 
         case None =>
-          halt(m"fuzzy case patterns must be a string literal or `t\"…\"` literal")
+          halt(m"fuzzy case patterns must be string literals")
 
     // The thunks stay `Expr`s: a function type captures, so it cannot be a `Topic`.
     val nonWildcardThunks: List[Expr[() => result]] = specific.map: clause =>

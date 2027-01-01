@@ -212,10 +212,10 @@ given wsClient: ( online:            Online,
     def connect(url: Websocket.Url, interface: Optional[MacAddress])
     :   Websocket.Connection raises Socket.Error =
 
-      val secure: Boolean = url.scheme.name == t"wss"
+      val secure: Boolean = url.scheme.name == "wss"
 
       val host: Host = url.host.or:
-        abort(Websocket.Error(Websocket.Error.Reason.Handshake(t"the URL had no host")))
+        abort(Websocket.Error(Websocket.Error.Reason.Handshake("the URL had no host")))
 
       val defaultPort: Int = if secure then 443 else 80
       val portNumber: Int = url.authority.lay(defaultPort)(_.port.or(defaultPort))
@@ -246,10 +246,10 @@ given wsClient: ( online:            Online,
             host,
             url.requestTarget,
             List
-              ( Http.Header(t"Connection", t"Upgrade"),
-                Http.Header(t"Upgrade", t"websocket"),
-                Http.Header(t"Sec-WebSocket-Key", key),
-                Http.Header(t"Sec-WebSocket-Version", t"13") ),
+              ( Http.Header("Connection", "Upgrade"),
+                Http.Header("Upgrade", "websocket"),
+                Http.Header("Sec-WebSocket-Key", key),
+                Http.Header("Sec-WebSocket-Version", "13") ),
             new Stream.Source[Data]:
               def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                 Http.emptyBody() )
@@ -277,7 +277,7 @@ given wsClient: ( online:            Online,
       val response: Http.Response^ = Http.Response.parse(Chain(headerBytes))
 
       if response.status != Http.SwitchingProtocols then
-        abort(Websocket.Error(Websocket.Error.Reason.Handshake(t"the server did not upgrade")))
+        abort(Websocket.Error(Websocket.Error.Reason.Handshake("the server did not upgrade")))
 
       given accept: ("secWebsocketAccept" is Directive of Text) = identity(_)
       val expected: Text = t"$key${Websocket.magic}".digest[Sha1].serialize[Base64].keep(28)
@@ -285,7 +285,7 @@ given wsClient: ( online:            Online,
       if response.headers.secWebsocketAccept.head != expected then
         abort
           ( Websocket.Error
-              ( Websocket.Error.Reason.Handshake(t"the Sec-WebSocket-Accept was wrong") ) )
+              ( Websocket.Error.Reason.Handshake("the Sec-WebSocket-Accept was wrong") ) )
 
       val masking: Websocket.Masking = Websocket.Masking.Client()
       given Websocket.Masking = masking

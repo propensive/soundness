@@ -133,8 +133,8 @@ object protointernal extends anteprotointernal:
         val nonzero = named.filter(_(0)(1) != 0)
         val shown = if nonzero.isEmpty then named.takeRight(1) else nonzero
 
-        val text = shown.map { case ((_, value), name) => value.tt.s+name.s }
-        (names.prefix.s+text.mkString(names.separator.s)).tt
+        val text = shown.map { case ((_, value), name) => value.tt+name }
+        (names.prefix+text.mkString(names.separator))
 
       case _ =>
         count =>
@@ -144,7 +144,7 @@ object protointernal extends anteprotointernal:
 
         // Mapped as a list, and not as the map it is: a standard-library map which is mapped
         // to anything but pairs is mapped as if to pairs on Scala Native, and fails
-        shown.toList.map { (unit, count) => count.tt.s+unit }.mkString(" ").tt
+        shown.toList.map { (unit, count) => count.tt+unit }.mkString(" ")
 
     // The components of a `Quanta` are recovered by a macro reading its type, so inspection has to
     // be inline too — and therefore comes as the same pair as `showable`, with structured `Self`
@@ -154,8 +154,8 @@ object protointernal extends anteprotointernal:
     // that a packed `Long` is never rendered as a bare number.
     inline def inspectQuanta[base <: AnyUnit, quanta <: Quanta[base]]: quanta is Inspectable =
       count =>
-        val components = count.components.stdlib.map: pair => pair(1).tt.s+pair(0)
-        components.mkString("Quanta(", " ", ")").tt
+        val components = count.components.stdlib.map: pair => pair(1).tt+pair(0)
+        components.mkString("Quanta(", " ", ")")
 
     inline given inspectable: [base <: AnyUnit, form <: Divisions]
     =>  (Quanta[base] in form) is Inspectable =
@@ -176,7 +176,7 @@ object protointernal extends anteprotointernal:
 
       distributive[quanta](_.components.values): (value, parts) =>
         parts.zip(value.components.keys).map: (number, units) => t"$number $units"
-        . join(t", ")
+        . join(", ")
 
     inline given distributive2: [base <: AnyUnit, form <: Divisions]
     =>  (Quanta[base] in form) is Distributive by Long =

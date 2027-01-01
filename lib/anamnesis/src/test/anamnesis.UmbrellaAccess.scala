@@ -45,6 +45,6 @@ object UmbrellaAccess:
   def folders(): Int =
     given db: Database of (Drawer -< Folder, Text >- Folder) = Database()
 
-    val drawer = Drawer(t"top").store()
-    drawer.assign(Folder(t"letters").store())
+    val drawer = Drawer("top").store()
+    drawer.assign(Folder("letters").store())
     drawer.lookup[Folder].size

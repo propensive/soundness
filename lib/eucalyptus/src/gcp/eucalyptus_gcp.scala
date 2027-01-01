@@ -48,10 +48,10 @@ package logFormats:
     case class GcpLog(severity: Text, message: Text)
 
     val severity = level match
-      case Log.Level.Fine => t"DEBUG"
-      case Log.Level.Info => t"INFO"
-      case Log.Level.Warn => t"WARNING"
-      case Log.Level.Fail => t"ERROR"
+      case Log.Level.Fine => "DEBUG"
+      case Log.Level.Info => "INFO"
+      case Log.Level.Warn => "WARNING"
+      case Log.Level.Fail => "ERROR"
 
     // One JSON object per line is what Google Cloud Logging reads.
     t"${GcpLog(severity, event.text).in[Json].show}\n"

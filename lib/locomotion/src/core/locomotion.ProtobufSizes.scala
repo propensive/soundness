@@ -121,7 +121,7 @@ final class ProtobufSizes() extends caps.ExclusiveCapability, caps.Stateful:
   // Encodes `string` into the scratch, recording where and how long, and returns its encoded
   // length; three bytes per char is the most UTF-8 needs (a surrogate pair's four cover two).
   update def stashText(string: String): Int =
-    val room = used + 3*string.length
+    val room = used + 3*Primitive.length(string)
 
     if room > scratch.length then
       val bigger = new scala.Array[Byte](room.max(scratch.length*2))

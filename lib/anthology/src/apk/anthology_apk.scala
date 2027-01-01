@@ -41,7 +41,6 @@ import anticipation.*
 import contingency.*
 import digression.*
 import galilei.*
-import gossamer.*
 import parasite.*
 import prepositional.*
 import rudiments.{`:+`, ends, filter, map}
@@ -94,7 +93,7 @@ object apkEdges:
   private object ApkTool extends Tool:
     type Settings = Apk.Configuration
 
-    def name: Text = t"apk"
+    def name: Text = "apk"
     def initial: Apk.Configuration = Apk.Configuration.default
 
     def run
@@ -123,7 +122,7 @@ object apkEdges:
   :   Path on Local logs Link.Event raises Link.Error =
 
     try
-      jnf.Files.createDirectories(jnf.Paths.get(out.encode.s))
+      jnf.Files.createDirectories(jnf.Paths.get(out.encode))
 
       // A dex archive that does not read, or an APK that does not write, is a packaging fault.
       mitigate:
@@ -139,7 +138,7 @@ object apkEdges:
       . protect:
 
           val dexEntries = Zipfile.read(dexArchive).entries.filter: entry =>
-            entry.ref.encode.ends(t".dex")
+            entry.ref.encode.ends(".dex")
 
           // The binary manifest, built from the configuration and the launcher activity.
           val manifest =
@@ -168,14 +167,14 @@ object apkEdges:
 
           val unsignedPath = out / "unsigned.apk"
           unsignedPath.write(Zipfile(manifestEntry :: dexZipEntries))
-          val unsigned = jnf.Files.readAllBytes(jnf.Paths.get(unsignedPath.encode.s)).nn
+          val unsigned = jnf.Files.readAllBytes(jnf.Paths.get(unsignedPath.encode)).nn
 
           val signed =
             Apk.Signer.sign(Array.unsafeFrozen(unsigned), form.keystore, form.storePass,
                 form.alias, form.keyPass)
 
           val apkPath = out / "app.apk"
-          jnf.Files.write(jnf.Paths.get(apkPath.encode.s), Array.unsafeJvm(signed))
+          jnf.Files.write(jnf.Paths.get(apkPath.encode), Array.unsafeJvm(signed))
           apkPath
 
     catch case suc.NonFatal(error) =>

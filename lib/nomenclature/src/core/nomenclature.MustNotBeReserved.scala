@@ -41,14 +41,15 @@ object MustNotBeReserved
 extends Rule
   ( { text => m"must not be $text, with or without an extension, since that name is reserved" },
     { (text, reserved) =>
-        val name = text.s
-        val stem = reserved.s
+        val name = text
+        val stem = reserved
 
         val extended =
-          name.length > stem.length + 1 && name.startsWith(".", stem.length) &&
-            name.indexOf('.', stem.length + 1) == -1
+          Primitive.length(name) > Primitive.length(stem) + 1 &&
+            Primitive.startsWith(name, ".", Primitive.length(stem)) &&
+            Primitive.indexOf(name, '.', Primitive.length(stem) + 1) == -1
 
-        !(name.regionMatches(true, 0, stem, 0, stem.length) &&
-          (name.length == stem.length || extended)) } )
+        !(Primitive.regionMatches(name, true, 0, stem, 0, Primitive.length(stem)) &&
+          (Primitive.length(name) == Primitive.length(stem) || extended)) } )
 
 sealed trait MustNotBeReserved[text <: Label] extends Check[text]

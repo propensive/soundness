@@ -73,9 +73,9 @@ object Oidc:
 
   private case class Metadata
     ( issuer:                                           Text,
-      @name[Json](t"authorization_endpoint") authorization: Text,
-      @name[Json](t"token_endpoint")         token:         Text,
-      @name[Json](t"jwks_uri")               keys:          Text )
+      @name[Json]("authorization_endpoint") authorization: Text,
+      @name[Json]("token_endpoint")         token:         Text,
+      @name[Json]("jwks_uri")               keys:          Text )
 
   private def invalid(detail: Text)(using Diagnostics): OAuth.Error =
     OAuth.Error(OAuth.Error.Reason.Identity(detail))
@@ -88,7 +88,7 @@ object Oidc:
     ( using Tactic[OAuth.Error], Diagnostics )
   :   Provider =
 
-    val base = if issuer.ends(t"/") then issuer.skip(1, Rtl) else issuer
+    val base = if issuer.ends("/") then issuer.skip(1, Rtl) else issuer
 
     mitigate:
       case Url.Error(_, _, _)    => OAuth.Error(OAuth.Error.Reason.InvalidJsonResponse)
@@ -98,7 +98,7 @@ object Oidc:
       case Http.Error(status, _) => OAuth.Error(OAuth.Error.Reason.UnexpectedHttpStatus(status))
 
       case Connect.Error(reason) =>
-        OAuth.Error(OAuth.Error.Reason.Misconfigured(t"the provider could not be reached"))
+        OAuth.Error(OAuth.Error.Reason.Misconfigured("the provider could not be reached"))
 
     . protect:
         val url = t"$base/.well-known/openid-configuration".as[HttpUrl]
@@ -125,8 +125,8 @@ object Oidc:
     val bytes: Data = token.in[Data]
 
     val digest: Data =
-      if algorithm.ends(t"384") then bytes.digest[Sha2[384]].data
-      else if algorithm.ends(t"512") || algorithm == t"EdDSA" then bytes.digest[Sha2[512]].data
+      if algorithm.ends("384") then bytes.digest[Sha2[384]].data
+      else if algorithm.ends("512") || algorithm == "EdDSA" then bytes.digest[Sha2[512]].data
       else bytes.digest[Sha2[256]].data
 
     digest.keep(digest.length/2).serialize[Base64]
@@ -156,7 +156,7 @@ object Oidc:
   :   Jwt =
 
     val token = authorization.identityToken.or:
-      abort(invalid(t"the token response carried no ID token"))
+      abort(invalid("the token response carried no ID token"))
 
     val jwt =
       mitigate:
@@ -166,33 +166,33 @@ object Oidc:
           val chosen = token.as[Jws].header.keyId.lay(keys.sole)(keys(_))
 
           val key = chosen.or:
-            abort(Jose.Error(Jose.Error.Reason.BadKey(t"the token names no key of the provider's")))
+            abort(Jose.Error(Jose.Error.Reason.BadKey("the token names no key of the provider's")))
 
           Jwt.verify(token, key.publicKey[cipher]).validate(issuer = issuer, audience = client)
 
     // An ID token must expire and must say whom it identifies.
-    if jwt.claims.expiry.absent then abort(invalid(t"it has no expiry"))
-    if jwt.claims.subject.absent then abort(invalid(t"it names no subject"))
+    if jwt.claims.expiry.absent then abort(invalid("it has no expiry"))
+    if jwt.claims.subject.absent then abort(invalid("it names no subject"))
 
     // A token for several audiences must say which of them it was issued to.
-    val party: Optional[Text] = safely(jwt.json(t"azp").as[Text])
+    val party: Optional[Text] = safely(jwt.json("azp").as[Text])
 
     val several = jwt.claims.audience match
       case _ :: _ :: _ => true
       case _           => false
 
     if several && party.absent
-    then abort(invalid(t"it is for several audiences but names no authorized party"))
+    then abort(invalid("it is for several audiences but names no authorized party"))
 
     party.let: party =>
       if party != client then abort(invalid(t"it was issued to the client $party"))
 
     nonce.let: expected =>
-      if safely(jwt.json(t"nonce").as[Text]) != expected
-      then abort(invalid(t"it does not answer this client's request"))
+      if safely(jwt.json("nonce").as[Text]) != expected
+      then abort(invalid("it does not answer this client's request"))
 
-    safely(jwt.json(t"at_hash").as[Text]).let: expected =>
+    safely(jwt.json("at_hash").as[Text]).let: expected =>
       if accessTokenHash(algorithm.name, authorization.key) != expected
-      then abort(invalid(t"it does not belong with the access token"))
+      then abort(invalid("it does not belong with the access token"))
 
     jwt

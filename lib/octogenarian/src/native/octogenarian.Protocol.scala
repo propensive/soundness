@@ -86,7 +86,7 @@ private[octogenarian] object Protocol:
 
             case 3 =>
               val message = Objects.text(Universal.cast[Data](array.slice(1, array.length))).trim
-              abort(Git.Error(Reason.RemoteRejected(t"", message)))
+              abort(Git.Error(Reason.RemoteRejected("", message)))
 
             case _ => ()
 
@@ -102,14 +102,18 @@ private[octogenarian] object Protocol:
 
   // Progress as the server prints it: `Counting objects:  50% (1/2)` and the like.
   private def progress(text: Text, activity: Git.Activity^): Unit =
-    val line = text.cut(t"\r").reverse.head.or(t"").trim
-    val open = line.s.indexOf('(')
-    val slash = line.s.indexOf('/', open.max(0))
-    val close = line.s.indexOf(')', slash.max(0))
+    val line = text.cut("\r").reverse.head.or("").trim
+    val open = Primitive.indexOf(line, '(')
+    val slash = Primitive.indexOf(line, '/', open.max(0))
+    val close = Primitive.indexOf(line, ')', slash.max(0))
 
     if open >= 0 && slash > open && close > slash then
-      val done = safely(line.s.substring(open + 1, slash).nn.tt.trim.s.toLong).or(-1L)
-      val total = safely(line.s.substring(slash + 1, close).nn.tt.trim.s.toLong).or(-1L)
+      val done =
+        safely(java.lang.Long.parseLong(Primitive.substring(line, open + 1, slash).trim)).or(-1L)
+
+      val total =
+        safely(java.lang.Long.parseLong(Primitive.substring(line, slash + 1, close).trim)).or(-1L)
+
       if done >= 0 && total >= 0 then activity.progress(done, total)
 
 // The client side of git's wire protocol over a `Channel`: protocol version 2 for listing refs
@@ -118,16 +122,16 @@ private[octogenarian] class Protocol(channel: Channel^) extends Peer:
   import Git.Error.Reason as Reason
   import Protocol.sideband
 
-  private val uploadPack: Text = t"git-upload-pack"
-  private val receivePack: Text = t"git-receive-pack"
-  private val agent: Text = t"agent=soundness-octogenarian"
+  private val uploadPack: Text = "git-upload-pack"
+  private val receivePack: Text = "git-receive-pack"
+  private val agent: Text = "agent=soundness-octogenarian"
 
   private update def ensureV2()(using Tactic[Git.Error]): Unit =
     channel.advertise(uploadPack)(_.section()).map(_.text.trim) match
-      case t"version 2" :: _ => ()
+      case "version 2" :: _ => ()
 
       case _ =>
-        abort(Git.Error(Reason.Unsupported(t"a server not offering protocol version 2")))
+        abort(Git.Error(Reason.Unsupported("a server not offering protocol version 2")))
 
   // The listing is fetched once per connection; `null` until then (`Unset` is itself `null` at
   // runtime, so the slot is spelled as a nullable JDK reference).
@@ -149,18 +153,18 @@ private[octogenarian] class Protocol(channel: Channel^) extends Peer:
       val request =
         Pktline.concatenate
           ( List
-              ( List(Pktline.line(t"command=ls-refs\n"), Pktline.line(t"$agent\n")),
+              ( List(Pktline.line("command=ls-refs\n"), Pktline.line(t"$agent\n")),
                 List(Pktline.delim),
-                List(Pktline.line(t"peel\n"), Pktline.line(t"symrefs\n"), Pktline.flush) ) )
+                List(Pktline.line("peel\n"), Pktline.line("symrefs\n"), Pktline.flush) ) )
 
       def parse(line: Pktline.Packet.Line): (Text, Git.Hash, Optional[Text], Optional[Git.Hash]) =
-        val fields = line.text.trim.cut(t" ")
+        val fields = line.text.trim.cut(" ")
         val hash = Git.Hash.unsafe(Refstore.nth(fields, 0).or(Git.Hash.zero.text))
-        val name = Refstore.nth(fields, 1).or(t"")
-        val symref = fields.filter(_.starts(t"symref-target:")).head.let(_.skip(14))
+        val name = Refstore.nth(fields, 1).or("")
+        val symref = fields.filter(_.starts("symref-target:")).head.let(_.skip(14))
 
         val peeled =
-          fields.filter(_.starts(t"peeled:")).head.let(_.skip(7)).let(Git.Hash.unsafe(_))
+          fields.filter(_.starts("peeled:")).head.let(_.skip(7)).let(Git.Hash.unsafe(_))
 
         (name, hash, symref, peeled)
 
@@ -184,7 +188,7 @@ private[octogenarian] class Protocol(channel: Channel^) extends Peer:
     lsRefs().bind(expand(_))
 
   update def symbolicHead()(using Tactic[Git.Error]): Optional[Text] =
-    lsRefs().filter(_(0) == t"HEAD").head.let(_(2)).or(Unset)
+    lsRefs().filter(_(0) == "HEAD").head.let(_(2)).or(Unset)
 
   update def download
     ( wants: List[Git.Hash], haves: List[Git.Hash], has: Git.Hash => Boolean, depth: Optional[Int],
@@ -204,22 +208,22 @@ private[octogenarian] class Protocol(channel: Channel^) extends Peer:
       val request =
         Pktline.concatenate
           ( List
-              ( List(Pktline.line(t"command=fetch\n"), Pktline.line(t"$agent\n")),
-                List(Pktline.delim, Pktline.line(t"ofs-delta\n")),
+              ( List(Pktline.line("command=fetch\n"), Pktline.line(t"$agent\n")),
+                List(Pktline.delim, Pktline.line("ofs-delta\n")),
                 wants.distinct.map(wantLine(_)),
                 haves.distinct.map(haveLine(_)),
                 deepen,
-                List(Pktline.line(t"done\n"), Pktline.flush) ) )
+                List(Pktline.line("done\n"), Pktline.flush) ) )
 
       val (shallow, pack) = channel.exchange(uploadPack, request): reader =>
         // Sections: optional `acknowledgments`, optional `shallow-info`, then `packfile`.
         def sections(shallow: List[Git.Hash]): (List[Git.Hash], Data) = reader.next() match
           case Pktline.Packet.Line(data) =>
             Objects.text(data).trim match
-              case t"packfile"        => (shallow, sideband(reader, activity))
-              case t"shallow-info"    => sections(shallowLines(shallow))
-              case t"acknowledgments" => reader.section(); sections(shallow)
-              case other              => sections(shallow)
+              case "packfile"        => (shallow, sideband(reader, activity))
+              case "shallow-info"    => sections(shallowLines(shallow))
+              case "acknowledgments" => reader.section(); sections(shallow)
+              case other             => sections(shallow)
 
           case Pktline.Packet.Delim => sections(shallow)
           case Pktline.Packet.Flush => (shallow, Data())
@@ -229,7 +233,7 @@ private[octogenarian] class Protocol(channel: Channel^) extends Peer:
           case Pktline.Packet.Line(data) =>
             val text = Objects.text(data).trim
 
-            if text.starts(t"shallow ") then shallowLines(Git.Hash.unsafe(text.skip(8)) :: acc)
+            if text.starts("shallow ") then shallowLines(Git.Hash.unsafe(text.skip(8)) :: acc)
             else shallowLines(acc)
 
           case _ => acc.reverse
@@ -249,15 +253,15 @@ private[octogenarian] class Protocol(channel: Channel^) extends Peer:
       val advertised = channel.advertise(receivePack)(_.section())
 
       // The first line carries the server's capabilities after a NUL.
-      val nul: Text = "\u0000".tt
+      val nul: Text = "\u0000"
 
       def beforeNul(line: Pktline.Packet.Line): Text = line.text.cut(nul).head.trim
-      def afterNul(line: Pktline.Packet.Line): Text = Refstore.nth(line.text.cut(nul), 1).or(t"")
+      def afterNul(line: Pktline.Packet.Line): Text = Refstore.nth(line.text.cut(nul), 1).or("")
 
-      val serverCapabilities = advertised.head.let(afterNul(_)).or(t"").trim.cut(t" ")
+      val serverCapabilities = advertised.head.let(afterNul(_)).or("").trim.cut(" ")
 
       def refEntry(line: Pktline.Packet.Line): List[(Text, Git.Hash)] =
-        val fields = beforeNul(line).cut(t" ")
+        val fields = beforeNul(line).cut(" ")
 
         Refstore.nth(fields, 0) match
           case hash: Text => Refstore.nth(fields, 1) match
@@ -276,9 +280,9 @@ private[octogenarian] class Protocol(channel: Channel^) extends Peer:
           current.filter(_(0) == update.ref).head.let(_(1).text).or(Git.Hash.zero.text)
 
       val wanted =
-        List(t"report-status", t"delete-refs", t"ofs-delta").filter(serverCapabilities.has(_))
+        List("report-status", "delete-refs", "ofs-delta").filter(serverCapabilities.has(_))
 
-      val capabilities = (wanted + List(agent)).join(t" ")
+      val capabilities = (wanted + List(agent)).join(" ")
 
       def command(update: RefUpdate, first: Boolean): Data =
         val body = t"${old(update)} ${update.to.lay(Git.Hash.zero.text)(_.text)} ${update.ref}"
@@ -298,7 +302,7 @@ private[octogenarian] class Protocol(channel: Channel^) extends Peer:
       val body = Pktline.concatenate(List(commands, List(Pktline.flush), List(pack)))
       // `unpack ok` then `ok <ref>` or `ng <ref> <reason>` per command.
       val report = channel.exchange(receivePack, body)(_.section()).map(_.text.trim)
-      val unpack = report.filter(_.starts(t"unpack ")).head.let(_.skip(7)).or(t"ok")
+      val unpack = report.filter(_.starts("unpack ")).head.let(_.skip(7)).or("ok")
 
       def reportLine(update: RefUpdate): Optional[Text] =
         val okPrefix = t"ok ${update.ref}"
@@ -308,11 +312,11 @@ private[octogenarian] class Protocol(channel: Channel^) extends Peer:
 
       def result(update: RefUpdate): (Text, Optional[Text]) =
         val rejection: Optional[Text] = reportLine(update) match
-          case line: Text if line.starts(t"ng ") => line.skip(4 + update.ref.length).trim
-          case line: Text                        => Unset
+          case line: Text if line.starts("ng ") => line.skip(4 + update.ref.length).trim
+          case line: Text                       => Unset
 
           case _ =>
-            if unpack == t"ok" then t"no report from the server" else t"unpack $unpack"
+            if unpack == "ok" then "no report from the server" else t"unpack $unpack"
 
         (update.ref, rejection)
 

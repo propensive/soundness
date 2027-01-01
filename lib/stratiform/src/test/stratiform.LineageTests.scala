@@ -52,10 +52,10 @@ object LineageTests extends Suite("tel-lineage", m"Stratiform lineage tests"):
     try Array.unsafeFrozen(stream.readAllBytes().nn) finally stream.close()
 
   private def resourceText(name: String): Text =
-    Text(String(Array.unsafeJvm(resource(name)), "UTF-8").trim.nn)
+    Text(Primitive.trim(String(Array.unsafeJvm(resource(name)), "UTF-8")))
 
   private def hex(data: Data): String =
-    data.map { byte => f"${byte & 0xff}%02x".tt }.join.s
+    data.map { byte => f"${byte & 0xff}%02x" }.join
 
   private val axiom: Tels = Tels.Axiom.tels
 
@@ -94,13 +94,13 @@ object LineageTests extends Suite("tel-lineage", m"Stratiform lineage tests"):
     case Tels.Atoms.Atom.Part(_, layer) => layer
 
     case Tels.Atoms.Atom.Head(_, _) =>
-      Tels.Layer(t"", Tels.Struct(Array.empty, Array.empty), Array.empty, Array.empty, Array.empty)
+      Tels.Layer("", Tels.Struct(Array.empty, Array.empty), Array.empty, Array.empty, Array.empty)
 
   private def keywords(schema: Tels): List[Text] =
     schema.document.members.to[List].map:
       case field: Tels.Field      => field.keyword
       case select: Tels.SelectRef => select.reference
-      case _: Tels.Exclude        => t""
+      case _: Tels.Exclude        => ""
 
   case class Inner(count: Int)
   case class Outer(name: Text, inner: Inner)
@@ -130,59 +130,59 @@ object LineageTests extends Suite("tel-lineage", m"Stratiform lineage tests"):
       . assert(identity)
 
       test(m"a derived schema with an inline struct cannot be rendered"):
-        capture[Tels.Renderer.Error](Tels.Renderer.element(Tels.tels[Mapped](t"mapped"))).reason
-      . assert(_ == Tels.Renderer.Error.Reason.InlineStruct(t"prefs"))
+        capture[Tels.Renderer.Error](Tels.Renderer.element(Tels.tels[Mapped]("mapped"))).reason
+      . assert(_ == Tels.Renderer.Error.Reason.InlineStruct("prefs"))
 
       test(m"a nested product renders as a named record"):
-        Tels.Renderer.element(Tels.tels[Outer](t"outer")).children.length
+        Tels.Renderer.element(Tels.tels[Outer]("outer")).children.length
       . assert(_ == 3)
 
       test(m"a derived flat schema renders and hashes"):
-        SchemaSignature.hash(Tels.Renderer.element(Tels.tels[Flat](t"flat"))).length
+        SchemaSignature.hash(Tels.Renderer.element(Tels.tels[Flat]("flat"))).length
       . assert(_ == 32)
 
       test(m"a derived flat schema renders as its hand-written equivalent"):
-        val source = t"tel 1.0\n\nname flat\n\ndocument\n  field name String\n  field count String\n  field note String optional\n"
+        val source = "tel 1.0\n\nname flat\n\ndocument\n  field name String\n  field count String\n  field note String optional\n"
         val handWritten = Tel.Type.assign(source.read[Tel], axiom).valueHash(axiom)
-        hex(SchemaSignature.hash(Tels.Renderer.element(Tels.tels[Flat](t"flat")))) == hex(handWritten.data)
+        hex(SchemaSignature.hash(Tels.Renderer.element(Tels.tels[Flat]("flat")))) == hex(handWritten.data)
       . assert(identity)
 
     suite(m"Atoms"):
       test(m"the base group begins with the head atom"):
         Tels.Atoms.base(contact).atoms.head match
           case Tels.Atoms.Atom.Head(name, sigil) => (name, sigil.absent)
-          case _                                 => (t"", false)
-      . assert(_ == (t"contact", true))
+          case _                                 => ("", false)
+      . assert(_ == ("contact", true))
 
       test(m"the base of the contact schema has three atoms"):
         Tels.Atoms.base(contact).atoms.size
       . assert(_ == 3)
 
       test(m"with-address decomposes into four atoms"):
-        Tels.Atoms.layer(layerNamed(contact, t"with-address")).atoms.size
+        Tels.Atoms.layer(layerNamed(contact, "with-address")).atoms.size
       . assert(_ == 4)
 
       test(m"a select's variants are one atom and each exclude another"):
-        ( Tels.Atoms.layer(layerNamed(contact, t"with-status")).atoms.size,
-          Tels.Atoms.layer(layerNamed(contact, t"read-only-status")).atoms.size )
+        ( Tels.Atoms.layer(layerNamed(contact, "with-status")).atoms.size,
+          Tels.Atoms.layer(layerNamed(contact, "read-only-status")).atoms.size )
       . assert(_ == (2, 1))
 
       test(m"the head atom hashes as the definition-less schema document"):
-        val source = t"tel 1.0\n\nname contact\n\ndocument\n"
+        val source = "tel 1.0\n\nname contact\n\ndocument\n"
         val expected = Tel.Type.assign(source.read[Tel], axiom).valueHash(axiom)
-        hex(SchemaSignature.atomHash(Tels.Atoms.Atom.Head(t"contact", Unset))) == hex(expected.data)
+        hex(SchemaSignature.atomHash(Tels.Atoms.Atom.Head("contact", Unset))) == hex(expected.data)
       . assert(identity)
 
       test(m"an atom's hash does not depend on the layer containing it"):
-        val alpha = Tels.Atoms.layer(layerNamed(layered, t"alpha")).atoms.map(SchemaSignature.atomHash(_)).map(hex)
-        val beta  = Tels.Atoms.layer(layerNamed(layered, t"beta")).atoms.map(SchemaSignature.atomHash(_)).map(hex)
-        val gamma = Tels.Atoms.layer(layerNamed(layered, t"gamma")).atoms.map(SchemaSignature.atomHash(_)).map(hex)
+        val alpha = Tels.Atoms.layer(layerNamed(layered, "alpha")).atoms.map(SchemaSignature.atomHash(_)).map(hex)
+        val beta  = Tels.Atoms.layer(layerNamed(layered, "beta")).atoms.map(SchemaSignature.atomHash(_)).map(hex)
+        val gamma = Tels.Atoms.layer(layerNamed(layered, "gamma")).atoms.map(SchemaSignature.atomHash(_)).map(hex)
         (alpha == beta, alpha == gamma)
       . assert(_ == (true, false))
 
       test(m"composing a layer and composing its atoms give the same schema"):
-        val byLayer = Tels.Layers.compose(contact, List(t"with-address"))
-        val atoms = layersOf(Tels.Atoms.layer(layerNamed(contact, t"with-address")).atoms)
+        val byLayer = Tels.Layers.compose(contact, List("with-address"))
+        val atoms = layersOf(Tels.Atoms.layer(layerNamed(contact, "with-address")).atoms)
         val byAtoms = Tels.Layers.composeComponents(contact, atoms)
         Tels.Reconstructor.equivalent(byLayer, byAtoms)
       . assert(identity)
@@ -205,8 +205,8 @@ object LineageTests extends Suite("tel-lineage", m"Stratiform lineage tests"):
 
       test(m"the lineage names the six layers in declaration order"):
         lineage.layers.map(_.name)
-      . assert(_ == List(t"with-address", t"extended-address", t"with-phone", t"with-status",
-          t"with-business", t"read-only-status"))
+      . assert(_ == List("with-address", "extended-address", "with-phone", "with-status",
+          "with-business", "read-only-status"))
 
       test(m"the lineage's atoms are distinct by hash"):
         val hashes = lineage.atoms.map(_.text)
@@ -214,7 +214,7 @@ object LineageTests extends Suite("tel-lineage", m"Stratiform lineage tests"):
       . assert(identity)
 
       test(m"the base with with-address signs as the demo request's first alternative"):
-        Base256.encode(lineage.signature(List(t"with-address")))
+        Base256.encode(lineage.signature(List("with-address")))
       . assert(_ == first.schema.text)
 
       test(m"the base alone signs as the demo request's second alternative"):
@@ -224,49 +224,49 @@ object LineageTests extends Suite("tel-lineage", m"Stratiform lineage tests"):
       . assert(identity)
 
       test(m"the four-byte prefixes of with-phone and with-status are the request's components"):
-        proscenium.List(t"with-phone", t"with-status").map { name => Base256.encode(lineage.prefix(name)) }
+        proscenium.List("with-phone", "with-status").map { name => Base256.encode(lineage.prefix(name)) }
       . assert(_ == first.components.map(_.text))
 
       test(m"a prefix denotes exactly one component"):
-        lineage.matching(lineage.prefix(t"with-phone")).size
+        lineage.matching(lineage.prefix("with-phone")).size
       . assert(_ == 1)
 
       test(m"a full hash is its own prefix"):
-        lineage.prefix(t"with-phone", 32).length
+        lineage.prefix("with-phone", 32).length
       . assert(_ == 32)
 
       test(m"an unknown layer name is a resolution error"):
-        capture[Tels.Resolution.Error](lineage.signature(List(t"nope"))).reason
-      . assert(_ == Tels.Resolution.Error.Reason.UnknownLayer(t"nope"))
+        capture[Tels.Resolution.Error](lineage.signature(List("nope"))).reason
+      . assert(_ == Tels.Resolution.Error.Reason.UnknownLayer("nope"))
 
       test(m"a library decodes the request's signature to the base and with-address"):
         SchemaSignature.Library(List(other, lineage)).decode(first.schema.data).let: decoded =>
           (decoded.lineage.schema.name, decoded.hashes.map(hex))
-      . assert(_ == (t"contact", List(hex(lineage.base), lineage.layers.map(_.hash).head.let(hex).or(""))))
+      . assert(_ == ("contact", List(hex(lineage.base), lineage.layers.map(_.hash).head.let(hex).or(""))))
 
       test(m"a library composes a decoded signature"):
         SchemaSignature.Library(List(lineage)).resolve(first.schema.data).let(keywords(_))
-      . assert(_ == List(t"name", t"email", t"address"))
+      . assert(_ == List("name", "email", "address"))
 
       test(m"a signature naming atoms composes to the same schema as the layer"):
-        val atomHashes = Tels.Atoms.layer(layerNamed(contact, t"with-address")).atoms.map(SchemaSignature.atomHash(_))
+        val atomHashes = Tels.Atoms.layer(layerNamed(contact, "with-address")).atoms.map(SchemaSignature.atomHash(_))
         val signature = SchemaSignature.encode(lineage.base :: atomHashes)
-        val expected = Tels.Layers.compose(contact, List(t"with-address"))
+        val expected = Tels.Layers.compose(contact, List("with-address"))
         SchemaSignature.Library(List(lineage)).resolve(signature).let(Tels.Reconstructor.equivalent(_, expected))
       . assert(_ == true)
 
       test(m"a signature naming some atoms of a layer composes to a smaller schema"):
-        val atoms = Tels.Atoms.layer(layerNamed(contact, t"with-address")).atoms
+        val atoms = Tels.Atoms.layer(layerNamed(contact, "with-address")).atoms
         val recordOnly = atoms.filter:
           case Tels.Atoms.Atom.Part(Tels.Atoms.Path.Record(_), _) => true
           case _                                                   => false
 
         val signature = SchemaSignature.encode(lineage.base :: recordOnly.map(SchemaSignature.atomHash(_)))
         SchemaSignature.Library(List(lineage)).resolve(signature).let(schema => (keywords(schema), schema.records.length))
-      . assert(_ == (List(t"name", t"email"), 1))
+      . assert(_ == (List("name", "email"), 1))
 
       test(m"a signature naming atoms whose references are unmet does not compose"):
-        val atoms = Tels.Atoms.layer(layerNamed(contact, t"with-address")).atoms
+        val atoms = Tels.Atoms.layer(layerNamed(contact, "with-address")).atoms
         val overlayOnly = atoms.filter:
           case Tels.Atoms.Atom.Part(Tels.Atoms.Path.Body, _) => true
           case _                                              => false
@@ -282,9 +282,9 @@ object LineageTests extends Suite("tel-lineage", m"Stratiform lineage tests"):
       . assert(_ == false)
 
       test(m"a two-lineage library picks the base by its prefix"):
-        val signature = other.signature(List(t"alpha"))
+        val signature = other.signature(List("alpha"))
         SchemaSignature.Library(List(lineage, other)).decode(signature).let(_.lineage.schema.name)
-      . assert(_ == t"layered")
+      . assert(_ == "layered")
 
       test(m"an unknown component in a decoded sequence is a resolution error"):
         val bogus = List(lineage.base, other.base)

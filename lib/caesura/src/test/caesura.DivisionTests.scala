@@ -46,16 +46,16 @@ import probates.cancelProbate
 // every place, whether or not a row begins there, and at many sets of places.
 object DivisionTests extends Suite("dsv-division", m"Caesura sheets read in parts") uses soundness.threads:
   // A sheet is written with `¶` for a line feed and `¬` for a carriage return.
-  def sheet(text: String): String = text.replace("¶", "\n").nn.replace("¬", "\r").nn
+  def sheet(text: String): String = Primitive.replace(Primitive.replace(text, "¶", "\n"), "¬", "\r")
 
   def cells(row: Array[Text]^{}): String =
     val builder = new java.lang.StringBuilder
     builder.append("<")
 
     row.each: cell =>
-      builder.append(cell.s.length)
+      builder.append(cell.length)
       builder.append(":")
-      builder.append(cell.s)
+      builder.append(cell)
       builder.append("|")
 
     builder.append(">")
@@ -76,13 +76,13 @@ object DivisionTests extends Suite("dsv-division", m"Caesura sheets read in part
 
   // What one parser makes of a sheet whose text is all in memory, or that it is in error.
   def whole(text: String)(using Dsv.Format): String =
-    try describe(text.tt.read[Sheet]) catch case error: Dsv.Error => "error"
+    try describe(text.read[Sheet]) catch case error: Dsv.Error => "error"
 
   // A text as it would arrive from a source which is read a block at a time.
   def blocks(text: String, size: Int): Chain[Text] =
     def recur(start: Int): List[Text] =
       if start >= text.length then Nil
-      else text.substring(start, (start + size).min(text.length)).nn.tt :: recur(start + size)
+      else Primitive.substring(text, start, (start + size).min(text.length)) :: recur(start + size)
 
     recur(0).to[Chain]
 
@@ -109,14 +109,14 @@ object DivisionTests extends Suite("dsv-division", m"Caesura sheets read in part
   // What a sheet is which is cut at exactly the places given, wherever they fall: "declined"
   // if it could not be read in parts.
   def forced(text: String, places: Scroll[Int])(using format: Dsv.Format): String =
-    Division.read(text.tt, places, format).lay("declined"): joined =>
+    Division.read(text, places, format).lay("declined"): joined =>
       describe(Sheet.assemble(joined.rows, format))
 
   // What a sheet is which is cut where the scan from each of the places given finds the start
   // of a row.
   def scanned(text: String, places: Scroll[Int])(using format: Dsv.Format): String =
-    Division.prelude(text.tt, format).lay("declined"): prelude =>
-      forced(text, Division.cuts(text.tt, prelude.origin, places, format))
+    Division.prelude(text, format).lay("declined"): prelude =>
+      forced(text, Division.cuts(text, prelude.origin, places, format))
 
   // A sheet in error must be declined however it is cut.
   def right(found: String, expected: String): Boolean =
@@ -224,7 +224,7 @@ object DivisionTests extends Suite("dsv-division", m"Caesura sheets read in part
     var index = 0
 
     while index < text.length do
-      val char = text.charAt(index)
+      val char = Primitive.charAt(text, index)
       val break = char == '\n' || char == '\r'
 
       if state != 1 && !break && pending then
@@ -258,7 +258,7 @@ object DivisionTests extends Suite("dsv-division", m"Caesura sheets read in part
     var from = 1
 
     while from < text.length do
-      val cut = Division.cut(text.tt, from, text.length, format)
+      val cut = Division.cut(text, from, text.length, format)
       if cut >= 0 && !flags(cut) then count += 1
       from += 1
 
@@ -271,7 +271,7 @@ object DivisionTests extends Suite("dsv-division", m"Caesura sheets read in part
     var from = 2
 
     while from < text.length do
-      if flags(from) && Division.cut(text.tt, from - 1, text.length, format) == from then count += 1
+      if flags(from) && Division.cut(text, from - 1, text.length, format) == from then count += 1
       from += 1
 
     count
@@ -305,16 +305,16 @@ object DivisionTests extends Suite("dsv-division", m"Caesura sheets read in part
 
   val usual: List[(Text, String)] =
     List
-      ( t"plain"   -> plain,
-        t"ragged"  -> ragged,
-        t"returns" -> returns,
-        t"blanks"  -> blanks,
-        t"empties" -> empties,
-        t"single"  -> single,
-        t"quoted"  -> quoted,
-        t"doubled" -> doubled,
-        t"verses"  -> verses,
-        t"mixed"   -> mixed )
+      ( "plain"   -> plain,
+        "ragged"  -> ragged,
+        "returns" -> returns,
+        "blanks"  -> blanks,
+        "empties" -> empties,
+        "single"  -> single,
+        "quoted"  -> quoted,
+        "doubled" -> doubled,
+        "verses"  -> verses,
+        "mixed"   -> mixed )
 
   // Sheets which a parser reads without complaint, and which mislead a reader who begins in
   // the middle: more after a closing quote, a quote which is never closed, and quoted cells
@@ -332,23 +332,23 @@ object DivisionTests extends Suite("dsv-division", m"Caesura sheets read in part
 
   val every: List[(Text, String)] =
     List
-      ( t"plain"     -> plain,
-        t"ragged"    -> ragged,
-        t"returns"   -> returns,
-        t"blanks"    -> blanks,
-        t"empties"   -> empties,
-        t"single"    -> single,
-        t"quoted"    -> quoted,
-        t"doubled"   -> doubled,
-        t"verses"    -> verses,
-        t"mixed"     -> mixed,
-        t"trailing"  -> trailing,
-        t"unclosed"  -> unclosed,
-        t"rowlike"   -> rowlike,
-        t"edged"     -> edged,
-        t"quotes"    -> quotes,
-        t"misplaced" -> misplaced,
-        t"late"      -> late )
+      ( "plain"     -> plain,
+        "ragged"    -> ragged,
+        "returns"   -> returns,
+        "blanks"    -> blanks,
+        "empties"   -> empties,
+        "single"    -> single,
+        "quoted"    -> quoted,
+        "doubled"   -> doubled,
+        "verses"    -> verses,
+        "mixed"     -> mixed,
+        "trailing"  -> trailing,
+        "unclosed"  -> unclosed,
+        "rowlike"   -> rowlike,
+        "edged"     -> edged,
+        "quotes"    -> quotes,
+        "misplaced" -> misplaced,
+        "late"      -> late )
 
   // The headings of a sheet which has them: no two the same.
   val headings = "act,scene,line,speaker,word\n"
@@ -380,7 +380,7 @@ object DivisionTests extends Suite("dsv-division", m"Caesura sheets read in part
 
       test(m"A misplaced quote is the same error in text as in a stream of it"):
         val text = "puck,sprite\noberon,ki\"ng\ntitania,queen\n"
-        capture[Dsv.Error](text.tt.read[Sheet])
+        capture[Dsv.Error](text.read[Sheet])
       . assert: error =>
           val text = "puck,sprite\noberon,ki\"ng\ntitania,queen\n"
           error == capture[Dsv.Error](blocks(text, 5).read[Sheet])
@@ -445,11 +445,11 @@ object DivisionTests extends Suite("dsv-division", m"Caesura sheets read in part
           val format = summon[Dsv.Format]
           var wasted = 0
 
-          Division.prelude(text.tt, format).let: prelude =>
+          Division.prelude(text, format).let: prelude =>
             strides(text): places =>
-              val cuts = Division.cuts(text.tt, prelude.origin, places, format)
+              val cuts = Division.cuts(text, prelude.origin, places, format)
 
-              Division.read(text.tt, cuts, format).let: joined =>
+              Division.read(text, cuts, format).let: joined =>
                 if joined.links != cuts.length + 1 then wasted += 1
 
           wasted
@@ -466,7 +466,7 @@ object DivisionTests extends Suite("dsv-division", m"Caesura sheets read in part
 
         test(m"A sheet of tabs, cut anywhere, is the sheet ($name)"):
           import dsvFormats.tsvFormat
-          val tabs = text.replace(",", "\t").nn
+          val tabs = Primitive.replace(text, ",", "\t")
           faults(tabs, forced(_, _))(singles(tabs))+faults(tabs, scanned(_, _))(strides(tabs))
         . assert(_ == "")
 
@@ -477,13 +477,13 @@ object DivisionTests extends Suite("dsv-division", m"Caesura sheets read in part
       test(m"A sheet is read by four tasks as it is by one"):
         supervise:
           given (Dsv.Parallelism^) = Dsv.Parallelism(4, 64)
-          describe(long.tt.read[Sheet])
+          describe(long.read[Sheet])
       . check(_ == whole(long))
 
       test(m"A sheet is read by seven tasks as it is by one"):
         supervise:
           given (Dsv.Parallelism^) = Dsv.Parallelism(7, 64)
-          describe(long.tt.read[Sheet])
+          describe(long.read[Sheet])
       . check(_ == whole(long))
 
       test(m"A sheet with headings is read by tasks as it is by one"):
@@ -491,7 +491,7 @@ object DivisionTests extends Suite("dsv-division", m"Caesura sheets read in part
 
         supervise:
           given (Dsv.Parallelism^) = Dsv.Parallelism(4, 64)
-          describe((headings+long).tt.read[Sheet])
+          describe((headings+long).read[Sheet])
       . check: found =>
           import dsvFormats.csvWithHeaderFormat
           found == whole(headings+long)
@@ -501,7 +501,7 @@ object DivisionTests extends Suite("dsv-division", m"Caesura sheets read in part
 
         supervise:
           given (Dsv.Parallelism^) = Dsv.Parallelism(4, 64)
-          describe(("speaker,line,speaker\n"+long).tt.read[Sheet])
+          describe(("speaker,line,speaker\n"+long).read[Sheet])
       . check: found =>
           import dsvFormats.csvWithHeaderFormat
           found == whole("speaker,line,speaker\n"+long)
@@ -509,7 +509,7 @@ object DivisionTests extends Suite("dsv-division", m"Caesura sheets read in part
       test(m"A sheet is read in parts through the given which is imported"):
         import performanceTuning.parallelDsvParsing
         val longer = cast(40000)
-        supervise(describe(longer.tt.read[Sheet])) == whole(longer)
+        supervise(describe(longer.read[Sheet])) == whole(longer)
       . check(_ == true)
 
       test(m"A sheet which arrives in blocks is read by tasks as it is by one"):
@@ -524,7 +524,7 @@ object DivisionTests extends Suite("dsv-division", m"Caesura sheets read in part
 
         supervise:
           given (Dsv.Parallelism^) = Dsv.Parallelism(4, 64)
-          describe(long.tt.sysData.read[Sheet])
+          describe(long.sysData.read[Sheet])
       . check(_ == whole(long))
 
       // Only text which is all in memory is offered to a `Dsv.Parallelism` which would not
@@ -532,7 +532,7 @@ object DivisionTests extends Suite("dsv-division", m"Caesura sheets read in part
       test(m"A sheet read from its text is offered to be read in parts"):
         val witness = Witness(false)
         given Dsv.Parallelism = witness
-        long.tt.read[Sheet]
+        long.read[Sheet]
         witness.asked.get
       . assert(_ == 1)
 
@@ -558,16 +558,16 @@ object DivisionTests extends Suite("dsv-division", m"Caesura sheets read in part
 
       test(m"A sheet of the length of four parts is divided"):
         supervise:
-          Dsv.Parallelism(4, 64).attempt(long.tt, summon[Dsv.Format]).present
+          Dsv.Parallelism(4, 64).attempt(long, summon[Dsv.Format]).present
       . check(_ == true)
 
       test(m"A sheet shorter than two grains is not divided"):
         supervise:
-          Dsv.Parallelism(4, 1000000).attempt(long.tt, summon[Dsv.Format]).absent
+          Dsv.Parallelism(4, 1000000).attempt(long, summon[Dsv.Format]).absent
       . check(_ == true)
 
       test(m"A sheet is not divided where none is asked for"):
-        Dsv.Parallelism.Sequential.attempt(long.tt, summon[Dsv.Format]).absent
+        Dsv.Parallelism.Sequential.attempt(long, summon[Dsv.Format]).absent
       . assert(_ == true)
 
       test(m"A misplaced quote is the error it is to one parser"):
@@ -576,7 +576,7 @@ object DivisionTests extends Suite("dsv-division", m"Caesura sheets read in part
         capture[Dsv.Error]:
           supervise:
             given (Dsv.Parallelism^) = Dsv.Parallelism(4, 64)
-            text.tt.read[Sheet]
+            text.read[Sheet]
       . check: error =>
           val text = long+"puck,sp\"rite\n"+long
-          error == capture[Dsv.Error](text.tt.read[Sheet])
+          error == capture[Dsv.Error](text.read[Sheet])

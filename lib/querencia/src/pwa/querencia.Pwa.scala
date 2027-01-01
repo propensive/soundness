@@ -73,10 +73,10 @@ import Browser.{promise, window}
 object Pwa:
   object Display:
     given showable: Display is Showable =
-      case Fullscreen => t"fullscreen"
-      case Standalone => t"standalone"
-      case MinimalUi  => t"minimal-ui"
-      case Browser    => t"browser"
+      case Fullscreen => "fullscreen"
+      case Standalone => "standalone"
+      case MinimalUi  => "minimal-ui"
+      case Browser    => "browser"
 
   // How much of the browser's own interface is shown around the application.
   enum Display:
@@ -84,10 +84,10 @@ object Pwa:
 
   object Strategy:
     given showable: Strategy is Showable =
-      case CacheFirst   => t"cache-first"
-      case NetworkFirst => t"network-first"
-      case Refreshing   => t"refreshing"
-      case NetworkOnly  => t"network-only"
+      case CacheFirst   => "cache-first"
+      case NetworkFirst => "network-first"
+      case Refreshing   => "refreshing"
+      case NetworkOnly  => "network-only"
 
   // How the worker answers a request.
   //
@@ -116,18 +116,18 @@ object Pwa:
     val chromatic: Chroma is Chromatic = summon[Chroma is Chromatic]
     val red: Int = chromatic.red(color) << 16
     val packed: Int = red | chromatic.green(color) << 8 | chromatic.blue(color)
-    t"#${Integer.toHexString(0x1000000 | packed).nn.substring(1).nn}"
+    t"#${Primitive.substring(Integer.toHexString(0x1000000 | packed).nn, 1)}"
 
-  private case class Image(src: Text, sizes: Text, @name[Json](t"type") kind: Text)
+  private case class Image(src: Text, sizes: Text, @name[Json]("type") kind: Text)
 
   private case class Manifest
     ( name:        Text,
-      @name[Json](t"short_name") short: Optional[Text],
+      @name[Json]("short_name") short: Optional[Text],
       description: Optional[Text],
-      @name[Json](t"start_url") start: Text,
+      @name[Json]("start_url") start: Text,
       display:     Text,
-      @name[Json](t"theme_color") theme: Optional[Text],
-      @name[Json](t"background_color") background: Optional[Text],
+      @name[Json]("theme_color") theme: Optional[Text],
+      @name[Json]("background_color") background: Optional[Text],
       icons:       List[Image] )
 
 case class Pwa
@@ -148,7 +148,7 @@ case class Pwa
   // The manifest, as the JSON the browser reads.
   def manifest: Json =
     def image(icon: Raster in Png): Pwa.Image =
-      Pwa.Image(Pwa.iconPath(icon).show, t"${icon.width}x${icon.height}", t"image/png")
+      Pwa.Image(Pwa.iconPath(icon).show, t"${icon.width}x${icon.height}", "image/png")
 
     Pwa.Manifest
       ( name,
@@ -178,13 +178,13 @@ case class Pwa
     val prefix: Text = t"${this.name}-"
     val parts: List[Path on Www] = Pwa.manifestPath :: icons.map(Pwa.iconPath(_))
     val all: List[Path on Www] = parts.fold(offline): (stock, path) => path :: stock
-    val paths: Text = all.map(_.show).join(t"\n")
+    val paths: Text = all.map(_.show).join("\n")
     val page: Text = pages.show
     val asset: Text = assets.show
 
     // Each path which has a strategy of its own, as `<strategy> <path>`.
     val rules: Text =
-      strategies.map { (path, strategy) => t"${strategy.show} ${path.show}" }.join(t"\n")
+      strategies.map { (path, strategy) => t"${strategy.show} ${path.show}" }.join("\n")
 
     Javascript.worker:
       ' {
@@ -200,10 +200,10 @@ case class Pwa
           // navigated to, or for anything else.
           def strategy(path: Text, navigation: Boolean): Text =
             def recur(rules: List[Text], best: Text, reach: Int): Text = rules match
-              case rule :: rest => rule.cut(t" ") match
+              case rule :: rest => rule.cut(" ") match
                 case kind :: under :: _ =>
                   val applies: Boolean =
-                    path == under || under == t"/" || path.starts(t"$under/")
+                    path == under || under == "/" || path.starts(t"$under/")
 
                   if applies && under.length > reach then recur(rest, kind, under.length)
                   else recur(rest, best, reach)
@@ -214,7 +214,7 @@ case class Pwa
               case _ =>
                 best
 
-            recur(chosen.cut(t"\n"), if navigation then pages else assets, 0)
+            recur(chosen.cut("\n"), if navigation then pages else assets, 0)
 
           // A store of an earlier version of this application: its name is the application's,
           // and then a version, which begins with a figure. A store whose name only begins as
@@ -222,17 +222,17 @@ case class Pwa
           // one called `Globe`, is another's, and is left alone.
           def stale(name: Text): Boolean =
             name != store && name.starts(family) && name.length > family.length && {
-              val first: Int = name.s.codePointAt(family.length)
+              val first: Int = Primitive.codePointAt(name, family.length)
               first >= '0' && first <= '9'
             }
 
           Browser.worker.addEventListener
-            ( t"install",
+            ( "install",
               (event: Foreign of "ExtendableEvent" from Browser) =>
                 event.waitUntil:
                   promise:
                     val cache = Browser.worker.caches.open(store).await()
-                    var pending: List[Text] = stock.cut(t"\n")
+                    var pending: List[Text] = stock.cut("\n")
 
                     // Each address is kept on its own, and waited for, so that one which cannot
                     // be fetched is reported, and does not stop the rest, as it would if they
@@ -247,7 +247,7 @@ case class Pwa
                           try cache.add(path).await()
                           catch case error: Throwable =>
                             java.lang.System.err.nn.println:
-                              t"$store: $path could not be kept for use offline".s
+                              t"$store: $path could not be kept for use offline"
 
                         case _ =>
                           ()
@@ -255,7 +255,7 @@ case class Pwa
                     Browser.worker.skipWaiting().await() )
 
           Browser.worker.addEventListener
-            ( t"activate",
+            ( "activate",
               (event: Foreign of "ExtendableEvent" from Browser) =>
                 event.waitUntil:
                   promise:
@@ -276,31 +276,31 @@ case class Pwa
                     Browser.worker.clients.claim().await() )
 
           Browser.worker.addEventListener
-            ( t"fetch",
+            ( "fetch",
               (event: Foreign of "FetchEvent" from Browser) =>
                 val method: Text = event.request.method.call()
                 val address = Browser.URL(event.request.url.call[Text]())
                 val origin: Text = address.origin.call()
                 val home: Text = Browser.worker.location.origin.call()
-                val navigation: Boolean = event.request.mode.call[Text]() == t"navigate"
+                val navigation: Boolean = event.request.mode.call[Text]() == "navigate"
 
                 val kind: Text =
-                  if method != t"GET" || origin != home then t"network-only"
+                  if method != "GET" || origin != home then "network-only"
                   else strategy(address.pathname.call[Text](), navigation)
 
                 // A request which is not answered here is answered by the browser, from the
                 // network, as though there were no worker.
-                if kind != t"network-only" then event.respondWith:
+                if kind != "network-only" then event.respondWith:
                   promise:
                     val cache = Browser.worker.caches.open(store).await()
 
                     val kept: Optional[Foreign of "Response" from Browser] =
-                      if kind == t"network-first" then Unset
+                      if kind == "network-first" then Unset
                       else cache.`match`(event.request).await().call()
 
                     // What is kept is given at once, and what the network has now is fetched
                     // and kept for the next time; the worker is kept alive until it is.
-                    if kind == t"refreshing" && kept.present then event.waitUntil:
+                    if kind == "refreshing" && kept.present then event.waitUntil:
                       promise:
                         try
                           val fresh: Foreign of "Response" from Browser =
@@ -336,7 +336,7 @@ case class Pwa
     import honeycomb.attributives.textAttributive
 
     List
-      ( Link(rel = t"manifest", href = Pwa.manifestPath.show),
+      ( Link(rel = "manifest", href = Pwa.manifestPath.show),
         Script(src = Pwa.registrationPath.show) )
 
   // Answers a request for a part of the application, and leaves any other to `otherwise`.

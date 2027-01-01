@@ -61,16 +61,16 @@ object Evaluator:
 
     // Discovered once and reused for every classfile of an evaluation.
     private lazy val byteArrayType: ReferenceTypeId =
-      loaded(t"[B")
+      loaded("[B")
 
     private lazy val classLoaderClass: ReferenceTypeId =
-      loaded(t"Ljava/lang/ClassLoader;")
+      loaded("Ljava/lang/ClassLoader;")
 
     private lazy val defineClass: MethodId =
-      val signature = t"(Ljava/lang/String;[BII)Ljava/lang/Class;"
+      val signature = "(Ljava/lang/String;[BII)Ljava/lang/Class;"
 
       val found = connection.methods(classLoaderClass).seek: method =>
-        method.name == t"defineClass" && method.signature == signature
+        method.name == "defineClass" && method.signature == signature
 
       found.let(_.method).or(Jdwp.Ref.empty)
 
@@ -123,12 +123,12 @@ extends caps.ExclusiveCapability:
   // synthetic class is generated there so the expression sees the same imports and visibility the
   // programmer had; an empty package for a top-level class.
   private def packageOf(signature: Text): Text =
-    val body = signature.s.substring(1, signature.s.length - 1).nn
-    val slash = body.lastIndexOf('/')
-    if slash < 0 then t"" else body.substring(0, slash).nn.replace('/', '.').nn.tt
+    val body = Primitive.substring(signature, 1, Primitive.length(signature) - 1)
+    val slash = Primitive.lastIndexOf(body, '/')
+    if slash < 0 then "" else Primitive.replace(Primitive.substring(body, 0, slash), '/', '.')
 
   def apply(expression: Text): Variable.Snapshot =
-    execute(t"java.lang.String.valueOf(($expression): scala.Any)", t"java.lang.String") match
+    execute(t"java.lang.String.valueOf(($expression): scala.Any)", "java.lang.String") match
       case Jdwp.Value.Reference(Jdwp.Tag.StringTag, id) if !id.empty =>
         Variable.Snapshot.Str(id, connection.stringValue(Jdwp.Ref(id.long)))
 
@@ -160,7 +160,7 @@ extends caps.ExclusiveCapability:
       table.lay(List[(Text, Text, Jdwp.Value)]()): table =>
         val live = table.slots.filter: slot =>
           val index = location.index
-          slot.name != t"this" && slot.index <= index && index < slot.index + slot.length
+          slot.name != "this" && slot.index <= index && index < slot.index + slot.length
 
         val requests: List[(Int, Jdwp.Tag)] =
           live.map: slot => (slot.slot, Variable.tag(slot.signature))
@@ -196,8 +196,8 @@ extends caps.ExclusiveCapability:
   // resolves against its declared type, extension methods and givens included.
   def completion(fragment: Text): Optional[(Text, Int)] =
     halt.frame(depth).let: (frame, location) =>
-      val (source, _, _, _) = stage(frame, location, fragment, t"scala.Any")
-      (source, source.length - 1 - fragment.length)
+      val (source, _, _, _) = stage(frame, location, fragment, "scala.Any")
+      (source, Primitive.length(source) - 1 - Primitive.length(fragment))
 
   // Compiles a synthetic class whose `run(): resultType = body` closes over the frame's locals,
   // injects it, and invokes it, returning the invoke's raw result.
@@ -216,16 +216,16 @@ extends caps.ExclusiveCapability:
 
         case _ =>
           val errors = process.notices.filter(_.importance == Compiler.Importance.Error)
-          val message = errors.map(_.message).join(t"\n")
+          val message = errors.map(_.message).join("\n")
 
           abort:
             Debugger.Error
               ( Debugger.Error.Reason.Uncompilable,
-                if message == t"" then t"the compiler gave no reason" else message )
+                if message == "" then "the compiler gave no reason" else message )
 
       val loader = classLoaderFor(location.cls)
       val injector = Evaluator.Injector(connection, thread, loader)
-      val qualified = if pkg == t"" then className else t"$pkg.$className"
+      val qualified = if pkg == "" then className else t"$pkg.$className"
 
       // Define every classfile. `defineClass` loads without linking, so the entry class is then
       // forced through `Class.forName(name, true, loader)` to prepare it, after which its methods
@@ -235,11 +235,12 @@ extends caps.ExclusiveCapability:
       // each `Data` value to a read-only `Array[Byte]^{value.rd}`, which the injector's `Data`
       // parameter (a pure `Array[Byte]^{}`) will not accept.
       process.classfiles.stdlib.foreach: (path, bytecode) =>
-        if path.encode.s.endsWith(".class") then injector.define(classNameOf(path.encode), bytecode)
+        if Primitive.endsWith(path.encode, ".class")
+        then injector.define(classNameOf(path.encode), bytecode)
 
       val cls = prepared(qualified, loader)
-      val constructor = connection.methods(cls).seek(_.name == t"<init>").let(_.method)
-      val run = connection.methods(cls).seek(_.name == t"run").let(_.method)
+      val constructor = connection.methods(cls).seek(_.name == "<init>").let(_.method)
+      val run = connection.methods(cls).seek(_.name == "run").let(_.method)
       val arguments: List[Jdwp.Value] = locals.map: (_, _, value) => value
 
       constructor.let: ctor =>
@@ -303,9 +304,9 @@ extends caps.ExclusiveCapability:
   // object back to its reference type. `defineClass` alone leaves the class loaded but unprepared,
   // so its method table cannot yet be read.
   private def prepared(qualified: Text, loader: ClassLoaderId): ReferenceTypeId =
-    val classClass = loadedType(t"Ljava/lang/Class;")
-    val descriptor = t"(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;"
-    val forName = methodId(classClass, t"forName", descriptor)
+    val classClass = loadedType("Ljava/lang/Class;")
+    val descriptor = "(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;"
+    val forName = methodId(classClass, "forName", descriptor)
     val nameString = connection.createString(qualified)
     val nameArg = Jdwp.Value.Reference(Jdwp.Tag.StringTag, Jdwp.Ref(nameString.long))
     val loaderArg = Jdwp.Value.Reference(Jdwp.Tag.ObjectTag, Jdwp.Ref(loader.long))
@@ -321,8 +322,8 @@ extends caps.ExclusiveCapability:
     val loader = connection.classLoader(cls)
 
     if !loader.empty then loader else
-      val classLoaderClass = loadedType(t"Ljava/lang/ClassLoader;")
-      val method = methodId(classLoaderClass, t"getSystemClassLoader", t"()Ljava/lang/ClassLoader;")
+      val classLoaderClass = loadedType("Ljava/lang/ClassLoader;")
+      val method = methodId(classLoaderClass, "getSystemClassLoader", "()Ljava/lang/ClassLoader;")
 
       connection.invokeStatic(classLoaderClass, thread, method, List()).result match
         case Jdwp.Value.Reference(_, id) => Jdwp.Ref(id.long)
@@ -330,14 +331,19 @@ extends caps.ExclusiveCapability:
 
   // `pkg/Name.class` (or `Name.class`) → the binary class name `pkg.Name`.
   private def classNameOf(path: Text): Text =
-    val raw = path.s
-    val base = if raw.endsWith(".class") then raw.substring(0, raw.length - 6).nn else raw
-    val trimmed = if base.startsWith("/") then base.substring(1).nn else base
-    trimmed.replace('/', '.').nn.tt
+    val raw = path
+
+    val base =
+      if Primitive.endsWith(raw, ".class")
+      then Primitive.substring(raw, 0, Primitive.length(raw) - 6)
+      else raw
+
+    val trimmed = if Primitive.startsWith(base, "/") then Primitive.substring(base, 1) else base
+    Primitive.replace(trimmed, '/', '.')
 
   // The name of the method at a location, read back from its class's method table.
   private def methodName(cls: ReferenceTypeId, method: MethodId): Text =
-    connection.methods(cls).seek(_.method == method).let(_.name).or(t"")
+    connection.methods(cls).seek(_.method == method).let(_.name).or("")
 
   // The synthetic compilation unit: a class whose constructor parameters mirror the frame's
   // locals (each already typed at its declared or erased type) and whose `run` evaluates the
@@ -347,11 +353,11 @@ extends caps.ExclusiveCapability:
     ( name: Text, pkg: Text, params: List[(Text, Text)], resultType: Text, body: Text )
   :   Text =
 
-    val parameters = params.map { (field, kind) => t"$field: $kind" }.join(t", ").s
+    val parameters = params.map { (field, kind) => t"$field: $kind" }.join(", ")
 
     // `spectacular` is imported so `.inspect` resolves for the rendering path; an evaluation which
     // does not use it simply leaves the import unused.
     val imports = "import spectacular.*\n\n"
-    val header = if pkg == t"" then imports else s"package ${pkg.s}\n\n$imports"
+    val header = if pkg == "" then imports else s"package ${pkg}\n\n$imports"
 
-    s"${header}class ${name.s}($parameters):\n  def run(): ${resultType.s} = ${body.s}\n".tt
+    s"${header}class ${name}($parameters):\n  def run(): ${resultType} = ${body}\n"

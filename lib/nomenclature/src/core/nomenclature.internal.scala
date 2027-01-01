@@ -32,7 +32,6 @@
                                                                                                   */
 package nomenclature
 
-import scala.quoted.*
 
 import anticipation.*
 import contingency.*
@@ -55,12 +54,12 @@ object internal:
     // `Name` is covariant in its plane, so `Name[Any]` bounds every name.
     given inspectable: [name <: Name[Any]] => name is Inspectable = name =>
       val builder: TextBuilder^ = TextBuilder()
-      builder.append(t"n\"")
-      val string: String = (name: Text).s
+      builder.append("n\"")
+      val string: String = (name: Text)
       var index: Int = 0
 
       while index < string.length do
-        builder.append(Inspectable.escape(string.charAt(index), true))
+        builder.append(Inspectable.escape(Primitive.charAt(string, index), true))
         index += 1
 
       builder.append('"')
@@ -81,8 +80,10 @@ object internal:
       ${protointernal.parse[plane, NameType]}
 
     // Verifies a literal string type as a name on the plane, as `verify` does, for a type
-    // parameter which has no bound: an error if it is not a string's, or breaks a rule.
-    inline def verifyLiteral[name, plane]: Unit = ${protointernal.parseLiteral[plane, name]}
+    // parameter which has no bound: an error if it is not a string's, or breaks a rule. It is
+    // transparent for the reason `admits` is: a given which uses it is then not found.
+    transparent inline def verifyLiteral[name, plane]: Unit =
+      ${protointernal.parseLiteral[plane, name]}
 
     transparent inline def apply[plane](name: Text): Name[plane] =
       ${protointernal.makeName[plane]('name)}

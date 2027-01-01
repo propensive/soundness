@@ -39,7 +39,7 @@ import strategies.throwUnsafely
 
 object Tests extends Suite("mdns", m"Syndesis tests") uses soundness.threads:
   def run(): Unit =
-    val fury = Discovery.Service(t"fury", Tcp)
+    val fury = Discovery.Service("fury", Tcp)
 
     suite(m"Service types"):
       test(m"A service type has its DNS-SD name"):
@@ -48,14 +48,14 @@ object Tests extends Suite("mdns", m"Syndesis tests") uses soundness.threads:
 
       test(m"A service type shows as its registered form"):
         fury.show
-      . assert(_ == t"_fury._tcp")
+      . assert(_ == "_fury._tcp")
 
       test(m"A UDP service type uses the _udp label"):
-        Discovery.Service(t"sip", Udp).dnsName
+        Discovery.Service("sip", Udp).dnsName
       . assert(_ == dns"_sip._udp.local")
 
       test(m"A subtype is browsed under _sub"):
-        fury.subtypeName(t"printer")
+        fury.subtypeName("printer")
       . assert(_ == dns"_printer._sub._fury._tcp.local")
 
       test(m"A service type parses from its DNS-SD name"):
@@ -67,23 +67,23 @@ object Tests extends Suite("mdns", m"Syndesis tests") uses soundness.threads:
       . assert(_ == Unset)
 
       test(m"A service name over fifteen characters is rejected"):
-        capture[Discovery.Error](Discovery.Service(t"sixteencharacter", Tcp)).reason
-      . assert(_ == Discovery.Error.Reason.InvalidService(t"sixteencharacter"))
+        capture[Discovery.Error](Discovery.Service("sixteencharacter", Tcp)).reason
+      . assert(_ == Discovery.Error.Reason.InvalidService("sixteencharacter"))
 
       test(m"A service name with its underscore is rejected"):
-        capture[Discovery.Error](Discovery.Service(t"_fury", Tcp)).reason
-      . assert(_ == Discovery.Error.Reason.InvalidService(t"_fury"))
+        capture[Discovery.Error](Discovery.Service("_fury", Tcp)).reason
+      . assert(_ == Discovery.Error.Reason.InvalidService("_fury"))
 
     suite(m"Instances"):
-      val elsinore = Discovery.Instance(t"Elsinore", fury)
+      val elsinore = Discovery.Instance("Elsinore", fury)
 
       test(m"An instance's name prefixes its label as one label"):
-        Discovery.Instance(t"Hamlet's Printer. Upstairs", fury).dnsName.labels
-      . assert(_ == List(t"Hamlet's Printer. Upstairs", t"_fury", t"_tcp", t"local"))
+        Discovery.Instance("Hamlet's Printer. Upstairs", fury).dnsName.labels
+      . assert(_ == List("Hamlet's Printer. Upstairs", "_fury", "_tcp", "local"))
 
       test(m"An instance shows with its label's dots escaped"):
-        Discovery.Instance(t"Hamlet.Printer", fury).show
-      . assert(_ == t"Hamlet\\.Printer._fury._tcp.local")
+        Discovery.Instance("Hamlet.Printer", fury).show
+      . assert(_ == "Hamlet\\.Printer._fury._tcp.local")
 
       test(m"An instance parses from a PTR target"):
         Discovery.Instance.parse(dns"Elsinore._fury._tcp.local")
@@ -91,7 +91,7 @@ object Tests extends Suite("mdns", m"Syndesis tests") uses soundness.threads:
 
       test(m"Parsed instances keep the label as written"):
         Discovery.Instance.parse(dns"Elsinore._fury._tcp.local").let(_.label)
-      . assert(_ == t"Elsinore")
+      . assert(_ == "Elsinore")
 
       test(m"A service type's own name is not an instance"):
         Discovery.Instance.parse(dns"_fury._tcp.local")
@@ -99,57 +99,57 @@ object Tests extends Suite("mdns", m"Syndesis tests") uses soundness.threads:
 
       test(m"Renaming appends a counter"):
         elsinore.renamed.label
-      . assert(_ == t"Elsinore (2)")
+      . assert(_ == "Elsinore (2)")
 
       test(m"Renaming increments an existing counter"):
         elsinore.renamed.renamed.label
-      . assert(_ == t"Elsinore (3)")
+      . assert(_ == "Elsinore (3)")
 
       test(m"An empty label is rejected"):
-        capture[Discovery.Error](Discovery.Instance(t"", fury)).reason
-      . assert(_ == Discovery.Error.Reason.InvalidName(t""))
+        capture[Discovery.Error](Discovery.Instance("", fury)).reason
+      . assert(_ == Discovery.Error.Reason.InvalidName(""))
 
       test(m"A label over 63 bytes is rejected"):
-        capture[Discovery.Error](Discovery.Instance(t"a"*64, fury)).reason
-      . assert(_ == Discovery.Error.Reason.InvalidName(t"a"*64))
+        capture[Discovery.Error](Discovery.Instance("a"*64, fury)).reason
+      . assert(_ == Discovery.Error.Reason.InvalidName("a"*64))
 
     suite(m"TXT records"):
       test(m"Entries render as key=value strings"):
-        Discovery.Txt(t"fp" -> t"abc", t"flag" -> Unset).strings
-      . assert(_ == List(t"fp=abc", t"flag"))
+        Discovery.Txt("fp" -> "abc", "flag" -> Unset).strings
+      . assert(_ == List("fp=abc", "flag"))
 
       test(m"An empty record is one empty string"):
         Discovery.Txt.empty.strings
-      . assert(_ == List(t""))
+      . assert(_ == List(""))
 
       test(m"Strings parse back to entries"):
-        Discovery.Txt.parse(List(t"fp=abc", t"flag", t"eq=a=b")).entries
-      . assert(_ == List((t"fp", t"abc"), (t"flag", Unset), (t"eq", t"a=b")))
+        Discovery.Txt.parse(List("fp=abc", "flag", "eq=a=b")).entries
+      . assert(_ == List(("fp", "abc"), ("flag", Unset), ("eq", "a=b")))
 
       test(m"The empty placeholder string parses to no entries"):
-        Discovery.Txt.parse(List(t"")).entries
+        Discovery.Txt.parse(List("")).entries
       . assert(_ == Nil)
 
       test(m"The first occurrence of a key wins"):
-        Discovery.Txt(t"k" -> t"1", t"k" -> t"2")(t"k")
-      . assert(_ == t"1")
+        Discovery.Txt("k" -> "1", "k" -> "2")("k")
+      . assert(_ == "1")
 
       test(m"Keys compare without regard to case"):
-        Discovery.Txt(t"Fp" -> t"abc")(t"fp")
-      . assert(_ == t"abc")
+        Discovery.Txt("Fp" -> "abc")("fp")
+      . assert(_ == "abc")
 
       test(m"A key present without a value is present but Unset"):
-        val txt = Discovery.Txt(t"flag" -> Unset)
-        (txt.has(t"flag"), txt(t"flag"), txt.has(t"other"))
+        val txt = Discovery.Txt("flag" -> Unset)
+        (txt.has("flag"), txt("flag"), txt.has("other"))
       . assert(_ == (true, Unset, false))
 
       test(m"A key containing = is rejected"):
-        capture[Discovery.Error](Discovery.Txt(t"a=b" -> t"c")).reason
-      . assert(_ == Discovery.Error.Reason.InvalidTxt(t"a=b"))
+        capture[Discovery.Error](Discovery.Txt("a=b" -> "c")).reason
+      . assert(_ == Discovery.Error.Reason.InvalidTxt("a=b"))
 
       test(m"An entry over 255 bytes is rejected"):
-        capture[Discovery.Error](Discovery.Txt(t"k" -> t"v"*254)).reason
-      . assert(_ == Discovery.Error.Reason.InvalidTxt(t"k"))
+        capture[Discovery.Error](Discovery.Txt("k" -> "v"*254)).reason
+      . assert(_ == Discovery.Error.Reason.InvalidTxt("k"))
 
     suite(m"The mDNS cache"):
       val second = 1_000_000_000L
@@ -268,9 +268,9 @@ object Tests extends Suite("mdns", m"Syndesis tests") uses soundness.threads:
       import probates.awaitProbate
       import abstractables.millisecondsAbstractable
 
-      val elsinore = Discovery.Instance(t"Elsinore", fury)
+      val elsinore = Discovery.Instance("Elsinore", fury)
       val description =
-        Discovery.Description(t"Elsinore", tcp"8443", Discovery.Txt(t"fp" -> t"abc"))
+        Discovery.Description("Elsinore", tcp"8443", Discovery.Txt("fp" -> "abc"))
 
       test(m"An advertised instance is found by a browser"):
         supervise:
@@ -291,8 +291,8 @@ object Tests extends Suite("mdns", m"Syndesis tests") uses soundness.threads:
 
             fury.advertise(description)(using a):
               val resolution = elsinore.resolve(5000L)(using b)
-              (resolution.port.number, resolution.txt(t"fp"), resolution.addresses, resolution.host)
-      . check(_ == (8443, t"abc", List(ip"10.0.0.1"), dns"a.local"))
+              (resolution.port.number, resolution.txt("fp"), resolution.addresses, resolution.host)
+      . check(_ == (8443, "abc", List(ip"10.0.0.1"), dns"a.local"))
 
       test(m"A withdrawn instance is lost by a browser"):
         supervise:
@@ -315,7 +315,7 @@ object Tests extends Suite("mdns", m"Syndesis tests") uses soundness.threads:
             fury.advertise(description)(using a):
               fury.advertise(description.copy(port = tcp"8444"))(using b):
                 summon[Discovery.Advertisement].instance.label
-      . check(_ == t"Elsinore (2)")
+      . check(_ == "Elsinore (2)")
 
       test(m"A name this responder holds is renamed without probing"):
         supervise:
@@ -325,14 +325,14 @@ object Tests extends Suite("mdns", m"Syndesis tests") uses soundness.threads:
             fury.advertise(description)(using a):
               fury.advertise(description.copy(port = tcp"8444"))(using a):
                 summon[Discovery.Advertisement].instance.label
-      . check(_ == t"Elsinore (2)")
+      . check(_ == "Elsinore (2)")
 
       test(m"An instance that never existed does not resolve"):
         supervise:
             val bus = Mdns.Transport.Bus()
             val b = Mdns.Responder(() => bus.join(dns"b.local", List(ip"10.0.0.2")))
-            capture[Discovery.Error](Discovery.Instance(t"Nowhere", fury).resolve(300L)(using b)).reason
-      . check(_ == Discovery.Error.Reason.Timeout(t"Nowhere._fury._tcp.local"))
+            capture[Discovery.Error](Discovery.Instance("Nowhere", fury).resolve(300L)(using b)).reason
+      . check(_ == Discovery.Error.Reason.Timeout("Nowhere._fury._tcp.local"))
 
       // The rival's claim on Elsinore's name, as a host that never probed would assert it.
       val rival =
@@ -371,7 +371,7 @@ object Tests extends Suite("mdns", m"Syndesis tests") uses soundness.threads:
               settled.offer(summon[Discovery.Advertisement].instance.label)
 
             (settled.await(15000L), held.await(15000L))
-      . check(_ == (t"Elsinore (2)", t"Elsinore"))
+      . check(_ == ("Elsinore (2)", "Elsinore"))
 
       test(m"A conflicting response makes an established name probe again"):
         supervise:
@@ -384,7 +384,7 @@ object Tests extends Suite("mdns", m"Syndesis tests") uses soundness.threads:
               val probed = awaitPacket(rogue) { message => if isProbe(message) then true else Unset }
               val reannounced = awaitPacket(rogue)(announced(_))
               (probed, reannounced, summon[Discovery.Advertisement].instance.label)
-      . check(_ == (true, elsinore.dnsName, t"Elsinore"))
+      . check(_ == (true, elsinore.dnsName, "Elsinore"))
 
       test(m"An established name whose rival defends it is renamed"):
         supervise:
@@ -398,7 +398,7 @@ object Tests extends Suite("mdns", m"Syndesis tests") uses soundness.threads:
               rogue.send(rivalClaim.in[Data])
               val reannounced = awaitPacket(rogue)(announced(_))
               (reannounced.labels.head, summon[Discovery.Advertisement].instance.label)
-      . check(_ == (t"Elsinore (2)", t"Elsinore (2)"))
+      . check(_ == ("Elsinore (2)", "Elsinore (2)"))
 
       test(m"Advertising reports its activity to the loan's loggable"):
         val activity = scala.collection.mutable.ListBuffer[Discovery.Activity]()
@@ -452,9 +452,9 @@ object Tests extends Suite("mdns", m"Syndesis tests") uses soundness.threads:
           if Multicast.interfaces(Unset) == Nil then true else
             supervise:
               val backend = summon[Discovery.Backend]
-              val service = Discovery.Service(t"soundness", Tcp)
+              val service = Discovery.Service("soundness", Tcp)
               val label = t"syndesis-${java.lang.Long.toHexString(java.lang.System.nanoTime).nn}"
-              val txt = Discovery.Txt(t"token" -> label)
+              val txt = Discovery.Txt("token" -> label)
               val description = Discovery.Description(label, tcp"8443", txt)
 
               val outcome = async:
@@ -467,7 +467,7 @@ object Tests extends Suite("mdns", m"Syndesis tests") uses soundness.threads:
 
                     found.map: instance =>
                       val resolution = instance.resolve(5000L)(using backend)
-                      resolution.txt(t"token") == label && resolution.port.number == 8443
+                      resolution.txt("token") == label && resolution.port.number == 8443
                     . getOrElse(false)
 
               outcome.await(15000L)
@@ -475,10 +475,10 @@ object Tests extends Suite("mdns", m"Syndesis tests") uses soundness.threads:
 
     suite(m"Resolutions"):
       test(m"A resolution's endpoints pair each address with the port"):
-        val elsinore = Discovery.Instance(t"Elsinore", fury)
+        val elsinore = Discovery.Instance("Elsinore", fury)
         val resolution =
           Discovery.Resolution(elsinore, dns"elsinore.local", tcp"8443", Discovery.Txt.empty,
               List(ip"192.168.1.2", ip"fe80::1"))
 
         resolution.endpoints.map(_.remote)
-      . assert(_ == List(t"192.168.1.2", t"fe80::1"))
+      . assert(_ == List("192.168.1.2", "fe80::1"))

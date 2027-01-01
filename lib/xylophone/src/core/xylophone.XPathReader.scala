@@ -118,46 +118,47 @@ private[xylophone] object XPathReader:
     def afterOperand: Boolean = tokens.nonEmpty && operand(tokens.last.token)
 
     def digit(at: Int): Boolean =
-      at < length && string.charAt(at) >= '0' && string.charAt(at) <= '9'
+      at < length && Primitive.charAt(string, at) >= '0' && Primitive.charAt(string, at) <= '9'
 
     def scanNumber(start: Int): Unit =
       var end = start
       while digit(end) do end += 1
 
-      if end < length && string.charAt(end) == '.' then
+      if end < length && Primitive.charAt(string, end) == '.' then
         end += 1
         while digit(end) do end += 1
 
-      push(Token.NumberToken(java.lang.Double.parseDouble(string.substring(start, end).nn)), start)
+      val number = java.lang.Double.parseDouble(Primitive.substring(string, start, end))
+      push(Token.NumberToken(number), start)
       offset = end
 
     def scanLiteral(start: Int): Unit =
-      val quote = string.charAt(start)
-      val close = string.indexOf(quote, start + 1)
+      val quote = Primitive.charAt(string, start)
+      val close = Primitive.indexOf(string, quote, start + 1)
 
       if close < 0
       then abort(Parse.Error(XPath, XPath.Position.at(start), XPath.Issue.UnterminatedLiteral))
 
-      push(Token.LiteralToken(string.substring(start + 1, close).nn.tt), start)
+      push(Token.LiteralToken(Primitive.substring(string, start + 1, close)), start)
       offset = close + 1
 
     def scanNcname(start: Int): Int =
       var end = start + 1
-      while end < length && namePart(string.charAt(end)) do end += 1
+      while end < length && namePart(Primitive.charAt(string, end)) do end += 1
       end
 
     def skipSpace(at: Int): Int =
       var index = at
       while index < length &&
-        (string.charAt(index) == ' ' || string.charAt(index) == '\t' ||
-          string.charAt(index) == '\r' || string.charAt(index) == '\n')
+        (Primitive.charAt(string, index) == ' ' || Primitive.charAt(string, index) == '\t' ||
+          Primitive.charAt(string, index) == '\r' || Primitive.charAt(string, index) == '\n')
       do index += 1
 
       index
 
     def scanName(start: Int): Unit =
       var end = scanNcname(start)
-      val first = string.substring(start, end).nn
+      val first = Primitive.substring(string, start, end)
 
       if afterOperand then
         first match
@@ -174,24 +175,25 @@ private[xylophone] object XPathReader:
         var prefix: Optional[Text] = Unset
         var local = first
 
-        if end < length && string.charAt(end) == ':' && end + 1 < length &&
-          string.charAt(end + 1) != ':'
+        if end < length && Primitive.charAt(string, end) == ':' && end + 1 < length &&
+          Primitive.charAt(string, end + 1) != ':'
         then
-          if string.charAt(end + 1) == '*' then
-            push(Token.PrefixWildcardTest(first.tt), start)
+          if Primitive.charAt(string, end + 1) == '*' then
+            push(Token.PrefixWildcardTest(first), start)
             offset = end + 2
             return
-          else if nameStart(string.charAt(end + 1)) then
+          else if nameStart(Primitive.charAt(string, end + 1)) then
             val localEnd = scanNcname(end + 1)
-            prefix = first.tt
-            local = string.substring(end + 1, localEnd).nn
+            prefix = first
+            local = Primitive.substring(string, end + 1, localEnd)
             end = localEnd
           else
             abort(Parse.Error(XPath, XPath.Position.at(end), XPath.Issue.UnexpectedCharacter))
 
         val ahead = skipSpace(end)
 
-        if ahead + 1 < length && string.charAt(ahead) == ':' && string.charAt(ahead + 1) == ':'
+        if ahead + 1 < length && Primitive.charAt(string, ahead) == ':' &&
+          Primitive.charAt(string, ahead + 1) == ':'
         then
           if prefix.present
           then abort(Parse.Error(XPath, XPath.Position.at(start), XPath.Issue.UnknownAxis))
@@ -203,28 +205,28 @@ private[xylophone] object XPathReader:
               abort(Parse.Error(XPath, XPath.Position.at(start), XPath.Issue.UnknownAxis))
 
           offset = ahead + 2
-        else if ahead < length && string.charAt(ahead) == '(' then
+        else if ahead < length && Primitive.charAt(string, ahead) == '(' then
           if prefix.absent &&
             (local == "node" || local == "text" || local == "comment" ||
               local == "processing-instruction")
-          then push(Token.NodeTypeToken(local.tt), start)
-          else push(Token.FunctionToken(prefix, local.tt), start)
+          then push(Token.NodeTypeToken(local), start)
+          else push(Token.FunctionToken(prefix, local), start)
 
           offset = end
         else
-          push(Token.NameToken(prefix, local.tt), start)
+          push(Token.NameToken(prefix, local), start)
           offset = end
 
     while offset < length do
       val start = offset
-      val char = string.charAt(offset)
+      val char = Primitive.charAt(string, offset)
 
       char match
         case ' ' | '\t' | '\r' | '\n' =>
           offset += 1
 
         case '/' =>
-          if offset + 1 < length && string.charAt(offset + 1) == '/' then
+          if offset + 1 < length && Primitive.charAt(string, offset + 1) == '/' then
             push(Token.DoubleSlash, start)
             offset += 2
           else
@@ -243,14 +245,14 @@ private[xylophone] object XPathReader:
         case '@' => push(Token.At, start); offset += 1
 
         case '!' =>
-          if offset + 1 < length && string.charAt(offset + 1) == '=' then
+          if offset + 1 < length && Primitive.charAt(string, offset + 1) == '=' then
             push(Token.Unequals, start)
             offset += 2
           else
             abort(Parse.Error(XPath, XPath.Position.at(start), XPath.Issue.UnexpectedCharacter))
 
         case '<' =>
-          if offset + 1 < length && string.charAt(offset + 1) == '=' then
+          if offset + 1 < length && Primitive.charAt(string, offset + 1) == '=' then
             push(Token.LessOrEqual, start)
             offset += 2
           else
@@ -258,7 +260,7 @@ private[xylophone] object XPathReader:
             offset += 1
 
         case '>' =>
-          if offset + 1 < length && string.charAt(offset + 1) == '=' then
+          if offset + 1 < length && Primitive.charAt(string, offset + 1) == '=' then
             push(Token.GreaterOrEqual, start)
             offset += 2
           else
@@ -271,7 +273,7 @@ private[xylophone] object XPathReader:
 
         case '.' =>
           if digit(offset + 1) then scanNumber(start)
-          else if offset + 1 < length && string.charAt(offset + 1) == '.' then
+          else if offset + 1 < length && Primitive.charAt(string, offset + 1) == '.' then
             push(Token.DotDot, start)
             offset += 2
           else
@@ -282,21 +284,22 @@ private[xylophone] object XPathReader:
           scanLiteral(start)
 
         case '$' =>
-          if offset + 1 < length && nameStart(string.charAt(offset + 1)) then
+          if offset + 1 < length && nameStart(Primitive.charAt(string, offset + 1)) then
             var end = scanNcname(offset + 1)
-            val first = string.substring(offset + 1, end).nn
+            val first = Primitive.substring(string, offset + 1, end)
 
-            if end + 1 < length && string.charAt(end) == ':' && nameStart(string.charAt(end + 1))
+            if end + 1 < length && Primitive.charAt(string, end) == ':' &&
+              nameStart(Primitive.charAt(string, end + 1))
             then
               val localEnd = scanNcname(end + 1)
 
               push
-                ( Token.VariableToken(first.tt, string.substring(end + 1, localEnd).nn.tt),
+                ( Token.VariableToken(first, Primitive.substring(string, end + 1, localEnd)),
                   start )
 
               offset = localEnd
             else
-              push(Token.VariableToken(Unset, first.tt), start)
+              push(Token.VariableToken(Unset, first), start)
               offset = end
           else
             abort(Parse.Error(XPath, XPath.Position.at(start), XPath.Issue.UnexpectedCharacter))
@@ -316,7 +319,7 @@ private[xylophone] object XPathReader:
   private val descendantStep: Step = Step(Axis.DescendantOrSelf, NodeTest.Node, Nil)
 
   def parse(text: Text, holes: Boolean)(using Tactic[Parse.Error]): Expression =
-    val tokens = tokenize(text.s, holes)
+    val tokens = tokenize(text, holes)
     val end = text.length
     var index = 0
 
@@ -513,7 +516,7 @@ private[xylophone] object XPathReader:
           advance()
           expect(Token.OpenParen, XPath.Issue.UnexpectedToken)
 
-          name.s match
+          name match
             case "processing-instruction" =>
               val target: Optional[Text] =
                 if more then current match

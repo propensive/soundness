@@ -81,12 +81,12 @@ object InlineSchemaTests extends Suite("tel-inline-schema", m"Stratiform inline 
     |    field email String optional
     |""".stripMargin)
 
-  private val content: Text = t"name Portia\nphone 5550100\nemail portia@belmont.example\n"
+  private val content: Text = "name Portia\nphone 5550100\nemail portia@belmont.example\n"
 
   // Each non-blank line of `text` under two more spaces, as a child of the pragma.
   private def beneath(text: Text): Text =
-    def indented(line: String): String = if line.isEmpty then line else "  "+line
-    text.cut(t"\n").map { line => indented(line.s).tt }.join(t"\n")
+    def indented(line: String): String = if Primitive.isEmpty(line) then line else "  "+line
+    text.cut("\n").map { line => indented(line) }.join("\n")
 
   private def carrying(pragma: Text): Text = t"$pragma\n${beneath(schemaBody)}\n$content"
 
@@ -111,7 +111,7 @@ object InlineSchemaTests extends Suite("tel-inline-schema", m"Stratiform inline 
 
   // A parsed document, recovering from whatever recoverable defects it has.
   private def recovered(text: Text): Tel =
-    val read = java.util.concurrent.atomic.AtomicReference[Tel](t"".read[Tel])
+    val read = java.util.concurrent.atomic.AtomicReference[Tel]("".read[Tel])
 
     validate[Tel.Focus](Defects()) { case error: Tel.Error => accrual + error }
     . protect(read.set(text.read[Tel]))
@@ -140,180 +140,180 @@ object InlineSchemaTests extends Suite("tel-inline-schema", m"Stratiform inline 
   def run(): Unit =
     suite(m"The pragma sets the margin (§9)"):
       test(m"an indented pragma's leading spaces are the margin"):
-        t"    tel 1.0\n    viola\n      cesario\n".read[Tel].document.let(_.margin)
+        "    tel 1.0\n    viola\n      cesario\n".read[Tel].document.let(_.margin)
       . assert(_ == 4)
 
       test(m"content at an indented pragma's margin is at indent 0"):
-        defects(t"    tel 1.0\n    viola\n      cesario\n").reasons
+        defects("    tel 1.0\n    viola\n      cesario\n").reasons
       . assert(_ == Nil)
 
       test(m"the first line at the margin begins the document's content"):
-        keywords(blocks(t"    tel 1.0\n    viola\n      cesario\n"))
-      . assert(_ == List(t"viola"))
+        keywords(blocks("    tel 1.0\n    viola\n      cesario\n"))
+      . assert(_ == List("viola"))
 
       test(m"content to the left of the pragma is E106"):
-        defects(t"  tel 1.0\nviola\n").reasons
+        defects("  tel 1.0\nviola\n").reasons
       . assert(_ == List(Tel.Error.Reason.LessThanMargin))
 
       test(m"after a directive an evenly indented pragma is E111"):
-        defects(t"#!/usr/bin/env illyria\n  tel 1.0\n").reasons
+        defects("#!/usr/bin/env illyria\n  tel 1.0\n").reasons
       . assert(_ == List(Tel.Error.Reason.OverIndentation))
 
       test(m"after a directive an oddly indented pragma is E107"):
-        defects(t"#!/usr/bin/env illyria\n tel 1.0\n").reasons
+        defects("#!/usr/bin/env illyria\n tel 1.0\n").reasons
       . assert(_ == List(Tel.Error.Reason.OddIndentation))
 
       test(m"the indent run of a pragma after a directive is the span"):
-        defects(t"#!/usr/bin/env illyria\n  tel 1.0\n").spans
+        defects("#!/usr/bin/env illyria\n  tel 1.0\n").spans
       . assert(_ == List(Tel.Error.spanAt(2, 1, 2)))
 
       test(m"a defective line after the pragma and a blank is reported once"):
-        defects(t"tel 1.0\n\n viola\n").reasons
+        defects("tel 1.0\n\n viola\n").reasons
       . assert(_ == List(Tel.Error.Reason.OddIndentation))
 
       test(m"the margin is zero after a directive, whatever the pragma's indent"):
-        recovered(t"#!/usr/bin/env illyria\n  tel 1.0\nviola\n").document.let(_.margin)
+        recovered("#!/usr/bin/env illyria\n  tel 1.0\nviola\n").document.let(_.margin)
       . assert(_ == 0)
 
     suite(m"Pragma line constraints (§8)"):
       test(m"a hard-space run on the pragma line is E125"):
-        defects(t"tel 1.0  %\nviola\n").reasons
+        defects("tel 1.0  %\nviola\n").reasons
       . assert(_ == List(Tel.Error.Reason.PragmaHardSpace))
 
       test(m"the hard-space run is the span of E125"):
-        defects(t"tel 1.0  %\nviola\n").spans
+        defects("tel 1.0  %\nviola\n").spans
       . assert(_ == List(Tel.Error.spanAt(1, 8, 2)))
 
       test(m"a hard-space run reads as one separator"):
-        recovered(t"tel 1.0  %\nviola\n").document.let(_.pragma).let(_.sigil)
+        recovered("tel 1.0  %\nviola\n").document.let(_.pragma).let(_.sigil)
       . assert(_ == '%')
 
       test(m"a single space after a hard space still separates phrases"):
-        defects(t"tel 1.0  example.com/twelfth-night %\nviola\n").reasons
+        defects("tel 1.0  example.com/twelfth-night %\nviola\n").reasons
       . assert(_ == List(Tel.Error.Reason.PragmaHardSpace))
 
       test(m"trailing spaces on the pragma line are E108"):
-        defects(t"tel 1.0 \nviola\n").reasons
+        defects("tel 1.0 \nviola\n").reasons
       . assert(_ == List(Tel.Error.Reason.TrailingSpaces))
 
       test(m"the trailing spaces are the span of E108"):
-        defects(t"tel 1.0 \nviola\n").spans
+        defects("tel 1.0 \nviola\n").spans
       . assert(_ == List(Tel.Error.spanAt(1, 8, 1)))
 
       test(m"a source atom attached to the pragma is E126"):
-        defects(t"tel 1.0\n    If music be\n    the food of love\nviola\n").reasons
+        defects("tel 1.0\n    If music be\n    the food of love\nviola\n").reasons
       . assert(_ == List(Tel.Error.Reason.PragmaAtom))
 
       test(m"the source atom's first line is the span of E126"):
-        defects(t"tel 1.0\n    If music be\n    the food of love\nviola\n").spans
+        defects("tel 1.0\n    If music be\n    the food of love\nviola\n").spans
       . assert(_ == List(Tel.Error.spanAt(2, 1, 15)))
 
       test(m"a literal atom attached to the pragma is E126"):
-        defects(t"tel 1.0\n      ---\n      play on\n      ---\nviola\n").reasons
+        defects("tel 1.0\n      ---\n      play on\n      ---\nviola\n").reasons
       . assert(_ == List(Tel.Error.Reason.PragmaAtom))
 
       test(m"a discarded atom contributes nothing to the pragma"):
-        val tel = recovered(t"tel 1.0\n    If music be\n    the food of love\nviola\n")
+        val tel = recovered("tel 1.0\n    If music be\n    the food of love\nviola\n")
         val body = tel.document.let(_.pragma).let(_.children.length)
         (body, keywords(tel.document.let(_.children).or(Array())))
-      . assert(_ == (0, List(t"viola")))
+      . assert(_ == (0, List("viola")))
 
       test(m"a remark on the pragma line is still E121"):
-        defects(t"tel 1.0 # remark\nviola\n").reasons.to[Set]
+        defects("tel 1.0 # remark\nviola\n").reasons.to[Set]
       . assert(_ == Set(Tel.Error.Reason.BadPragmaPhrase))
 
     suite(m"The pragma's children (§8)"):
       test(m"lines beneath the pragma are its children"):
-        keywords(pragmaOf(t"tel 1.0\n  viola\n  olivia\norsino\n").children)
-      . assert(_ == List(t"viola", t"olivia"))
+        keywords(pragmaOf("tel 1.0\n  viola\n  olivia\norsino\n").children)
+      . assert(_ == List("viola", "olivia"))
 
       test(m"the pragma's children are not the document's"):
-        keywords(blocks(t"tel 1.0\n  viola\n  olivia\norsino\n"))
-      . assert(_ == List(t"orsino"))
+        keywords(blocks("tel 1.0\n  viola\n  olivia\norsino\n"))
+      . assert(_ == List("orsino"))
 
       test(m"a pragma with no children has none"):
-        pragmaOf(t"tel 1.0\n\norsino\n").children.length
+        pragmaOf("tel 1.0\n\norsino\n").children.length
       . assert(_ == 0)
 
       test(m"a blank line may come between the pragma and its children"):
-        keywords(pragmaOf(t"tel 1.0\n\n  viola\norsino\n").children)
-      . assert(_ == List(t"viola"))
+        keywords(pragmaOf("tel 1.0\n\n  viola\norsino\n").children)
+      . assert(_ == List("viola"))
 
       test(m"only the first block of the pragma's children is blank lines alone"):
-        val tel = recovered(t"tel 1.0\n\n        feste\n\n  viola\norsino\n")
+        val tel = recovered("tel 1.0\n\n        feste\n\n  viola\norsino\n")
         tel.document.let(_.pragma).let(_.children.to[List].map(_.compounds.length))
       . assert(_ == List(0, 1))
 
       test(m"children still follow a discarded atom"):
-        val tel = recovered(t"tel 1.0\n    play on\n  viola\norsino\n")
+        val tel = recovered("tel 1.0\n    play on\n  viola\norsino\n")
         keywords(tel.document.let(_.pragma).let(_.children).or(Array()))
-      . assert(_ == List(t"viola"))
+      . assert(_ == List("viola"))
 
       test(m"a comment may directly follow the pragma line"):
-        defects(t"tel 1.0\n# a comment\nviola\n").reasons
+        defects("tel 1.0\n# a comment\nviola\n").reasons
       . assert(_ == Nil)
 
       test(m"a comment may open the pragma's children"):
-        defects(t"tel 1.0\n  # a comment\n  viola\norsino\n").reasons
+        defects("tel 1.0\n  # a comment\n  viola\norsino\n").reasons
       . assert(_ == Nil)
 
       test(m"a comment directly after the schema body is E109"):
-        defects(t"tel 1.0\n  viola\n# a comment\norsino\n").reasons
+        defects("tel 1.0\n  viola\n# a comment\norsino\n").reasons
       . assert(_ == List(Tel.Error.Reason.CommentNotPreceded))
 
       test(m"a blank line lets a comment follow the schema body"):
-        defects(t"tel 1.0\n  viola\n\n# a comment\norsino\n").reasons
+        defects("tel 1.0\n  viola\n\n# a comment\norsino\n").reasons
       . assert(_ == Nil)
 
       test(m"a pragma whose only children are comments has no schema body"):
-        t"tel 1.0\n  # nothing\n\nviola\n".read[Tel].schemaBody.absent
+        "tel 1.0\n  # nothing\n\nviola\n".read[Tel].schemaBody.absent
       . assert(identity)
 
     suite(m"Inline schema (§8.4)"):
       test(m"a document with an inline schema parses without defects"):
-        defects(carrying(t"tel 1.0")).reasons
+        defects(carrying("tel 1.0")).reasons
       . assert(_ == Nil)
 
       test(m"the schema body is the schema document it would be alone"):
-        carrying(t"tel 1.0").read[Tel].schemaBody.let(_.as[Tels].name)
-      . assert(_ == t"contact")
+        carrying("tel 1.0").read[Tel].schemaBody.let(_.as[Tels].name)
+      . assert(_ == "contact")
 
       test(m"the document schema is composed with every declared layer"):
-        carrying(t"tel 1.0").read[Tel].schemaBody.let: body =>
+        carrying("tel 1.0").read[Tel].schemaBody.let: body =>
           SchemaResolver.inlineSchema(body).schema.document.members.to[List].map:
             case field: Tels.Field => field.keyword
-            case _                 => t""
-      . assert(_ == List(t"name", t"phone", t"email"))
+            case _                 => ""
+      . assert(_ == List("name", "phone", "email"))
 
       test(m"an inline schema has the signature of the standalone schema"):
-        carrying(t"tel 1.0").read[Tel].schemaBody.let: body =>
+        carrying("tel 1.0").read[Tel].schemaBody.let: body =>
           Base256.encode(SchemaResolver.inlineSchema(body).signature)
       . assert(_ == signature)
 
       test(m"the inline schema types its document"):
-        typed(carrying(t"tel 1.0"))
+        typed(carrying("tel 1.0"))
       . assert(_ == Nil)
 
       test(m"a keyword the inline schema does not declare is E306"):
-        typed(t"${carrying(t"tel 1.0")}fax 5550101\n")
+        typed(t"${carrying("tel 1.0")}fax 5550101\n")
       . assert(_ == List(Tel.Error.Reason.UnknownKeyword))
 
       test(m"resolution step 0 answers with the inline schema"):
-        val resolved = SchemaResolver.resolve(pragmaOf(carrying(t"tel 1.0")))
+        val resolved = SchemaResolver.resolve(pragmaOf(carrying("tel 1.0")))
         (resolved.schema.name, resolved.step)
-      . assert(_ == (t"contact", Tels.Resolution.Step.Embedded))
+      . assert(_ == ("contact", Tels.Resolution.Step.Embedded))
 
       test(m"an invalid schema body is no parsing error"):
-        defects(t"tel 1.0\n  name contact\n  colour red\n\nviola\n").reasons
+        defects("tel 1.0\n  name contact\n  colour red\n\nviola\n").reasons
       . assert(_ == Nil)
 
       test(m"an invalid schema body is not a schema"):
-        t"tel 1.0\n  name contact\n  colour red\n\nviola\n".read[Tel].schemaBody.let: body =>
+        "tel 1.0\n  name contact\n  colour red\n\nviola\n".read[Tel].schemaBody.let: body =>
           capture[Tel.Error](SchemaResolver.inlineSchema(body)).reason.number/100
       . assert(_ == 3)
 
       test(m"an invalid schema is reported by its own schema error"):
-        val body = t"  name contact\n  document\n    field name String\n    field name String\n"
+        val body = "  name contact\n  document\n    field name String\n    field name String\n"
 
         t"tel 1.0\n$body".read[Tel].schemaBody.let: body =>
           capture[Tel.Error](SchemaResolver.inlineSchema(body)).reason
@@ -321,7 +321,7 @@ object InlineSchemaTests extends Suite("tel-inline-schema", m"Stratiform inline 
 
       test(m"an error in the schema body is located in the document"):
         import parsing.trackPositions
-        val tel = t"tel 1.0\n  name contact\n  colour red\n  document\n\nviola\n".read[Tel]
+        val tel = "tel 1.0\n  name contact\n  colour red\n  document\n\nviola\n".read[Tel]
 
         tel.schemaBody.let: body =>
           validate[Tel.Focus](Located()):
@@ -332,7 +332,7 @@ object InlineSchemaTests extends Suite("tel-inline-schema", m"Stratiform inline 
 
       test(m"positions in the content are unmoved by the schema body"):
         import parsing.trackPositions
-        val tel = t"${carrying(t"tel 1.0")}fax 5550101\n".read[Tel]
+        val tel = t"${carrying("tel 1.0")}fax 5550101\n".read[Tel]
 
         tel.schemaBody.let: body =>
           validate[Tel.Focus](Located()):
@@ -355,8 +355,8 @@ object InlineSchemaTests extends Suite("tel-inline-schema", m"Stratiform inline 
       . assert(_ == List(Tel.Error.spanAt(1, 9, baseSignature.length)))
 
       test(m"a changed schema body under the old signature is E128"):
-        val source = carrying(t"tel 1.0 $signature").s
-        defects(source.replace("field name String", "field name String optional").nn.tt).reasons
+        val source = carrying(t"tel 1.0 $signature")
+        defects(Primitive.replace(source, "field name String", "field name String optional")).reasons
       . assert(_ == List(Tel.Error.Reason.InlineSignatureMismatch))
 
       test(m"E128 is not raised for an invalid schema body"):
@@ -373,26 +373,26 @@ object InlineSchemaTests extends Suite("tel-inline-schema", m"Stratiform inline 
       . assert(identity)
 
       test(m"a reference and a layer selection beside an inline schema are E127"):
-        defects(carrying(t"tel 1.0 example.org/contact +with-email")).reasons
+        defects(carrying("tel 1.0 example.org/contact +with-email")).reasons
       . assert(_ == List.fill(2)(Tel.Error.Reason.IdentifiedInlineSchema))
 
       test(m"each such phrase is the span of its E127"):
-        defects(carrying(t"tel 1.0 example.org/contact +with-email")).spans
+        defects(carrying("tel 1.0 example.org/contact +with-email")).spans
       . assert(_ == List(Tel.Error.spanAt(1, 9, 19), Tel.Error.spanAt(1, 29, 11)))
 
       test(m"neither is an error without an inline schema"):
-        defects(t"tel 1.0 example.org/contact +with-email\n").reasons
+        defects("tel 1.0 example.org/contact +with-email\n").reasons
       . assert(_ == Nil)
 
       test(m"resolution ignores a reference beside an inline schema"):
-        val tel = recovered(carrying(t"tel 1.0 example.org/elsewhere"))
+        val tel = recovered(carrying("tel 1.0 example.org/elsewhere"))
         tel.document.let(_.pragma).let(SchemaResolver.resolve(_).schema.name)
-      . assert(_ == t"contact")
+      . assert(_ == "contact")
 
     suite(m"The sigil of an inline schema (§8.3)"):
       test(m"the schema body is read under the default sigil"):
         pragmaOf(sigilSource).children.to[List].flatMap(_.comments.to[List].map(_.text))
-      . assert(_ == List(t"about the schema"))
+      . assert(_ == List("about the schema"))
 
       test(m"the content is read under the sigil the schema declares"):
         defects(sigilSource).reasons
@@ -400,11 +400,11 @@ object InlineSchemaTests extends Suite("tel-inline-schema", m"Stratiform inline 
 
       test(m"a comment in the content is written with the declared sigil"):
         blocks(sigilSource).to[List].flatMap(_.comments.to[List].map(_.text))
-      . assert(_ == List(t"about the content"))
+      . assert(_ == List("about the content"))
 
       test(m"a remark in the content is introduced by the declared sigil"):
-        sigilSource.read[Tel].childCompounds.to[List].map(_.remark.or(t""))
-      . assert(_ == List(t"a remark", t""))
+        sigilSource.read[Tel].childCompounds.to[List].map(_.remark.or(""))
+      . assert(_ == List("a remark", ""))
 
       test(m"the resolved sigil is the one the inline schema declares"):
         sigilSource.read[Tel].document.let(_.sigil)
@@ -415,53 +415,53 @@ object InlineSchemaTests extends Suite("tel-inline-schema", m"Stratiform inline 
       . assert(_ == 12)
 
       test(m"a separator directly after the schema body is of the declared sigil"):
-        val body = t"  name notes\n  sigil %\n  document\n    field note String optional\n"
+        val body = "  name notes\n  sigil %\n  document\n    field note String optional\n"
         val source = t"tel 1.0\n$body%%\n\tnot TEL\n"
         (defects(source).reasons, source.read[Tel].document.let(_.continuation))
       . assert(_ == (Nil, 7))
 
       test(m"a sigil in the pragma governs the body and the content"):
         val source =
-          sigilSource.sub(t"tel 1.0", t"tel 1.0 ~").sub(t"# about", t"~ about")
-          . sub(t"% about", t"~ about").sub(t"  % a remark", t"  ~ a remark")
+          sigilSource.sub("tel 1.0", "tel 1.0 ~").sub("# about", "~ about")
+          . sub("% about", "~ about").sub("  % a remark", "  ~ a remark")
 
         (defects(source).reasons, source.read[Tel].document.let(_.sigil))
       . assert(_ == (Nil, '~'))
 
       test(m"an invalid inline schema leaves the default sigil"):
-        t"tel 1.0\n  name notes\n  sigil %\n\n# a comment\nnote 1\n".read[Tel].document.let(_.sigil)
+        "tel 1.0\n  name notes\n  sigil %\n\n# a comment\nnote 1\n".read[Tel].document.let(_.sigil)
       . assert(_ == '#')
 
     suite(m"Serialization of the pragma and its children"):
       def roundTrip(source: Text): Text = source.read[Tel].show
 
       test(m"an indented pragma and its document are written at the margin"):
-        roundTrip(t"    tel 1.0\n\n    viola\n      cesario\n")
-      . assert(_ == t"    tel 1.0\n\n    viola\n      cesario\n")
+        roundTrip("    tel 1.0\n\n    viola\n      cesario\n")
+      . assert(_ == "    tel 1.0\n\n    viola\n      cesario\n")
 
       test(m"a source atom is written past the margin"):
-        roundTrip(t"  tel 1.0\n\n  song\n      O mistress mine\n\n      where are you roaming\n")
-      . assert(_ == t"  tel 1.0\n\n  song\n      O mistress mine\n\n      where are you roaming\n")
+        roundTrip("  tel 1.0\n\n  song\n      O mistress mine\n\n      where are you roaming\n")
+      . assert(_ == "  tel 1.0\n\n  song\n      O mistress mine\n\n      where are you roaming\n")
 
       test(m"a literal atom's delimiters are written past the margin"):
-        roundTrip(t"  song\n        ---\nverbatim\n        ---\n")
-      . assert(_ == t"  song\n        ---\nverbatim\n        ---\n")
+        roundTrip("  song\n        ---\nverbatim\n        ---\n")
+      . assert(_ == "  song\n        ---\nverbatim\n        ---\n")
 
       test(m"one blank line is written between the pragma and the content"):
-        (roundTrip(t"tel 1.0\nviola\n"), roundTrip(t"tel 1.0\n\n\n\nviola\n"))
-      . assert(_ == (t"tel 1.0\n\nviola\n", t"tel 1.0\n\nviola\n"))
+        (roundTrip("tel 1.0\nviola\n"), roundTrip("tel 1.0\n\n\n\nviola\n"))
+      . assert(_ == ("tel 1.0\n\nviola\n", "tel 1.0\n\nviola\n"))
 
       test(m"blank lines after an interpreter directive are not recorded"):
-        roundTrip(t"#!/usr/bin/env illyria\n\nviola\n")
-      . assert(_ == t"#!/usr/bin/env illyria\nviola\n")
+        roundTrip("#!/usr/bin/env illyria\n\nviola\n")
+      . assert(_ == "#!/usr/bin/env illyria\nviola\n")
 
       test(m"blank lines before a separator end the block at indent 0"):
-        blocks(t"viola\n  cesario\n\n##\nnot TEL\n").to[List].map(_.trailingBlankLines)
+        blocks("viola\n  cesario\n\n##\nnot TEL\n").to[List].map(_.trailingBlankLines)
       . assert(_ == List(1))
 
       test(m"an inline schema is written beneath its pragma"):
-        roundTrip(carrying(t"tel 1.0"))
-      . assert(_ == carrying(t"tel 1.0"))
+        roundTrip(carrying("tel 1.0"))
+      . assert(_ == carrying("tel 1.0"))
 
       test(m"an inline schema with a signature is written back"):
         roundTrip(carrying(t"tel 1.0 $signature"))
@@ -472,50 +472,50 @@ object InlineSchemaTests extends Suite("tel-inline-schema", m"Stratiform inline 
       . assert(_ == sigilSource)
 
       test(m"a document which is only an inline schema is written back"):
-        roundTrip(t"tel 1.0\n  name empty\n  document\n    field note String optional\n")
-      . assert(_ == t"tel 1.0\n  name empty\n  document\n    field note String optional\n")
+        roundTrip("tel 1.0\n  name empty\n  document\n    field note String optional\n")
+      . assert(_ == "tel 1.0\n  name empty\n  document\n    field note String optional\n")
 
       test(m"an indented inline schema is written at the margin"):
-        val body = t"    name empty\n    document\n      field note String optional\n"
+        val body = "    name empty\n    document\n      field note String optional\n"
         roundTrip(t"  tel 1.0\n$body\n  note 1\n") == t"  tel 1.0\n$body\n  note 1\n"
       . assert(identity)
 
       test(m"comment-only children of the pragma are written back"):
-        roundTrip(t"tel 1.0\n  # nothing\n\nviola\n")
-      . assert(_ == t"tel 1.0\n  # nothing\n\nviola\n")
+        roundTrip("tel 1.0\n  # nothing\n\nviola\n")
+      . assert(_ == "tel 1.0\n  # nothing\n\nviola\n")
 
       test(m"a written inline schema reads back to the same signature"):
-        roundTrip(carrying(t"tel 1.0")).read[Tel].schemaBody.let: body =>
+        roundTrip(carrying("tel 1.0")).read[Tel].schemaBody.let: body =>
           Base256.encode(SchemaResolver.inlineSchema(body).signature)
       . assert(_ == signature)
 
     suite(m"Misplaced pragmas (§8)"):
       test(m"a `tel` line at the margin is a misplaced pragma, each time"):
-        defects(t"  viola\n  tel 1.0\n  tel 1.0\n").reasons
+        defects("  viola\n  tel 1.0\n  tel 1.0\n").reasons
       . assert(_ == List.fill(2)(Tel.Error.Reason.PragmaNotFirst))
 
       test(m"the `tel` keyword is the span of each E102"):
-        defects(t"  viola\n  tel 1.0\n  tel 1.0\n").spans
+        defects("  viola\n  tel 1.0\n  tel 1.0\n").spans
       . assert(_ == List(Tel.Error.spanAt(2, 3, 3), Tel.Error.spanAt(3, 3, 3)))
 
       test(m"a second pragma is misplaced though the document has one"):
-        defects(t"tel 1.0\n\nviola\ntel 1.0\n").reasons
+        defects("tel 1.0\n\nviola\ntel 1.0\n").reasons
       . assert(_ == List(Tel.Error.Reason.PragmaNotFirst))
 
       test(m"a `tel` keyword below the root is governed by its context"):
-        defects(t"viola\n  tel 5550100\n").reasons
+        defects("viola\n  tel 5550100\n").reasons
       . assert(_ == Nil)
 
       test(m"a `tel` keyword beneath the pragma is not a misplaced pragma"):
-        defects(t"tel 1.0\n  tel 5550100\n\nviola\n").reasons
+        defects("tel 1.0\n  tel 5550100\n\nviola\n").reasons
       . assert(_ == Nil)
 
       test(m"a misplaced pragma stays an ordinary compound, with its children"):
-        recovered(t"viola\ntel 1.0\n  cesario\n").show
-      . assert(_ == t"viola\ntel 1.0\n  cesario\n")
+        recovered("viola\ntel 1.0\n  cesario\n").show
+      . assert(_ == "viola\ntel 1.0\n  cesario\n")
 
       test(m"a misplaced pragma does not become the document's pragma"):
-        recovered(t"viola\ntel 1.0 %\n").document.let(_.pragma).absent
+        recovered("viola\ntel 1.0 %\n").document.let(_.pragma).absent
       . assert(identity)
 
     suite(m"Identity of a document with an inline schema (§8.4)"):
@@ -523,7 +523,7 @@ object InlineSchemaTests extends Suite("tel-inline-schema", m"Stratiform inline 
       def bySignature: Tel = t"tel 1.0 $signature\n\n$content".read[Tel]
 
       test(m"the value hash is unaffected by the schema being inline"):
-        val tel = carrying(t"tel 1.0").read[Tel]
+        val tel = carrying("tel 1.0").read[Tel]
 
         tel.schemaBody.let: body =>
           val schema = SchemaResolver.inlineSchema(body).schema
@@ -532,7 +532,7 @@ object InlineSchemaTests extends Suite("tel-inline-schema", m"Stratiform inline 
       . assert(_ == true)
 
       test(m"its self-contained encoding is that of the standalone schema's"):
-        val tel = carrying(t"tel 1.0").read[Tel]
+        val tel = carrying("tel 1.0").read[Tel]
 
         tel.schemaBody.let: body =>
           Base256.encode(Bintel.selfContained(tel, body))
@@ -540,29 +540,29 @@ object InlineSchemaTests extends Suite("tel-inline-schema", m"Stratiform inline 
 
     suite(m"Direct decoding past the pragma"):
       given Tests.Person is Tel.Parsable = Tel.Parsable.derived
-      val person = t"  name person\n  document\n    field name String\n    field age String\n"
+      val person = "  name person\n  document\n    field name String\n    field age String\n"
 
       test(m"a document with an inline schema decodes directly"):
         t"tel 1.0\n$person\nname Percy\nage 30\n".read[Tests.Person in Tel]
-      . assert(_ == Tests.Person(t"Percy", 30))
+      . assert(_ == Tests.Person("Percy", 30))
 
       test(m"content directly after the schema body decodes directly"):
         t"tel 1.0\n${person}name Percy\nage 30\n".read[Tests.Person in Tel]
-      . assert(_ == Tests.Person(t"Percy", 30))
+      . assert(_ == Tests.Person("Percy", 30))
 
       test(m"a document at an indented pragma's margin decodes directly"):
-        t"  tel 1.0\n\n  name Percy\n  age 30\n".read[Tests.Person in Tel]
-      . assert(_ == Tests.Person(t"Percy", 30))
+        "  tel 1.0\n\n  name Percy\n  age 30\n".read[Tests.Person in Tel]
+      . assert(_ == Tests.Person("Percy", 30))
 
       test(m"direct decoding reads the content under the declared sigil"):
-        val body = person.sub(t"  document", t"  sigil %\n  document")
+        val body = person.sub("  document", "  sigil %\n  document")
         t"tel 1.0\n$body\n% the heir\nname Percy  % Hotspur\nage 30\n".read[Tests.Person in Tel]
-      . assert(_ == Tests.Person(t"Percy", 30))
+      . assert(_ == Tests.Person("Percy", 30))
 
       test(m"direct decoding reports a misplaced pragma at the margin"):
-        capture[Tel.Error](t"  name Percy\n  tel 1.0\n  age 30\n".read[Tests.Person in Tel]).span
+        capture[Tel.Error]("  name Percy\n  tel 1.0\n  age 30\n".read[Tests.Person in Tel]).span
       . assert(_ == Tel.Error.spanAt(2, 3, 3))
 
       test(m"direct decoding raises a defect of the pragma line"):
-        capture[Tel.Error](t"tel 1.0  %\nname Percy\nage 30\n".read[Tests.Person in Tel]).reason
+        capture[Tel.Error]("tel 1.0  %\nname Percy\nage 30\n".read[Tests.Person in Tel]).reason
       . assert(_ == Tel.Error.Reason.PragmaHardSpace)

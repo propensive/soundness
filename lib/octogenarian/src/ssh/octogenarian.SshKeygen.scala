@@ -55,7 +55,7 @@ import systems.javaBaseSystem
 object SshKeygen:
   import Git.Error.Reason as Reason
 
-  private val namespace: Text = t"git"
+  private val namespace: Text = "git"
 
   // Runs `ssh-keygen` with `payload` on its standard input, returning its output and exit status.
   private def run(arguments: List[Text], payload: Data)
@@ -71,7 +71,7 @@ object SshKeygen:
     given truncation: Tactic[Truncation.Error] = tactic.contramap: error =>
       Git.Error(Reason.SigningFailed(error.message.text))(using Diagnostics.omit)
 
-    val job = Command((t"ssh-keygen" :: arguments)*).fork[Text]()
+    val job = Command(("ssh-keygen" :: arguments)*).fork[Text]()
     job.stdin(payload.stream)
     val output = job.await()
     (output, job.status())
@@ -106,7 +106,7 @@ object SshKeygen:
   extends Git.Signer:
 
     def sign(payload: Data)(using Tactic[Git.Error]): Text =
-      val (output, status) = run(List(t"-Y", t"sign", t"-n", namespace, t"-f", key.encode), payload)
+      val (output, status) = run(List("-Y", "sign", "-n", namespace, "-f", key.encode), payload)
       if status != 0 then abort(Git.Error(Reason.SigningFailed(output.trim)))
       output
 
@@ -121,16 +121,16 @@ object SshKeygen:
       temporary(signature): file =>
         val (principals, found) =
           run
-            ( List(t"-Y", t"find-principals", t"-s", file.encode, t"-f", allowedSigners.encode),
+            ( List("-Y", "find-principals", "-s", file.encode, "-f", allowedSigners.encode),
               payload )
 
         if found != 0 then Git.Verification.Unknown(principals.trim) else
-          val principal = principals.cut(t"\n").head.trim
+          val principal = principals.cut("\n").head.trim
 
           val arguments =
             List
-              ( t"-Y", t"verify", t"-n", namespace, t"-f", allowedSigners.encode, t"-I", principal,
-                t"-s", file.encode )
+              ( "-Y", "verify", "-n", namespace, "-f", allowedSigners.encode, "-I", principal,
+                "-s", file.encode )
 
           val (output, status) = run(arguments, payload)
 

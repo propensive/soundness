@@ -104,27 +104,27 @@ object Dot:
 
     def whitespace(): Unit =
       if end then
-        append(t"\n")
-        append(t"  "*level)
+        append("\n")
+        append("  "*level)
         end = false
       else
-        append(t" ")
+        append(" ")
 
     tokens.each:
-      case t""  => ()
-      case t"," => append(t",")
-      case t"{" => whitespace(); append(t"{"); indent(); newline()
-      case t"}" => outdent(); whitespace(); append(t"}"); newline()
-      case t"[" => whitespace(); append(t"[")
-      case t"]" => whitespace(); append(t"]"); newline()
-      case t";" => newline()
+      case ""   => ()
+      case ","  => append(",")
+      case "{"  => whitespace(); append("{"); indent(); newline()
+      case "}"  => outdent(); whitespace(); append("}"); newline()
+      case "["  => whitespace(); append("[")
+      case "]"  => whitespace(); append("]"); newline()
+      case ";"  => newline()
       case word => whitespace(); append(word)
 
   private def tokenize(graph: Dot | Target | Statement | Property): List[Text] = graph match
     case Property(key, value) => List(t"$key=\"$value\"")
 
     case Target(directed, dest, link) =>
-      val operator = if directed then t"->" else t"--"
+      val operator = if directed then "->" else "--"
 
       val destTokens = (dest: @unchecked) match
         case subgraph: Statement.Subgraph => tokenize(subgraph)
@@ -134,40 +134,40 @@ object Dot:
         case Some(target) => tokenize(target)
         case None         => List()
 
-      List(operator) + destTokens + onward + List(t";")
+      List(operator) + destTokens + onward + List(";")
 
     case Statement.Node(id, attrs*) =>
       // The attributes between brackets, with a comma between one and the next.
       val bracketed: List[Text] = attrs match
         case first :: more =>
-          val others = more.bind(List(t",") + tokenize(_))
-          List(t"[") + tokenize(first) + others + List(t"]")
+          val others = more.bind(List(",") + tokenize(_))
+          List("[") + tokenize(first) + others + List("]")
 
         case _ =>
           List()
 
-      List(t"\"${id: Text}\"") + bracketed + List(t";")
+      List(t"\"${id: Text}\"") + bracketed + List(";")
 
     case Statement.Edge(id, rhs, attrs*) =>
       List(t"\"${id: Text}\"") + tokenize(rhs)
 
     case Statement.Assignment(id, id2) =>
-      List(t"\"${id: Text}\"", t"=", t"\"${id2: Text}\"", t";")
+      List(t"\"${id: Text}\"", "=", t"\"${id2: Text}\"", ";")
 
     case Statement.Subgraph(id, statements*) =>
-      List(t"subgraph") + named(id) + List(t"{") + statements.bind(tokenize(_)) + List(t"}")
+      List("subgraph") + named(id) + List("{") + statements.bind(tokenize(_)) + List("}")
 
     case Dot.Graph(id, strict, statements*) =>
-      val qualifier: List[Text] = if strict then List(t"strict") else List()
+      val qualifier: List[Text] = if strict then List("strict") else List()
       val body = statements.bind(tokenize(_))
 
-      qualifier + List(t"graph") + named(id) + List(t"{") + body + List(t"}")
+      qualifier + List("graph") + named(id) + List("{") + body + List("}")
 
     case Dot.Digraph(id, strict, statements*) =>
-      val qualifier: List[Text] = if strict then List(t"strict") else List()
+      val qualifier: List[Text] = if strict then List("strict") else List()
       val body = statements.bind(tokenize(_))
 
-      qualifier + List(t"digraph") + named(id) + List(t"{") + body + List(t"}")
+      qualifier + List("digraph") + named(id) + List("{") + body + List("}")
 
   // The name of a graph or a subgraph as a token, or nothing for one which has none.
   private def named(id: Option[Name[Dot.Id]]): List[Text] = id match

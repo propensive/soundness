@@ -57,14 +57,14 @@ private[xylophone] object Xml4:
   def decoding(using tactic: Tactic[Xml.Provider.Error]): Tactic[Xml.Error]^{tactic} =
     tactic.contramap: error =>
       val reason = error.reason match
-        case Xml.Error.Reason.Malformed(text, expected)     => Malformed(text, expected)
-        case Xml.Error.Reason.Untextual(expected)           => Malformed(Unset, expected)
-        case Xml.Error.Reason.Absent(expected)              => Absent(expected)
-        case Xml.Error.Reason.AbsentProduct(product)        => Absent(product)
-        case Xml.Error.Reason.AbsentVariant(sum)            => Absent(sum)
-        case Xml.Error.Reason.UnknownVariant(variant, sum)  => Malformed(variant, sum)
-        case Xml.Error.Reason.Empty                         => Malformed(Unset, t"text")
-        case Xml.Error.Reason.Missing                       => Absent(t"value")
+        case Xml.Error.Reason.Malformed(text, expected)    => Malformed(text, expected)
+        case Xml.Error.Reason.Untextual(expected)          => Malformed(Unset, expected)
+        case Xml.Error.Reason.Absent(expected)             => Absent(expected)
+        case Xml.Error.Reason.AbsentProduct(product)       => Absent(product)
+        case Xml.Error.Reason.AbsentVariant(sum)           => Absent(sum)
+        case Xml.Error.Reason.UnknownVariant(variant, sum) => Malformed(variant, sum)
+        case Xml.Error.Reason.Empty                        => Malformed(Unset, "text")
+        case Xml.Error.Reason.Missing                      => Absent("value")
 
       Xml.Provider.Error(reason)(using error.diagnostics)
 
@@ -94,8 +94,8 @@ private[xylophone] object Xml4:
   // `decoding` is in scope, rather than summoned at an abstract one. Text is read directly: the
   // decoder for it is the generic one, which cannot be given a tracked `Tactic`.
   def text(xml: Xml)(using Tactic[Xml.Provider.Error]): Text =
-    if Universal.eq(xml, Xml.Absent) then abort(Xml.Provider.Error(Absent(t"value")))
-    else content(xml).or(abort(Xml.Provider.Error(Malformed(Unset, t"text"))))
+    if Universal.eq(xml, Xml.Absent) then abort(Xml.Provider.Error(Absent("value")))
+    else content(xml).or(abort(Xml.Provider.Error(Malformed(Unset, "text"))))
 
   def boolean(xml: Xml)(using Tactic[Xml.Provider.Error]): Boolean =
     given Tactic[Xml.Error] = decoding
@@ -181,12 +181,12 @@ trait Xml4:
 
     // An `xs:list` type: whitespace-separated tokens
     given tokens: ("tokens" is Intensional in Xml.Provider from Xml to List[Text]) =
-      Intensional: xml => splitTokens(Xml4.content(xml).or(t""))
+      Intensional: xml => splitTokens(Xml4.content(xml).or(""))
 
     private def splitTokens(text: Text): List[Text] =
-      val words = text.s.trim.nn.split("\\s+").nn
+      val words = Primitive.split(Primitive.trim(text), "\\s+")
       val parts = scala.collection.immutable.ArraySeq.unsafeWrapArray(words)
-      List.from(parts.toList.filter(_.nn.nonEmpty).map(_.nn.tt))
+      List.from(parts.toList.filter { value => !Primitive.isEmpty(value.nn) }.map(_.nn))
 
     // The temporal and URI builtins read their text through the domain type's `Instantiable`,
     // found where the record is read, so a value it rejects fails through the `Tactic` its
@@ -220,7 +220,7 @@ trait Xml4:
       private val pairs: Map[Text, List[Text]] =
         Map.build[Text, List[Text]]: pairs =>
           params.each: param =>
-            param.offsetOf(t"=").let: equals =>
+            param.offsetOf("=").let: equals =>
               if equals != Prim then
                 val key = param.before(equals)
                 pairs(key) = pairs.fetch(key, Nil) + List(param.after(equals))
@@ -238,21 +238,21 @@ trait Xml4:
         def badLength(minimum: Optional[Text], maximum: Optional[Text]): Nothing =
           fail(Xml.Provider.Error.Reason.LengthOutOfRange(value, minimum, maximum))
 
-        apply(t"minLength").let: minimum =>
-          if length < Integer.parseInt(minimum.s) then badLength(minimum, apply(t"maxLength"))
+        apply("minLength").let: minimum =>
+          if length < Integer.parseInt(minimum) then badLength(minimum, apply("maxLength"))
 
-        apply(t"maxLength").let: maximum =>
-          if length > Integer.parseInt(maximum.s) then badLength(apply(t"minLength"), maximum)
+        apply("maxLength").let: maximum =>
+          if length > Integer.parseInt(maximum) then badLength(apply("minLength"), maximum)
 
-        apply(t"length").let: exact =>
-          if length != Integer.parseInt(exact.s) then badLength(exact, exact)
+        apply("length").let: exact =>
+          if length != Integer.parseInt(exact) then badLength(exact, exact)
 
-        all(t"pattern").each: pattern =>
-          if !java.util.regex.Pattern.matches(pattern.s, value.s)
+        all("pattern").each: pattern =>
+          if !java.util.regex.Pattern.matches(pattern, value)
           then fail(Xml.Provider.Error.Reason.PatternMismatch(value, pattern))
 
-        apply(t"enum").let: enumeration =>
-          val permitted = enumeration.cut(t"|")
+        apply("enum").let: enumeration =>
+          val permitted = enumeration.cut("|")
 
           if !permitted.has(value)
           then fail(Xml.Provider.Error.Reason.NotPermitted(value, permitted))
@@ -264,31 +264,31 @@ trait Xml4:
         import scala.math.Ordering.Implicits.infixOrderingOps
 
         def outside: Nothing =
-          val minimum = apply(t"min").or(apply(t"xmin"))
-          val maximum = apply(t"max").or(apply(t"xmax"))
+          val minimum = apply("min").or(apply("xmin"))
+          val maximum = apply("max").or(apply("xmax"))
           fail(Xml.Provider.Error.Reason.OutOfRange(value, minimum, maximum))
 
-        apply(t"min").let: minimum => if number < parse(minimum) then outside
-        apply(t"max").let: maximum => if number > parse(maximum) then outside
-        apply(t"xmin").let: minimum => if number <= parse(minimum) then outside
-        apply(t"xmax").let: maximum => if number >= parse(maximum) then outside
+        apply("min").let: minimum => if number < parse(minimum) then outside
+        apply("max").let: maximum => if number > parse(maximum) then outside
+        apply("xmin").let: minimum => if number <= parse(minimum) then outside
+        apply("xmax").let: maximum => if number >= parse(maximum) then outside
 
       def digits(value: Text)(using Tactic[Xml.Provider.Error]): Unit =
-        val text = value.s.trim.nn.stripPrefix("-").stripPrefix("+")
-        val point = text.indexOf('.')
-        val integral = if point < 0 then text else text.substring(0, point).nn
-        val fraction = if point < 0 then "" else text.substring(point + 1).nn
+        val text = Primitive.trim(value).stdlib.stripPrefix("-").stdlib.stripPrefix("+")
+        val point = Primitive.indexOf(text, '.')
+        val integral = if point < 0 then text else Primitive.substring(text, 0, point)
+        val fraction = if point < 0 then "" else Primitive.substring(text, point + 1)
         val total = integral.count(_.isDigit) + fraction.count(_.isDigit)
 
         def tooMany: Nothing =
-          val total = apply(t"totalDigits")
-          val fraction = apply(t"fractionDigits")
+          val total = apply("totalDigits")
+          val fraction = apply("fractionDigits")
           fail(Xml.Provider.Error.Reason.TooManyDigits(value, total, fraction))
 
-        apply(t"totalDigits").let: limit => if total > Integer.parseInt(limit.s) then tooMany
+        apply("totalDigits").let: limit => if total > Integer.parseInt(limit) then tooMany
 
-        apply(t"fractionDigits").let: limit =>
-          if fraction.count(_.isDigit) > Integer.parseInt(limit.s) then tooMany
+        apply("fractionDigits").let: limit =>
+          if fraction.count(_.isDigit) > Integer.parseInt(limit) then tooMany
 
     // The fallible readers are named classes with class-typed givens: a given typed with a
     // refinement over `any` would make every provider object a capability.
@@ -316,7 +316,7 @@ trait Xml4:
         val value = Xml4.int(xml)
         val facets = Facets(params)
         facets.textual(text)
-        facets.bounds(text, value, _.s.trim.nn.toInt)
+        facets.bounds(text, value, text => Integer.parseInt(Primitive.trim(text)))
         facets.digits(text)
         value
 
@@ -332,7 +332,7 @@ trait Xml4:
         val value = Xml4.long(xml)
         val facets = Facets(params)
         facets.textual(text)
-        facets.bounds(text, value, _.s.trim.nn.toLong)
+        facets.bounds(text, value, text => java.lang.Long.parseLong(Primitive.trim(text)))
         facets.digits(text)
         value
 
@@ -348,7 +348,7 @@ trait Xml4:
         val value = Xml4.double(xml)
         val facets = Facets(params)
         facets.textual(text)
-        facets.bounds(text, value, _.s.trim.nn.toDouble)
+        facets.bounds(text, value, text => java.lang.Double.parseDouble(Primitive.trim(text)))
         facets.digits(text)
         value
 
@@ -397,7 +397,7 @@ trait Xml4:
             case _ =>
               panic:
                 m"""
-                  the XML Schema declares the global elements ${names.join(t", ")}; pass `root =`
+                  the XML Schema declares the global elements ${names.join(", ")}; pass `root =`
                   to choose one
                 """
 
@@ -431,15 +431,15 @@ trait Xml4:
       private def member(declaration: Xsd.ElementDecl, local: Text, seen: Seen): Member =
         declaration.ref match
           case ref: Xml.Name =>
-            if !xsd.local(ref) || seen.contains(ref.local) then Member.Value(t"xml")
-            else xsd.element(ref.local).lay(Member.Value(t"xml")): global =>
+            if !xsd.local(ref) || seen.contains(ref.local) then Member.Value("xml")
+            else xsd.element(ref.local).lay(Member.Value("xml")): global =>
               member(global, ref.local, seen + ref.local)
 
           case _ =>
             declaration.typeRef match
               case TypeRef.Named(name)        => named(name, local, seen)
               case TypeRef.Inline(definition) => typed(definition, local, seen)
-              case _                          => Member.Value(t"xml")
+              case _                          => Member.Value("xml")
 
       private def named(name: Xml.Name, local: Text, seen: Seen): Member =
         xsd.builtin(name).lay(complexNamed(name, local, seen))(builtin(_, Nil))
@@ -447,8 +447,8 @@ trait Xml4:
       private def complexNamed(name: Xml.Name, local: Text, seen: Seen): Member =
         val key = t"type:${name.local}"
 
-        if !xsd.local(name) || seen.contains(key) then Member.Value(t"xml")
-        else xsd.resolve(name).lay(Member.Value(t"xml"))(typed(_, local, seen + key))
+        if !xsd.local(name) || seen.contains(key) then Member.Value("xml")
+        else xsd.resolve(name).lay(Member.Value("xml"))(typed(_, local, seen + key))
 
       private def typed(definition: Xsd.Type, local: Text, seen: Seen): Member =
         definition match
@@ -466,71 +466,71 @@ trait Xml4:
 
             base match
               case TypeRef.Inline(simple: SimpleType) => simpleMember(simple, combined, seen)
-              case TypeRef.Inline(_)                  => Member.Value(t"xml")
+              case TypeRef.Inline(_)                  => Member.Value("xml")
 
               case TypeRef.Named(name) =>
                 xsd.builtin(name).lay(restrictedNamed(name, combined, seen))(builtin(_, combined))
 
-          case SimpleType.Sequence(_) => Member.Value(t"tokens")
-          case SimpleType.Union(_)    => Member.Value(t"string")
+          case SimpleType.Sequence(_) => Member.Value("tokens")
+          case SimpleType.Union(_)    => Member.Value("string")
 
       private def restrictedNamed(name: Xml.Name, facets: List[Facet], seen: Seen): Member =
         val key = t"type:${name.local}"
 
-        if !xsd.local(name) || seen.contains(key) then Member.Value(t"xml")
+        if !xsd.local(name) || seen.contains(key) then Member.Value("xml")
         else xsd.resolve(name) match
           case simple: SimpleType => simpleMember(simple, facets, seen + key)
-          case _                  => Member.Value(t"xml")
+          case _                  => Member.Value("xml")
 
       // The label and implied bounds of a builtin, then the facets as parameters
       private def builtin(base: Builtin, facets: List[Facet]): Member =
         val labelled: (Text, List[Text]) = base match
-          case Builtin.Boolean            => (t"boolean", Nil)
-          case Builtin.Int                => (t"int", Nil)
-          case Builtin.Short              => (t"short", Nil)
-          case Builtin.Byte               => (t"byte", Nil)
-          case Builtin.UnsignedByte       => (t"int!", List(t"min=0", t"max=255"))
-          case Builtin.UnsignedShort      => (t"int!", List(t"min=0", t"max=65535"))
-          case Builtin.Integer            => (t"long", Nil)
-          case Builtin.Long               => (t"long", Nil)
-          case Builtin.UnsignedInt        => (t"long!", List(t"min=0", t"max=4294967295"))
-          case Builtin.UnsignedLong       => (t"long!", List(t"min=0"))
-          case Builtin.NonNegativeInteger => (t"long!", List(t"min=0"))
-          case Builtin.PositiveInteger    => (t"long!", List(t"min=1"))
-          case Builtin.NonPositiveInteger => (t"long!", List(t"max=0"))
-          case Builtin.NegativeInteger    => (t"long!", List(t"max=-1"))
-          case Builtin.Decimal            => (t"decimal", Nil)
-          case Builtin.Double             => (t"double", Nil)
-          case Builtin.Float              => (t"float", Nil)
-          case Builtin.DateTime           => (t"dateTime", Nil)
-          case Builtin.Date               => (t"date", Nil)
-          case Builtin.Time               => (t"time", Nil)
-          case Builtin.Duration           => (t"duration", Nil)
-          case Builtin.AnyUri             => (t"anyURI", Nil)
-          case Builtin.NmTokens           => (t"tokens", Nil)
-          case Builtin.IdRefs             => (t"tokens", Nil)
-          case Builtin.Entities           => (t"tokens", Nil)
-          case Builtin.AnyType            => (t"xml", Nil)
-          case Builtin.AnySimpleType      => (t"string", Nil)
-          case _                          => (t"string", Nil)
+          case Builtin.Boolean            => ("boolean", Nil)
+          case Builtin.Int                => ("int", Nil)
+          case Builtin.Short              => ("short", Nil)
+          case Builtin.Byte               => ("byte", Nil)
+          case Builtin.UnsignedByte       => ("int!", List("min=0", "max=255"))
+          case Builtin.UnsignedShort      => ("int!", List("min=0", "max=65535"))
+          case Builtin.Integer            => ("long", Nil)
+          case Builtin.Long               => ("long", Nil)
+          case Builtin.UnsignedInt        => ("long!", List("min=0", "max=4294967295"))
+          case Builtin.UnsignedLong       => ("long!", List("min=0"))
+          case Builtin.NonNegativeInteger => ("long!", List("min=0"))
+          case Builtin.PositiveInteger    => ("long!", List("min=1"))
+          case Builtin.NonPositiveInteger => ("long!", List("max=0"))
+          case Builtin.NegativeInteger    => ("long!", List("max=-1"))
+          case Builtin.Decimal            => ("decimal", Nil)
+          case Builtin.Double             => ("double", Nil)
+          case Builtin.Float              => ("float", Nil)
+          case Builtin.DateTime           => ("dateTime", Nil)
+          case Builtin.Date               => ("date", Nil)
+          case Builtin.Time               => ("time", Nil)
+          case Builtin.Duration           => ("duration", Nil)
+          case Builtin.AnyUri             => ("anyURI", Nil)
+          case Builtin.NmTokens           => ("tokens", Nil)
+          case Builtin.IdRefs             => ("tokens", Nil)
+          case Builtin.Entities           => ("tokens", Nil)
+          case Builtin.AnyType            => ("xml", Nil)
+          case Builtin.AnySimpleType      => ("string", Nil)
+          case _                          => ("string", Nil)
 
         val (label, implied) = labelled
         val params = implied + facetParams(facets)
 
         if params.nil then Member.Value(label)
         else
-          val restricted = label.s match
-            case "string" | "string!"                       => t"string!"
-            case "int" | "short" | "byte" | "int!"          => t"int!"
-            case "long" | "long!"                           => t"long!"
-            case "decimal" | "double" | "float" | "double!" => t"double!"
+          val restricted = label match
+            case "string" | "string!"                       => "string!"
+            case "int" | "short" | "byte" | "int!"          => "int!"
+            case "long" | "long!"                           => "long!"
+            case "decimal" | "double" | "float" | "double!" => "double!"
             case _                                          => label
 
-          if restricted == label && !label.ends(t"!") then Member.Value(label)
+          if restricted == label && !label.ends("!") then Member.Value(label)
           else Member.Value(restricted, params)
 
       private def facetParams(facets: List[Facet]): List[Text] = facets.map:
-        case Facet.Enumeration(values)    => t"enum=${values.join(t"|")}"
+        case Facet.Enumeration(values)    => t"enum=${values.join("|")}"
         case Facet.Pattern(regex)         => t"pattern=$regex"
         case Facet.MinInclusive(value)    => t"min=$value"
         case Facet.MaxInclusive(value)    => t"max=$value"
@@ -564,7 +564,7 @@ trait Xml4:
               xsd.builtin(name).lay(restrictedNamed(name, facets, seen))(builtin(_, facets))
 
             case TypeRef.Inline(simple: SimpleType) => simpleMember(simple, facets, seen)
-            case TypeRef.Inline(_)                  => Member.Value(t"xml")
+            case TypeRef.Inline(_)                  => Member.Value("xml")
 
         // The attributes and particle fields of a complex base type, for an extension
         def complexBase(base: TypeRef, attributes: Bag^, fields: Bag^): Unit = base match
@@ -574,8 +574,8 @@ trait Xml4:
                 complexMember(parent, local, seen + t"type:${name.local}") match
                   case Member.Record(parentFields, _) =>
                     parentFields.each: (name, member) =>
-                      if name.starts(t"@") then merge(attributes, name.skip(1), member)
-                      else if name == t"text" || name == t"#text" then textMember = member
+                      if name.starts("@") then merge(attributes, name.skip(1), member)
+                      else if name == "text" || name == "#text" then textMember = member
                       else merge(fields, name, member)
 
                   case value =>
@@ -585,7 +585,7 @@ trait Xml4:
               case _                  => ()
 
           case TypeRef.Inline(parent: Xsd.ComplexType) =>
-            complexBase(TypeRef.Named(Xml.Name(t"?")), attributes, fields)
+            complexBase(TypeRef.Named(Xml.Name("?")), attributes, fields)
 
           case _ =>
             ()
@@ -622,7 +622,7 @@ trait Xml4:
             member
 
           // A type with nothing the schema names — `xs:any` alone, or nothing — reads as raw XML
-          case _ if attributes.size == 0 && fields.size == 0 => Member.Value(t"xml")
+          case _ if attributes.size == 0 && fields.size == 0 => Member.Value("xml")
 
           case _ =>
             val record: Bag^ = Register()
@@ -631,7 +631,7 @@ trait Xml4:
               record(if fields.defines(name) then t"@$name" else name) = member
 
             textMember.let: member =>
-              record(if attributes.defines(t"text") then t"#text" else t"text") = member
+              record(if attributes.defines("text") then "#text" else "text") = member
 
             fields.each: (name, member) => record.claim(name, member)
 
@@ -665,7 +665,7 @@ trait Xml4:
                 simpleMember(simple, Nil, scala.collection.immutable.Set())
 
               case _ =>
-                Member.Value(t"string")
+                Member.Value("string")
 
             val required = declaration.use == Xsd.Use.Required && declaration.default.absent
             val expected = expectedNamespace(qualified)
@@ -795,23 +795,23 @@ trait Xml4:
 
       given communicable: Reason is Communicable =
         case Reason.OutOfRange(value, minimum, maximum) =>
-          m"the value $value is outside the range ${minimum.or(t"…")} to ${maximum.or(t"…")}"
+          m"the value $value is outside the range ${minimum.or("…")} to ${maximum.or("…")}"
 
         case Reason.LengthOutOfRange(value, minimum, maximum) =>
           m"""
-            the length of $value is outside the range ${minimum.or(t"…")} to ${maximum.or(t"…")}
+            the length of $value is outside the range ${minimum.or("…")} to ${maximum.or("…")}
           """
 
         case Reason.PatternMismatch(value, pattern) =>
           m"the value $value does not match the pattern $pattern"
 
         case Reason.NotPermitted(value, permitted) =>
-          m"the value $value is not one of ${permitted.join(t", ")}"
+          m"the value $value is not one of ${permitted.join(", ")}"
 
         case Reason.TooManyDigits(value, total, fraction) =>
           m"""
-            the value $value has more digits than the ${total.or(t"…")} total or
-            ${fraction.or(t"…")} fraction digits permitted
+            the value $value has more digits than the ${total.or("…")} total or
+            ${fraction.or("…")} fraction digits permitted
           """
 
         case Reason.Absent(name) =>
@@ -860,8 +860,8 @@ trait Xml4:
         Unset
 
     private def nil(element: Xml.Element): Boolean =
-      element.attribute(Xml.Name(Xsd.instance, t"nil")).lay(false): value =>
-        value.s == "true" || value.s == "1"
+      element.attribute(Xml.Name(Xsd.instance, "nil")).lay(false): value =>
+        value == "true" || value == "1"
 
     // The children of `parent` the field selects: by resolved name in the namespace the schema
     // expects of that child, or by local name alone where the schema says nothing about the
@@ -901,15 +901,15 @@ trait Xml4:
 
     def access(name: Text, xml: Xml)(using Tactic[Xml.Provider.Error]): Xml =
       elementOf(xml).lay(Xml.Absent): parent =>
-        if name.starts(t"#") then ownText(parent)
-        else if name.starts(t"@") then
+        if name.starts("#") then ownText(parent)
+        else if name.starts("@") then
           attributeOf(parent, name.skip(1)).lay(Xml.Absent)(Xml.Text(_))
         else
           children(parent, name).head match
             case child: Xml.Element => if nil(child) then Xml.Absent else child
 
             case _ =>
-              val fallback = if name == t"text" then ownText(parent) else Xml.Absent
+              val fallback = if name == "text" then ownText(parent) else Xml.Absent
               attributeOf(parent, name).lay(fallback)(Xml.Text(_))
 
     def absent(xml: Xml): Boolean = Universal.eq(xml, Xml.Absent)

@@ -38,7 +38,6 @@ import anticipation.*
 import austronesian.*
 import contingency.*
 import fulminate.*
-import gossamer.*
 import prepositional.*
 import vacuous.*
 
@@ -85,16 +84,16 @@ private[anthology] object InteractiveChannel:
   // a file to be typed again.
   private def outcome(pojo: Object | Null): Optional[Scalac.Interactive.Outcome] = pojo match
     case scala.Array(label: String, scala.Array(notices: scala.Array[Object] @unchecked))
-    if label.tt == t"Finished" =>
+    if label == "Finished" =>
       Scalac.Interactive.Outcome.Finished(this.notices(notices))
 
-    case scala.Array(label: String, _) if label.tt == t"Cancelled" =>
+    case scala.Array(label: String, _) if label == "Cancelled" =>
       Scalac.Interactive.Outcome.Cancelled
 
-    case scala.Array(label: String, scala.Array(message: String)) if label.tt == t"Failed" =>
-      Scalac.Interactive.Outcome.Failed(message.tt)
+    case scala.Array(label: String, scala.Array(message: String)) if label == "Failed" =>
+      Scalac.Interactive.Outcome.Failed(message)
 
-    case scala.Array(label: String, _) if label.tt == t"Closed" =>
+    case scala.Array(label: String, _) if label == "Closed" =>
       Unset
 
     case _ =>
@@ -159,7 +158,7 @@ private[anthology] class InteractiveChannel
       Map.build: map =>
         classes.foreach:
           case scala.Array(name: String, bytes: scala.Array[Byte]) =>
-            map(name.tt) = ScalacChannel.bytes(bytes)
+            map(name) = ScalacChannel.bytes(bytes)
 
           case _ =>
             fault

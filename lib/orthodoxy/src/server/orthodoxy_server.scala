@@ -36,7 +36,6 @@ import anticipation.*
 import contingency.*
 import distillate.*
 import fulminate.*
-import gossamer.*
 import inimitable.*
 import legerdemain.*
 import prepositional.*
@@ -64,7 +63,7 @@ extension (issuer: Issuer)
   :   Http.Response =
 
     val redirect = issuer.redirect.or:
-      abort(OAuth.Error(OAuth.Error.Reason.Misconfigured(t"the flow needs a redirect URI")))
+      abort(OAuth.Error(OAuth.Error.Reason.Misconfigured("the flow needs a redirect URI")))
 
     if request.path != redirect.path then lambda(using Issuer.Context(issuer))
     else

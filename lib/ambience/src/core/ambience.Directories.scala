@@ -54,7 +54,7 @@ object Directories:
 
 
   def homeText(using system: System): Text =
-    system(t"user.home").or(panic(m"the `user.home` system property is not set"))
+    system("user.home").or(panic(m"the `user.home` system property is not set"))
 
 
   def dataHome[path](using instantiable: (path is Instantiable across Paths from Text)^)
@@ -115,16 +115,16 @@ object Directories:
 
   // Lenient, unlike `System.os`: a `System` with no `os.name` (empty or fixed) is not Windows.
   private def isWindows(using system: System): Boolean =
-    system(t"os.name").let(_.as[Os]) == Os.Windows
+    system("os.name").let(_.as[Os]) == Os.Windows
 
   private def localAppDataText(using environment: Environment, system: System): Text =
-    safely(Environment[Text](t"LOCALAPPDATA")).or(t"${homeText}\\AppData\\Local")
+    safely(Environment[Text]("LOCALAPPDATA")).or(t"${homeText}\\AppData\\Local")
 
   private def roamingAppDataText(using environment: Environment, system: System): Text =
-    safely(Environment[Text](t"APPDATA")).or(t"${homeText}\\AppData\\Roaming")
+    safely(Environment[Text]("APPDATA")).or(t"${homeText}\\AppData\\Roaming")
 
   private def programDataText(using environment: Environment): Text =
-    safely(Environment[Text](t"PROGRAMDATA")).or(t"C:\\ProgramData")
+    safely(Environment[Text]("PROGRAMDATA")).or("C:\\ProgramData")
 
 
   private def localAppData[path](using instantiable: (path is Instantiable across Paths from Text)^)

@@ -34,7 +34,6 @@ package tasseomancy
 
 import anticipation.*
 import aviation.*
-import gossamer.*
 import hypotenuse.*
 import prepositional.*
 import quantitative.*
@@ -68,7 +67,7 @@ object Continuous:
     def position(value: Duration): Double = value.value
 
     override val notation: Scale.Notation =
-      Scale.Notation(Scale.Spacing.Sexagesimal, Scale.Labelling.Interval, t"time")
+      Scale.Notation(Scale.Spacing.Sexagesimal, Scale.Labelling.Interval, "time")
 
   // An instant is placed by its seconds since the epoch, whatever the resolution of its
   // timeline, and labelled as a time of day.
@@ -78,7 +77,7 @@ object Continuous:
       value.long.toDouble*resolution.nanos/1000000000.0
 
     override val notation: Scale.Notation =
-      Scale.Notation(Scale.Spacing.Sexagesimal, Scale.Labelling.Clock, t"time")
+      Scale.Notation(Scale.Spacing.Sexagesimal, Scale.Labelling.Clock, "time")
 
   given estimate: Estimate is Continuous:
     def position(value: Estimate): Double = value.value

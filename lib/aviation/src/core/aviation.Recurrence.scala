@@ -74,7 +74,7 @@ object Recurrence:
   =>  (Recurrence of point by span) is Encodable in Text =
 
     recurrence =>
-      val number = recurrence.repetitions.lay(t""): repetitions => repetitions.show
+      val number = recurrence.repetitions.lay(""): repetitions => repetitions.show
 
       val period: Timespan = recurrence.period
       t"R$number/${recurrence.start.encode}/${period.encode}"
@@ -87,7 +87,7 @@ object Recurrence:
   =>  recurrence is Inspectable =
 
     recurrence =>
-      val number = recurrence.repetitions.lay(t""): repetitions => repetitions.show
+      val number = recurrence.repetitions.lay(""): repetitions => repetitions.show
       val period: Timespan = recurrence.period
       t"R$number/${recurrence.start.inspect}/${period.inspect}"
 
@@ -117,14 +117,15 @@ object Recurrence:
   =>  (Recurrence of point by (Timespan of topic)) is Decodable in Text =
 
     text =>
-      text.cut(t"/") match
+      text.cut("/") match
         case List(repeats, start, period) =>
           val repetitions =
-            if repeats == t"R" then Unset else
-              val digits = repeats.skip(1).s
+            if repeats == "R" then Unset else
+              val digits = repeats.skip(1)
 
-              if repeats.starts(t"R") && digits.nonEmpty && digits.forall(_.isDigit)
-              then digits.toInt
+              if repeats.starts("R") && !Primitive.isEmpty(digits) &&
+                digits.stdlib.forall(_.isDigit)
+              then Integer.parseInt(digits)
               else abort(Recurrence.Error(text))
 
           val span = Universal.cast[Timespan of topic](period.as[Timespan])

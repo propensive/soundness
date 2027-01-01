@@ -38,7 +38,6 @@ import anticipation.*
 import contingency.*
 import fulminate.*
 import gesticulate.*
-import gossamer.*
 import prepositional.*
 import rudiments.*
 import telekinesis.*
@@ -63,7 +62,7 @@ object Acceptable:
             abort(Multipart.Error(Multipart.Error.Reason.MediaType))
 
           if contentType.base == media"multipart/form-data" then
-            contentType.at(t"boundary").or:
+            contentType.at("boundary").or:
               abort(Multipart.Error(Multipart.Error.Reason.MediaType))
           else
             abort(Multipart.Error(Multipart.Error.Reason.MediaType))

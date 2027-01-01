@@ -77,7 +77,7 @@ object protointernal:
   // The parameter of a rule, where the rule is applied to a string literal: only such a rule
   // can be evaluated as the code compiles.
   private def parameter(rule: Type)(using Quotes): Optional[Text] = rule match
-    case Type.Applied(_, Type.Constant(text: String)) => text.tt
+    case Type.Applied(_, Type.Constant(text: String)) => text
     case _                                            => Unset
 
   // The type which a `Nominative` instance gives to its member `name` (`Limit` or `Self`), read
@@ -104,7 +104,7 @@ object protointernal:
       // An instance which defines the member in its body, not as a refinement of its type.
       tpe.symbol.let(_.typeMember(name)).let: symbol => exact(tpe.memberType(symbol))
 
-  def limit(instance: Term)(using Quotes): Optional[Type] = member(instance, "Limit".tt)
+  def limit(instance: Term)(using Quotes): Optional[Type] = member(instance, "Limit")
 
   // Tests `name` against every rule in the `limit` intersection, returning `true` only if all
   // rules accept it. A rule whose parameter is not a string literal (and so cannot be evaluated at
@@ -137,11 +137,11 @@ object protointernal:
   // planes of every in-scope `Nominative` whose rules all accept it. If no plane in scope accepts
   // the identifier, compilation fails.
   def inferName[text <: Label: Lucid]: Macro[Any] =
-    val name: Text = constant[text].tt
+    val name: Text = constant[text]
 
     val planes: List[Type] =
       everyNominative.flatMap: term =>
-        member(term, "Self".tt).lay(Nil): self =>
+        member(term, "Self").lay(Nil): self =>
           limit(term).lay(Nil): limit => if planeAccepts(name, limit) then List(self) else Nil
 
       . foldLeft(List[Type]()): (acc, self) => if acc.exists(_ =:= self) then acc else self :: acc
@@ -150,7 +150,7 @@ object protointernal:
     // the words the same name gets when it is checked as the code runs.
     def faults: List[Message] =
       everyNominative.flatMap: term =>
-        member(term, "Self".tt).lay(Nil): self =>
+        member(term, "Self").lay(Nil): self =>
           limit(term).lay(Nil): limit =>
             planeFault(name, limit).map: fault =>
               val plane = self.symbol.lay(self.show)(_.name)
@@ -184,9 +184,9 @@ object protointernal:
               Type[param].absolve match
                 case Type.Constant(string: String) =>
                   ' {
-                      if $rule.check($name, ${Term(string)}.tt) then $term
+                      if $rule.check($name, ${Term(string)}) then $term
                       else provide[Tactic[Name.Error]]:
-                        raise(Name.Error($name, $rule, ${Term(string)}.tt))
+                        raise(Name.Error($name, $rule, ${Term(string)}))
                     }
 
     '{$checks; Universal.cast[Name[system]]($name)}
@@ -201,7 +201,7 @@ object protointernal:
             case '{$rule: Rule} =>
               Type[param].absolve match
                 case Type.Constant(string: String) =>
-                  '{$rule.check($name, ${Term(string)}.tt) && $term}
+                  '{$rule.check($name, ${Term(string)}) && $term}
 
   // As `parse`, for a type which is not known to be a string's until the macro runs: the
   // element of a path's type, which an inline method has only as an unbounded parameter.
@@ -214,7 +214,7 @@ object protointernal:
   def parse2[plane: Lucid, name <: String: Lucid](scrutinee: Term of Name[plane]): Macro[Boolean] =
     parse[plane, name]
     val literal: Term of String = Term(constant[name])
-    '{$literal.tt == $scrutinee}
+    '{$literal == $scrutinee}
 
   def constant[text <: String: Lucid](using Quotes): text =
     // Capture checking can wrap a singleton string type in an `@caps.internal.inferred`
@@ -224,7 +224,7 @@ object protointernal:
       case other                      => other
 
     strip(Type[text].dealias).absolve match
-      case Type.Constant(value: String) => Universal.cast[text](value.tt)
+      case Type.Constant(value: String) => Universal.cast[text](value)
 
   // The companion object of a type, as it is when the macro runs.
   def companion[companion: Typeable](tpe: Type)(using Quotes): companion =
@@ -237,7 +237,7 @@ object protointernal:
         halt(68, 6, m"The companion object did not have the expected type.")
 
   def parse[plane: Lucid, name <: String: Lucid]: Macro[Name[plane]] =
-    val name: Text = constant[name].tt
+    val name: Text = constant[name]
 
     val nominative =
       Term.summon[plane is Nominative].or(halt(68, 5, m"Could not access constraint"))

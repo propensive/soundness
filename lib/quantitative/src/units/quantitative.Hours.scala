@@ -32,10 +32,9 @@
                                                                                                   */
 package quantitative
 
-import anticipation.*
 
 object Hours:
-  given designation: Designation[Hours[1]] = () => "h".tt
+  given designation: Designation[Hours[1]] = () => "h"
 
   erased given ratio: Ratio[Seconds[1] & Hours[-1], 3600.0] =
     Ratio.Evidence[Seconds[1] & Hours[-1], 3600.0]()

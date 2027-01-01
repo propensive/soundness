@@ -67,23 +67,23 @@ object Tests extends Suite("compression", m"Pneumatic tests"):
       val wholeData: Data =
         Array.concat(Array.from((0 to 255).map(_.toByte)), Data(1, 1, 2, 3, 5, 8, 13))
 
-      for format <- List(t"Gzip", t"Zlib", t"Deflate") do
+      for format <- List("Gzip", "Zlib", "Deflate") do
         test(m"whole-value compress roundtrips through whole-value decompress ($format)"):
-          format.s match
+          format match
             case "Gzip"    => wholeData.compress[Gzip].decompress[Gzip].to[List]
             case "Zlib"    => wholeData.compress[Zlib].decompress[Zlib].to[List]
             case _         => wholeData.compress[Deflate].decompress[Deflate].to[List]
         . assert(_ == wholeData.to[List])
 
         test(m"whole-value compress feeds the stream decompressor ($format)"):
-          format.s match
+          format match
             case "Gzip"    => wholeData.compress[Gzip].stream.decompress[Gzip].memoize.to[List]
             case "Zlib"    => wholeData.compress[Zlib].stream.decompress[Zlib].memoize.to[List]
             case _ => wholeData.compress[Deflate].stream.decompress[Deflate].memoize.to[List]
         . assert(_ == wholeData.to[List])
 
         test(m"stream compress feeds the whole-value decompressor ($format)"):
-          format.s match
+          format match
             case "Gzip"    => wholeData.stream.compress[Gzip].memoize.decompress[Gzip].to[List]
             case "Zlib"    => wholeData.stream.compress[Zlib].memoize.decompress[Zlib].to[List]
             case _ => wholeData.stream.compress[Deflate].memoize.decompress[Deflate].to[List]
@@ -244,7 +244,7 @@ object Tests extends Suite("compression", m"Pneumatic tests"):
       test(m"A gzip stream with optional header fields decodes"):
         // FLG = FEXTRA | FNAME | FCOMMENT exercises every optional-field state
         val out = ji.ByteArrayOutputStream()
-        val payload: Data = t"optional header fields".in[Data]
+        val payload: Data = "optional header fields".in[Data]
         val deflated = jdkDeflate(payload, true)
         val crc = java.util.zip.CRC32()
         crc.update(Array.unsafeJvm(payload))
@@ -270,7 +270,7 @@ object Tests extends Suite("compression", m"Pneumatic tests"):
           index += 1
 
         Array.unsafeFrozen(out.toByteArray.nn).decompress[Gzip].to[List]
-      . assert(_ == t"optional header fields".in[Data].to[List])
+      . assert(_ == "optional header fields".in[Data].to[List])
 
 
     suite(m"Brotli tests"):
@@ -286,16 +286,16 @@ object Tests extends Suite("compression", m"Pneumatic tests"):
           114, 111, 119, 110, 32, 102, 111, 120, 32, 106, 117, 109, 112, 115, 32, 111, 118, 101, 114,
           32, 116, 104, 101, 32, 108, 97, 122, 121, 32, 100, 111, 103, 46, 3)
 
-      val ukkonooaPlain: Text = t"ukko nooa, ukko nooa oli kunnon mies, kun han meni saunaan, pisti laukun naulaan, "
-      val foxPlain: Text = t"The quick brown fox jumps over the lazy dog."
+      val ukkonooaPlain: Text = "ukko nooa, ukko nooa oli kunnon mies, kun han meni saunaan, pisti laukun naulaan, "
+      val foxPlain: Text = "The quick brown fox jumps over the lazy dog."
 
       test(m"Decode reference Brotli output (single byte)"):
         xBrotli.decompress[Brotli].to[List]
-      . assert(_ == t"x".in[Data].to[List])
+      . assert(_ == "x".in[Data].to[List])
 
       test(m"Decode reference Brotli output (run-length)"):
         tenXtenYBrotli.decompress[Brotli].to[List]
-      . assert(_ == t"XXXXXXXXXXYYYYYYYYYY".in[Data].to[List])
+      . assert(_ == "XXXXXXXXXXYYYYYYYYYY".in[Data].to[List])
 
       test(m"Decode reference Brotli output (natural-language text)"):
         ukkonooaBrotli.decompress[Brotli].to[List]
@@ -347,7 +347,7 @@ object Tests extends Suite("compression", m"Pneumatic tests"):
       . assert(_ == true)
 
       test(m"Brotli actually compresses a repetitive payload"):
-        val payload = (t"the quick brown fox jumped " * 500).in[Data]
+        val payload = ("the quick brown fox jumped " * 500).in[Data]
         payload.compress[Brotli].length < payload.length
       . assert(_ == true)
 
@@ -456,7 +456,7 @@ object Tests extends Suite("compression", m"Pneumatic tests"):
       // Golden vectors: real `xz` command-line output, decoded here — validating the decoder against
       // the reference implementation, not merely against our own encoder. All decode to "hello hello
       // hello world".
-      val hello = t"hello hello hello world".in[Data].to[List]
+      val hello = "hello hello hello world".in[Data].to[List]
 
       val crc64Xz: Data = Data(-3, 55, 122, 88, 90, 0, 0, 4, -26, -42, -76, 70, 4, -64, 24, 23, 33,
           1, 22, 0, 0, 0, 0, 0, 0, 0, 0, 0, 52, -73, -61, 72, -32, 0, 22, 0, 16, 93, 0, 52, 25, 73,
@@ -490,7 +490,7 @@ object Tests extends Suite("compression", m"Pneumatic tests"):
       test(m"A corrupted payload is detected by the integrity check"):
         // Flip a byte inside the LZMA2 payload (after the 12-byte stream and 12-byte block headers)
         // and confirm decoding rejects it — via either a decode error or a check mismatch.
-        val original = (t"the quick brown fox " * 40).in[Data]
+        val original = ("the quick brown fox " * 40).in[Data]
         val source = original.compress[Xz]
 
         // The tampered copy is built in an exclusive buffer and frozen once, so corrupting a
@@ -550,7 +550,7 @@ object Tests extends Suite("compression", m"Pneumatic tests"):
       . assert(_ == xzVaried.to[List])
 
       test(m"Xz actually compresses a repetitive payload"):
-        val payload = (t"the quick brown fox jumped " * 500).in[Data]
+        val payload = ("the quick brown fox jumped " * 500).in[Data]
         payload.compress[Xz].length < payload.length
       . assert(_ == true)
 
@@ -606,7 +606,7 @@ object Tests extends Suite("compression", m"Pneumatic tests"):
         catch case _: ji.IOException => true // xz binary unavailable; skip
 
       test(m"The xz binary decodes our output (repetitive)"):
-        xzBinaryDecodes((t"the quick brown fox " * 400).in[Data])
+        xzBinaryDecodes(("the quick brown fox " * 400).in[Data])
       . assert(_ == true)
 
       test(m"The xz binary decodes our output (varied)"):
@@ -693,13 +693,13 @@ object Tests extends Suite("compression", m"Pneumatic tests"):
     suite(m"Decompression error tests"):
       import Compression.Error.Reason
 
-      val prose: Data = (t"the quick brown fox "*40).in[Data]
-      val plain: Data = t"not gzip".in[Data]
+      val prose: Data = ("the quick brown fox "*40).in[Data]
+      val plain: Data = "not gzip".in[Data]
       val noise: Data = Data.fill(64) { index => (index*37 + 11).toByte }
 
       test(m"Bytes which are not gzip raise a Compression.Error"):
         capture[Compression.Error](plain.decompress[Gzip]).reason
-      . assert(_ == Reason.Corrupt(t"it does not begin with the gzip magic bytes"))
+      . assert(_ == Reason.Corrupt("it does not begin with the gzip magic bytes"))
 
       test(m"Bytes which are not gzip are an absent value under safely"):
         safely(plain.decompress[Gzip])
@@ -707,8 +707,8 @@ object Tests extends Suite("compression", m"Pneumatic tests"):
 
       test(m"The error says why the data could not be decompressed"):
         capture[Compression.Error](plain.decompress[Gzip]).message.text
-      . assert(_ == t"the data could not be decompressed because it is corrupt: it does not "+
-            t"begin with the gzip magic bytes")
+      . assert(_ == "the data could not be decompressed because it is corrupt: it does not "+
+            "begin with the gzip magic bytes")
 
       test(m"Gzip which is cut short raises Truncated"):
         val whole = prose.compress[Gzip]
@@ -734,7 +734,7 @@ object Tests extends Suite("compression", m"Pneumatic tests"):
 
       test(m"Bytes which are not XZ raise a corruption"):
         capture[Compression.Error](prose.decompress[Xz]).reason
-      . assert(_ == Reason.Corrupt(t"it does not begin with the XZ magic bytes"))
+      . assert(_ == Reason.Corrupt("it does not begin with the XZ magic bytes"))
 
       test(m"Bytes which are not Brotli raise a Compression.Error"):
         safely(noise.decompress[Brotli])
@@ -742,11 +742,11 @@ object Tests extends Suite("compression", m"Pneumatic tests"):
 
       test(m"A chain which is not gzip raises when it is evaluated"):
         capture[Compression.Error](proscenium.Chain(plain).decompress[Gzip].to[List]).reason
-      . assert(_ == Reason.Corrupt(t"it does not begin with the gzip magic bytes"))
+      . assert(_ == Reason.Corrupt("it does not begin with the gzip magic bytes"))
 
       test(m"A chain which is not XZ raises when it is evaluated"):
         capture[Compression.Error](proscenium.Chain(prose).decompress[Xz].to[List]).reason
-      . assert(_ == Reason.Corrupt(t"it does not begin with the XZ magic bytes"))
+      . assert(_ == Reason.Corrupt("it does not begin with the XZ magic bytes"))
 
       test(m"A stream which is not gzip raises as it is read"):
         capture[Compression.Error]:
@@ -755,12 +755,12 @@ object Tests extends Suite("compression", m"Pneumatic tests"):
 
           gathered.data.length
         . reason
-      . assert(_ == Reason.Corrupt(t"it does not begin with the gzip magic bytes"))
+      . assert(_ == Reason.Corrupt("it does not begin with the gzip magic bytes"))
 
     suite(m"Compression duct tests"):
       val mixed: Data =
         Array.concat
-          ( Data.fill(50000) { index => (index%251).toByte }, (t"repetition "*500).in[Data] )
+          ( Data.fill(50000) { index => (index%251).toByte }, ("repetition "*500).in[Data] )
 
       test(m"gzip duct roundtrips a byte stream"):
         val gathered = Gather2().ingest:

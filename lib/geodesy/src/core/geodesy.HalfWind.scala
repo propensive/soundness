@@ -32,19 +32,18 @@
                                                                                                   */
 package geodesy
 
-import gossamer.*
 import spectacular.*
 
 object HalfWind:
   given showable: HalfWind is Showable =
-    case NorthNortheast => t"NNE"
-    case EastNortheast  => t"ENE"
-    case EastSoutheast  => t"ESE"
-    case SouthSoutheast => t"SSE"
-    case SouthSouthwest => t"SSW"
-    case WestSouthwest  => t"WSW"
-    case WestNorthwest  => t"WNW"
-    case NorthNorthwest => t"NNW"
+    case NorthNortheast => "NNE"
+    case EastNortheast  => "ENE"
+    case EastSoutheast  => "ESE"
+    case SouthSoutheast => "SSE"
+    case SouthSouthwest => "SSW"
+    case WestSouthwest  => "WSW"
+    case WestNorthwest  => "WNW"
+    case NorthNorthwest => "NNW"
 
   // A bearing of sixteen points is the union of all three kinds of wind, and is found through
   // this companion, as one of eight points is through `IntercardinalWind`'s.

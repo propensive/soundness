@@ -32,10 +32,9 @@
                                                                                                   */
 package quantitative
 
-import anticipation.*
 
 object Lightyears:
-  given designation: Designation[Lightyears[1]] = () => "ly".tt
+  given designation: Designation[Lightyears[1]] = () => "ly"
 
   erased given ratio: Ratio[Lightyears[1] & Metres[-1], 1.0570008340246154E-16] =
     Ratio.Evidence[Lightyears[1] & Metres[-1], 1.0570008340246154E-16]()

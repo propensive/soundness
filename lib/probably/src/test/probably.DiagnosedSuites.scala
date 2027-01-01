@@ -63,7 +63,7 @@ object Heath:
 
   class Coven extends Suite(m"coven"):
     def run(): Unit =
-      test(m"member")(Witch(t"Hecate")).assert(_ == Witch(t"Graymalkin"))
+      test(m"member")(Witch("Hecate")).assert(_ == Witch("Graymalkin"))
       test(m"private")(2).assert(x => x > secret)
 
 // Suites which fail on purpose, driven through `invoke` by the diagnosis tests: classes, not
@@ -74,16 +74,16 @@ class Dissected extends Suite(m"dissected"):
     val y: Int = 2
     test(m"arithmetic")(2).assert(x => x*2 < 9 && x*y > 4)
 
-    val hero: Courtier = Courtier(t"Hamlet", 30)
+    val hero: Courtier = Courtier("Hamlet", 30)
 
-    test(m"equality")(Tragedy(t"Hamlet", Courtier(t"Hamlet", 31), Nil))
-    . assert(_ == Tragedy(t"Hamlet", hero, Nil))
+    test(m"equality")(Tragedy("Hamlet", Courtier("Hamlet", 31), Nil))
+    . assert(_ == Tragedy("Hamlet", hero, Nil))
 
     test(m"coincidence")(1.5).assert(_.coincides(2.5))
     test(m"passing")(1).assert(_ == 1)
     test(m"throwing")(0).assert(x => 1/x > 0)
-    test(m"companion")(Ghost(t"Hamlet's father")).assert(_ == Ghost(t"Banquo"))
-    test(m"imported")(Spectre(t"Caesar")).assert(_ == Spectre(t"Banquo"))
+    test(m"companion")(Ghost("Hamlet's father")).assert(_ == Ghost("Banquo"))
+    test(m"imported")(Spectre("Caesar")).assert(_ == Spectre("Banquo"))
 
     // A predicate which fails the first time it is asked — by the assertion — and not the
     // second, when the diagnosis asks again.

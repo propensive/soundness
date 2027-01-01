@@ -112,7 +112,7 @@ object JsonSchema extends Derivable[Schematic over JsonSchema]:
     case Morphology.Dict(_, _)     => JsonSchema.Object(additionalProperties = true)
 
     case Morphology.OneOf(variants) =>
-      JsonSchema.Object(oneOf = variants.map(reify), required = List(t"kind"))
+      JsonSchema.Object(oneOf = variants.map(reify), required = List("kind"))
 
     case Morphology.Obj(fields, required) =>
       JsonSchema.Object
@@ -159,7 +159,7 @@ object JsonSchema extends Derivable[Schematic over JsonSchema]:
   // `Json.Encodable` so generic derivation resolves it as a leaf rather than structurally
   // deriving `serpentine.Path`.
   given pointerEncodable: JsonPointer is Json.Encodable =
-    Json.Encodable({ () => Morphology.Str }): pointer => Json.ast(Json.Ast(pointer.encode.s))
+    Json.Encodable({ () => Morphology.Str }): pointer => Json.ast(Json.Ast(pointer.encode))
 
   // `$ref` schemas have no `type` discriminator, so they are handled here
   // explicitly; every other variant is delegated to the `type`-discriminated
@@ -177,7 +177,7 @@ object JsonSchema extends Derivable[Schematic over JsonSchema]:
   given encodable: JsonSchema is Json.Encodable =
     Json.Encodable({ () => Morphology.Any }):
       case JsonSchema.Ref(pointer, _, _) =>
-        val ref = summon[JsonPointer is Encodable in Text].encoded(pointer).s
+        val ref = summon[JsonPointer is Encodable in Text].encoded(pointer)
         // Qualified: `JsonSchema.Array` (this file's schema node) shadows the prelude `Array`.
         Json.ast(Json.Ast.obj
           ( proscenium.Array("$ref"),
@@ -271,73 +271,73 @@ object JsonSchema extends Derivable[Schematic over JsonSchema]:
     // A boolean schema: `true` admits anything, `false` nothing
     if json.root.isBoolean then JsonSchema.Object(additionalProperties = json.as[scala.Boolean])
     else
-      val reference = json("$ref".tt)
+      val reference = json("$ref")
 
       // `type` may be one name or (since draft 2019-09, and OpenAPI 3.1) several; a `"null"`
       // among them, or OpenAPI 3.0's `nullable`, admits `null`, which the model records as
       // `optional`.
-      val typeNode = json(t"type")
+      val typeNode = json("type")
 
       val types: List[Text] =
-        if typeNode.root.isArray then field[List[Text]](t"type")(using textList).or(Nil)
+        if typeNode.root.isArray then field[List[Text]]("type")(using textList).or(Nil)
         else if typeNode.root.isString then List(typeNode.as[Text])
         else Nil
 
-      val nullable: scala.Boolean = flag(t"nullable") || types.has(t"null")
-      val kind: Optional[Text] = types.filter(_ != t"null").head
+      val nullable: scala.Boolean = flag("nullable") || types.has("null")
+      val kind: Optional[Text] = types.filter(_ != "null").head
 
       // Draft 4 (and OpenAPI 3.0) write `exclusiveMinimum: true` to qualify `minimum`; later
       // drafts give it a number of its own. Both read to the same model.
-      val exclusiveMinimumFlag = flag(t"exclusiveMinimum")
-      val exclusiveMaximumFlag = flag(t"exclusiveMaximum")
-      val minimum = if exclusiveMinimumFlag then Unset else numeric(t"minimum")
-      val maximum = if exclusiveMaximumFlag then Unset else numeric(t"maximum")
+      val exclusiveMinimumFlag = flag("exclusiveMinimum")
+      val exclusiveMaximumFlag = flag("exclusiveMaximum")
+      val minimum = if exclusiveMinimumFlag then Unset else numeric("minimum")
+      val maximum = if exclusiveMaximumFlag then Unset else numeric("maximum")
 
       val exclusiveMinimum =
-        if exclusiveMinimumFlag then numeric(t"minimum") else numeric(t"exclusiveMinimum")
+        if exclusiveMinimumFlag then numeric("minimum") else numeric("exclusiveMinimum")
 
       val exclusiveMaximum =
-        if exclusiveMaximumFlag then numeric(t"maximum") else numeric(t"exclusiveMaximum")
+        if exclusiveMaximumFlag then numeric("maximum") else numeric("exclusiveMaximum")
 
       val format: Optional[JsonSchema.Format] =
-        val node = json(t"format")
+        val node = json("format")
         if node.root.isString then node.as[Text].as[JsonSchema.Format] else Unset
 
       if !reference.root.isAbsent
-      then JsonSchema.Ref(reference.as[JsonPointer], field[Text](t"description"), nullable)
+      then JsonSchema.Ref(reference.as[JsonPointer], field[Text]("description"), nullable)
       else kind match
-        case t"array" =>
+        case "array" =>
           JsonSchema.Array
-            ( field[Text](t"description"),
-              schema(t"items"),
-              numeric(t"minItems").let(_.toInt),
-              numeric(t"maxItems").let(_.toInt),
+            ( field[Text]("description"),
+              schema("items"),
+              numeric("minItems").let(_.toInt),
+              numeric("maxItems").let(_.toInt),
               nullable,
-              numeric(t"maxContains").let(_.toInt),
-              numeric(t"minContains").let(_.toInt) )
+              numeric("maxContains").let(_.toInt),
+              numeric("minContains").let(_.toInt) )
 
-        case t"string" =>
+        case "string" =>
           JsonSchema.String
-            ( field[Text](t"description"),
-              numeric(t"minLength").let(_.toInt),
-              numeric(t"maxLength").let(_.toInt),
-              field[Text](t"pattern"),
+            ( field[Text]("description"),
+              numeric("minLength").let(_.toInt),
+              numeric("maxLength").let(_.toInt),
+              field[Text]("pattern"),
               format,
               nullable )
 
-        case t"number" =>
+        case "number" =>
           JsonSchema.Number
-            ( field[Text](t"description"),
-              numeric(t"multipleOf"),
+            ( field[Text]("description"),
+              numeric("multipleOf"),
               maximum,
               minimum,
               exclusiveMinimum,
               exclusiveMaximum,
               nullable )
 
-        case t"integer" =>
+        case "integer" =>
           JsonSchema.Integer
-            ( field[Text](t"description"),
+            ( field[Text]("description"),
               maximum.let(_.toLong),
               minimum.let(_.toLong),
               exclusiveMinimum.let(_.toLong),
@@ -345,36 +345,36 @@ object JsonSchema extends Derivable[Schematic over JsonSchema]:
               nullable,
               format )
 
-        case t"boolean" =>
-          JsonSchema.Boolean(field[Text](t"description"), nullable)
+        case "boolean" =>
+          JsonSchema.Boolean(field[Text]("description"), nullable)
 
-        case t"null" =>
-          JsonSchema.Null(field[Text](t"description"), true)
+        case "null" =>
+          JsonSchema.Null(field[Text]("description"), true)
 
         case _ =>
           // `object`, or an untyped schema (treated as an object)
-          val additional = json(t"additionalProperties")
+          val additional = json("additionalProperties")
 
           val additionalSchema =
-            if additional.root.isObject then schema(t"additionalProperties") else Unset
+            if additional.root.isObject then schema("additionalProperties") else Unset
 
           val additionalProperties =
             if additional.root.isBoolean then additional.as[scala.Boolean]
             else additionalSchema.present
 
           JsonSchema.Object
-            ( field[Text](t"description"),
-              field[Map[Text, JsonSchema]](t"properties")(using schemaMap).or(Map()),
+            ( field[Text]("description"),
+              field[Map[Text, JsonSchema]]("properties")(using schemaMap).or(Map()),
               nullable,
-              field[List[Text]](t"required")(using textList),
-              field[List[Json]](t"enum"),
+              field[List[Text]]("required")(using textList),
+              field[List[Json]]("enum"),
               additionalProperties,
-              schemas(t"oneOf"),
+              schemas("oneOf"),
               additionalSchema,
-              schemas(t"allOf"),
-              schemas(t"anyOf"),
-              schema(t"not"),
-              field[Json](t"const") )
+              schemas("allOf"),
+              schemas("anyOf"),
+              schema("not"),
+              field[Json]("const") )
 
   given discriminatedUnion: JsonSchema is Discriminable:
     type Form = Json
@@ -410,7 +410,7 @@ object JsonSchema extends Derivable[Schematic over JsonSchema]:
         contexts[derivation]():
           [field] => schema =>
             val schema2 = descriptions(label).lay(schema.schema()): memo =>
-              schema.schema().description = memo.map(_.description).join(t"\n")
+              schema.schema().description = memo.map(_.description).join("\n")
 
             (label, schema2)
 
@@ -433,7 +433,7 @@ object JsonSchema extends Derivable[Schematic over JsonSchema]:
         choices:
           [variant <: derivation] => schema =>
             descriptions(label).lay(schema.schema()): memo =>
-              schema.schema().description = memo.map(_.description).join(t"\n")
+              schema.schema().description = memo.map(_.description).join("\n")
 
         . to[List]
 
@@ -447,7 +447,7 @@ object JsonSchema extends Derivable[Schematic over JsonSchema]:
     // A schema's `format` is an open vocabulary: JSON Schema's own names, OpenAPI's additions
     // (`int64`, `binary`, `password`), and whatever a document invents (`snowflake`,
     // `unix-time`). Decoding is therefore total, keeping an unknown name as `Other`.
-    given decodable: Format is Decodable in Text = value => value.s match
+    given decodable: Format is Decodable in Text = value => value match
       case "date-time"             => DateTime
       case "date"                  => Date
       case "time"                  => Time
@@ -470,7 +470,7 @@ object JsonSchema extends Derivable[Schematic over JsonSchema]:
       case "byte"                  => Byte
       case "binary"                => Binary
       case "password"              => Password
-      case other                   => Other(other.tt)
+      case other                   => Other(other)
 
   enum Format derives Discernible:
     case DateTime, Date, Time, Duration, Email, Hostname, Ipv4, Ipv6, Uri, UriReference,

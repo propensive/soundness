@@ -102,7 +102,7 @@ object embedding:
         val cells: List[Text] = row.data.to[List]
         val place: Text = t"$path, row ${index.n1}"
 
-        if cells.nil || cells == List(t"") then Nil else
+        if cells.nil || cells == List("") then Nil else
           if cells.size < fields.size then
             halt(m"$place has fewer cells than ${element.show} has fields")
 
@@ -158,19 +158,18 @@ object embedding:
     def wrong(expected: Text): Nothing =
       halt(m"the cell $text of $place is not $expected, which ${tpe.show} needs")
 
-    val content: Term of String = Term(text.s)
+    val content: Term of String = Term(text)
 
-    if Type[Text] <:< tpe then '{$content.tt}
-    else if tpe =:= Type[String] then content
+    if Type[Text] <:< tpe then content
     else if tpe =:= Type[Boolean] then text match
-      case t"true"  => Term(true)
-      case t"false" => Term(false)
-      case _        => wrong(t"true or false")
+      case "true"  => Term(true)
+      case "false" => Term(false)
+      case _       => wrong("true or false")
     else if tpe =:= Type[Int] then
-      Term(safely(text.s.toInt).or(wrong(t"an integer")))
+      Term(safely(Integer.parseInt(text)).or(wrong("an integer")))
     else if tpe =:= Type[Long] then
-      Term(safely(text.s.toLong).or(wrong(t"an integer")))
+      Term(safely(java.lang.Long.parseLong(text)).or(wrong("an integer")))
     else if tpe =:= Type[Double] then
-      Term(safely(text.s.toDouble).or(wrong(t"a number")))
+      Term(safely(java.lang.Double.parseDouble(text)).or(wrong("a number")))
     else
       halt(m"a cell cannot be embedded as ${tpe.show}")

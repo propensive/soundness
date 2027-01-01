@@ -45,11 +45,11 @@ object Message:
   // single space. Only the space itself is removed at the ends: a run there which holds a tab,
   // or any other whitespace, leaves one space.
   private[fulminate] def collapse(line: String): String =
-    val builder: java.lang.StringBuilder = java.lang.StringBuilder(line.length)
+    val builder: java.lang.StringBuilder = java.lang.StringBuilder(Primitive.length(line))
     var gap: Boolean = false
     var hard: Boolean = false
 
-    line.foreach: char =>
+    line.stdlib.foreach: char =>
       if char == ' ' then gap = true
       else if char == '\t' || char == '\n' || char == '\u000b' || char == '\f' || char == '\r'
       then
@@ -72,12 +72,12 @@ object Message:
   // what `m""` expands to, and nothing else should call. Each is a small call and not the
   // making of two lists, and those for no message, one and two need no list at all.
   private def pieces(joined: String, end: Int, done: List[Text]): List[Text] =
-    val index = joined.lastIndexOf('\u0000', end - 1)
-    val piece = joined.substring(index + 1, end).nn.tt
+    val index = Primitive.lastIndexOf(joined, '\u0000', end - 1)
+    val piece = Primitive.substring(joined, index + 1, end)
     if index < 0 then piece :: done else pieces(joined, index, piece :: done)
 
   def joined(text: String, messages: List[Message]): Message =
-    Message(pieces(text, text.length, Nil), messages)
+    Message(pieces(text, Primitive.length(text), Nil), messages)
 
   def joined(text: String): Message = joined(text, Nil)
   def joined(text: String, one: Message): Message = joined(text, one :: Nil)
@@ -153,7 +153,7 @@ case class Message(texts: List[Text], messages: List[Message] = Nil) derives Dis
     val esc = 27.toChar
 
     fold[String](""): (acc, next, level) =>
-      if next.s.isEmpty then acc else level match
+      if Primitive.isEmpty(next) then acc else level match
         case 0 => acc+next
         case 1 => s"$acc$esc[3m$next$esc[0m"
         case _ => s"$acc$esc[3m$esc[1m$next$esc[0m"
@@ -165,24 +165,24 @@ case class Message(texts: List[Text], messages: List[Message] = Nil) derives Dis
     val buffer: TextBuilder^ = TextBuilder()
 
     def breaks(count: Int): Unit = if count > 0 then
-      buffer.append("\n".tt)
+      buffer.append("\n")
       breaks(count - 1)
 
     // `blanks` counts the empty lines since the last one written: they are written only when
     // another line follows, so that empty lines at the end are dropped, and a message with no
     // text at all is the empty text.
     def recur(start: Int, blanks: Int): Text =
-      if start > string.length then buffer() else
-        val index = string.indexOf('\n', start)
-        val end = if index < 0 then string.length else index
+      if start > Primitive.length(string) then buffer() else
+        val index = Primitive.indexOf(string, '\n', start)
+        val end = if index < 0 then Primitive.length(string) else index
 
         if end == start then recur(end + 1, blanks + 1) else
-          val line = string.substring(start, end).nn
+          val line = Primitive.substring(string, start, end)
           breaks(blanks)
 
-          if line.forall(_.isWhitespace) then buffer.append("\n".tt) else
-            if !buffer.nil then buffer.append(" ".tt)
-            buffer.append(Message.collapse(line).tt)
+          if line.stdlib.forall(_.isWhitespace) then buffer.append("\n") else
+            if !buffer.nil then buffer.append(" ")
+            buffer.append(Message.collapse(line))
 
           recur(end + 1, 0)
 

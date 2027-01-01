@@ -87,10 +87,12 @@ object Benchmarks extends Suite("markdown-bench", m"Punctuation benchmarks"):
   def run(): Unit =
     val bench = Bench()
 
-    val smallSize:          Quantity[Bytes[1]] = small.s.getBytes("UTF-8").nn.length*Byte
-    val mediumSize:         Quantity[Bytes[1]] = medium.s.getBytes("UTF-8").nn.length*Byte
-    val stressMixSize:      Quantity[Bytes[1]] = stressMix.s.getBytes("UTF-8").nn.length*Byte
-    val emphasisStressSize: Quantity[Bytes[1]] = emphasisStress.s.getBytes("UTF-8").nn.length*Byte
+    val smallSize:          Quantity[Bytes[1]] = Primitive.getBytes(small, "UTF-8").length*Byte
+    val mediumSize:         Quantity[Bytes[1]] = Primitive.getBytes(medium, "UTF-8").length*Byte
+    val stressMixSize:      Quantity[Bytes[1]] = Primitive.getBytes(stressMix, "UTF-8").length*Byte
+
+    val emphasisStressSize: Quantity[Bytes[1]] =
+      Primitive.getBytes(emphasisStress, "UTF-8").length*Byte
 
     // Serialization had no coverage at all, though `escapeTextual` runs once per
     // character of every textual span — the counterpart of the parse side's
@@ -99,19 +101,19 @@ object Benchmarks extends Suite("markdown-bench", m"Punctuation benchmarks"):
     suite(m"Markdown serialization throughput"):
       bench(m"serialize medium (~19 KB, real README)")
         ( target = 1*Second, operationSize = mediumSize ):
-        '{ punctuation.Benchmarks.mediumDoc.show.s.length }
+        '{ punctuation.Benchmarks.mediumDoc.show.length }
 
       bench(m"serialize stress-mix (~38 KB, every feature)")
         ( target = 1*Second, operationSize = stressMixSize ):
-        '{ punctuation.Benchmarks.stressMixDoc.show.s.length }
+        '{ punctuation.Benchmarks.stressMixDoc.show.length }
 
       bench(m"serialize emphasis-stress (~4 KB, inline-dense)")
         ( target = 1*Second, operationSize = emphasisStressSize ):
-        '{ punctuation.Benchmarks.emphasisStressDoc.show.s.length }
+        '{ punctuation.Benchmarks.emphasisStressDoc.show.length }
 
       bench(m"serialize medium, wrapped at 80 columns")
         ( target = 1*Second, operationSize = mediumSize ):
-        '{ punctuation.Benchmarks.wrapped(punctuation.Benchmarks.mediumDoc).s.length }
+        '{ punctuation.Benchmarks.wrapped(punctuation.Benchmarks.mediumDoc).length }
 
     // Each parse row returns the number of top-level children, so the JIT cannot dead-code the
     // parse: cheap to compute, and anything elided would zero it.

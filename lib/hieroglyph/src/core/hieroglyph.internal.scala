@@ -49,7 +49,7 @@ object internal:
     def apply(char: Char): CharRange = (char.toLong << 32) + char.toInt
     def apply(char: Int): CharRange = (char.toLong << 32) + char
 
-    given textualizable: CharRange is Textualizable = range => "${range.from}..${range.to}".tt
+    given textualizable: CharRange is Textualizable = range => "${range.from}..${range.to}"
 
     // In the companion, so it resolves through implicit scope with no import: the ranges are
     // ordered as the `Long`s they are, which is by their first codepoint.
@@ -64,30 +64,31 @@ object internal:
   def encoding(context0: Term of StringContext): Macro[Encoding] =
     val context: StringContext = context0.value.or(halt(m"the encoding is not a literal"))
 
-    Encoding.unapply(context.parts.head.tt) match
-      case None => halt(35, 2, m"the encoding ${context.parts.head.tt} was not available")
+    Encoding.unapply(context.parts.head) match
+      case None => halt(35, 2, m"the encoding ${context.parts.head} was not available")
 
       case Some(encoding) =>
         if !encoding.charset.isRegistered
         then warn
           ( m"""
-              the encoding ${encoding.charset.displayName.nn.tt} is not an IANA-registered
+              the encoding ${Text(encoding.charset.displayName.nn)} is not an IANA-registered
               encoding, and may not be universally available
             """ )
 
-        val name = context.parts.head.toLowerCase.nn
+        val name = Primitive.toLowerCase(context.parts.head)
 
         if encoding.charset == java.nio.charset.StandardCharsets.UTF_8 then '{Encoding.Utf8}
         else if encoding.charset == java.nio.charset.StandardCharsets.US_ASCII
         then '{Encoding.Ascii}
         else if encoding.charset == java.nio.charset.StandardCharsets.ISO_8859_1
         then '{Encoding.Latin1}
-        else if encoding.charset.canEncode then '{Encoding.codec(${Term(name)}.tt)}
-        else '{Encoding.decodeOnlyCodec(${Term(name)}.tt)}
+        else if encoding.charset.canEncode then '{Encoding.codec(${Term(name)})}
+        else '{Encoding.decodeOnlyCodec(${Term(name)})}
 
   def char(context: Term of StringContext): Macro[Char | Text] =
     val name: Text =
-      context.value.or(halt(m"the character name is not a literal")).parts.head.toUpperCase.nn.tt
+      Primitive.toUpperCase
+        ( context.value.or(halt(m"the character name is not a literal")).parts.head )
 
     Unicode(name) match
       case char: Char => Term(char)

@@ -143,7 +143,7 @@ object Tui:
         canvas.move(Prim, row.z)
 
         val marker =
-          if option != menu.current then t"   " else if focused then t" > " else t" · "
+          if option != menu.current then "   " else if focused then " > " else " · "
 
         val line = t"$marker$option"
         canvas.put(line)
@@ -1376,7 +1376,7 @@ object Tui:
       emit(csi.dectcem(false))
 
       // Rise to the block's top-left. On the first frame the cursor is already there.
-      emit(t"\r")
+      emit("\r")
       if started && flowCursorRow > 0 then emit(csi.cuu(flowCursorRow))
       started = true
 
@@ -1389,8 +1389,8 @@ object Tui:
         val rendered = trimmedRowContent(r, columns).render(termcap)
         emit(rendered)
         if rendered.contains(t"\e") then emit(csi.sgr(0))
-        emit(t"\r")
-        if r < h - 1 then emit(t"\n")
+        emit("\r")
+        if r < h - 1 then emit("\n")
         r += 1
       // The cursor now sits at the block's last drawn row (h - 1), column 0.
 
@@ -1400,7 +1400,7 @@ object Tui:
         var k = h
 
         while k < presentedRows do
-          emit(t"\n")
+          emit("\n")
           emit(csi.el(2))
           k += 1
 
@@ -1412,7 +1412,7 @@ object Tui:
       // Place the caret relative to the block's last row (where the cursor is now).
       val cr = caretRow.min(h - 1).max(0)
       if h - 1 - cr > 0 then emit(csi.cuu(h - 1 - cr))
-      emit(t"\r")
+      emit("\r")
       val cc = caretColumn.min(columns - 1).max(0)
       if cc > 0 then emit(csi.cuf(cc))
       flowCursorRow = cr
@@ -1517,8 +1517,8 @@ object Tui:
             growth match
               case Block.Growth.ScrollIntoScrollback =>
                 emit(csi.cud(9999))
-                emit(t"\r")
-                emit(t"\n"*(h - presentedRows))
+                emit("\r")
+                emit("\n"*(h - presentedRows))
 
               case Block.Growth.ClampToScreen =>
                 ()
@@ -1555,8 +1555,8 @@ object Tui:
         // Reset only after a row that actually emitted SGR, so a plain row is byte-for-
         // byte as before and no colour bleeds into the next `el(2)`-cleared row.
         if rendered.contains(t"\e") then emit(csi.sgr(0))
-        emit(t"\r")
-        if r < h - 1 then emit(t"\n")
+        emit("\r")
+        if r < h - 1 then emit("\n")
         r += 1
 
       // Shrink: clear the rows a taller previous block vacated. Clearing happens BELOW
@@ -1568,7 +1568,7 @@ object Tui:
           var k = h
 
           while k < presentedRows do
-            emit(t"\n")
+            emit("\n")
             emit(csi.el(2))
             k += 1
         else
@@ -1702,7 +1702,7 @@ object Tui:
       if anchoring == Block.Anchoring.Flow then
         val down = presentedRows - 1 - flowCursorRow
         if down > 0 then Out.print(csi.cud(down))
-        Out.print(t"\r\n")
+        Out.print("\r\n")
       else
         // Drop the cursor just past the block's LAST drawn row (`presentedTop + presentedRows
         // - 1`) rather than at the screen foot. For a full bottom-docked block the last row IS
@@ -1714,7 +1714,7 @@ object Tui:
           else (presentedTop + presentedRows - 1).max(1).min(heightFn())
 
         Out.print(csi.cup(below.max(1), 1))
-        Out.print(t"\r\n")
+        Out.print("\r\n")
 
       Out.print(csi.dectcem(true))
       if anchoring == Block.Anchoring.Fullscreen && started then Out.print(t"\e[?1049l")
@@ -1825,8 +1825,8 @@ object Tui:
     // `partials` gives a bar that steps cell by cell.
     case class Glyphs
       ( full:     Text,
-         partials: Text           = t"",
-         empty:    Text           = t" ",
+         partials: Text           = "",
+         empty:    Text           = " ",
          leftCap:  Optional[Text] = Unset,
          rightCap: Optional[Text] = Unset,
          tip:      Optional[Text] = Unset )
@@ -1837,8 +1837,8 @@ object Tui:
 
     // The shades a bar collapses to when it has one cell: enough to tell nearly-done from
     // barely-started, which is all one cell can honestly say.
-    private val shades: Text = t"░▒▓█"
-    private val asciiShades: Text = t".:*#"
+    private val shades: Text = "░▒▓█"
+    private val asciiShades: Text = ".:*#"
 
   // How a proportion is drawn. Four shapes cover the catalogue: a bar that fills, a marker that
   // travels along a track, a run of discrete pips, and a bare figure.
@@ -1854,7 +1854,7 @@ object Tui:
     def columnCount: Int = this match
       case Filled(_, columns, _)      => columns
       case Marker(_, _, columns)      => columns
-      case Segmented(_, _, gap, pips) => pips + (if gap == t"" then 0 else pips - 1)
+      case Segmented(_, _, gap, pips) => pips + (if gap == "" then 0 else pips - 1)
       case Numeric                    => 4
 
     def gaugeable(using gauging: Gauging): Fraction is Gaugeable = new Gaugeable:
@@ -1876,8 +1876,8 @@ object Tui:
     def sweep(tick: Tick, width: Int, gauging: Gauging): Teletype =
       val palette = gauging.palette
       val plain = !gauging.permits(Gaugeable.Glyphs.Unicode)
-      val lit = if plain then t"#" else t"█"
-      val dark = if plain then t"-" else t"░"
+      val lit = if plain then "#" else "█"
+      val dark = if plain then "-" else "░"
       val window = (width/5).max(1)
       val span = (width - window).max(1)
 
@@ -1896,12 +1896,12 @@ object Tui:
       val palette = gauging.palette
       val ascii = !gauging.permits(Gaugeable.Glyphs.Unicode)
 
-      if width <= 0 then Teletype(t"")
+      if width <= 0 then Teletype("")
       else if width == 1 then
         // One cell can still carry the magnitude, as a shade.
         val shades = if ascii then Bar.asciiShades else Bar.shades
         val index = (fraction.value*shades.length).toInt.min(shades.length - 1).max(0)
-        val glyph = Teletype(shades.at(index.z).let(_.show).or(t" "))
+        val glyph = Teletype(shades.at(index.z).let(_.show).or(" "))
 
         gauging.tint(palette.lengthwise(fraction.value))(glyph)
 
@@ -1918,12 +1918,12 @@ object Tui:
             val text = Magnitude.percentage(fraction)
             val padding = width - text.length
             val body = gauging.tint(palette.caption)(Teletype(text))
-            if padding > 0 then e"${t" "*padding}$body" else body
+            if padding > 0 then e"${" "*padding}$body" else body
 
           case Segmented(pip, hollow, gap, pips) =>
             // Fit as many pips as the width allows, so a segmented bar thins out rather
             // than clipping.
-            val separator = if gap == t"" then 0 else 1
+            val separator = if gap == "" then 0 else 1
             val count = ((width + separator)/(1 + separator)).min(pips).max(1)
             val lit = (fraction.value*count).toInt.min(count)
 
@@ -1932,7 +1932,7 @@ object Tui:
               val color = if index < lit then palette.fill else palette.track
               gauging.tint(color)(Teletype(glyph))
 
-            pad(cells.reduceLeft { (l, r) => e"$l${t" "*separator}$r" }, width, gauging)
+            pad(cells.reduceLeft { (l, r) => e"$l${" "*separator}$r" }, width, gauging)
 
           case Marker(track, marker, _) =>
             // A head travelling along a rail: no fill, so it reads as a position rather
@@ -2009,7 +2009,7 @@ object Tui:
 
       // A track drawn with spaces is only visible as a background; one with its own glyph is drawn
       // in the track colour instead, so both kinds of design read correctly on any terminal.
-      val washedTrack = glyphs.empty == t" "
+      val washedTrack = glyphs.empty == " "
 
       // The boundary cell is only partly covered by its glyph, and whatever the glyph leaves
       // uncovered is track, so it needs the same background as the cells to its right. Without
@@ -2064,7 +2064,7 @@ object Tui:
       val room = width - gaugeWidth - gap
       val label = if !elide then caption else shorten(caption, room, gauging)
       val text = gauging.tint(gauging.palette.caption)(Teletype(label))
-      val spacer = t" "*gap.max(0)
+      val spacer = " "*gap.max(0)
 
       val composed =
         if room <= 0 then gauge
@@ -2076,7 +2076,7 @@ object Tui:
 
     private def shorten(caption: Text, room: Int, gauging: Gauging): Text =
       given Text is Measurable = gauging.metric
-      if room <= 0 then t"" else Flow.shorten(caption, room)
+      if room <= 0 then "" else Flow.shorten(caption, room)
 
   object Captioned:
     // Derived from whatever design the underlying status already has, rather than choosing one: the
@@ -2117,8 +2117,8 @@ object Tui:
   object Checklist:
     // The frames the running step's marker cycles through, so that a checklist shows which step is
     // working rather than merely which is next.
-    private val working: Text = t"⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
-    private val asciiWorking: Text = t"-\\|/"
+    private val working: Text = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
+    private val asciiWorking: Text = "-\\|/"
 
   // How a run of steps is drawn. These differ in *height* — `Rows` is one row per step, the rest
   // are a single row — which is why `Procession` has no default: the choice changes the layout
@@ -2158,12 +2158,12 @@ object Tui:
         val count = frames.length
 
         standing match
-          case Standing.Running   => frames.s.charAt(tick.index.abs%count).show
-          case Standing.Succeeded => if plain then t"+" else t"✓"
-          case Standing.Failed    => if plain then t"x" else t"✗"
-          case Standing.Warned    => t"!"
-          case Standing.Skipped   => if plain then t"-" else t"‑"
-          case Standing.Pending   => if plain then t"." else t"·"
+          case Standing.Running   => Primitive.charAt(frames, tick.index.abs%count).show
+          case Standing.Succeeded => if plain then "+" else "✓"
+          case Standing.Failed    => if plain then "x" else "✗"
+          case Standing.Warned    => "!"
+          case Standing.Skipped   => if plain then "-" else "‑"
+          case Standing.Pending   => if plain then "." else "·"
 
       def pad(content: Teletype): Teletype =
         given Text is Measurable = gauging.metric
@@ -2196,7 +2196,7 @@ object Tui:
           if lines.nil then List(pad(e"")) else lines.to[List]
 
         case Numbered =>
-          val name = current.lay(t"")(_.name)
+          val name = current.lay("")(_.name)
           val position = t"[$started/$count]"
           val label = clip(name, (width - position.length - 1).max(0))
 
@@ -2207,14 +2207,14 @@ object Tui:
 
         case Beads =>
           // A compact chain: one bead per step, joined by a rule. Fixed at `2n - 1` cells.
-          val link = if plain then t"-" else t"━"
+          val link = if plain then "-" else "━"
 
           // Named, as above (`wildApprox`).
           def bead(step: Step, ordinal: Ordinal): Teletype =
             val glyph = step.standing match
-              case Standing.Pending => if plain then t"o" else t"○"
-              case Standing.Running => if plain then t"*" else t"◐"
-              case _                => if plain then t"@" else t"●"
+              case Standing.Pending => if plain then "o" else "○"
+              case Standing.Running => if plain then "*" else "◐"
+              case _                => if plain then "@" else "●"
 
             val bead = gauging.tint(palette.colorOf(step.standing))(Teletype(glyph))
 
@@ -2227,7 +2227,7 @@ object Tui:
           beads.occupied.lay(List(pad(e""))): beads => List(pad(beads.reduce(merge)))
 
         case Breadcrumb =>
-          val separator = if plain then t">" else t"›"
+          val separator = if plain then ">" else "›"
 
           val crumbs = steps.map: step =>
             val faded = step.standing == Standing.Pending
@@ -2251,7 +2251,7 @@ object Tui:
             List(pad(escapade.Ribbon(colors*).fill(names*)))
 
   object Dial:
-    private val levels: Text = t"▁▂▃▄▅▆▇█"
+    private val levels: Text = "▁▂▃▄▅▆▇█"
 
   // How a bounded reading is drawn. A meter is not progress — it can fall as well as rise — so
   // these designs mark the scale, and colour the reading by where it sits on it rather than by how
@@ -2289,7 +2289,7 @@ object Tui:
 
       def level(fraction: Fraction): Text =
         val index = (fraction.value*Dial.levels.length).toInt.min(Dial.levels.length - 1).max(0)
-        Dial.levels.at(index.z).let(_.show).or(t" ")
+        Dial.levels.at(index.z).let(_.show).or(" ")
 
       def pad(content: Teletype): Teletype =
         given Text is Measurable = gauging.metric
@@ -2311,10 +2311,10 @@ object Tui:
             val fromTop = stem - 1 - row
             val filled = (total - fromTop).max(0.0).min(1.0)
 
-            if filled <= 0 then gauging.tint(palette.track)(Teletype(t"░"))
+            if filled <= 0 then gauging.tint(palette.track)(Teletype("░"))
             else gauging.tint(color)(Teletype(level(Fraction(filled))))
 
-          cells.toList.to(List) + List(gauging.tint(color)(Teletype(if plain then t"o" else t"◍")))
+          cells.toList.to(List) + List(gauging.tint(color)(Teletype(if plain then "o" else "◍")))
 
         case Battery =>
           // Caps, cells and a terminal nub. A battery reddens as it *empties*, so the severity ramp
@@ -2322,15 +2322,15 @@ object Tui:
           val inner = (width - 3).max(1)
           val lit = (fraction.value*inner).toInt.min(inner)
           val color = palette.severity(1 - fraction.value)
-          val body = gauging.tint(color)(Teletype((if plain then t"#" else t"█")*lit))
-          val empty = if plain then t"-" else t"░"
+          val body = gauging.tint(color)(Teletype((if plain then "#" else "█")*lit))
+          val empty = if plain then "-" else "░"
           val rest = gauging.tint(palette.track)(Teletype(empty*(inner - lit)))
 
           if plain then List(pad(e"[$body$rest]"))
           else
-            val nub = gauging.tint(color)(Teletype(t"╸"))
-            val left = gauging.tint(palette.track)(Teletype(t"▐"))
-            val right = gauging.tint(palette.track)(Teletype(t"▌"))
+            val nub = gauging.tint(color)(Teletype("╸"))
+            val left = gauging.tint(palette.track)(Teletype("▐"))
+            val right = gauging.tint(palette.track)(Teletype("▌"))
 
             List(pad(e"$left$body$rest$right$nub"))
 
@@ -2339,9 +2339,9 @@ object Tui:
           // suggestion that the space behind it has been filled.
           val span = (width - 2).max(1)
           val at = (fraction.value*(span - 1)).toInt.min(span - 1).max(0)
-          val rail = if plain then t"-" else t"─"
-          val head = if plain then t"|" else t"┃"
-          val cap = if plain then t"+" else t"╷"
+          val rail = if plain then "-" else "─"
+          val head = if plain then "|" else "┃"
+          val cap = if plain then "+" else "╷"
           val before = gauging.tint(palette.track)(Teletype(rail*at))
           val after = gauging.tint(palette.track)(Teletype(rail*(span - at - 1)))
           val marker = gauging.tint(palette.severity(fraction.value))(Teletype(head))
@@ -2357,10 +2357,10 @@ object Tui:
           val cells = (0 until width).map: index =>
             val band = index.toDouble/width.max(1)
 
-            if index < lit then gauging.tint(palette.severity(fraction.value))(Teletype(t"█"))
-            else if plain then gauging.tint(palette.track)(Teletype(t"-"))
+            if index < lit then gauging.tint(palette.severity(fraction.value))(Teletype("█"))
+            else if plain then gauging.tint(palette.track)(Teletype("-"))
             else
-              val shade = if band < 0.5 then t"░" else if band < 0.8 then t"▒" else t"▓"
+              val shade = if band < 0.5 then "░" else if band < 0.8 then "▒" else "▓"
               gauging.tint(palette.track)(Teletype(shade))
 
           List(pad(cells.reduceLeft { (l, r) => e"$l$r" }))
@@ -2368,8 +2368,8 @@ object Tui:
         case Ascii =>
           val inner = (width - 2).max(1)
           val lit = (fraction.value*inner).toInt.min(inner)
-          val body = gauging.tint(palette.severity(fraction.value))(Teletype(t"#"*lit))
-          val rest = gauging.tint(palette.track)(Teletype(t"-"*(inner - lit)))
+          val body = gauging.tint(palette.severity(fraction.value))(Teletype("#"*lit))
+          val rest = gauging.tint(palette.track)(Teletype("-"*(inner - lit)))
 
           List(pad(e"[$body$rest]"))
 
@@ -2410,18 +2410,18 @@ object Tui:
       // stdlib `indexWhere`/`patch` pair.
       val kept = shed(facets.stdlib)
 
-      if kept.isEmpty || extent(kept) > width then Teletype(t" "*width.max(0)) else
+      if kept.isEmpty || extent(kept) > width then Teletype(" "*width.max(0)) else
         val surplus = width - extent(kept)
 
         val parts = kept.map: facet =>
           facet.render(facet.minWidth + (if facet.flexible then surplus else 0))
 
         val joined = parts.reduceLeft: (left, right) =>
-          e"$left${t" "*gap}$right"
+          e"$left${" "*gap}$right"
 
         val used = gauging.cells(joined.plain)
 
-        if used >= width then joined else e"$joined${t" "*(width - used)}"
+        if used >= width then joined else e"$joined${" "*(width - used)}"
 
   // One horizontal part of a composite gauge row — a caption, the bar itself, a percentage, a rate,
   // an estimate. `shed` orders the parts by how readily they are given up when the row will not
@@ -2500,7 +2500,7 @@ object Tui:
 
         while index < rows.length do
           Out.print(e"${rows(index)}${csi.el()}")
-          if index < rows.length - 1 then Out.print(t"\n")
+          if index < rows.length - 1 then Out.print("\n")
           index += 1
 
         drawn() = rows.length
@@ -2508,7 +2508,7 @@ object Tui:
     // Back to the first column of the block's first row.
     private def rewind(): Unit =
       if drawn() > 1 then Out.print(csi.cuu(drawn() - 1))
-      Out.print(t"\r")
+      Out.print("\r")
 
     // Paint once, and — if the design animates — keep painting until `finish`. A design with no
     // period is drawn once here and thereafter only when its `Reading` changes and calls back.
@@ -2537,11 +2537,11 @@ object Tui:
 
         while index < drawn() do
           Out.print(csi.el())
-          if index < drawn() - 1 then Out.print(t"\n")
+          if index < drawn() - 1 then Out.print("\n")
           index += 1
 
         if drawn() > 1 then Out.print(csi.cuu(drawn() - 1))
-        Out.print(t"\r")
+        Out.print("\r")
         drawn() = 0
 
   // Compact renderings of the numbers that appear beside a gauge, where every cell is contested and
@@ -2565,15 +2565,15 @@ object Tui:
     // A count, abbreviated once it stops being readable at a glance: `947`, `1.2k`, `15k`, `3.4M`.
     def count(value: Long): Text =
       if value < 1000 then value.show
-      else if value < 1000000 then scaled(value, 1000.0, t"k")
-      else if value < 1000000000L then scaled(value, 1000000.0, t"M")
-      else scaled(value, 1000000000.0, t"G")
+      else if value < 1000000 then scaled(value, 1000.0, "k")
+      else if value < 1000000000L then scaled(value, 1000000.0, "M")
+      else scaled(value, 1000000000.0, "G")
 
     // A percentage, always three cells wide (`  0%` … `100%` less its sign), so a bar's right-hand
     // figure never shifts as it fills.
     def percentage(fraction: Fraction): Text =
       val value = fraction.percentage
-      if value >= 100 then t"100%" else if value >= 10 then t" $value%" else t"  $value%"
+      if value >= 100 then "100%" else if value >= 10 then t" $value%" else t"  $value%"
 
     // A byte count in the largest prefix that leaves a figure above one: `947 B`, `4.01 MiB`,
     // `1.20 GB`. `binary` selects the 1024-based prefixes (`KiB`) over the 1000-based ones (`kB`);
@@ -2583,8 +2583,8 @@ object Tui:
       val step = if binary then 1024.0 else 1000.0
 
       val units: scala.Array[Text] =
-        if binary then scala.Array(t"B", t"KiB", t"MiB", t"GiB", t"TiB")
-        else scala.Array(t"B", t"kB", t"MB", t"GB", t"TB")
+        if binary then scala.Array("B", "KiB", "MiB", "GiB", "TiB")
+        else scala.Array("B", "kB", "MB", "GB", "TB")
 
       var size = value.max(0.0)
       var index = 0
@@ -2681,7 +2681,7 @@ object Tui:
         this match
           case Plain      => reckoning.total.lay(done): total => t"$done/$total"
           case Words      => reckoning.total.lay(done): total => t"$done of $total"
-          case Percentage => reckoning.fraction.lay(t"  ?%")(Magnitude.percentage(_))
+          case Percentage => reckoning.fraction.lay("  ?%")(Magnitude.percentage(_))
 
           case Scaled =>
             val scaled = Magnitude.count(reckoning.done)
@@ -2691,7 +2691,7 @@ object Tui:
           // as it counts up.
           case Padded =>
             reckoning.total.lay(done): total =>
-              t"${t" "*(total.show.length - done.length).max(0)}$done/$total"
+              t"${" "*(total.show.length - done.length).max(0)}$done/$total"
 
       def gaugeable(using gauging: Gauging): Reckoning is Gaugeable = new Gaugeable:
         type Self = Reckoning
@@ -2707,7 +2707,7 @@ object Tui:
           // Too narrow to write the count: drop the leading characters rather than the trailing
           // ones, so the numerator (which is what changes) survives longest.
           val fitted =
-            if used <= width then e"$body${t" "*(width - used)}"
+            if used <= width then e"$body${" "*(width - used)}"
             else gauging.tint(gauging.palette.caption)(Teletype(text.skip(used - width)))
 
           List(fitted)
@@ -2726,9 +2726,9 @@ object Tui:
 
   object Sparkline:
     // Ascending block heights: the standard eight-level ramp.
-    private val blocks: Text = t"▁▂▃▄▅▆▇█"
-    private val dots: Text = t"⣀⠤⠒⠉"
-    private val ascii: Text = t"_.-^"
+    private val blocks: Text = "▁▂▃▄▅▆▇█"
+    private val dots: Text = "⣀⠤⠒⠉"
+    private val ascii: Text = "_.-^"
 
     // Reduce `samples` to exactly `width` values by taking the maximum of each group. A sparkline
     // narrower than its series must drop information; taking the maximum keeps the peaks, whereas
@@ -2799,7 +2799,7 @@ object Tui:
 
       def cell(fraction: Fraction, ramp: Text): Teletype =
         val index = (fraction.value*ramp.length).toInt.min(ramp.length - 1).max(0)
-        val glyph = ramp.at(index.z).let(_.show).or(t" ")
+        val glyph = ramp.at(index.z).let(_.show).or(" ")
         gauging.tint(gauging.palette.lengthwise(fraction.value))(Teletype(glyph))
 
       // `merge` is a named method rather than a lambda: an interpolation inside a lambda passed to
@@ -2811,7 +2811,7 @@ object Tui:
         val drawn = values.map: value => cell(pick(value), ramp)
         val body: Teletype = drawn.occupied.lay(e"")(_.reduce(merge))
         val used = gauging.cells(body.plain)
-        if used >= width then body else e"$body${t" "*(width - used)}"
+        if used >= width then body else e"$body${" "*(width - used)}"
 
       if this != Tall || ascii then List(row { value => value }) else
         // Two rows give sixteen levels: the upper row shows the top half of the range and the lower
@@ -2837,13 +2837,13 @@ object Tui:
     // clusters have to be given explicitly, as a `Sequence`.
     private def codepoints(text: Text): Sequence[Text] =
       val builder = Sequence.gathering[Text].newBuilder
-      val string = text.s
+      val string = text
       var index = 0
 
       while index < string.length do
-        val codepoint = string.codePointAt(index)
+        val codepoint = Primitive.codePointAt(string, index)
         val width = java.lang.Character.charCount(codepoint)
-        builder += string.substring(index, index + width).nn.tt
+        builder += Primitive.substring(string, index, index + width)
         index += width
 
       builder.result()
@@ -2886,15 +2886,15 @@ object Tui:
       private def frame(tick: Tick, width: Int): List[Teletype] =
         val chosen = fit(width, gauging)
 
-        val frame = chosen.lay(Teletype(t" "*width.max(0))): spinner =>
+        val frame = chosen.lay(Teletype(" "*width.max(0))): spinner =>
           val count = spinner.frames.size
 
           val index = tick.index.abs
-          val glyph = if count == 0 then t" " else spinner.frames.at((index%count).z).or(t" ")
+          val glyph = if count == 0 then " " else spinner.frames.at((index%count).z).or(" ")
 
           val padding = width - spinner.columns
           val body = gauging.tint(gauging.palette.fill)(Teletype(glyph))
-          if padding > 0 then e"$body${t" "*padding}" else body
+          if padding > 0 then e"$body${" "*padding}" else body
 
         List(frame)
 
@@ -2930,10 +2930,10 @@ object Tui:
 
       // Draw one standing, padded to `width`.
       def draw(standing: Standing, width: Int, gauging: Gauging): Teletype =
-        fit(width, gauging).lay(Teletype(t" "*width.max(0))): marks =>
+        fit(width, gauging).lay(Teletype(" "*width.max(0))): marks =>
           val glyph = gauging.tint(gauging.palette.colorOf(standing))(Teletype(marks(standing)))
           val padding = width - marks.columns
-          if padding > 0 then e"$glyph${t" "*padding}" else glyph
+          if padding > 0 then e"$glyph${" "*padding}" else glyph
 
       def gaugeable(using gauging: Gauging): Standing is Gaugeable = new Gaugeable:
         type Self = Standing
@@ -3024,7 +3024,7 @@ object Tui:
       // Too narrow for the figure: drop its leading characters, so the seconds — the part that is
       // actually moving — are what survives.
       if used > width then gauging.tint(color)(Teletype(text.skip(used - width)))
-      else gauging.tint(color)(Teletype(t"$text${t" "*(width - used)}"))
+      else gauging.tint(color)(Teletype(t"$text${" "*(width - used)}"))
 
   // Bytes moved against bytes to move, with the time it has taken. The rate and the estimate are
   // *derived*, never stored, so a caller cannot hand a design an inconsistent triple — the

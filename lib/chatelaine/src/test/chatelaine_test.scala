@@ -47,9 +47,9 @@ import chronometries.unixChronometry
 object Tests extends Suite("webauthn", m"Chatelaine tests"):
   val globe =
     WebAuthn.RelyingParty
-      ( host"globe.example", t"The Globe", List(url"https://globe.example".origin) )
+      ( host"globe.example", "The Globe", List(url"https://globe.example".origin) )
 
-  val burbage = WebAuthn.User(t"burbage-1567".in[Data], t"burbage", t"Richard Burbage")
+  val burbage = WebAuthn.User("burbage-1567".in[Data], "burbage", "Richard Burbage")
 
   val period = Instant(1_600_000_000_000L) ~ Instant(1_900_000_000_000L)
   // Within the validity of the tests' own certificates and of the specification's.
@@ -57,18 +57,18 @@ object Tests extends Suite("webauthn", m"Chatelaine tests"):
 
   // An ES256 authenticator, as almost every security key is, with an attestation key
   // certified by its maker's root.
-  class SecurityKey(origin: Text = t"https://globe.example") extends Authenticator(origin):
+  class SecurityKey(origin: Text = "https://globe.example") extends Authenticator(origin):
     val key: PrivateKey[Ecdsa[256]] = PrivateKey.generate[Ecdsa[256]]()
     val attestationKey: PrivateKey[Ecdsa[256]] = PrivateKey.generate[Ecdsa[256]]()
     val makerKey: PrivateKey[Ecdsa[256]] = PrivateKey.generate[Ecdsa[256]]()
-    val maker = Distinguished(commonName = t"Lord Chamberlain's Keys", organization = t"Globe")
+    val maker = Distinguished(commonName = "Lord Chamberlain's Keys", organization = "Globe")
 
     val model =
       Distinguished
-        ( commonName         = t"Folio Key",
-          organization       = t"Globe",
-          organizationalUnit = t"Authenticator Attestation",
-          country            = t"GB" )
+        ( commonName         = "Folio Key",
+          organization       = "Globe",
+          organizationalUnit = "Authenticator Attestation",
+          country            = "GB" )
 
     val root = Certificate.selfSigned(maker, makerKey, period, BigInt(1), authority = true)
 
@@ -82,7 +82,7 @@ object Tests extends Suite("webauthn", m"Chatelaine tests"):
     override def chain: List[Certificate] = List(attestation)
 
   // An EdDSA authenticator.
-  class EdwardsKey extends Authenticator(t"https://globe.example"):
+  class EdwardsKey extends Authenticator("https://globe.example"):
     val key: PrivateKey[Ed25519] = PrivateKey.generate[Ed25519]()
     def algorithm: Long = -8L
     def publicKey: Data = Cose.Key(key.public).encoded.or(panic(m"an OKP key has a COSE form"))
@@ -99,7 +99,7 @@ object Tests extends Suite("webauthn", m"Chatelaine tests"):
 
   // The relying party of the specification's test vectors.
   val example =
-    WebAuthn.RelyingParty(host"example.org", t"Example", List(url"https://example.org".origin))
+    WebAuthn.RelyingParty(host"example.org", "Example", List(url"https://example.org".origin))
 
   val everything: List[Long] = List(-7L, -8L, -35L, -36L, -257L)
 
@@ -148,11 +148,11 @@ object Tests extends Suite("webauthn", m"Chatelaine tests"):
 
       test(m"Registration options are the JSON a page gives to the browser"):
         WebAuthn.registration(globe, burbage, challenge, existing = List(existing)).show
-      . assert(_ == t"""{"rp":{"id":"globe.example","name":"The Globe"},"user":{"id":"YnVyYmFnZS0xNTY3","name":"burbage","displayName":"Richard Burbage"},"challenge":"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8","pubKeyCredParams":[{"type":"public-key","alg":-7},{"type":"public-key","alg":-8},{"type":"public-key","alg":-257}],"excludeCredentials":[{"type":"public-key","id":"CQkJCQ"}],"authenticatorSelection":{"userVerification":"preferred"},"attestation":"none"}""")
+      . assert(_ == """{"rp":{"id":"globe.example","name":"The Globe"},"user":{"id":"YnVyYmFnZS0xNTY3","name":"burbage","displayName":"Richard Burbage"},"challenge":"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8","pubKeyCredParams":[{"type":"public-key","alg":-7},{"type":"public-key","alg":-8},{"type":"public-key","alg":-257}],"excludeCredentials":[{"type":"public-key","id":"CQkJCQ"}],"authenticatorSelection":{"userVerification":"preferred"},"attestation":"none"}""")
 
       test(m"Authentication options name the relying party and the permitted credentials"):
         WebAuthn.authentication(globe, challenge, List(existing), verification = true).show
-      . assert(_ == t"""{"challenge":"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8","rpId":"globe.example","allowCredentials":[{"type":"public-key","id":"CQkJCQ"}],"userVerification":"required"}""")
+      . assert(_ == """{"challenge":"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8","rpId":"globe.example","allowCredentials":[{"type":"public-key","id":"CQkJCQ"}],"userVerification":"required"}""")
 
     suite(m"Ceremonies"):
       test(m"A security key registers, and its credential is unattested"):
@@ -225,7 +225,7 @@ object Tests extends Suite("webauthn", m"Chatelaine tests"):
       test(m"A certified attestation is trusted when its chain reaches a given root"):
         val authenticator = SecurityKey()
         val challenge = WebAuthn.Challenge()
-        val options = WebAuthn.registration(globe, burbage, challenge, attestation = t"direct")
+        val options = WebAuthn.registration(globe, burbage, challenge, attestation = "direct")
         val response = authenticator.create(options, Conveyance.Certified)
 
         WebAuthn.register(response, challenge, globe, anchors = List(authenticator.root))
@@ -241,7 +241,7 @@ object Tests extends Suite("webauthn", m"Chatelaine tests"):
         val response = authenticator.create(WebAuthn.registration(globe, burbage, challenge), Conveyance.Certified)
         refused(WebAuthn.register(response, challenge, globe, anchors = List(other.root)))
       . assert:
-          case WebAuthn.Error.Reason.Attestation(detail) => detail.contains(t"trusted certificate")
+          case WebAuthn.Error.Reason.Attestation(detail) => detail.contains("trusted certificate")
           case _                                         => false
 
       test(m"An attestation format that is not supported is refused"):
@@ -249,12 +249,12 @@ object Tests extends Suite("webauthn", m"Chatelaine tests"):
         val challenge = WebAuthn.Challenge()
         val response = authenticator.create(WebAuthn.registration(globe, burbage, challenge), Conveyance.Unknown)
         refused(WebAuthn.register(response, challenge, globe))
-      . assert(_ == WebAuthn.Error.Reason.Format(t"fido-u2f"))
+      . assert(_ == WebAuthn.Error.Reason.Format("fido-u2f"))
 
     suite(m"The specification's test vectors"):
       test(m"16.1: the attestation root is a certificate authority's own certificate"):
         (root.authority, root.signedBy(root), root.subject.let(_.organization))
-      . assert(_ == (true, true, t"W3C"))
+      . assert(_ == (true, true, "W3C"))
 
       test(m"16.2: an ES256 credential with no attestation registers and signs in"):
         val (credential, updated) = reference(Vectors.none)
@@ -266,8 +266,8 @@ object Tests extends Suite("webauthn", m"Chatelaine tests"):
         import alphabets.hexLowerCase
         (credential.id.serialize[Hex], credential.aaguid.serialize[Hex])
       . assert(_ == (
-          t"f91f391db4c9b2fde0ea70189cba3fb63f579ba6122b33ad94ff3ec330084be4",
-          t"8446ccb9ab1db374750b2367ff6f3a1f" ))
+          "f91f391db4c9b2fde0ea70189cba3fb63f579ba6122b33ad94ff3ec330084be4",
+          "8446ccb9ab1db374750b2367ff6f3a1f" ))
 
       test(m"16.3: an ES256 credential with self attestation registers and signs in"):
         reference(Vectors.self)(0).attestation.ordinal
@@ -275,7 +275,7 @@ object Tests extends Suite("webauthn", m"Chatelaine tests"):
 
       test(m"16.4: a cross-origin answer is refused"):
         refused(reference(Vectors.crossOrigin))
-      . assert(_ == WebAuthn.Error.Reason.Origin(t"https://example.org"))
+      . assert(_ == WebAuthn.Error.Reason.Origin("https://example.org"))
 
       test(m"16.6: a credential with the longest identifier registers and signs in"):
         reference(Vectors.longIdentifier)(0).id.length
@@ -295,7 +295,7 @@ object Tests extends Suite("webauthn", m"Chatelaine tests"):
 
       test(m"16.7: a packed attestation is refused against another root"):
         val other = Certificate.selfSigned
-          ( Distinguished(commonName = t"Rose Root"),
+          ( Distinguished(commonName = "Rose Root"),
             PrivateKey.generate[Ecdsa[256]](),
             period,
             BigInt(1),
@@ -303,7 +303,7 @@ object Tests extends Suite("webauthn", m"Chatelaine tests"):
 
         refused(reference(Vectors.packedEs256, List(other)))
       . assert:
-          case WebAuthn.Error.Reason.Attestation(detail) => detail.contains(t"trusted certificate")
+          case WebAuthn.Error.Reason.Attestation(detail) => detail.contains("trusted certificate")
           case _                                         => false
 
       test(m"16.8: a packed attestation of an ES384 credential registers and signs in"):
@@ -324,7 +324,7 @@ object Tests extends Suite("webauthn", m"Chatelaine tests"):
 
       test(m"16.16: a FIDO U2F attestation is refused as unsupported"):
         refused(reference(Vectors.u2f))
-      . assert(_ == WebAuthn.Error.Reason.Format(t"fido-u2f"))
+      . assert(_ == WebAuthn.Error.Reason.Format("fido-u2f"))
 
       test(m"16.2: the reference assertion does not verify against another credential's key"):
         val (credential, _) = reference(Vectors.none)
@@ -337,7 +337,7 @@ object Tests extends Suite("webauthn", m"Chatelaine tests"):
       . assert(_ == WebAuthn.Error.Reason.Signature)
 
     suite(m"Ceremonies in progress"):
-      val session = Session(t"groundling-1")
+      val session = Session("groundling-1")
 
       test(m"A session's challenge is kept until its answer arrives"):
         val ceremonies = Ceremonies()
@@ -353,7 +353,7 @@ object Tests extends Suite("webauthn", m"Chatelaine tests"):
       . assert(_ == Unset)
 
       test(m"A session with no ceremony in progress has no challenge"):
-        Ceremonies().conclude(Session(t"groundling-2"))
+        Ceremonies().conclude(Session("groundling-2"))
       . assert(_ == Unset)
 
       test(m"A whole sign-in runs through the store"):
@@ -371,11 +371,11 @@ object Tests extends Suite("webauthn", m"Chatelaine tests"):
 
     suite(m"Refusals"):
       test(m"A registration from another origin is refused"):
-        val authenticator = SecurityKey(t"https://rose.example")
+        val authenticator = SecurityKey("https://rose.example")
         val challenge = WebAuthn.Challenge()
         val response = authenticator.create(WebAuthn.registration(globe, burbage, challenge))
         refused(WebAuthn.register(response, challenge, globe))
-      . assert(_ == WebAuthn.Error.Reason.Origin(t"https://rose.example"))
+      . assert(_ == WebAuthn.Error.Reason.Origin("https://rose.example"))
 
       test(m"A registration that answers another challenge is refused"):
         val authenticator = SecurityKey()
@@ -419,12 +419,12 @@ object Tests extends Suite("webauthn", m"Chatelaine tests"):
         val assertion = authenticator.get(WebAuthn.authentication(globe, challenge))
 
         val response =
-          t"""{"id":"${assertion(t"id").as[Text]}","type":"public-key",
-               "response":{"clientDataJSON":"${assertion(t"response")(t"clientDataJSON").as[Text]}",
+          t"""{"id":"${assertion("id").as[Text]}","type":"public-key",
+               "response":{"clientDataJSON":"${assertion("response")("clientDataJSON").as[Text]}",
                            "attestationObject":"oA"}}""".read[Json]
 
         refused(WebAuthn.register(response, challenge, globe))
-      . assert(_ == WebAuthn.Error.Reason.Ceremony(t"webauthn.get"))
+      . assert(_ == WebAuthn.Error.Reason.Ceremony("webauthn.get"))
 
       test(m"An assertion replayed against a fresh challenge is refused"):
         val authenticator = SecurityKey()
@@ -455,11 +455,11 @@ object Tests extends Suite("webauthn", m"Chatelaine tests"):
       test(m"An assertion from another origin is refused"):
         val authenticator = SecurityKey()
         val credential = enrol(authenticator)
-        authenticator.location = t"https://globe.example.evil.example"
+        authenticator.location = "https://globe.example.evil.example"
         val challenge = WebAuthn.Challenge()
         val response = authenticator.get(WebAuthn.authentication(globe, challenge))
         refused(WebAuthn.authenticate(response, challenge, globe, credential))
-      . assert(_ == WebAuthn.Error.Reason.Origin(t"https://globe.example.evil.example"))
+      . assert(_ == WebAuthn.Error.Reason.Origin("https://globe.example.evil.example"))
 
       test(m"An assertion signed by another authenticator's key is refused"):
         val authenticator = SecurityKey()
@@ -487,5 +487,5 @@ object Tests extends Suite("webauthn", m"Chatelaine tests"):
       . assert(_ == WebAuthn.Error.Reason.Unverified)
 
       test(m"A response that is not a credential is malformed"):
-        refused(WebAuthn.register(t"""{"id":"AA"}""".read[Json], WebAuthn.Challenge(), globe))
-      . assert(_ == WebAuthn.Error.Reason.Malformed(t"the registration response"))
+        refused(WebAuthn.register("""{"id":"AA"}""".read[Json], WebAuthn.Challenge(), globe))
+      . assert(_ == WebAuthn.Error.Reason.Malformed("the registration response"))

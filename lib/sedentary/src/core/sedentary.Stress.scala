@@ -44,7 +44,6 @@ import contingency.*
 import digression.*
 import fulminate.*
 import galilei.*
-import gossamer.*
 import hellenism.*
 import jacinta.*
 import parasite.*
@@ -633,7 +632,7 @@ extends Rig:
             if failed then
               import turbulence.stdios.javaLangSystemStdio
               import termcapDefinitions.basicTermcap
-              turbulence.Err.println(s"a worker failed at N=$n: ${failure.get}".tt)
+              turbulence.Err.println(s"a worker failed at N=$n: ${failure.get}")
 
             val ok = !oom.get && !failed && !thrash && (!slo || compliantBp >= targetBp)
 
@@ -680,7 +679,7 @@ extends Rig:
     runner.declare
       ( testId,
         Entry.Kind.Stress,
-        Axis.Spec(t"N", Axis.Domain.Integral, emergent = true),
+        Axis.Spec("N", Axis.Domain.Integral, emergent = true),
         start.toDouble,
         limit.toDouble )
 

@@ -47,15 +47,15 @@ private[punctuation] final class LinkRefs:
   // upper-casing handles a broader set of Unicode case-equivalences (e.g.
   // ẞ ↔ SS) that the spec's case-fold semantics require.
   def normalize(label: Text): Text =
-    val s = label.s
-    val n = s.length
+    val s = label
+    val n = Primitive.length(s)
     val builder = TextBuilder()
     var i = 0
     var inSpace = false
     var trimmingLeft = true
 
     while i < n do
-      val c = s.charAt(i)
+      val c = Primitive.charAt(s, i)
 
       if c == ' ' || c == '\t' || c == '\n' || c == '\r' then
         if !trimmingLeft then inSpace = true
@@ -67,7 +67,7 @@ private[punctuation] final class LinkRefs:
       i += 1
     // Approximation of Unicode case-fold: lower-then-upper handles cases like
     // ẞ → ß → SS that a single direction misses.
-    builder().s.toLowerCase.nn.toUpperCase.nn.tt
+    Primitive.toUpperCase(Primitive.toLowerCase(builder()))
 
   // First definition wins (per CommonMark).
   def add(ref: Markdown.LinkRef): Unit =

@@ -52,13 +52,13 @@ object Strings:
     new String(bytes, offset, length, StandardCharsets.US_ASCII)
 
   inline def utf8Bytes(string: String): Array[Byte]^{} =
-    Array.unsafeFrozen(string.getBytes(StandardCharsets.UTF_8).nn)
+    Array.unsafeFrozen(Primitive.getBytes(string, StandardCharsets.UTF_8.nn))
 
   inline def latin1Bytes(string: String): Array[Byte]^{} =
-    Array.unsafeFrozen(string.getBytes(StandardCharsets.ISO_8859_1).nn)
+    Array.unsafeFrozen(Primitive.getBytes(string, StandardCharsets.ISO_8859_1.nn))
 
   inline def asciiBytes(string: String): Array[Byte]^{} =
-    Array.unsafeFrozen(string.getBytes(StandardCharsets.US_ASCII).nn)
+    Array.unsafeFrozen(Primitive.getBytes(string, StandardCharsets.US_ASCII.nn))
 
   inline def utf8(bytes: scala.Array[Byte]): String = utf8(bytes, 0, bytes.length)
   inline def latin1(bytes: scala.Array[Byte]): String = latin1(bytes, 0, bytes.length)

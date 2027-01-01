@@ -61,7 +61,7 @@ object Tests extends Suite("serialization", m"Monotonous tests"):
       // `Text.deserialize` produces. Strides not aligned to the group size
       // exercise the carry at every intra-group offset.
       def chunks(text: Text, size: Int): (Stream[Text] over Credit)^ =
-        Stream(Iterator.from(text.s.grouped(size).map(_.tt)))
+        Stream(Iterator(text.slices(size)*))
 
       val base64Text = allNumbers.serialize[Base64]
       val hexText = allNumbers.serialize[Hex]
@@ -84,86 +84,86 @@ object Tests extends Suite("serialization", m"Monotonous tests"):
     test(m"Serialize to Binary"):
       import alphabets.binaryStandard
       numbers.serialize[Binary]
-    . assert(_ == t"000000000000000100000010000000111000001110000010100000011000000011111100111111011111111011111111")
+    . assert(_ == "000000000000000100000010000000111000001110000010100000011000000011111100111111011111111011111111")
 
     test(m"Serialize to Octal"):
       import alphabets.octalStandard
       numbers.serialize[Octal]
-    . assert(_ == t"00000402007016024030037477377377")
+    . assert(_ == "00000402007016024030037477377377")
 
     test(m"Serialize to Hex"):
       import alphabets.hexLowerCase
       numbers.serialize[Hex]
-    . assert(_ == t"0001020383828180fcfdfeff")
+    . assert(_ == "0001020383828180fcfdfeff")
 
     test(m"Serialize to BASE32"):
       import alphabets.base32UpperCase
       numbers.serialize[Base32]
-    . assert(_ == t"AAAQEA4DQKAYB7H5737Q====")
+    . assert(_ == "AAAQEA4DQKAYB7H5737Q====")
 
     test(m"Serialize to BASE64"):
       import alphabets.base64Standard
       numbers.serialize[Base64]
-    . assert(_ == t"AAECA4OCgYD8/f7/")
+    . assert(_ == "AAECA4OCgYD8/f7/")
 
     import strategies.throwUnsafely
 
     test(m"Deserialize from Binary"):
       import alphabets.binaryStandard
-      t"000000000000000100000010000000111000001110000010100000011000000011111100111111011111111011111111".deserialize[Binary].to[List]
+      "000000000000000100000010000000111000001110000010100000011000000011111100111111011111111011111111".deserialize[Binary].to[List]
     . assert(_ == numberList)
 
     test(m"Deserialize from Octal"):
       import alphabets.octalStandard
-      t"00000402007016024030037477377377".deserialize[Octal].to[List]
+      "00000402007016024030037477377377".deserialize[Octal].to[List]
     . assert(_ == numberList)
 
     test(m"Deserialize from Hex"):
       import alphabets.hexLowerCase
-      t"0001020383828180fcfdfeff".deserialize[Hex].to[List]
+      "0001020383828180fcfdfeff".deserialize[Hex].to[List]
     . assert(_ == numberList)
 
     test(m"Deserialize from BASE32"):
       import alphabets.base32UpperCase
-      t"AAAQEA4DQKAYB7H5737Q====".deserialize[Base32].to[List]
+      "AAAQEA4DQKAYB7H5737Q====".deserialize[Base32].to[List]
     . assert(_ == numberList)
 
     test(m"Deserialize from BASE64"):
       import alphabets.base64Standard
-      t"AAECA4OCgYD8/f7/".deserialize[Base64].to[List]
+      "AAECA4OCgYD8/f7/".deserialize[Base64].to[List]
     . assert(_ == numberList)
 
     test(m"Tolerant BASE32"):
       import alphabets.base32LowerCase
-      t"AAAQEA4DQKAYB7H5737Q====".deserialize[Base32].to[List]
+      "AAAQEA4DQKAYB7H5737Q====".deserialize[Base32].to[List]
     . assert(_ == numberList)
 
     test(m"Intolerant BASE32"):
       capture[Serialization.Error]:
         import alphabets.base32StrictLowerCase
-        t"AAAQEA4DQKAYB7H5737Q====".deserialize[Base32].to[List]
+        "AAAQEA4DQKAYB7H5737Q====".deserialize[Base32].to[List]
     . assert(_ == Serialization.Error(0, 'A'))
 
     test(m"Extended-hex BASE32 reads the other case as the same digits"):
       import alphabets.base32ExtendedHexUpperCase
-      (t"vvvvvvvv".deserialize[Base32].to[List], t"VVVVVVVV".deserialize[Base32].to[List])
+      ("vvvvvvvv".deserialize[Base32].to[List], "VVVVVVVV".deserialize[Base32].to[List])
     . assert { (lower, upper) => lower == upper }
 
     test(m"Crockford BASE32 reads a lower-case L as one"):
       import alphabets.base32Crockford
-      (t"llllllll".deserialize[Base32].to[List], t"11111111".deserialize[Base32].to[List])
+      ("llllllll".deserialize[Base32].to[List], "11111111".deserialize[Base32].to[List])
     . assert { (letters, digits) => letters == digits }
 
     test(m"Octal does not read a padding character as a digit"):
       capture[Serialization.Error]:
         import alphabets.octalStandard
-        t"01=".deserialize[Octal].to[List]
+        "01=".deserialize[Octal].to[List]
     . assert(_ == Serialization.Error(2, '='))
 
     test(m"Bad character offset"):
       capture[Serialization.Error]:
         import alphabets.base32LowerCase
-        t"AAAQEA4?DQKAYB7H5737Q====".deserialize[Base32].to[List]
+        "AAAQEA4?DQKAYB7H5737Q====".deserialize[Base32].to[List]
     . assert(_ == Serialization.Error(7, '?'))
 
     given Seed = Seed(1L)
@@ -232,7 +232,7 @@ object Tests extends Suite("serialization", m"Monotonous tests"):
       def byte(index: Int): Byte = (index*37 + 11).toByte
       def raw(length: Int): scala.Array[Byte] = scala.Array.tabulate(length)(byte)
       def bytes(length: Int): Data = Array.from((0 until length).map(byte))
-      def jdk(length: Int): Text = java.util.HexFormat.of.nn.formatHex(raw(length)).nn.tt
+      def jdk(length: Int): Text = java.util.HexFormat.of.nn.formatHex(raw(length)).nn
 
       test(m"Hex in lower case agrees with the JDK at every length"):
         import alphabets.hexLowerCase
@@ -281,18 +281,18 @@ object Tests extends Suite("serialization", m"Monotonous tests"):
 
         (0 until 80).to(List).map: position =>
           capture[Serialization.Error]:
-            (text.keep(position) + t"g" + text.skip(position + 1)).deserialize[Hex]
+            (text.keep(position) + "g" + text.skip(position + 1)).deserialize[Hex]
 
       . assert(_ == (0 until 80).to(List).map(Serialization.Error(_, 'g')))
 
       test(m"A character beyond Latin-1 is reported where it is"):
         import alphabets.hexLowerCase
-        capture[Serialization.Error](t"0123Ω567".deserialize[Hex])
+        capture[Serialization.Error]("0123Ω567".deserialize[Hex])
       . assert(_ == Serialization.Error(4, 'Ω'))
 
       test(m"Strict lower-case hex refuses an upper-case digit"):
         import alphabets.hexStrictLowerCase
-        capture[Serialization.Error](t"00a0A0".deserialize[Hex])
+        capture[Serialization.Error]("00a0A0".deserialize[Hex])
       . assert(_ == Serialization.Error(4, 'A'))
 
     suite(m"Base64 at every length"):
@@ -304,10 +304,10 @@ object Tests extends Suite("serialization", m"Monotonous tests"):
       def byte(index: Int): Byte = (index*37 + 11).toByte
       def raw(length: Int): scala.Array[Byte] = scala.Array.tabulate(length)(byte)
       def bytes(length: Int): Data = Array.from((0 until length).map(byte))
-      def jdk(length: Int): Text = java.util.Base64.getEncoder.nn.encodeToString(raw(length)).nn.tt
+      def jdk(length: Int): Text = java.util.Base64.getEncoder.nn.encodeToString(raw(length)).nn
 
       def unpadded(length: Int): Text =
-        java.util.Base64.getEncoder.nn.withoutPadding.nn.encodeToString(raw(length)).nn.tt
+        java.util.Base64.getEncoder.nn.withoutPadding.nn.encodeToString(raw(length)).nn
 
       test(m"Base64 from the JDK decodes at every length"):
         import alphabets.base64Standard
@@ -328,13 +328,13 @@ object Tests extends Suite("serialization", m"Monotonous tests"):
 
         (0 until 80).to(List).map: position =>
           capture[Serialization.Error]:
-            (text.keep(position) + t"!" + text.skip(position + 1)).deserialize[Base64]
+            (text.keep(position) + "!" + text.skip(position + 1)).deserialize[Base64]
 
       . assert(_ == (0 until 80).to(List).map(Serialization.Error(_, '!')))
 
       test(m"A Base64 character beyond Latin-1 is reported where it is"):
         import alphabets.base64Standard
-        capture[Serialization.Error](t"QUJDREΩGSA==".deserialize[Base64])
+        capture[Serialization.Error]("QUJDREΩGSA==".deserialize[Base64])
       . assert(_ == Serialization.Error(6, 'Ω'))
 
     suite(m"Streaming serialization tests"):
@@ -391,7 +391,7 @@ object Drain:
       case _ => ()
 
     recur()
-    Universal.toString(builder).tt
+    Universal.toString(builder)
 
   def data(stream: (Stream[Data] over Credit)^, credit: Int = 7): Data =
     val target = java.io.ByteArrayOutputStream()

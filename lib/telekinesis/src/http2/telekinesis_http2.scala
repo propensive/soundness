@@ -63,9 +63,9 @@ extends Sessional uses parasite.threads:
     import Connect.Error.Reason.*
 
     val scheme: Text = target.scheme.name
-    val secure: Boolean = scheme == t"https"
+    val secure: Boolean = scheme == "https"
 
-    if scheme != t"http" && scheme != t"https" then abort(Connect.Error(Unknown))
+    if scheme != "http" && scheme != "https" then abort(Connect.Error(Unknown))
 
     val defaultPort: Int = if secure then 443 else 80
     val host: Host = target.host.or(abort(Connect.Error(Dns)))
@@ -90,7 +90,7 @@ extends Sessional uses parasite.threads:
 
       try
         duplex.alpnProtocol match
-          case t"h2" =>
+          case "h2" =>
             // The `:authority` pseudo-header omits a default port, like browsers do.
             val authority: Text = if port == 443 then host.show else t"${host.show}:$port"
 
@@ -136,7 +136,7 @@ private[telekinesis] def secureConnect(host: Host, port: Int)
   ( using Tactic[Connect.Error] )
 :   Duplex =
 
-  val alpn: Tls = Tls(tls.context, tls.verify, List(t"h2", t"http/1.1"), tls.versions)
+  val alpn: Tls = Tls(tls.context, tls.verify, List("h2", "http/1.1"), tls.versions)
 
   mitigate:
     case error: Socket.Error => socketConnectError(error)

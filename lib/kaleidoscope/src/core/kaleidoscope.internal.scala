@@ -88,7 +88,7 @@ object internal:
     // correspond to the source literal; unknown origins make errors fall back to the whole
     // expansion.
     val parts = this.parts(context)
-    def regex(part: String): String = Glob.parse(Text(part)).regex.s
+    def regex(part: String): String = Glob.parse(Text(part)).regex
 
     extractor
       ( List.prepend(parts.tail.map("([^/\\\\]*)"+regex(_)), regex(parts.head)),
@@ -110,7 +110,7 @@ object internal:
     // substitutions, since a substitution binds the capture group that immediately follows it.
     // An index at end-of-input (an unclosed group, say) is clamped onto the last character.
     def fail(error: Regex.Error): Nothing =
-      val length = parts.map(_.length).total
+      val length = parts.map(Primitive.length(_)).total
       val offset = error.index.min(length - 1).max(0)
       // The mark says where, so the message gives the reason alone, without the index the
       // error carries when it is raised as the code runs.
@@ -156,7 +156,7 @@ object internal:
         given Tactic.Halt[Motif.Error, Motif] = new Tactic.Halt[Motif.Error, Motif]:
           override def abort(error: Diagnostics ?=> Motif.Error): Nothing =
             val failure = error
-            val length = parts.map(_.length).total
+            val length = parts.map(Primitive.length(_)).total
             val offset = failure.index.min(length - 1).max(0)
 
             halt
@@ -177,7 +177,7 @@ object internal:
     // backtracks nor tracks threads.
     val fsa: Term of Optional[Fsa] = re2Motif match
       case Some(compiled) if types.length == 0 =>
-        val key: Term of String = Term(compiled.pattern.s)
+        val key: Term of String = Term(compiled.pattern)
 
         praxinoscope.internal.matcher(compiled.program).lay[Term of Optional[Fsa]]('{Unset}):
           generated => '{Fsa.of($key)($generated): Optional[Fsa]}

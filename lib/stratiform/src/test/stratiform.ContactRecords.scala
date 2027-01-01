@@ -43,12 +43,12 @@ import Tels.{Field, Polarity, Reference, Scalar, Struct}
 // optional `email` (String scalar), and a required `age` (identifier).
 object ContactSchemaFixture:
   val tels: Tels = Tels(
-    name     = t"contact",
+    name     = "contact",
     document = Struct(
       members = Array(
-        Field(Polarity.Implicit, Polarity.Implicit, t"name",  Scalar(Array(t"string")),     Unset),
-        Field(Polarity.Loose,    Polarity.Implicit, t"email", Scalar(Array(t"string")),     Unset),
-        Field(Polarity.Implicit, Polarity.Implicit, t"age",   Scalar(Array(t"identifier")), Unset)),
+        Field(Polarity.Implicit, Polarity.Implicit, "name",  Scalar(Array("string")),     Unset),
+        Field(Polarity.Loose,    Polarity.Implicit, "email", Scalar(Array("string")),     Unset),
+        Field(Polarity.Implicit, Polarity.Implicit, "age",   Scalar(Array("identifier")), Unset)),
       validators = Array.empty),
     layers   = Array.empty,
     sigil    = Unset,
@@ -64,10 +64,10 @@ object ContactRecords extends Tel.Provider(ContactSchemaFixture.tels)
 // A second schema with a Flag-typed field for the boolean records test.
 object FeatureSchemaFixture:
   val tels: Tels = Tels(
-    name     = t"feature",
+    name     = "feature",
     document = Struct(
       members    = Array
-                    (Field(Polarity.Loose, Polarity.Implicit, t"enabled", Tels.Flag, Unset)),
+                    (Field(Polarity.Loose, Polarity.Implicit, "enabled", Tels.Flag, Unset)),
       validators = Array.empty),
     layers   = Array.empty,
     sigil    = Unset,
@@ -81,15 +81,15 @@ object FeatureRecords extends Tel.Provider(FeatureSchemaFixture.tels)
 // layer `with-email`, so `email` reads as optional although the layer declares it required.
 object LayeredSchemaFixture:
   val tels: Tels = Tels(
-    name     = t"layered",
+    name     = "layered",
     document = Struct(
-      members    = Array(Field(Polarity.Implicit, Polarity.Implicit, t"name", Scalar(Array(t"string")), Unset)),
+      members    = Array(Field(Polarity.Implicit, Polarity.Implicit, "name", Scalar(Array("string")), Unset)),
       validators = Array.empty),
     layers   = Array(
       Tels.Layer(
-        t"with-email",
+        "with-email",
         Struct(
-          members    = Array(Field(Polarity.Implicit, Polarity.Implicit, t"email", Scalar(Array(t"string")), Unset)),
+          members    = Array(Field(Polarity.Implicit, Polarity.Implicit, "email", Scalar(Array("string")), Unset)),
           validators = Array.empty),
         Array.empty, Array.empty, Array.empty)),
     sigil    = Unset,
@@ -104,21 +104,21 @@ object LayeredRecords extends Tel.Provider(LayeredSchemaFixture.tels)
 // optional reference to the `Person` record, and a repeatable one.
 object TroupeSchemaFixture:
   val person: Tels.RecordDefinition = Tels.RecordDefinition(
-    t"Person",
+    "Person",
     Array(
-      Field(Polarity.Implicit, Polarity.Implicit, t"name", Scalar(Array(t"string")),     Unset),
-      Field(Polarity.Loose,    Polarity.Implicit, t"part", Scalar(Array(t"identifier")), Unset)),
+      Field(Polarity.Implicit, Polarity.Implicit, "name", Scalar(Array("string")),     Unset),
+      Field(Polarity.Loose,    Polarity.Implicit, "part", Scalar(Array("identifier")), Unset)),
     Array.empty)
 
   val tels: Tels = Tels(
-    name     = t"troupe",
+    name     = "troupe",
     document = Struct(
       members = Array(
-        Field(Polarity.Implicit, Polarity.Implicit, t"name",     Scalar(Array(t"string")), Unset),
-        Field(Polarity.Implicit, Polarity.Loose,    t"tag",      Scalar(Array(t"string")), Unset),
-        Field(Polarity.Implicit, Polarity.Implicit, t"director", Reference(t"Person"),     Unset),
-        Field(Polarity.Loose,    Polarity.Implicit, t"prompter", Reference(t"Person"),     Unset),
-        Field(Polarity.Implicit, Polarity.Loose,    t"player",   Reference(t"Person"),     Unset)),
+        Field(Polarity.Implicit, Polarity.Implicit, "name",     Scalar(Array("string")), Unset),
+        Field(Polarity.Implicit, Polarity.Loose,    "tag",      Scalar(Array("string")), Unset),
+        Field(Polarity.Implicit, Polarity.Implicit, "director", Reference("Person"),     Unset),
+        Field(Polarity.Loose,    Polarity.Implicit, "prompter", Reference("Person"),     Unset),
+        Field(Polarity.Implicit, Polarity.Loose,    "player",   Reference("Person"),     Unset)),
       validators = Array.empty),
     layers   = Array.empty,
     sigil    = Unset,
@@ -132,28 +132,28 @@ object TroupeRecords extends Tel.Provider(TroupeSchemaFixture.tels)
 object ProfileSchemaFixture:
   val bio: Struct =
     Struct
-      ( Array(Field(Polarity.Implicit, Polarity.Loose, t"line", Scalar(Array(t"string")), Unset)),
+      ( Array(Field(Polarity.Implicit, Polarity.Loose, "line", Scalar(Array("string")), Unset)),
         Array.empty )
 
   val tels: Tels = Tels(
-    name     = t"profile",
+    name     = "profile",
     document = Struct(
       members = Array(
-        Field(Polarity.Implicit, Polarity.Implicit, t"first-name", Scalar(Array(t"string")), Unset),
-        Field(Polarity.Implicit, Polarity.Implicit, t"handle",     Scalar(Array(t"handle")), Unset),
-        Field(Polarity.Loose,    Polarity.Implicit, t"bio",        bio,                      Unset),
-        Tels.SelectRef(Polarity.Loose, Polarity.Implicit, t"Status")),
+        Field(Polarity.Implicit, Polarity.Implicit, "first-name", Scalar(Array("string")), Unset),
+        Field(Polarity.Implicit, Polarity.Implicit, "handle",     Scalar(Array("handle")), Unset),
+        Field(Polarity.Loose,    Polarity.Implicit, "bio",        bio,                      Unset),
+        Tels.SelectRef(Polarity.Loose, Polarity.Implicit, "Status")),
       validators = Array.empty),
     layers   = Array.empty,
     sigil    = Unset,
     records  = Array.empty,
     scalars  = Array.empty,
     selects  = Array(Tels.SelectDefinition(
-      name       = t"Status",
+      name       = "Status",
       variants   = Array(
-        Tels.Variant(t"active",   Tels.Flag),
-        Tels.Variant(t"archived", Tels.Flag),
-        Tels.Variant(t"note",     Scalar(Array(t"string")))),
+        Tels.Variant("active",   Tels.Flag),
+        Tels.Variant("archived", Tels.Flag),
+        Tels.Variant("note",     Scalar(Array("string")))),
       validators = Array.empty)))
 
 object ProfileRecords extends Tel.Provider(ProfileSchemaFixture.tels)
@@ -164,10 +164,10 @@ case class Handle(name: Text) derives Discernible
 // A required sigil, read by the provider's `sigil` reader
 object SigilSchemaFixture:
   val tels: Tels = Tels(
-    name     = t"marks",
+    name     = "marks",
     document = Struct(
       members = Array(
-        Field(Polarity.Implicit, Polarity.Implicit, t"mark", Scalar(Array(t"sigil")), Unset)),
+        Field(Polarity.Implicit, Polarity.Implicit, "mark", Scalar(Array("sigil")), Unset)),
       validators = Array.empty),
     layers   = Array.empty,
     sigil    = Unset,

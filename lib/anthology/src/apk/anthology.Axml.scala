@@ -51,8 +51,8 @@ import vacuous.*
 // carries. So AXML has its own small model here, in the Android layer that owns that knowledge.
 object Axml:
   // The Android resources namespace, and the prefix a manifest conventionally binds it to.
-  val androidUri: Text = t"http://schemas.android.com/apk/res/android"
-  val androidPrefix: Text = t"android"
+  val androidUri: Text = "http://schemas.android.com/apk/res/android"
+  val androidPrefix: Text = "android"
 
   // A typed attribute value: Android reads each attribute at a specific `TypedValue` type, so
   // the encoder must commit to one rather than emit every value as a string.
@@ -262,9 +262,9 @@ object Axml:
 
     val offsets = entries.map: entry =>
       val offset = data.position
-      val chars = entry.s
+      val chars = entry
       data.u16(chars.length)
-      for index <- 0 until chars.length do data.u16(chars.charAt(index).toInt)
+      for index <- 0 until chars.length do data.u16(Primitive.charAt(chars, index).toInt)
       data.u16(0)                          // NUL terminator
       offset
 

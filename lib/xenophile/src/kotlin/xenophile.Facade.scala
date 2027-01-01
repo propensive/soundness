@@ -35,12 +35,12 @@ package xenophile
 import scala.language.dynamics
 
 import anticipation.*
-import gossamer.*
 import prepositional.*
 import rudiments.*
 import stenography.*
 import vacuous.*
 
+import gossamer.collationComparable, gossamer.collations.codepointCollation
 import murmuration.to
 import rudiments.sortingAlgorithms.timsort
 
@@ -53,15 +53,15 @@ object Facade extends prophesy.Completable:
   :   List[prophesy.Completion] =
 
     // The receiver is the stock API's, as `Completable` has it; it is read as Gigantism's.
-    val recorded = Xenophile.refinements(gigantism.Type(receiver)).to(Map)(t"Transport")
+    val recorded = Xenophile.refinements(gigantism.Type(receiver)).to(Map)("Transport")
 
     recorded.lay(Nil): transport =>
       val className =
-        transport.dealias.classSymbol.let(_.fullName.s.replace("$.", ".").nn.tt)
+        transport.dealias.classSymbol.let: value => Primitive.replace(value.fullName, "$.", ".")
 
       className.let: className =>
         Kotlin.Dialect.resolve(className).lay(List[prophesy.Completion]()): members =>
-          members.to[List].order(_(0).s).map: (name, prototype) =>
+          members.to[List].order(_(0)).map: (name, prototype) =>
             // The `Optional` parameter list is bound to a typed local before it is read
             // (`wildApprox`).
             val declared: Optional[List[Foreign.Type]] = prototype.parameters

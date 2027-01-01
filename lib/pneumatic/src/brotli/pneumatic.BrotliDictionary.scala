@@ -63,9 +63,9 @@ private[pneumatic] object BrotliDictionary:
   def data: Array[Byte]^{} = BrotliDictionaryData.data
 
   private def uni(s: String): Array[Byte]^{} =
-    val out = Array.allocate[Byte](s.length)
+    val out = Array.allocate[Byte](Primitive.length(s))
     var i = 0
-    while i < s.length do { out(i) = s.charAt(i).toByte; i += 1 }
+    while i < Primitive.length(s) do { out(i) = Primitive.charAt(s, i).toByte; i += 1 }
     Array.freeze(out)
 
   final class Transform(prefixString: String, val kind: Int, suffixString: String):

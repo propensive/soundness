@@ -32,11 +32,6 @@
                                                                                                   */
 package anticipation
 
-extension (texts: Iterable[Text])
-  transparent inline def ss: Iterable[String] = texts.map(_.s)
-
-extension (string: String) def tt: Text = Text(string)
-
 // The text of a primitive value, as it is written in source: decimal digits for an integer, the
 // character itself, `true` or `false`. A `Double` or a `Float` has no one text, so no `tt`.
 extension (int: Int) def tt: Text = Text(String.valueOf(int).nn)
@@ -49,5 +44,3 @@ extension (boolean: Boolean) def tt: Text = Text(String.valueOf(boolean).nn)
 // The identifier of an enumeration's case, as its definition gives it. A format which wants another
 // name for it transforms this one, through `distillate.Identifiable`.
 extension (value: scala.reflect.Enum) def identifier: Text = Text(Universal.toString(value))
-
-export internal.Text

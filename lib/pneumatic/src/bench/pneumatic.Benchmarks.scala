@@ -97,8 +97,8 @@ object Benchmarks extends Suite("compression-bench", m"Pneumatic benchmarks: XZ,
     while builder.length < (4 << 20) do
       seed = (seed*6364136223846793005L + 1442695040888963407L)
       val word = vocabulary(((seed >>> 33)%vocabulary.length).toInt)
-      if sentence == 0 then builder.append(word.charAt(0).majuscule)
-      builder.append(word, if sentence == 0 then 1 else 0, word.length)
+      if sentence == 0 then builder.append(Primitive.charAt(word, 0).majuscule)
+      builder.append(word, if sentence == 0 then 1 else 0, Primitive.length(word))
       sentence += 1
 
       if sentence >= 8 + ((seed >>> 20)%9).toInt then
@@ -106,7 +106,7 @@ object Benchmarks extends Suite("compression-bench", m"Pneumatic benchmarks: XZ,
         sentence = 0
       else builder.append(' ')
 
-    Data(String(builder).getBytes("UTF-8").nn*)
+    Data(Primitive.getBytes(String(builder), "UTF-8")*)
 
   lazy val textArray: scala.Array[Byte] = Universal.cast[scala.Array[Byte]](text)
 

@@ -66,18 +66,18 @@ extension (uds: Uds)
 
     val channel = jnc.ServerSocketChannel.open(jn.StandardProtocolFamily.UNIX).nn
     channel.configureBlocking(true)
-    channel.bind(jn.UnixDomainSocketAddress.of(uds.address.s))
+    channel.bind(jn.UnixDomainSocketAddress.of(uds.address))
 
     if ownerOnly && jnf.FileSystems.getDefault.nn.supportedFileAttributeViews.nn.contains("posix")
     then
       jnf.Files.setPosixFilePermissions
-        ( jnf.Path.of(uds.address.s),
+        ( jnf.Path.of(uds.address),
           jnf.attribute.PosixFilePermissions.fromString("rw-------") )
 
     Log.info(Socket.Event.Listening(uds.address))
 
     def peer(client: jnc.SocketChannel): Optional[Text] = safely:
-      client.getOption(jdk.net.ExtendedSocketOptions.SO_PEERCRED).nn.user().nn.getName().nn.tt
+      client.getOption(jdk.net.ExtendedSocketOptions.SO_PEERCRED).nn.user().nn.getName().nn
 
     val bindLoop = loop:
       safely:

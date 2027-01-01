@@ -87,9 +87,9 @@ object Inspection:
     def failed(detail: Text): Inspection.Error = Inspection.Error(Reason.InspectionFailed(detail))
 
     mitigate:
-      case Io.Error(_, _, _, _) => failed(t"a file could not be read")
-      case Path.Error(_, _)     => failed(t"a path was malformed")
-      case Zip.Error(_)         => failed(t"a jar was malformed")
+      case Io.Error(_, _, _, _) => failed("a file could not be read")
+      case Path.Error(_, _)     => failed("a path was malformed")
+      case Zip.Error(_)         => failed("a jar was malformed")
 
     . protect:
         val entries: List[Path on Local] = classpath.map(_.as[Path on Local])
@@ -114,8 +114,8 @@ object Inspection:
             val duplicate = "duplicate key "
 
             val reason =
-              if error.construct.s.startsWith(duplicate)
-              then Reason.DuplicateKey(error.construct.s.drop(duplicate.length).tt)
+              if Primitive.startsWith(error.construct, duplicate)
+              then Reason.DuplicateKey(Primitive.substring(error.construct, duplicate.length))
               else Reason.Unencodable(error.construct)
 
             abort(Inspection.Error(reason))
@@ -136,16 +136,16 @@ object Inspection:
     val containing: Optional[Path on Local] = directories.seek(_.precedes(file))
 
     containing.let: directory =>
-      file.descent.dropRight(directory.descent.length).reverse.to(List).join(t"/")
+      file.descent.dropRight(directory.descent.length).reverse.to(List).join("/")
 
     . or:
-        val scope = Universe.index(t"", Unpickler(data))
+        val scope = Universe.index("", Unpickler(data))
         val packages = scope.owners.values.sweep { case pkg: Text => pkg }
         val name = file.name
 
         packages.head match
-          case pkg: Text if pkg != t"" && pkg != t"<empty>" =>
-            t"${pkg.s.replace('.', '/').nn}/$name"
+          case pkg: Text if pkg != "" && pkg != "<empty>" =>
+            t"${Primitive.replace(pkg, '.', '/')}/$name"
 
           case _ => name
 
@@ -160,7 +160,7 @@ object Inspection:
             pathTactic: Tactic[Path.Error] )
   extends Universe.Source:
     private def resolve(relative: Text): Path on Local =
-      val names: List[Text] = relative.cut(t"/").filter(_ != t"")
+      val names: List[Text] = relative.cut("/").filter(_ != "")
       names.fold(root): (path: Path on Local, name: Text) => path / name
 
     def read(path: Text): Optional[Data] =
@@ -181,16 +181,17 @@ object Inspection:
 
     private lazy val entries: Map[Text, Zip.Entry] =
       def named(entry: Zip.Entry): (Text, Zip.Entry) =
-        (entry.ref.encode.s.stripPrefix("/").tt, entry)
+        (entry.ref.encode.stdlib.stripPrefix("/"), entry)
 
       zipfile.entries.filter(!_.directory).map(named).to[Map]
 
     private lazy val directories: Map[Text, List[Text]] =
-      def directoryOf(name: Text): Text = name.s.lastIndexOf('/') match
-        case -1    => t""
-        case index => name.s.substring(0, index).nn.tt
+      def directoryOf(name: Text): Text = Primitive.lastIndexOf(name, '/') match
+        case -1    => ""
+        case index => Primitive.substring(name, 0, index)
 
-      def simpleName(name: Text): Text = name.s.substring(name.s.lastIndexOf('/') + 1).nn.tt
+      def simpleName(name: Text): Text =
+        Primitive.substring(name, Primitive.lastIndexOf(name, '/') + 1)
 
       entries.keys.to[List].group(directoryOf).map(_.map(simpleName))
 

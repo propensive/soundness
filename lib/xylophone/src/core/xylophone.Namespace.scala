@@ -51,7 +51,7 @@ object Namespace:
     type Topic = uri
 
   inline def apply[prefix <: Label, uri <: Label](): Bound[prefix, uri] =
-    Bound[prefix, uri](constValue[prefix].tt, constValue[uri].tt)
+    Bound[prefix, uri](constValue[prefix], constValue[uri])
 
   // The reserved prefix, bound in every document without a declaration
   given xml: ("xml" is Namespace of "http://www.w3.org/XML/1998/namespace") = Namespace()

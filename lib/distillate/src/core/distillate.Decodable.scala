@@ -50,10 +50,12 @@ object Decodable extends Decodable2:
   // Why an integer failed to parse: well-formed digits can only have been out of range. Only
   // ASCII digits are well-formed, as in `Numerals`.
   private def reason(text: Text): Number.Error.Reason =
-    val signed = text.s.startsWith("+") || text.s.startsWith("-")
-    val digits = if signed then text.s.substring(1).nn else text.s
+    val signed = Primitive.startsWith(text, "+") || Primitive.startsWith(text, "-")
+    val digits = if signed then Primitive.substring(text, 1) else text
 
-    val numeric = !digits.isEmpty && digits.forall: char => char >= '0' && char <= '9'
+    val numeric =
+      !Primitive.isEmpty(digits) && digits.stdlib.forall: char => char >= '0' && char <= '9'
+
     if numeric then Number.Error.Reason.OutOfRange else Number.Error.Reason.Unparseable
 
   // The SAM instances below raise through their resolution-scoped tactic, which shares each
@@ -93,14 +95,16 @@ object Decodable extends Decodable2:
   // Exactly one character: empty text, or more than one character, is not a `Char`
   given char: (tactic: Tactic[Character.Error]^)
   =>  ( (Char is Decodable in Text)^{tactic, caps.any} ) =
-    text => if text.s.length == 1 then text.s.charAt(0) else abort(Character.Error(text))
+    text =>
+      if Primitive.length(text) == 1 then Primitive.charAt(text, 0)
+      else abort(Character.Error(text))
 
   // Every `Truth` in scope is consulted, lowercased and trimmed, so `true`/`false` is always
   // read and the spellings in `truths` join it by import.
   given boolean: (tactic: Tactic[Truth.Error]^, truths: Every[Truth])
   =>  ( (Boolean is Decodable in Text)^{tactic, caps.any} ) =
     text =>
-      val normalized: Text = text.s.trim.nn.toLowerCase.nn.tt
+      val normalized: Text = Primitive.toLowerCase(Primitive.trim(text))
 
       truths.values.iterator.map(_(normalized)).find(_.present).optional
       . or(abort(Truth.Error(text)))

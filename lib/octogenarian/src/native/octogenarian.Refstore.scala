@@ -52,6 +52,7 @@ import filesystemOptions.deleteRecursively
 import filesystemOptions.dereferenceSymlinks
 import filesystemOptions.moveAtomically
 import filesystemOptions.overwritePreexisting
+import gossamer.collationComparable, gossamer.collations.codepointCollation
 import murmuration.to
 import sortingAlgorithms.timsort
 
@@ -63,8 +64,8 @@ import sortingAlgorithms.timsort
 private[octogenarian] object Refstore:
   import Git.Error.Reason as Reason
 
-  private val refsPrefix: Text = t"refs/"
-  private val symbolicPrefix: Text = t"ref: "
+  private val refsPrefix: Text = "refs/"
+  private val symbolicPrefix: Text = "ref: "
 
   // Pseudo-refs belong to the worktree's own git directory; `refs/**` to the common one.
   // The element at a position in a list, without a complexity gate: the lists here are short.
@@ -93,28 +94,29 @@ private[octogenarian] object Refstore:
   // `C:\Users\viola\…` (#2528); on any other host, such a text is not absolute.
   def absolute(text: Text): Optional[Path on Local] =
     safely(text.as[Path on Local]).or:
-      if !text.s.matches("[A-Za-z]:/.*") then Unset
-      else safely(text.s.replace('/', '\\').nn.tt.as[Path on Local])
+      if !Primitive.matches(text, "[A-Za-z]:/.*") then Unset
+      else safely(Primitive.replace(text, '/', '\\').as[Path on Local])
 
   // A host path which one of git's own files names: an absolute one as it stands, or else one
   // relative to `base`, which git writes with `/` whatever the host.
   def resolve(base: Path on Local, text: Text)(using Tactic[Git.Error]): Path on Local =
-    absolute(text).or(descend(base, text.cut(t"/").filter(_ != t"")))
+    absolute(text).or(descend(base, text.cut("/").filter(_ != "")))
 
   def location(gitDir: Path on Local, commonDir: Path on Local, name: Text)(using Tactic[Git.Error])
   :   Path on Local =
 
     val base = if name.starts(refsPrefix) then commonDir else gitDir
-    descend(base, name.cut(t"/"))
+    descend(base, name.cut("/"))
 
   // A ref file holds `ref: <name>` or a hash; `FETCH_HEAD` and `MERGE_HEAD` hold one hash per
   // line, the first with a tab-separated description after it.
   private def parseTarget(content: Text): Optional[Git.Backend.Target] =
-    val line = content.trim.cut(t"\n").head
+    val line = content.trim.cut("\n").head
 
     if line.starts(symbolicPrefix) then Git.Backend.Target.Symbolic(line.skip(5).trim)
     else if line.length == 40 then Git.Backend.Target.Direct(Git.Hash.unsafe(line))
-    else if line.length > 40 && (line.s.charAt(40) == '\t' || line.s.charAt(40) == ' ')
+    else if line.length > 40 &&
+      (Primitive.charAt(line, 40) == '\t' || Primitive.charAt(line, 40) == ' ')
     then Git.Backend.Target.Direct(Git.Hash.unsafe(line.keep(40)))
     else Unset
 
@@ -124,8 +126,9 @@ private[octogenarian] object Refstore:
     val file = commonDir / "packed-refs"
 
     if !file.existent() then Nil else
-      Objects.text(file.read[Data]).cut(t"\n").sweep:
-        case line if line.length > 41 && line.s.charAt(40) == ' ' && line.s.charAt(0) != '#' =>
+      Objects.text(file.read[Data]).cut("\n").sweep:
+        case line if line.length > 41 && Primitive.charAt(line, 40) == ' ' &&
+          Primitive.charAt(line, 0) != '#' =>
           (line.skip(41), Git.Hash.unsafe(line.keep(40)))
 
   def read(gitDir: Path on Local, commonDir: Path on Local, name: Text)
@@ -179,7 +182,7 @@ private[octogenarian] object Refstore:
 
               val found =
                 if entry == Directory then loose(child, childName)
-                else if child.name.ends(t".lock") then Nil
+                else if child.name.ends(".lock") then Nil
                 else parseTarget(Objects.text(child.read[Data])) match
                   case Git.Backend.Target.Direct(hash) => List((childName, hash))
                   case _                               => Nil
@@ -190,12 +193,12 @@ private[octogenarian] object Refstore:
 
         recur(directory.children.to[List], Nil)
 
-    val looseRefs = loose(commonDir / "refs", t"refs")
+    val looseRefs = loose(commonDir / "refs", "refs")
     val looseNames = looseRefs.map(_(0)).to[Set]
     val packedRefs = packed(commonDir).filter: (name, _) => !looseNames.has(name)
     val all = looseRefs + packedRefs
     val filtered = prefix.lay(all): prefix => all.filter(_(0).starts(prefix))
-    filtered.order(_(0).s)
+    filtered.order(_(0))
 
   // Takes `<file>.lock` with an exclusive create. A lock already held is reported as `Locked`.
   def lock(file: Path on Local)(block: Path on Local => Unit)
@@ -267,10 +270,10 @@ private[octogenarian] object Refstore:
 
     if file.existent() && packed(commonDir).exists(_(0) == name) then
       lock(file): lockFile =>
-        val kept = Objects.text(file.read[Data]).cut(t"\n").filter: line =>
+        val kept = Objects.text(file.read[Data]).cut("\n").filter: line =>
           !(line.length > 41 && line.skip(41) == name) && line.length > 0
 
-        lockFile.write(Objects.bytes(t"${kept.join(t"\n")}\n"))
+        lockFile.write(Objects.bytes(t"${kept.join("\n")}\n"))
         lockFile.moveTo(file)
 
   // Detaches HEAD at a commit: written directly, where `update` would follow HEAD to its branch.
@@ -285,13 +288,13 @@ private[octogenarian] object Refstore:
     ( using Tactic[Git.Error], Tactic[Io.Error] )
   :   Unit =
 
-    val file = location(gitDir, commonDir, t"HEAD")
+    val file = location(gitDir, commonDir, "HEAD")
 
     lock(file): lockFile =>
       lockFile.write(Objects.bytes(t"${commit.text}\n"))
       lockFile.moveTo(file)
 
-    if logging then log(gitDir, commonDir, t"HEAD", previous, commit, identity, message)
+    if logging then log(gitDir, commonDir, "HEAD", previous, commit, identity, message)
 
   def writeSymbolic(gitDir: Path on Local, commonDir: Path on Local, name: Text, target: Text)
     ( using Tactic[Git.Error], Tactic[Io.Error] )
@@ -316,13 +319,13 @@ private[octogenarian] object Refstore:
   :   Unit =
 
     val base = if name.starts(refsPrefix) then commonDir else gitDir
-    val file = descend(base, List.prepend(name.cut(t"/"), t"logs"))
+    val file = descend(base, List.prepend(name.cut("/"), "logs"))
     val parent: Path on Local = file.parent.or(base)
     ensureDirectory(parent)
     val signature = Git.Signature(identity, Git.Timestamp.now())
     val old = from.lay(Git.Hash.zero.text)(_.text)
     val fresh = to.lay(Git.Hash.zero.text)(_.text)
-    val line = Objects.bytes(t"$old $fresh ${signature.text}\t${message.or(t"")}\n")
+    val line = Objects.bytes(t"$old $fresh ${signature.text}\t${message.or("")}\n")
     val existing = if file.existent() then file.read[Data] else Data()
     file.write(Store.concatenate(existing, line))
 
@@ -332,11 +335,11 @@ private[octogenarian] object Refstore:
   :   List[Git.Reflog.Entry] =
 
     val base = if name.starts(refsPrefix) then commonDir else gitDir
-    val file = descend(base, List.prepend(name.cut(t"/"), t"logs"))
-    val utc = t"+0000"
+    val file = descend(base, List.prepend(name.cut("/"), "logs"))
+    val utc = "+0000"
 
     if !file.existent() then Nil else
-      val lines = Objects.text(file.read[Data]).cut(t"\n").filter(_.length > 0).reverse
+      val lines = Objects.text(file.read[Data]).cut("\n").filter(_.length > 0).reverse
 
       def recur
         ( lines: List[Text], index: Int, acc: List[Git.Reflog.Entry] )
@@ -344,10 +347,10 @@ private[octogenarian] object Refstore:
 
         lines match
           case line :: rest =>
-            val tab = line.s.indexOf('\t')
+            val tab = Primitive.indexOf(line, '\t')
             val head = if tab < 0 then line else line.keep(tab)
-            val message = if tab < 0 then t"" else line.skip(tab + 1)
-            val fields = head.cut(t" ")
+            val message = if tab < 0 then "" else line.skip(tab + 1)
+            val fields = head.cut(" ")
             val hash = Refstore.nth(fields, 1).or(Git.Hash.zero.text)
 
             val timestamp =

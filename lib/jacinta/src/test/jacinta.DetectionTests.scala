@@ -46,17 +46,17 @@ object DetectionTests extends Suite("json-detection", m"Jacinta detection tests"
 
   def run(): Unit =
     test(m"an object is plausibly JSON"):
-      detect(t"{\"key\": 1}")
+      detect("{\"key\": 1}")
     . assert(_ == true)
 
     test(m"an array after whitespace is plausibly JSON"):
-      detect(t"\n  [1, 2, 3]")
+      detect("\n  [1, 2, 3]")
     . assert(_ == true)
 
     test(m"markup is not plausibly JSON"):
-      detect(t"<root/>")
+      detect("<root/>")
     . assert(_ == false)
 
     test(m"an empty stream is not plausibly JSON"):
-      detect(t"")
+      detect("")
     . assert(_ == false)

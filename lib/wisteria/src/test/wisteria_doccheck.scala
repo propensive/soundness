@@ -33,7 +33,7 @@ object DerivationTutorial:
       value =>
         fields(value):
           [field] => field => t"$label=${contextual.present(field)}"
-        . join(t"${typeName[derivation]}(", t", ", t")")
+        . join(t"${typeName[derivation]}(", ", ", ")")
 
     inline def disjunction[derivation: SumReflection]: Presentation[derivation] =
       value =>
@@ -45,7 +45,7 @@ object DerivationTutorial:
 
   case class Person(name: Text, age: Int) derives Presentation
 
-  Person(t"Hamlet", 30).present   // t"Person(name=Hamlet, age=30)"
+  Person("Hamlet", 30).present   // t"Person(name=Hamlet, age=30)"
 
   trait Labels[value]:
     def labels: List[Text]
@@ -69,15 +69,15 @@ object DerivationTutorial:
 
   object Parsing extends ProductDerivation[Parsing]:
     given Parsing[Text] = identity(_)
-    given Parsing[Int] = _.s.toInt
+    given Parsing[Int] = Integer.parseInt(_)
 
     inline def conjunction[derivation <: Product: ProductReflection]: Parsing[derivation] =
       text =>
-        val columns = text.cut(t",")
+        val columns = text.cut(",")
         build[derivation]:
-          [field] => parsing => parsing.parse(columns(Ordinal.zerary(index)).or(t""))
+          [field] => parsing => parsing.parse(columns(Ordinal.zerary(index)).or(""))
 
-  Parsing.derived[Person].parse(t"Hamlet,30")   // Person(t"Hamlet", 30)
+  Parsing.derived[Person].parse("Hamlet,30")   // Person(t"Hamlet", 30)
 
   object ParsingSums extends Derivation[Parsing]:
     inline def conjunction[derivation <: Product: ProductReflection]: Parsing[derivation] =
@@ -85,7 +85,7 @@ object DerivationTutorial:
 
     inline def disjunction[derivation: SumReflection]: Parsing[derivation] =
       text =>
-        text.cut(t":") match
+        text.cut(":") match
           case List(prefix: Text, rest: Text) =>
             delegate[derivation](prefix):
               [variant <: derivation] => parsing => parsing.parse(rest)
@@ -111,7 +111,7 @@ object DerivationTutorial:
           [variant <: derivation] => leftValue =>
             complement(right).lay(false)(contextual.equal(leftValue, _))
 
-  Equivalence.derived[Person].equal(Person(t"Hamlet", 30), Person(t"HAMLET", 30))   // true
+  Equivalence.derived[Person].equal(Person("Hamlet", 30), Person("HAMLET", 30))   // true
 
   trait Naming[value]:
     def name(value: value): Text
@@ -131,7 +131,7 @@ object DerivationTutorial:
   object LenientParsing extends ProductDerivation[Parsing]:
     inline def conjunction[derivation <: Product: ProductReflection]: Parsing[derivation] =
       text =>
-        val columns = text.cut(t",")
+        val columns = text.cut(",")
         build[derivation]:
           [field] => parsing =>
             columns(Ordinal.zerary(index)).let(parsing.parse(_))
@@ -139,13 +139,13 @@ object DerivationTutorial:
 
   case class Settings(name: Text, retries: Int = 3)
 
-  LenientParsing.derived[Settings].parse(t"primary")   // Settings(t"primary", 3)
+  LenientParsing.derived[Settings].parse("primary")   // Settings(t"primary", 3)
 
   import arithmetic.addable
 
   case class Pair(label: Text, count: Int) derives Discernible
 
-  Pair(t"Rosen", 10) + Pair(t"crantz", 15)   // Pair(t"Rosencrantz", 25)
+  Pair("Rosen", 10) + Pair("crantz", 15)   // Pair(t"Rosencrantz", 25)
 
   enum Tree derives Presentation:
     case Leaf
@@ -161,10 +161,10 @@ object DerivationTutorial:
       scala.compiletime.summonFrom:
         case presentation: Presentation[Value] => presentation.present(item)
         case given (Value is Showable)         => item.show
-        case _                                 => Universal.toString(item).tt
+        case _                                 => Universal.toString(item)
 
   extension [value](value: value)
     def render(using rendering: Rendering[value]): Text = rendering.render(value)
 
-  Person(t"Hamlet", 30).render   // through Presentation, which Person derives
+  Person("Hamlet", 30).render   // through Presentation, which Person derives
   3.14.render                    // through Showable, which Double has

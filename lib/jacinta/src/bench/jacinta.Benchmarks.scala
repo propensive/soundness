@@ -233,18 +233,18 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
       def user(): BenchUser =
         reader.openObject()
         var id = 0
-        var username: Text = t""
-        var email: Text = t""
+        var username: Text = ""
+        var email: Text = ""
         var active = false
-        var role: Text = t""
+        var role: Text = ""
 
         while
           reader.key().lay(false): key =>
-            if key == t"id" then id = reader.int()
-            else if key == t"username" then username = reader.string()
-            else if key == t"email" then email = reader.string()
-            else if key == t"active" then active = reader.boolean()
-            else if key == t"role" then role = reader.string()
+            if key == "id" then id = reader.int()
+            else if key == "username" then username = reader.string()
+            else if key == "email" then email = reader.string()
+            else if key == "active" then active = reader.boolean()
+            else if key == "role" then role = reader.string()
             else reader.skipValue()
             true
         do ()
@@ -256,7 +256,7 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
 
       while
         reader.key().lay(false): key =>
-          if key == t"users" then
+          if key == "users" then
             val builder = scala.collection.immutable.List.newBuilder[BenchUser]
             reader.openArray()
             while reader.element() do builder += user()
@@ -308,8 +308,8 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
       var low = 0L
       var index = 0
 
-      while index < name.length do
-        low |= (name.charAt(index).toLong & 0xFF) << (index*8)
+      while index < Primitive.length(name) do
+        low |= (Primitive.charAt(name, index).toLong & 0xFF) << (index*8)
         index += 1
 
       low
@@ -511,7 +511,7 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
                 else bail()
 
               if seen != 31 then bail()
-              builder += BenchUser(id, username.tt, email.tt, active, role.tt)
+              builder += BenchUser(id, username, email, active, role)
               p = ws(p)
 
               if p < limit && buffer(p) == ',' then p += 1
@@ -526,7 +526,7 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
       if !usersSeen then bail()
       BenchUsers(users)
 
-  lazy val jsonArray4: scala.Array[Byte] = jsonText4.getBytes("UTF-8").nn
+  lazy val jsonArray4: scala.Array[Byte] = Primitive.getBytes(jsonText4, "UTF-8")
 
   // Also called by `run()`, to check the spike against the production decoder.
   def decodeUsersFused(): BenchUsers = FusedSpike.decode(jsonArray4)
@@ -556,8 +556,8 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
     catch case _: LinkageError => false
 
   // The rivals read arrays of the JVM's own.
-  lazy val proseArray: scala.Array[Byte] = proseText.getBytes("UTF-8").nn
-  lazy val accentedArray: scala.Array[Byte] = accentedText.getBytes("UTF-8").nn
+  lazy val proseArray: scala.Array[Byte] = Primitive.getBytes(proseText, "UTF-8")
+  lazy val accentedArray: scala.Array[Byte] = Primitive.getBytes(accentedText, "UTF-8")
 
   private var tapeKey: String | Null = null
   private var tapeBytes: scala.Array[Byte] = new scala.Array[Byte](0)
@@ -566,7 +566,7 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
   def simdjsonTape(text: String): org.simdjson.JsonValue =
     if !Universal.eq(tapeKey, text) then
       tapeKey = text
-      tapeBytes = text.getBytes("UTF-8").nn
+      tapeBytes = Primitive.getBytes(text, "UTF-8")
 
     simdjsonParser.parse(tapeBytes, tapeBytes.length).nn
 
@@ -633,7 +633,7 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
 
     . sized: (_: JsonParser, document: Document) =>
         val size: OperationSize =
-          jacinta.Benchmarks.textFor(document).getBytes("UTF-8").nn.length*Byte
+          Primitive.getBytes(jacinta.Benchmarks.textFor(document), "UTF-8").length*Byte
 
         size
 
@@ -677,7 +677,7 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
 
       . sized: (document: Document) =>
           val size: OperationSize =
-            jacinta.Benchmarks.textFor(document).getBytes("UTF-8").nn.length*Byte
+            Primitive.getBytes(jacinta.Benchmarks.textFor(document), "UTF-8").length*Byte
 
           size
 
@@ -693,7 +693,7 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
 
     . sized: (_: Backend, document: Document) =>
         val size: OperationSize =
-          jacinta.Benchmarks.textFor(document).getBytes("UTF-8").nn.length*Byte
+          Primitive.getBytes(jacinta.Benchmarks.textFor(document), "UTF-8").length*Byte
 
         size
 
@@ -984,7 +984,7 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
 
             supervise:
               Json.emit(jacinta.Benchmarks.logsJson).each: chunk =>
-                out.write(chunk.s.getBytes(utf8).nn)
+                out.write(Primitive.getBytes(chunk, utf8))
         }
 
       bench(m"Merino: emit, pushed synchronously")(target = 1*Second, operationSize = size5):
@@ -993,7 +993,7 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
             val out = java.io.OutputStream.nullOutputStream().nn
             val utf8 = java.nio.charset.StandardCharsets.UTF_8.nn
             val json = jacinta.Benchmarks.logsJson
-            Json.emit[Text](json, chunk => out.write(chunk.s.getBytes(utf8).nn))
+            Json.emit[Text](json, chunk => out.write(Primitive.getBytes(chunk, utf8)))
         }
 
       bench(m"Merino: emit, pushed as UTF-8 bytes")(target = 1*Second, operationSize = size5):
@@ -1020,8 +1020,8 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
         '{
             given Json.Formatting = Json.Formatting(Unset, false)
             val utf8 = java.nio.charset.StandardCharsets.UTF_8.nn
-            val text = jacinta.Benchmarks.logsJson.show.s
-            java.io.OutputStream.nullOutputStream().nn.write(text.getBytes(utf8).nn)
+            val text = jacinta.Benchmarks.logsJson.show
+            java.io.OutputStream.nullOutputStream().nn.write(Primitive.getBytes(text, utf8))
         }
 
       bench(m"Jackson: generator, streamed")(target = 1*Second, operationSize = size5):
@@ -1041,7 +1041,7 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
         '{
             val utf8 = java.nio.charset.StandardCharsets.UTF_8.nn
             val text = jacinta.Benchmarks.logsCirce.noSpaces
-            java.io.OutputStream.nullOutputStream().nn.write(text.getBytes(utf8).nn)
+            java.io.OutputStream.nullOutputStream().nn.write(Primitive.getBytes(text, utf8))
         }
 
     // Large documents, read whole and in parts (`Json.Parallelism`). Every cell has the same
@@ -1049,7 +1049,7 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
     // default, a single-threaded collector would be what the parts wait for. A cell which
     // reads in parts pays for its `supervise`, as a caller with no `Monitor` would, and has
     // a grain small enough that the number of parts is the number asked for.
-    val large = Bench(heap = t"2g", gc = t"Parallel")
+    val large = Bench(heap = "2g", gc = "Parallel")
 
     // The parts must make the document the whole does, and each shape must be one which can
     // be divided, before either is timed.
@@ -1089,7 +1089,7 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
 
         . over(Axis(Reading), Axis(Extent)):
             case (reading, extent) =>
-              val name: String = shape.s
+              val name: String = shape
               val bytes: Int = extent.bytes
 
               reading match
@@ -1127,11 +1127,11 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
                       . nn
                   }
 
-      measure(t"records")
-      measure(t"indented")
-      measure(t"coordinates")
-      measure(t"prose")
-      measure(t"nested")
+      measure("records")
+      measure("indented")
+      measure("coordinates")
+      measure("prose")
+      measure("nested")
 
     // The same, about the length at which a second task first repays its start: records,
     // read each way.
@@ -1205,7 +1205,7 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
         case "prose"       => prose(size)
         case _             => folios(size)
 
-      largeRaw = text.getBytes("UTF-8").nn
+      largeRaw = Primitive.getBytes(text, "UTF-8")
       largeData = Array.unsafeFrozen(largeRaw)
       largeKey = key
 
@@ -1344,12 +1344,12 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
     sb.append("}}}")
     Universal.toString(sb).nn
 
-  lazy val jsonText1: String = jsonExample1.s
-  lazy val jsonText2: String = jsonExample2.s
-  lazy val jsonText3: String = jsonExample3.s
-  lazy val jsonBytes1: Data = Array.unsafeFrozen(jsonText1.getBytes("UTF-8").nn)
-  lazy val jsonBytes2: Data = Array.unsafeFrozen(jsonText2.getBytes("UTF-8").nn)
-  lazy val jsonBytes3: Data = Array.unsafeFrozen(jsonText3.getBytes("UTF-8").nn)
+  lazy val jsonText1: String = jsonExample1
+  lazy val jsonText2: String = jsonExample2
+  lazy val jsonText3: String = jsonExample3
+  lazy val jsonBytes1: Data = Array.unsafeFrozen(Primitive.getBytes(jsonText1, "UTF-8"))
+  lazy val jsonBytes2: Data = Array.unsafeFrozen(Primitive.getBytes(jsonText2, "UTF-8"))
+  lazy val jsonBytes3: Data = Array.unsafeFrozen(Primitive.getBytes(jsonText3, "UTF-8"))
 
   // Example 4: array of 100 user records — the typical "JSON array of records"
   // pattern with a small fixed key set repeated across all elements.
@@ -1367,13 +1367,13 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
     sb.append("]}")
     Universal.toString(sb).nn
 
-  lazy val jsonBytes4: Data = Array.unsafeFrozen(jsonText4.getBytes("UTF-8").nn)
+  lazy val jsonBytes4: Data = Array.unsafeFrozen(Primitive.getBytes(jsonText4, "UTF-8"))
 
   // One object of `count` keys, and sixteen of its keys as strings of their own, as the names
   // in a program are.
   def wide(count: Int): Json =
     val members = (0 until count).map { index => "\"part"+index+"\": "+index }.mkString(", ")
-    Array.unsafeFrozen(("{"+members+"}").getBytes("UTF-8").nn).read[Json]
+    Array.unsafeFrozen(Primitive.getBytes("{"+members+"}", "UTF-8")).read[Json]
 
   def sought(count: Int): scala.Array[String] =
     scala.Array.tabulate(16)(index => new String("part"+(index*count/16 + count/32)))
@@ -1393,7 +1393,7 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
   def records(count: Int): Data =
     val members = (0 until count).map { index => "\"part"+index+"\": "+index }.mkString(", ")
     val objects = (0 until 2000/count).map { index => "{"+members+"}" }.mkString(",")
-    Array.unsafeFrozen(("["+objects+"]").getBytes("UTF-8").nn)
+    Array.unsafeFrozen(Primitive.getBytes("["+objects+"]", "UTF-8"))
 
   lazy val records40: Data = records(40)
   lazy val records64: Data = records(64)
@@ -1439,7 +1439,7 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
     text.append("]}")
     Universal.toString(text).nn
 
-  lazy val playsBytes: Data = Array.unsafeFrozen(playsText.getBytes("UTF-8").nn)
+  lazy val playsBytes: Data = Array.unsafeFrozen(Primitive.getBytes(playsText, "UTF-8"))
   lazy val playsJson: Json = playsBytes.read[Json]
 
   // Example 5: a longer NDJSON-style log array with 500 entries; 6 keys per
@@ -1463,7 +1463,7 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
     sb.append("]}")
     Universal.toString(sb).nn
 
-  lazy val jsonBytes5: Data = Array.unsafeFrozen(jsonText5.getBytes("UTF-8").nn)
+  lazy val jsonBytes5: Data = Array.unsafeFrozen(Primitive.getBytes(jsonText5, "UTF-8"))
 
   // The same 500 entries as a pretty-printer would write them: a line for each value, two more
   // spaces of indentation at each level, and a space after each colon, so that about a third
@@ -1554,9 +1554,8 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
   // UTF-8) for each straight one, the Folio's ligature (two bytes) in a name, an escaped line
   // break after each colon and semicolon, and a clef (four bytes) to end each speech.
   lazy val accentedText: String = speechesText(300): text =>
-    text.replace("'", "\u2019").nn.replace("Hamlet", "Hamlet, Prince of D\u00e6nmark").nn
-    . replace(": ", ":\\n").nn.replace("; ", ";\\n").nn
-    + (if text.length > 100 then " \ud834\udd1e" else "")
+    Primitive.replace(Primitive.replace(Primitive.replace(Primitive.replace(text, "'", "\u2019"), "Hamlet", "Hamlet, Prince of D\u00e6nmark"), ": ", ":\\n"), "; ", ";\\n")
+    + (if Primitive.length(text) > 100 then " \ud834\udd1e" else "")
 
 
   // Example 6: 50 blockchain-style transaction records exercising high-
@@ -1588,7 +1587,7 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
     sb.append("]}")
     Universal.toString(sb).nn
 
-  lazy val jsonBytes6: Data = Array.unsafeFrozen(jsonText6.getBytes("UTF-8").nn)
+  lazy val jsonBytes6: Data = Array.unsafeFrozen(Primitive.getBytes(jsonText6, "UTF-8"))
 
   // Pre-parsed AST of the blockchain corpus. Many of its number literals
   // overflow the parser's 14-nibble compact-BCD path and materialise as
@@ -1605,12 +1604,12 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
     var i = 0
     while i < 1000 do
       if i > 0 then sb.append(',')
-      sb.append((i*37 + 1).tt.s)
+      sb.append((i*37 + 1).tt)
       i += 1
     sb.append(']')
     Universal.toString(sb).nn
 
-  lazy val jsonBytes7: Data = Array.unsafeFrozen(jsonText7.getBytes("UTF-8").nn)
+  lazy val jsonBytes7: Data = Array.unsafeFrozen(Primitive.getBytes(jsonText7, "UTF-8"))
 
   // Example 8: 1000 small decimals — fractional values still fit the
   // compact-BCD payload, so the array stays in the unboxed form.
@@ -1625,9 +1624,9 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
     sb.append(']')
     Universal.toString(sb).nn
 
-  lazy val jsonBytes8: Data = Array.unsafeFrozen(jsonText8.getBytes("UTF-8").nn)
+  lazy val jsonBytes8: Data = Array.unsafeFrozen(Primitive.getBytes(jsonText8, "UTF-8"))
 
-  val jsonExample1: Text = t"""
+  val jsonExample1: Text = """
 
 {"web-app": {
   "servlet": [
@@ -1719,12 +1718,12 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
     "taglib-location": "/WEB-INF/tlds/cofax.tld"}}}
 """
 
-  val jsonExample2: Text = t"""
+  val jsonExample2: Text = """
 {"menu":{"id":"file","value":"File","popup":{"menuitem":[{"value":"New","onclick":"CreateNewDoc()"},
 {"value":"Open","onclick":"OpenDoc()"},{"value":"Close","onclick":"CloseDoc()"}]}}}
 """
 
-  val jsonExample3: Text = t"""
+  val jsonExample3: Text = """
 {"menu": {
   "header": "SVG Viewer",
     "items": [

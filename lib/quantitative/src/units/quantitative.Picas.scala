@@ -32,10 +32,9 @@
                                                                                                   */
 package quantitative
 
-import anticipation.*
 
 object Picas:
-  given designation: Designation[Picas[1]] = () => "pc".tt
+  given designation: Designation[Picas[1]] = () => "pc"
 
   erased given ratio: Ratio[Picas[-1] & Metres[1], 0.004233333333333333] =
     Ratio.Evidence[Picas[-1] & Metres[1], 0.004233333333333333]()

@@ -33,9 +33,8 @@
 package escapade
 
 import anticipation.*
-import gossamer.*
 import vacuous.*
 
 object Escape:
   def apply(code: Text, reset: Optional[Text] = Unset): Escape =
-    Ansi.Input.Escape(code, reset.or(t""))
+    Ansi.Input.Escape(code, reset.or(""))

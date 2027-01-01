@@ -75,40 +75,40 @@ object Diff:
         todo match
         case head #:: tail =>
           if head == Text("---") then recur(tail, line + 1, edits, position, rightPosition, 0)
-          else if head.s.startsWith("< ")
+          else if Primitive.startsWith(head, "< ")
           then
             recur
               ( tail,
                 line + 1,
-                Del(position, head.s.drop(2).tt) :: edits,
+                Del(position, Primitive.substring(head, 2)) :: edits,
                 position + 1,
                 rightPosition,
                 0 )
 
-          else if head.s.startsWith("> ")
+          else if Primitive.startsWith(head, "> ")
           then
             recur
               ( tail,
                 line + 1,
-                Ins(rightPosition, head.s.drop(2).tt) :: edits,
+                Ins(rightPosition, Primitive.substring(head, 2)) :: edits,
                 position,
                 rightPosition + 1,
                 0 )
 
           else
             def unpair(string: String): (Int, Int) =
-              def number(text: String): Int = Numerals.int(text.tt)(abort(Diff.Error(line, head)))
+              def number(text: String): Int = Numerals.int(text)(abort(Diff.Error(line, head)))
 
               // Named, with its type: a sequence pattern takes a list which holds nothing, and
               // the list made of an array's iterator is not known to be one until it is said.
-              val ends: List[String | Null] = string.split(",").nn.iterator.to(List)
+              val ends: List[String | Null] = Primitive.split(string, ",").iterator.to(List)
 
               ends match
                 case List(start, end) => (number(start.nn) - 1, number(end.nn))
                 case List(start)      => (number(start.nn) - 1, number(start.nn))
                 case _                => abort(Diff.Error(line, head))
 
-            val sides: List[String | Null] = head.s.split("[acd]").nn.iterator.to(List)
+            val sides: List[String | Null] = Primitive.split(head, "[acd]").iterator.to(List)
 
             val pairs =
               sides match
@@ -162,12 +162,12 @@ object Diff:
     def serialize: Chain[Text] = diff.chunks.flatMap:
       case Chunk(left, right, dels, inss) =>
         def range(start: Int, end: Int): Text =
-          s"$start${if start == end then "" else s",$end"}".tt
+          s"$start${if start == end then "" else s",$end"}"
 
         val command: Text =
-          if dels.nil then s"${left}a${range(right + 1, right + inss.size)}".tt
-          else if inss.nil then s"${range(left + 1, left + dels.size)}d${right}".tt
-          else s"${range(left + 1, left + dels.size)}c${range(right + 1, right + inss.size)}".tt
+          if dels.nil then s"${left}a${range(right + 1, right + inss.size)}"
+          else if inss.nil then s"${range(left + 1, left + dels.size)}d${right}"
+          else s"${range(left + 1, left + dels.size)}c${range(right + 1, right + inss.size)}"
 
         val delSeq = dels.map: del => Text("< "+del.value)
 

@@ -80,14 +80,14 @@ object Sfnt:
 
     object Otf extends Extractor[Text, Otf]:
       def extract(text: Text): Optional[Otf] = text match
-        case t"OS/2" => Os2
-        case t"CFF " => Cff
-        case other   => safely(Otf.valueOf(other.lower.capitalize.s))
+        case "OS/2" => Os2
+        case "CFF " => Cff
+        case other  => safely(Otf.valueOf(other.lower.capitalize))
 
     object Ttf extends Extractor[Text, Ttf]:
       def extract(text: Text): Optional[Ttf] = text match
-        case t"cvt " => Cvt
-        case other   => safely(Ttf.valueOf(other.lower.capitalize.s))
+        case "cvt " => Cvt
+        case other  => safely(Ttf.valueOf(other.lower.capitalize))
 
     enum Ttf extends Tag:
       case
@@ -95,7 +95,7 @@ object Sfnt:
         Maxp, Meta, Name, Post, Prep, Sbix, Vhea, Vmtx
 
       def text: Text = this match
-        case Cvt   => t"cvt "
+        case Cvt   => "cvt "
         case table => table.identifier.lower
 
     enum Otf extends Tag:
@@ -104,8 +104,8 @@ object Sfnt:
         Jstf, Ltsh, Math, Merg, Mvar, Os2, Pclt, Stat, Svg, Vdmx, Vorg, Vvar
 
       def text: Text = this match
-        case Os2   => t"OS/2"
-        case Cff   => t"CFF "
+        case Os2   => "OS/2"
+        case Cff   => "CFF "
         case table => table.identifier.upper
 
   // Serialises a table set as an sfnt font file: the header, a directory sorted by tag, and the
@@ -118,8 +118,9 @@ object Sfnt:
     import proscenium.dysasymptotics.linearSize
     import denominative.size
     import rudiments.sortingAlgorithms.timsort
+    import gossamer.collationComparable, gossamer.collations.codepointCollation
 
-    val sorted = tables.order(_(0).s)
+    val sorted = tables.order(_(0))
     val count = sorted.size
     val entrySelector = 31 - Integer.numberOfLeadingZeros(count)
     val searchRange = (1 << entrySelector)*16
@@ -171,14 +172,14 @@ object Sfnt:
     sorted.indexed.each: (entry, index) =>
       val (tag, table) = entry
       val directory = 12 + index.n0*16
-      val tagBytes = Strings.asciiBytes(tag.s)
+      val tagBytes = Strings.asciiBytes(tag)
 
       buffer.place(tagBytes, 0, directory, 4)
       buffer.place(table, 0, offset, table.length)
       putU32(directory + 4, checksum(offset, table.length))
       putU32(directory + 8, offset.toLong)
       putU32(directory + 12, table.length.toLong)
-      if tag == t"head" then headOffset = offset
+      if tag == "head" then headOffset = offset
       offset += padded(table.length)
 
     // The caller supplies head with its adjustment zeroed, so the directory checksum above
@@ -218,7 +219,7 @@ trait Sfnt:
     Map.from:
       (0 until numTables).flatMap: n =>
         val start = 12 + n*16
-        val tableTag = Strings.ascii(Array.unsafeJvm(data), start, 4).tt
+        val tableTag = Strings.ascii(Array.unsafeJvm(data), start, 4)
         val checksum = B32(data, start + 4)
         val offset = B32(data, start + 8).s32.int
         val length = B32(data, start + 12).s32.int
@@ -289,7 +290,7 @@ trait Sfnt:
 
       List.tabulate(count): index =>
         val record = list + 2 + index*6
-        Strings.ascii(Array.unsafeJvm(data), record, 4).tt
+        Strings.ascii(Array.unsafeJvm(data), record, 4)
 
     (featureTags(Sfnt.Table.Otf.Gsub) + featureTags(Sfnt.Table.Otf.Gpos)).distinct.map:
       tag => Face.Feature(tag)
@@ -305,7 +306,7 @@ trait Sfnt:
 
       List.tabulate(axisCount): index =>
         val record = start + index*axisSize
-        val tag = Strings.ascii(Array.unsafeJvm(data), record, 4).tt
+        val tag = Strings.ascii(Array.unsafeJvm(data), record, 4)
         val nameId = B16(data, record + 18).u16.int
         Axis(tag, fixed(record + 4), fixed(record + 8), fixed(record + 12), nameId)
 
@@ -433,11 +434,11 @@ trait Sfnt:
 
         platformId match
           case 0 | 3 =>
-            String(bytes, start, length, "UTF-16BE").tt
+            String(bytes, start, length, "UTF-16BE")
 
           case _ =>
-            try String(bytes, start, length, "x-MacRoman").tt
-            catch case _: Exception => Strings.latin1(bytes, start, length).tt
+            try String(bytes, start, length, "x-MacRoman")
+            catch case _: Exception => Strings.latin1(bytes, start, length)
 
     lazy val records: Array[Record]^{} =
       Array.from:

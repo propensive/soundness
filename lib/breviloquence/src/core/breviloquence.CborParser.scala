@@ -409,7 +409,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
     // which stops at it, runs whenever U+FFFD appears, to tell a substitution from a genuine one.
     val text = Strings.utf8(source, start, length)
 
-    if text.indexOf('\uFFFD') < 0 then text else
+    if Primitive.indexOf(text, '\uFFFD') < 0 then text else
       val chars = new scala.Array[Char](length)
       val step = Transcoding.decodeUtf8(source, start, start + length, chars, 0, length, true)
 

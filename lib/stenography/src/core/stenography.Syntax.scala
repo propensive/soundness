@@ -60,14 +60,14 @@ private def joined
 :   String =
 
   val builder = TextBuilder()
-  builder.append(left.tt)
+  builder.append(left)
 
   texts.each: text =>
-    if ordinal.n0 > 0 then builder.append(separator.tt)
+    if ordinal.n0 > 0 then builder.append(separator)
     builder.append(text)
 
-  builder.append(right.tt)
-  builder().s
+  builder.append(right)
+  builder()
 
 object Syntax:
   object Designator:
@@ -181,19 +181,19 @@ object Syntax:
 
     def render: Text = this match
       case Top(name)          => name
-      case Type(parent, name) => s"${parent.render}${symbol("⌗")}$name".tt
-      case Term(parent, name) => s"${parent.render}${symbol("⌗")}$name".tt
+      case Type(parent, name) => s"${parent.render}${symbol("⌗")}$name"
+      case Term(parent, name) => s"${parent.render}${symbol("⌗")}$name"
 
     def text(using imports: Imports): Text =
       if imports.hasDirect(this) then name else parent.lay(name): parent =>
-        if imports.has(parent) then name else s"${parent.text}${symbol("#")}$name".tt
+        if imports.has(parent) then name else s"${parent.text}${symbol("#")}$name"
 
   object Imports:
     val empty: Imports = Imports(sci.Set(), sci.Set())
 
     // A designator's fully-qualified dotted name, as the compiler's denotations look it up.
     private def path(designator: Designator): String =
-      designator.parent.lay(designator.name.s): parent => s"${path(parent)}.${designator.name}"
+      designator.parent.lay(designator.name): parent => s"${path(parent)}.${designator.name}"
 
     // The designators reachable by their leaf name through the `export` aliases declared in
     // `scope`, a package or object such as `soundness`: each alias's target type, and its
@@ -240,7 +240,7 @@ object Syntax:
           given Bindings = Bindings()
 
           stenography.internal.scopeInfo(denotation.symbol)(1).groupBy(_(0)).view
-          . mapValues: candidates => candidates.map(_(1).s).min.tt
+          . mapValues: candidates => candidates.map(_(1)).min
           . toMap
       catch case NonFatal(_) => sci.Map()
 
@@ -250,7 +250,7 @@ object Syntax:
 
       val aliases: sci.Map[String, Text] =
         designators.toList.flatMap(infixAliases(_).toList).groupBy(_(0)).view.mapValues:
-          candidates => candidates.map(_(1).s).min.tt
+          candidates => candidates.map(_(1)).min
 
         . toMap
 
@@ -306,7 +306,7 @@ object Syntax:
         val base = candidate
         val n = counters.getOrElse(base, 0)
         counters(base) = n + 1
-        val fresh = if n == 0 then base else s"$base${n + 1}".tt
+        val fresh = if n == 0 then base else s"$base${n + 1}"
         names.put(key, fresh)
 
         fresh
@@ -341,7 +341,7 @@ object Syntax:
   val Minus: Symbolic = Symbolic("-")
 
   def symbolic(name: Text): Symbolic =
-    Symbolic(if name.s.startsWith("_$") then name.s.drop(2).tt else name)
+    Symbolic(if scala.Primitive.startsWith(name, "_$") then name.stdlib.drop(2) else name)
 
   private def candidateName(using Quotes)(rt: quotes.reflect.RecursiveType): Text =
     import quotes.reflect.*
@@ -354,7 +354,9 @@ object Syntax:
 
     val raw = base(rt.underlying)
 
-    if raw.isEmpty then "self".tt else (raw.head.toLower.tt.s + raw.drop(1)).tt
+    if scala.Primitive.isEmpty(raw)
+    then "self"
+    else scala.Primitive.charAt(raw, 0).toLower.tt + scala.Primitive.substring(raw, 1)
 
   // The elements of a `@retains[…]` capture set. Several capabilities are joined into a single
   // type argument with `|`, and `Nothing` stands for the empty set.
@@ -384,7 +386,7 @@ object Syntax:
       val symbol = repr.termSymbol
 
       if symbol.exists && symbol.owner.fullName == "scala.caps" then symbol.name match
-        case name@("any" | "fresh" | "cap") => Symbolic(name.tt)
+        case name@("any" | "fresh" | "cap") => Symbolic(name)
         case _                              => plain(repr)
       else plain(repr)
 
@@ -484,7 +486,7 @@ object Syntax:
     clauses.bind:
       case TermParamClause(defs) =>
         defs.collect:
-          case ValDef(name, meta, default) if name.startsWith("evidence$") =>
+          case ValDef(name, meta, default) if scala.Primitive.startsWith(name, "evidence$") =>
 
           apply(meta.tpe) match
             case Infix(Simple(designator), "is", right)          => sciList(designator -> right)
@@ -515,21 +517,23 @@ object Syntax:
         val contextual = termDefs.exists(_.symbol.flags.is(Flags.Given))
 
         val items0 = termDefs.filter:
-          case ValDef(name, _, _) if !name.startsWith("evidence$") => true
+          case ValDef(name, _, _) if !scala.Primitive.startsWith(name, "evidence$") => true
           case _                                                   => false
 
         var parens = items0.length != 1 || showUsing
 
         val items = items0.map: value =>
           value.absolve match
-            case valDef@ValDef(name, meta, default) if !name.startsWith("evidence$") =>
-              val evidence = name.startsWith("x$")
+            case valDef@ValDef(name, meta, default)
+                if !scala.Primitive.startsWith(name, "evidence$") =>
+
+              val evidence = scala.Primitive.startsWith(name, "x$")
 
               val syntax =
                 if evidence then apply(meta.tpe)
                 else
                   parens = true
-                  Named(contextual && showUsing, name.tt, apply(meta.tpe))
+                  Named(contextual && showUsing, name, apply(meta.tpe))
 
               if valDef.symbol.flags.is(Flags.Inline) then Prefix("inline", syntax) else syntax
 
@@ -546,12 +550,12 @@ object Syntax:
               case LambdaTypeTree(typeDefs, other) => symbolic(name) // FIXME: todo
 
               case TypeBoundsTree(lower, upper) =>
-                typeBounds(symbolic(name.tt), lower.tpe, upper.tpe)
+                typeBounds(symbolic(name), lower.tpe, upper.tpe)
 
               case other =>
                 symbolic(name)
 
-            context(name.tt).lay(syntax)(Infix(syntax, ": ", _))
+            context(name).lay(syntax)(Infix(syntax, ": ", _))
 
         Sequence('[', items.to(List))
 
@@ -591,7 +595,7 @@ object Syntax:
 
     method.absolve match
       case MethodType(names, types, result) =>
-        val unnamed = names.all(_.startsWith("x$"))
+        val unnamed = names.all(scala.Primitive.startsWith(_, "x$"))
 
         val parameters =
           if names.isEmpty then Sequence('(', Nil)
@@ -619,7 +623,7 @@ object Syntax:
     // tree depends on the type alone: without them `A => B` is a bare `FunctionN`, and `text`
     // writes every function arrow as `=>`.
     def impure(base: TypeRepr): Boolean =
-      universal || base.typeSymbol.name.startsWith("Impure")
+      universal || scala.Primitive.startsWith(base.typeSymbol.name, "Impure")
 
     repr.absolve match
       case typ@Refinement(base, "apply", method: MethodType) if typ.isFunctionType =>
@@ -713,7 +717,8 @@ object Syntax:
     bindings.cache.establish(repr):
       import quotes.reflect.*
 
-      def isPackage(name: String): Boolean = name.endsWith("$package") || name == "package"
+      def isPackage(name: String): Boolean =
+        scala.Primitive.endsWith(name, "$package") || name == "package"
 
       repr.absolve match
         case ThisType(ref) =>
@@ -738,11 +743,11 @@ object Syntax:
 
         case typeRef@TypeRef(prefix, name) =>
           val module = typeRef.typeSymbol.flags.is(Flags.Module)
-          val name2 = if module then name.dropRight(1) else name
+          val name2 = if module then name.stdlib.dropRight(1) else name
 
           val syntax =
             if prefix.typeSymbol.flags.is(Flags.Package)
-            then Simple(Designator.member(Designator(prefix.show.tt), name2))
+            then Simple(Designator.member(Designator(prefix.show), name2))
             else apply(prefix) match
               case value@Value(designator) =>
                 if isPackage(name2) then value else Simple(Designator.member(designator, name2))
@@ -751,7 +756,7 @@ object Syntax:
                 if isPackage(name2) then simple else Simple(Designator.member(designator, name2))
 
               case refined@Structural(base, members, defs) =>
-                members(name.tt).or(Projection(refined, name.tt))
+                members(name).or(Projection(refined, name))
 
               case symbolic@Symbolic(_) =>
                 Selection(symbolic, name)
@@ -764,7 +769,7 @@ object Syntax:
               // when it replaces a skolem with the type it stands for. As with a skolem, the
               // member is written as its alias where the prefix aliases it.
               case other =>
-                memberAlias(typeRef).lay(Projection(other, name.tt))(apply(_))
+                memberAlias(typeRef).lay(Projection(other, name))(apply(_))
 
           // A forwarder is written as itself, but noted with the type it forwards to, so that
           // `internal.name` can write it by its leaf where that type is written so.
@@ -796,7 +801,7 @@ object Syntax:
               if isPackage(name) then simple else Value(Designator.term(designator, name))
 
             case refined@Structural(base, members, defs) =>
-              members(name.tt).or(Projection(refined, name.tt))
+              members(name).or(Projection(refined, name))
 
             case symbolic@Symbolic(_) =>
               Selection(symbolic, name)
@@ -871,7 +876,7 @@ object Syntax:
                   val named = names.zip(elements.stdlib).map:
                     _.absolve match
                       case (ConstantType(StringConstant(name)), element) =>
-                        Named(false, name.tt, element)
+                        Named(false, name, element)
 
                   Sequence('(', named.to(List))
 
@@ -883,18 +888,18 @@ object Syntax:
 
         case ConstantType(constant) =>
           constant.absolve match
-            case ByteConstant(byte)        => Primitive(s"$byte.toByte")
-            case ShortConstant(short)      => Primitive(s"$short.toShort")
-            case IntConstant(int)          => Primitive(int.tt)
-            case LongConstant(long)        => Primitive(s"${long}L")
-            case BooleanConstant(true)     => Primitive("true")
-            case BooleanConstant(false)    => Primitive("false")
-            case StringConstant(string)    => Primitive(s"\"$string\"")
-            case CharConstant(char)        => Primitive(s"'$char'")
-            case DoubleConstant(double)    => Primitive(Text(double).s)
-            case FloatConstant(float)      => Primitive(s"${Text(float).s}F")
-            case UnitConstant()            => Primitive("()")
-            case NullConstant()            => Primitive("null")
+            case ByteConstant(byte)     => Primitive(s"$byte.toByte")
+            case ShortConstant(short)   => Primitive(s"$short.toShort")
+            case IntConstant(int)       => Primitive(int.tt)
+            case LongConstant(long)     => Primitive(s"${long}L")
+            case BooleanConstant(true)  => Primitive("true")
+            case BooleanConstant(false) => Primitive("false")
+            case StringConstant(string) => Primitive(s"\"$string\"")
+            case CharConstant(char)     => Primitive(s"'$char'")
+            case DoubleConstant(double) => Primitive(Text(double))
+            case FloatConstant(float)   => Primitive(s"${Text(float)}F")
+            case UnitConstant()         => Primitive("()")
+            case NullConstant()         => Primitive("null")
 
             case ClassOfConstant(cls) =>
               Application(Primitive("classOf"), List(apply(cls)), false)
@@ -1038,7 +1043,7 @@ enum Syntax derives Discernible:
     case Value(_)                => 10
 
     case Infix(_, middle, _) =>
-      middle.s.head match
+      scala.Primitive.charAt(middle, 0) match
         case '|'                   => 1
         case '^'                   => 2
         case '&'                   => 3
@@ -1069,27 +1074,27 @@ enum Syntax derives Discernible:
     case Symbolic(text)                          => text
     case Primitive(text)                         => text
     case Selection(left, right)                  => s"${left.text}.${right}"
-    case Prefix("->", base) if !imports.pureFuns => s"=> ${base.text}".tt
-    case Prefix(prefix, base)                    => s"$prefix ${base.text}".tt
-    case Suffix(base, suffix)                    => s"${base.text}$suffix".tt
-    case Sequence('(', elements)                 => s"(${joined(elements.map(_.text), ", ")})".tt
-    case Sequence('[', elements)                 => s"[${joined(elements.map(_.text), ", ")}]".tt
-    case Sequence('{', elements)                 => s"{${joined(elements.map(_.text), ", ")}}".tt
-    case Value(designator)                       => s"${designator.text}.type".tt
-    case Compound(syntaxes)                      => joined(syntaxes.map(_.text)).tt
+    case Prefix("->", base) if !imports.pureFuns => s"=> ${base.text}"
+    case Prefix(prefix, base)                    => s"$prefix ${base.text}"
+    case Suffix(base, suffix)                    => s"${base.text}$suffix"
+    case Sequence('(', elements)                 => s"(${joined(elements.map(_.text), ", ")})"
+    case Sequence('[', elements)                 => s"[${joined(elements.map(_.text), ", ")}]"
+    case Sequence('{', elements)                 => s"{${joined(elements.map(_.text), ", ")}}"
+    case Value(designator)                       => s"${designator.text}.type"
+    case Compound(syntaxes)                      => joined(syntaxes.map(_.text))
 
     // A refinement or an infix type under a projection needs parentheses: `Play { type Q = Int }#R`
     // would project from `Int`.
     case Projection(base, text) =>
       val base2 = base.infixed
       val base3 = if base2.precedence < precedence then Sequence('(', List(base2)) else base2
-      s"${base3.text}#$text".tt
+      s"${base3.text}#$text"
 
     case Capturing(base, refs) =>
       val base2 = if base.precedence < precedence then Sequence('(', List(base)) else base
 
-      refs.lay(s"${base2.text}^".tt): refs =>
-        s"${base2.text}^{${joined(refs.map(_.text), ", ")}}".tt
+      refs.lay(s"${base2.text}^"): refs =>
+        s"${base2.text}^{${joined(refs.map(_.text), ", ")}}"
 
     case Function(parameters, contextual, impure, refs, result) =>
       // Function types are right-associative, so a function to the left of the arrow needs
@@ -1101,18 +1106,18 @@ enum Syntax derives Discernible:
       val impure2 = impure || !imports.pureFuns
       val arrow = s"${if contextual then "?" else ""}${if impure2 then "=>" else "->"}$set"
 
-      s"${left.text} $arrow ${right.text}".tt
+      s"${left.text} $arrow ${right.text}"
 
     case Match(scrutinee, cases) =>
-      s"${scrutinee.text} match { ${joined(cases.map(_.text), "; ")} }".tt
+      s"${scrutinee.text} match { ${joined(cases.map(_.text), "; ")} }"
 
     case Declaration(method, syntaxes, result) =>
-      s"${joined(syntaxes.map(_.text))}${if method then ": " else ""}${result.text}".tt
+      s"${joined(syntaxes.map(_.text))}${if method then ": " else ""}${result.text}"
 
     case Application(left, elements, _) =>
       infixed match
         case infix: Infix => infix.text
-        case _            => left.text+joined(elements.map(_.text), ", ", "[", "]").tt
+        case _            => left.text+joined(elements.map(_.text), ", ", "[", "]")
 
     // A refinement's type members which are aliases, where an infix type alias in scope
     // (`imports.aliases`) refines them, are written with those aliases: `Play { type Form = Json }`
@@ -1122,7 +1127,7 @@ enum Syntax derives Discernible:
     // `Play { type A = X } by Y`, and with one only for `A`, `Play in X { type B = Y }`.
     case Structural(base, members, defs) =>
       def aliasable(name: Text, syntax: Syntax): Boolean =
-        imports.aliases.contains(name.s) && (syntax match
+        imports.aliases.contains(name) && (syntax match
           case Declaration(_, _, _) => false
           case _                    => true)
 
@@ -1135,7 +1140,7 @@ enum Syntax derives Discernible:
         val written = entries.fold(base): (left, entry) =>
           val (name, syntax) = entry
 
-          if aliasable(name, syntax) then Infix(left, imports.aliases(name.s), syntax)
+          if aliasable(name, syntax) then Infix(left, imports.aliases(name), syntax)
           else left match
             case Structural(base, types, terms) =>
               Structural(base, types.define(name, syntax), terms)
@@ -1151,15 +1156,15 @@ enum Syntax derives Discernible:
         written2.text
       else
         val members2: List[Text] = members.remap: (name, syntax) =>
-          s"type $name = ${syntax.text}".tt
+          s"type $name = ${syntax.text}"
 
-        val defs2: List[Text] = defs.remap: (name, syntax) => s"def $name${syntax.text}".tt
-        s"${base.text} { ${joined(members2 + defs2, "; ")} }".tt
+        val defs2: List[Text] = defs.remap: (name, syntax) => s"def $name${syntax.text}"
+        s"${base.text} { ${joined(members2 + defs2, "; ")} }"
 
     case Infix(left: Syntax, middle, right: Syntax) =>
       val left2 = if left.precedence < precedence then Sequence('(', List(left)) else left
       val right2 = if right.precedence < precedence then Sequence('(', List(right)) else right
-      s"${left2.text} $middle ${right2.text}".tt
+      s"${left2.text} $middle ${right2.text}"
 
     case Named(isUsing, name, syntax) =>
-      if isUsing then s"using $name: ${syntax.text}".tt else s"$name: ${syntax.text}".tt
+      if isUsing then s"using $name: ${syntax.text}" else s"$name: ${syntax.text}"

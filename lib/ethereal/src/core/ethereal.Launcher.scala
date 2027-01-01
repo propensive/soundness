@@ -39,7 +39,6 @@ import anticipation.*
 import contingency.*
 import distillate.*
 import fulminate.*
-import gossamer.*
 import hellenism.*
 import hieroglyph.*, codepages.utf8Codepage
 import rudiments.*
@@ -190,7 +189,7 @@ object Launcher:
 
   // The `Bytes` scalar carries raw bytes under the `base-256` codec (§21.7): on the wire the
   // bytes themselves, framed as any scalar is; in the element tree, a BASE-256 text.
-  private val bytes: Tels.Scalar = Tels.Scalar(Array.empty, t"base-256")
+  private val bytes: Tels.Scalar = Tels.Scalar(Array.empty, "base-256")
 
   private def record(name: Text)(using composition: Composition): Tels.Struct =
     val definition =
@@ -246,7 +245,7 @@ object Launcher:
               case path: Text => fields.add(value(3, path))
               case _          => ()
 
-          children.add(Tel.Element.Node(16, record(t"Descriptor"), members))
+          children.add(Tel.Element.Node(16, record("Descriptor"), members))
 
         raws.each: raw =>
           val members = Array.gather[Tel.Element]: fields =>
@@ -258,25 +257,25 @@ object Launcher:
 
             fields.add(this.raw(2, Base256.encode(raw.bytes)))
 
-          children.add(Tel.Element.Node(17, record(t"Raw"), members))
+          children.add(Tel.Element.Node(17, record("Raw"), members))
 
-      node(Variant.init, t"Init", elements)
+      node(Variant.init, "Init", elements)
 
     case Message.Data(name, data) =>
-      node(Variant.data, t"Data", Array(value(0, name), raw(1, Base256.encode(data))))
+      node(Variant.data, "Data", Array(value(0, name), raw(1, Base256.encode(data))))
 
-    case Message.End(name)         => stream(Variant.end, t"End", name)
-    case Message.Open(name)        => stream(Variant.open, t"Open", name)
-    case Message.Closed(name)      => stream(Variant.closed, t"Closed", name)
-    case Message.Verify            => node(Variant.verify, t"Verify", Array.empty)
+    case Message.End(name)    => stream(Variant.end, "End", name)
+    case Message.Open(name)   => stream(Variant.open, "Open", name)
+    case Message.Closed(name) => stream(Variant.closed, "Closed", name)
+    case Message.Verify       => node(Variant.verify, "Verify", Array.empty)
 
     case Message.ExitStatus(code) =>
-      node(Variant.exitStatus, t"ExitStatus", Array(value(0, code.show)))
+      node(Variant.exitStatus, "ExitStatus", Array(value(0, code.show)))
 
-    case Message.Shutdown          => node(Variant.shutdown, t"Shutdown", Array.empty)
+    case Message.Shutdown          => node(Variant.shutdown, "Shutdown", Array.empty)
 
     case Message.Credit(name, count) =>
-      node(Variant.credit, t"Credit", Array(value(0, name), value(1, count.show)))
+      node(Variant.credit, "Credit", Array(value(0, name), value(1, count.show)))
 
     case Message.Signal(name, columns, rows, deadline) =>
       val elements = Array.gather[Tel.Element]: children =>
@@ -285,13 +284,13 @@ object Launcher:
         rows.let: count => children.add(value(2, count.show))
         deadline.let: millis => children.add(value(3, millis.show))
 
-      node(Variant.signal, t"Signal", elements)
+      node(Variant.signal, "Signal", elements)
 
     case Message.SignalAck(accept) =>
-      node(Variant.signalAck, t"SignalAck", if accept then Array(flag(0)) else Array.empty)
+      node(Variant.signalAck, "SignalAck", if accept then Array(flag(0)) else Array.empty)
 
     case Message.Verdict(fresh) =>
-      node(Variant.verdict, t"Verdict", if fresh then Array(flag(0)) else Array.empty)
+      node(Variant.verdict, "Verdict", if fresh then Array(flag(0)) else Array.empty)
 
     // `interrupts` is the layer's member, which only a layered composition can carry.
     case Message.Mode(canonical, echo, interrupts) =>
@@ -300,9 +299,9 @@ object Launcher:
         if echo then children.add(flag(1))
         if interrupts && summon[Composition].interrupts then children.add(flag(2))
 
-      node(Variant.mode, t"Mode", elements)
+      node(Variant.mode, "Mode", elements)
 
-    case Message.Exited(code) => node(Variant.exited, t"Exited", Array(value(0, code.show)))
+    case Message.Exited(code) => node(Variant.exited, "Exited", Array(value(0, code.show)))
 
     case Message.Run(command, arguments, pwd) =>
       val elements = Array.gather[Tel.Element]: children =>
@@ -313,7 +312,7 @@ object Launcher:
           case pwd: Text => children.add(value(2, pwd))
           case _         => ()
 
-      node(Variant.run, t"Run", elements)
+      node(Variant.run, "Run", elements)
 
   // A message as one framed BinTEL document (§6.1): magic, length, signature, body. A `data`
   // document is framed by hand: its bytes go straight into the frame, with no BASE-256 text

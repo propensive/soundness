@@ -49,8 +49,8 @@ private[enigmatic] object Inspection:
 
     while index < bytes.length do
       val byte = bytes.readUnchecked(index)
-      builder.append(digits.charAt((byte & 0xf0) >>> 4))
-      builder.append(digits.charAt(byte & 0x0f))
+      builder.append(Primitive.charAt(digits, (byte & 0xf0) >>> 4))
+      builder.append(Primitive.charAt(digits, byte & 0x0f))
       index += 1
 
     builder()

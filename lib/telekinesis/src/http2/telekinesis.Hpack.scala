@@ -273,7 +273,7 @@ object Hpack:
   def apply(maxTableSize: Int = 4096): Hpack^ = new Hpack(maxTableSize)
 
   // The most bytes that `encode` writes for one field.
-  def bound(name: Text, value: Text): Int = name.s.length + value.s.length + 12
+  def bound(name: Text, value: Text): Int = name.length + value.length + 12
 
   // Writes `value` into the low `prefix` bits of `first` (its high bits preserved), with
   // continuation bytes as needed; the result is the position after it.
@@ -313,7 +313,7 @@ object Hpack:
       while index < Table.static.length do
         val name = Table.static.readUnchecked(index).name
 
-        if name.s.length == length &&
+        if name.length == length &&
           (index == 0 || Table.static.readUnchecked(index - 1).name != name)
         then
           indices(count) = index + 1
@@ -332,7 +332,7 @@ object Hpack:
     java.util.Arrays.fill(starts.raw, -1)
 
     while index >= 0 do
-      starts(Table.static.readUnchecked(candidates.readUnchecked(index) - 1).name.s.length) = index
+      starts(Table.static.readUnchecked(candidates.readUnchecked(index) - 1).name.length) = index
       index -= 1
 
     Array.freeze(starts)
@@ -340,12 +340,12 @@ object Hpack:
   private def lower(char: Char): Int = if char >= 'A' && char <= 'Z' then char + 32 else char
 
   private def named(index: Int, name: String): Boolean =
-    val static = Table.static.readUnchecked(index - 1).name.s
+    val static = Table.static.readUnchecked(index - 1).name
     var position = 0
     var same = true
 
     while same && position < name.length do
-      same = static.charAt(position) == lower(name.charAt(position))
+      same = Primitive.charAt(static, position) == lower(Primitive.charAt(name, position))
       position += 1
 
     same
@@ -360,7 +360,7 @@ object Hpack:
       while found == 0 && position < candidates.length do
         val candidate = candidates.readUnchecked(position)
 
-        if Table.static.readUnchecked(candidate - 1).name.s.length != length
+        if Table.static.readUnchecked(candidate - 1).name.length != length
         then position = candidates.length
         else if named(candidate, name) then found = candidate
         else position += 1
@@ -369,11 +369,13 @@ object Hpack:
 
   // Whether a header belongs to an HTTP/1.1 connection rather than to the message on it, and
   // so must not be sent on HTTP/2 (RFC 9113 §8.2.2).
-  def hopByHop(name: Text): Boolean = name.s.length match
-    case 7  => name.s.equalsIgnoreCase("upgrade")
-    case 10 => name.s.equalsIgnoreCase("connection") || name.s.equalsIgnoreCase("keep-alive")
-    case 16 => name.s.equalsIgnoreCase("proxy-connection")
-    case 17 => name.s.equalsIgnoreCase("transfer-encoding")
+  def hopByHop(name: Text): Boolean = name.length match
+    case 7  => Primitive.equalsIgnoreCase(name, "upgrade")
+    case 10 =>
+      Primitive.equalsIgnoreCase(name, "connection") ||
+        Primitive.equalsIgnoreCase(name, "keep-alive")
+    case 16 => Primitive.equalsIgnoreCase(name, "proxy-connection")
+    case 17 => Primitive.equalsIgnoreCase(name, "transfer-encoding")
     case _  => false
 
   // Write one field at `position` in `target`, which must have `bound(name, value)` bytes of
@@ -383,7 +385,7 @@ object Hpack:
   // that would save a few bytes of each response at the cost of a pass over every one.
   @scala.annotation.nowarn("cat=deprecation")
   def encode(target: scala.Array[Byte]^, position: Int, name: Text, value: Text): Int =
-    val first = index(name.s)
+    val first = index(name)
     var whole = 0
     var next = position
 
@@ -394,25 +396,25 @@ object Hpack:
       while whole == 0 && candidate <= Table.static.length &&
         Table.static.readUnchecked(candidate - 1).name == static
       do
-        if Table.static.readUnchecked(candidate - 1).value.s == value.s then whole = candidate
+        if Table.static.readUnchecked(candidate - 1).value == value then whole = candidate
         candidate += 1
 
     if whole > 0 then integer(target, position, 0x80, 7, whole) else
       if first > 0 then next = integer(target, next, 0, 4, first) else
         target(next) = 0
-        next = integer(target, next + 1, 0, 7, name.s.length)
+        next = integer(target, next + 1, 0, 7, name.length)
         var offset = 0
 
-        while offset < name.s.length do
-          target(next + offset) = lower(name.s.charAt(offset)).toByte
+        while offset < name.length do
+          target(next + offset) = lower(Primitive.charAt(name, offset)).toByte
           offset += 1
 
         next += offset
 
-      next = integer(target, next, 0, 7, value.s.length)
+      next = integer(target, next, 0, 7, value.length)
       // Header values are ASCII by the protocol, for which the low-byte copy is exact.
-      value.s.getBytes(0, value.s.length, target, next)
-      next + value.s.length
+      Primitive.getBytes(value, 0, value.length, target, next)
+      next + value.length
 
   // Encode a whole header block. Pseudo-headers must already be ordered ahead of regular
   // headers by the caller (RFC 9113 §8.3).
@@ -447,18 +449,18 @@ object Hpack:
   // is built from — the header, and the host and method that its value may name — is made
   // once here, when first asked for.
   case class Entry(name: Text, value: Text):
-    def size: Int = name.s.length + value.s.length + 32
+    def size: Int = name.length + value.length + 32
 
     lazy val header: Http.Header = Http.Header(name, value)
 
     // The value as an `:authority`: a host, with any port dropped.
     lazy val host: Optional[Host] =
-      safely(value.as[Host]).or(safely(value.cut(t":").head.as[Host]))
+      safely(value.as[Host]).or(safely(value.cut(":").head.as[Host]))
 
     lazy val method: Optional[Http.Method] = safely(value.as[Http.Method])
 
     // What part the field plays in a request's header block: one of `Hpack.Field`'s values.
-    lazy val kind: Int = Field.of(name.s, value.s)
+    lazy val kind: Int = Field.of(name, value)
 
   // The parts a field may play in a request (RFC 9113 §8.2, §8.3): a pseudo-header, one of the
   // two regular headers which the request itself is read from, any other regular header, or
@@ -475,9 +477,11 @@ object Hpack:
     inline val HostHeader = 7
 
     def of(name: String, value: String): Int =
-      if name.isEmpty then Malformed else if name.charAt(0) == ':' then name match
+      if Primitive.isEmpty(name)
+      then Malformed
+      else if Primitive.charAt(name, 0) == ':' then name match
         case ":method"    => Method
-        case ":path"      => if value.isEmpty then Malformed else Path
+        case ":path"      => if Primitive.isEmpty(value) then Malformed else Path
         case ":authority" => Authority
         case ":scheme"    => Scheme
         case _            => Malformed
@@ -486,11 +490,11 @@ object Hpack:
         var lower = true
 
         while lower && index < name.length do
-          val char = name.charAt(index)
+          val char = Primitive.charAt(name, index)
           lower = char < 'A' || char > 'Z'
           index += 1
 
-        if !lower || hopByHop(name.tt) then Malformed else name match
+        if !lower || hopByHop(name) then Malformed else name match
           case "te"             => if value == "trailers" then Regular else Malformed
           case "content-length" => ContentLength
           case "host"           => HostHeader
@@ -499,67 +503,67 @@ object Hpack:
   object Table:
     // The 61-entry static table (RFC 7541, Appendix A). Index 1 is element 0 here.
     val static: Array[Entry]^{} = Array[Entry](
-      Entry(t":authority", t""),
-      Entry(t":method", t"GET"),
-      Entry(t":method", t"POST"),
-      Entry(t":path", t"/"),
-      Entry(t":path", t"/index.html"),
-      Entry(t":scheme", t"http"),
-      Entry(t":scheme", t"https"),
-      Entry(t":status", t"200"),
-      Entry(t":status", t"204"),
-      Entry(t":status", t"206"),
-      Entry(t":status", t"304"),
-      Entry(t":status", t"400"),
-      Entry(t":status", t"404"),
-      Entry(t":status", t"500"),
-      Entry(t"accept-charset", t""),
-      Entry(t"accept-encoding", t"gzip, deflate"),
-      Entry(t"accept-language", t""),
-      Entry(t"accept-ranges", t""),
-      Entry(t"accept", t""),
-      Entry(t"access-control-allow-origin", t""),
-      Entry(t"age", t""),
-      Entry(t"allow", t""),
-      Entry(t"authorization", t""),
-      Entry(t"cache-control", t""),
-      Entry(t"content-disposition", t""),
-      Entry(t"content-encoding", t""),
-      Entry(t"content-language", t""),
-      Entry(t"content-length", t""),
-      Entry(t"content-location", t""),
-      Entry(t"content-range", t""),
-      Entry(t"content-type", t""),
-      Entry(t"cookie", t""),
-      Entry(t"date", t""),
-      Entry(t"etag", t""),
-      Entry(t"expect", t""),
-      Entry(t"expires", t""),
-      Entry(t"from", t""),
-      Entry(t"host", t""),
-      Entry(t"if-match", t""),
-      Entry(t"if-modified-since", t""),
-      Entry(t"if-none-match", t""),
-      Entry(t"if-range", t""),
-      Entry(t"if-unmodified-since", t""),
-      Entry(t"last-modified", t""),
-      Entry(t"link", t""),
-      Entry(t"location", t""),
-      Entry(t"max-forwards", t""),
-      Entry(t"proxy-authenticate", t""),
-      Entry(t"proxy-authorization", t""),
-      Entry(t"range", t""),
-      Entry(t"referer", t""),
-      Entry(t"refresh", t""),
-      Entry(t"retry-after", t""),
-      Entry(t"server", t""),
-      Entry(t"set-cookie", t""),
-      Entry(t"strict-transport-security", t""),
-      Entry(t"transfer-encoding", t""),
-      Entry(t"user-agent", t""),
-      Entry(t"vary", t""),
-      Entry(t"via", t""),
-      Entry(t"www-authenticate", t"") )
+      Entry(":authority", ""),
+      Entry(":method", "GET"),
+      Entry(":method", "POST"),
+      Entry(":path", "/"),
+      Entry(":path", "/index.html"),
+      Entry(":scheme", "http"),
+      Entry(":scheme", "https"),
+      Entry(":status", "200"),
+      Entry(":status", "204"),
+      Entry(":status", "206"),
+      Entry(":status", "304"),
+      Entry(":status", "400"),
+      Entry(":status", "404"),
+      Entry(":status", "500"),
+      Entry("accept-charset", ""),
+      Entry("accept-encoding", "gzip, deflate"),
+      Entry("accept-language", ""),
+      Entry("accept-ranges", ""),
+      Entry("accept", ""),
+      Entry("access-control-allow-origin", ""),
+      Entry("age", ""),
+      Entry("allow", ""),
+      Entry("authorization", ""),
+      Entry("cache-control", ""),
+      Entry("content-disposition", ""),
+      Entry("content-encoding", ""),
+      Entry("content-language", ""),
+      Entry("content-length", ""),
+      Entry("content-location", ""),
+      Entry("content-range", ""),
+      Entry("content-type", ""),
+      Entry("cookie", ""),
+      Entry("date", ""),
+      Entry("etag", ""),
+      Entry("expect", ""),
+      Entry("expires", ""),
+      Entry("from", ""),
+      Entry("host", ""),
+      Entry("if-match", ""),
+      Entry("if-modified-since", ""),
+      Entry("if-none-match", ""),
+      Entry("if-range", ""),
+      Entry("if-unmodified-since", ""),
+      Entry("last-modified", ""),
+      Entry("link", ""),
+      Entry("location", ""),
+      Entry("max-forwards", ""),
+      Entry("proxy-authenticate", ""),
+      Entry("proxy-authorization", ""),
+      Entry("range", ""),
+      Entry("referer", ""),
+      Entry("refresh", ""),
+      Entry("retry-after", ""),
+      Entry("server", ""),
+      Entry("set-cookie", ""),
+      Entry("strict-transport-security", ""),
+      Entry("transfer-encoding", ""),
+      Entry("user-agent", ""),
+      Entry("vary", ""),
+      Entry("via", ""),
+      Entry("www-authenticate", "") )
 
   // The HPACK dynamic table: a FIFO of recently-seen header fields, bounded by a
   // byte-size limit, with oldest-first eviction. Combined with the static table it
@@ -675,36 +679,36 @@ class Hpack(maxTableSize: Int = 4096) extends scala.caps.ExclusiveCapability, sc
   private update def string(source: scala.Array[Byte], end: Int): Text =
     if cursor >= end then
       fault = Reason.Truncated
-      t""
+      ""
     else
       val huffman = (source(cursor) & 0x80) != 0
       val length = integer(source, end, 7)
 
-      if fault.present then t"" else if length < 0 || cursor + length > end then
+      if fault.present then "" else if length < 0 || cursor + length > end then
         fault = Reason.Truncated
-        t""
+        ""
       else
         val start = cursor
         cursor += length
 
-        if !huffman then Strings.utf8(source, start, length).tt else
+        if !huffman then Strings.utf8(source, start, length) else
           reserve(length*8/5 + 1)
           val count = Hpack.Huffman.decode(source, start, length, scratch)
 
           if count < 0 then
             fault = Reason.BadHuffman
-            t""
+            ""
           else
-            Strings.utf8(scratch, 0, count).tt
+            Strings.utf8(scratch, 0, count)
 
   // A literal field: its name from the table, unless `index` is zero and the name follows.
   private update def literal(source: scala.Array[Byte], end: Int, index: Int): Hpack.Entry =
     val name: Text =
       if index == 0 then string(source, end) else table.lookup(index).let(_.name).or:
         fault = Reason.BadIndex(index)
-        t""
+        ""
 
-    Hpack.Entry(name, if fault.present then t"" else string(source, end))
+    Hpack.Entry(name, if fault.present then "" else string(source, end))
 
   // Decode the complete header block in the `length` bytes of `source` from `offset`. The
   // result is `Unset` if the block is malformed, and `failure` then says how.

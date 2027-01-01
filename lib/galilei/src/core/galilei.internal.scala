@@ -54,15 +54,15 @@ object internal:
 
     // Lifted as `String`s, reconstructing the `Text`s at runtime (`.tt`): `ToExpr[Text]` would
     // lift a reach capability into the generated code.
-    def liftText(text: Text): Term of Text = '{${Term(text.s)}.tt}
+    def liftText(text: Text): Term of Text = Term(text)
 
     // The literal's `Topic` is the tuple of its elements' literal types, leaf first, as `/`
     // builds it: `p"/verona/capulet/juliet"` is a `Path of ("juliet", "capulet", "verona")`.
     def topic(descent: scala.Seq[Text]): Type =
       descent.foldRight(Type[EmptyTuple]: Type): (element, tail) =>
-        Type.Applied(Type[*:], Type.Constant(element.s), tail)
+        Type.Applied(Type[*:], Type.Constant(element), tail)
 
-    safely(name.tt.as[Path on Posix]).let: path =>
+    safely(name.as[Path on Posix]).let: path =>
       val descent = Term.list(List.from(path.descent.map(liftText)))
 
       topic(path.descent).absolve match
@@ -70,7 +70,7 @@ object internal:
           '{Path[Posix, %.type, topic](${Term(path.root)}, $descent)}
 
     . or:
-        safely(name.tt.as[Path on Windows]).let: path =>
+        safely(name.as[Path on Windows]).let: path =>
           val descent = Term.list(List.from(path.descent.map(liftText)))
 
           topic(path.descent).absolve match

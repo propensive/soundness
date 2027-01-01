@@ -87,7 +87,7 @@ uses surveillance.Watcher, soundness.watchers:
     . check(_ == true)
 
     test(m"A batch reports each affected path once"):
-      val batch = Watch.Batch(List(NewFile(t"/x", t"a"), Modify(t"/x", t"a"), NewFile(t"/x", t"b")))
+      val batch = Watch.Batch(List(NewFile("/x", "a"), Modify("/x", "a"), NewFile("/x", "b")))
       batch.paths[Path on Local]
 
     . assert(_ == List[Path on Local](% / "x" / "a", % / "x" / "b"))

@@ -50,7 +50,16 @@ export Predef
     shortWrapper, byteWrapper, valueOf, doubleWrapper, floatWrapper, locally, is,
     refArrayOps, genericArrayOps, byteArrayOps, shortArrayOps, intArrayOps, longArrayOps,
     floatArrayOps, doubleArrayOps, charArrayOps, booleanArrayOps, unitArrayOps,
-    augmentString, `???`, assert }
+    `???`, assert }
+
+// `Predef.augmentString` is not among them: it would give every string the standard library's
+// operations on a collection of characters, several of which throw, and `-Zbare-string` cannot
+// tell an exported view from any other. They are reached through `stdlib`, as the operations of
+// the standard library are for every other collection. One of them is total, and is how a literal
+// of several lines is written.
+extension (string: String)
+  inline def stdlib: scala.collection.StringOps = scala.Predef.augmentString(string)
+  def stripMargin: String = scala.Predef.augmentString(string).stripMargin
 
 // `Predef.classOf` is a compiler intrinsic only when its call carries a concrete class type:
 // through an export forwarder, the type argument is the forwarder's own (erased) type parameter,
@@ -65,7 +74,7 @@ inline def runtimeClass[value](value: value): Class[? <: value] = scala.Universa
 
 // The way to the universal members of `Any` and `AnyRef`, which `-Zbare-any` hides from every type:
 // `Universal.toString(value)`, `Universal.eq(left, right)`, `Universal.synchronized(lock)(body)`.
-export scala.Universal
+export scala.{Primitive, Universal}
 
 export scala.util.control.NonFatal
 

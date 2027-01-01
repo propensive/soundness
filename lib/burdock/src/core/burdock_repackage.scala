@@ -100,7 +100,7 @@ def repackage(arguments: List[Text]): Unit = application(arguments):
 
       val depsResource: jn.URL =
         Optional(loader.getResource(resourcePath)).lest:
-          UserError(m"this JAR was not built with Burdock (no ${resourcePath.tt})")
+          UserError(m"this JAR was not built with Burdock (no ${resourcePath})")
 
       val connection: jn.URLConnection = depsResource.openConnection().nn
 
@@ -122,17 +122,17 @@ def repackage(arguments: List[Text]): Unit = application(arguments):
       // Unpublished dependencies are reconstructed from the build-time hard-links in
       // `~/.cache/soundness/jars/<sha256>.jar` (see `externalize`); published ones resolve via
       // deps.dev and are referenced by URL rather than inlined.
-      val home: Text = _root_.java.lang.System.getProperty("user.home").nn.tt
+      val home: Text = _root_.java.lang.System.getProperty("user.home").nn
 
       val cache: Cas in Sha2[256] on (Path on Local) =
-        Cas[Sha2[256]](home.as[Path on Local] / ".cache" / "soundness" / "jars", t".jar")
+        Cas[Sha2[256]](home.as[Path on Local] / ".cache" / "soundness" / "jars", ".jar")
 
       // Hashes arrive as text (from `burdock.deps` and the release index), so this is the one
       // place they become typed digests; text that is not a digest is simply not cached.
       def cached(hash: Text): Optional[List[Zip.Entry]] =
         safely(hash.as[Digest in Sha2[256]]).let(cache(_)).let: data =>
           Zipfile.read(data).entries.filter: entry =>
-            !entry.directory && entry.ref.show != t"META-INF/MANIFEST.MF"
+            !entry.directory && entry.ref.show != "META-INF/MANIFEST.MF"
 
           . to[List]
 
@@ -155,7 +155,7 @@ def repackage(arguments: List[Text]): Unit = application(arguments):
       // The GitHub index is a few requests per repository rather than one per dependency, so
       // it is built once up front; the hinted repositories are consulted before deps.dev,
       // since a hint the user typed is meant to take precedence over the global index.
-      val token: Optional[Text] = safely(Environment[Text](t"GITHUB_TOKEN"))
+      val token: Optional[Text] = safely(Environment[Text]("GITHUB_TOKEN"))
       val index: Map[Text, HttpUrl] = GitHub.index(repositories, token)
 
       val resolve: Repackager.Resolver = hash =>
@@ -182,7 +182,7 @@ def repackage(arguments: List[Text]): Unit = application(arguments):
 
       tmpFile.moveTo(inputJar)
 
-      val bytes: Long = jnf.Files.size(jnf.Paths.get(inputJar.show.s).nn)
+      val bytes: Long = jnf.Files.size(jnf.Paths.get(inputJar.show).nn)
       Out.println(m"Repackaged $inputJar")
       Out.println(m"  input entries:          ${summary.inputEntries}")
       Out.println(m"  directory entries skipped: ${summary.directoriesSkipped}")
@@ -207,14 +207,14 @@ private val usage: Message = m"usage: soundness.repackage [--github owner/repo].
 // comma-separated lists in either form.
 def parseArguments(arguments: List[Text]): List[GitHub.Repository] raises UserError =
   def repositories(operand: Text): List[GitHub.Repository] =
-    operand.cut(t",").filter(_ != t"").map(GitHub.Repository.parse(_))
+    operand.cut(",").filter(_ != "").map(GitHub.Repository.parse(_))
 
   def recur(arguments: List[Text]): List[GitHub.Repository] = arguments match
-    case t"--github" :: operand :: rest => repositories(operand) + recur(rest)
-    case t"--github" :: Nil             => abort(UserError(m"--github needs a repository; $usage"))
+    case "--github" :: operand :: rest => repositories(operand) + recur(rest)
+    case "--github" :: Nil             => abort(UserError(m"--github needs a repository; $usage"))
 
     case argument :: rest =>
-      if argument.starts(t"--github=") then repositories(argument.skip(9)) + recur(rest)
+      if argument.starts("--github=") then repositories(argument.skip(9)) + recur(rest)
       else abort(UserError(m"unrecognized argument $argument; $usage"))
 
     case _ => Nil

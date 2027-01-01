@@ -136,7 +136,7 @@ object Subcompilation:
             outer = position.outer
 
       val content = context.compilationUnit.source.textContent
-      val focus = content.slice(position.start, position.end)
+      val focus = Primitive.substring(content, position.start, position.end)
 
       (focus, position.start, position.point - position.start)
 
@@ -145,7 +145,7 @@ object Subcompilation:
     ( language: List[Settings.Setting.ChoiceWithHelp[String]], classpath: String, source: String )
   :   List[Diagnostic] =
 
-    compile(language, classpath, source, Set((0, source.length)), Nil)
+    compile(language, classpath, source, Set((0, Primitive.length(source))), Nil)
 
 
   def compile
@@ -252,7 +252,8 @@ object Subcompilation:
                     if done.contains(region) then recompile(tail, done, source) else
 
                       val newSource =
-                        source.take(from)+"{}"+(" "*(to - from - 2))+source.drop(to)
+                        Primitive.substring(source, 0, from)+"{}"+
+                          Primitive.repeat(" ", to - from - 2)+Primitive.substring(source, to)
 
                       recompile(tail, done + region, newSource)
 

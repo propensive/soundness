@@ -46,17 +46,17 @@ object JvmTests extends Suite("decode-jvm", m"Distillate tests against the JDK")
         else
           val shorter = strings(alphabet, length - 1)
           val longest = shorter.filter(_.length == length - 1)
-          shorter ++ longest.flatMap { string => alphabet.map(string + _) }
+          shorter ++ longest.flatMap { string => alphabet.stdlib.map(string + _) }
 
       def jdkDouble(string: String): Optional[Double] =
         try java.lang.Double.parseDouble(string) catch case _: NumberFormatException => Unset
 
       // NaN is unequal to itself, so parsed doubles are compared by a rendering.
-      def rendered(double: Optional[Double]): String = double.let(Text(_).s).or("unset")
+      def rendered(double: Optional[Double]): String = double.let(Text(_)).or("unset")
 
       test(m"Doubles agree with the JDK over short strings"):
         strings("01.eE-+xpaNfd ", 4).filter: string =>
-          rendered(Numerals.double(string.tt)(Unset)) != rendered(jdkDouble(string))
+          rendered(Numerals.double(string)(Unset)) != rendered(jdkDouble(string))
       . assert(_ == scala.Nil)
 
       test(m"Doubles agree with the JDK on special forms"):
@@ -65,5 +65,5 @@ object JvmTests extends Suite("decode-jvm", m"Distillate tests against the JDK")
             "0x.8p1", "0X1.8P-1f", "0x1.8", "0xp1", "0x.p1", " 1.5 ", "1e", "1.", ".", ".5",
             "1e+", "1e+5d", "1.5F", "1.5fd", "\t2\n", "1e5e5", "--1", "0x1p", "1,5" )
         . filter: string =>
-            rendered(Numerals.double(string.tt)(Unset)) != rendered(jdkDouble(string))
+            rendered(Numerals.double(string)(Unset)) != rendered(jdkDouble(string))
       . assert(_ == Nil)

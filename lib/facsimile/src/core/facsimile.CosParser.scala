@@ -34,7 +34,6 @@ package facsimile
 
 import anticipation.*
 import contingency.*
-import gossamer.*
 import vacuous.*
 
 // A recursive-descent parser over `CosToken`s. It never resolves indirect references — that
@@ -69,9 +68,9 @@ extends scala.caps.Mutable:
   // stream dictionary. The payload itself is never traversed: every object is located through
   // the cross-reference table, so parsing stops at the `stream` keyword.
   update def indirect()(using Tactic[Pdf.Error]): (Int, Int, Cos) =
-    val number = integral(t"an object number")
-    val generation = integral(t"a generation number")
-    expect(CosToken.Keyword(t"obj"), t"the keyword 'obj'")
+    val number = integral("an object number")
+    val generation = integral("a generation number")
+    expect(CosToken.Keyword("obj"), "the keyword 'obj'")
     (number, generation, content())
 
   private update def integral(expected: Text)(using Tactic[Pdf.Error]): Int =
@@ -88,7 +87,7 @@ extends scala.caps.Mutable:
     val content = value()
 
     advance() match
-      case CosToken.Keyword(word) => word.s match
+      case CosToken.Keyword(word) => word match
         case "endobj" =>
           content
 
@@ -97,13 +96,13 @@ extends scala.caps.Mutable:
             Cos.Body(entries, lexer.payloadStart())
 
           case _ =>
-            abort(Pdf.Error(Pdf.Error.Reason.Unparseable(offset, t"a stream dictionary")))
+            abort(Pdf.Error(Pdf.Error.Reason.Unparseable(offset, "a stream dictionary")))
 
         case other =>
-          abort(Pdf.Error(Pdf.Error.Reason.Unparseable(offset, t"the keyword 'endobj'")))
+          abort(Pdf.Error(Pdf.Error.Reason.Unparseable(offset, "the keyword 'endobj'")))
 
       case _ =>
-        abort(Pdf.Error(Pdf.Error.Reason.Unparseable(offset, t"the keyword 'endobj'")))
+        abort(Pdf.Error(Pdf.Error.Reason.Unparseable(offset, "the keyword 'endobj'")))
 
   // One content-stream instruction: operand values followed by an operator keyword, or
   // `Unset` at the end of the stream. Operands left dangling by a truncated stream are
@@ -117,7 +116,7 @@ extends scala.caps.Mutable:
       case CosToken.End =>
         Unset
 
-      case CosToken.Keyword(word) => word.s match
+      case CosToken.Keyword(word) => word match
         case "true" =>
           operands += Cos.Truth(true)
           recur()
@@ -150,7 +149,7 @@ extends scala.caps.Mutable:
       if !references then Cos.Integral(first) else advance() match
         case second @ CosToken.Integral(generation) =>
           advance() match
-            case CosToken.Keyword(word) if word.s == "R" =>
+            case CosToken.Keyword(word) if word == "R" =>
               Cos.Ref(first.toInt, generation.toInt)
 
             case third =>
@@ -168,14 +167,14 @@ extends scala.caps.Mutable:
     case CosToken.ArrayStart   => sequence()
     case CosToken.DictStart    => dictionary()
 
-    case CosToken.Keyword(word) => word.s match
+    case CosToken.Keyword(word) => word match
       case "true"  => Cos.Truth(true)
       case "false" => Cos.Truth(false)
       case "null"  => Cos.Nil
-      case other   => abort(Pdf.Error(Pdf.Error.Reason.Unparseable(offset, t"an object")))
+      case other   => abort(Pdf.Error(Pdf.Error.Reason.Unparseable(offset, "an object")))
 
     case _ =>
-      abort(Pdf.Error(Pdf.Error.Reason.Unparseable(offset, t"an object")))
+      abort(Pdf.Error(Pdf.Error.Reason.Unparseable(offset, "an object")))
 
   private update def sequence()(using Tactic[Pdf.Error]): Cos =
     val elements = scala.collection.immutable.List.newBuilder[Cos]
@@ -210,7 +209,7 @@ extends scala.caps.Mutable:
             abort(Pdf.Error(Pdf.Error.Reason.Truncated))
 
           case token =>
-            abort(Pdf.Error(Pdf.Error.Reason.Unparseable(offset, t"a name key")))
+            abort(Pdf.Error(Pdf.Error.Reason.Unparseable(offset, "a name key")))
       do ()
 
     Cos.Dictionary(entries)

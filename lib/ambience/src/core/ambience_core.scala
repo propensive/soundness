@@ -52,7 +52,7 @@ package systems:
   // has as one). The machine's name and its load are asked of the platform, in the way each
   // platform has (`Host`).
   given javaBaseSystem: System:
-    def apply(name: Text): Optional[Text] = Optional(jl.System.getProperty(name.s)).let(_.tt)
+    def apply(name: Text): Optional[Text] = Optional(jl.System.getProperty(name))
     override def processors: Int = jl.Runtime.getRuntime.nn.availableProcessors
     override def hostname: Optional[Text] = Host.name
     override def load: Optional[Double] = Host.load
@@ -60,7 +60,7 @@ package systems:
 package workingDirectories:
   // Derives the working directory from the ambient `System` (reading `user.dir`).
   given systemWorkingDirectory: (properties: System) => WorkingDirectory =
-    () => properties(t"user.dir").or(panic(m"the property `user.dir` should be present"))
+    () => properties("user.dir").or(panic(m"the property `user.dir` should be present"))
 
   // The `java.base` working directory: `systemWorkingDirectory` specialised to the JVM
   // `System`, equivalent to reading `user.dir` directly.
@@ -76,19 +76,19 @@ package environments:
   // launcher starts the daemon with a sanitized environment, and each invocation's own arrives
   // with it.
   given javaBaseEnvironment: Environment:
-    def variable(name: Text): Optional[Text] = Optional(jl.System.getenv(name.s)).let(_.tt)
+    def variable(name: Text): Optional[Text] = Optional(jl.System.getenv(name))
 
     override def entries: Optional[Map[Text, Text]] =
       import scala.jdk.CollectionConverters.MapHasAsScala
-      Map.from(jl.System.getenv().nn.asScala.map { (name, value) => name.tt -> value.tt })
+      Map.from(jl.System.getenv().nn.asScala.map { (name, value) => name -> value })
 
 package temporaryDirectories:
   given javaBaseTemporaryDirectory: TemporaryDirectory = () =>
-    Optional(jl.System.getProperty("java.io.tmpdir")).let(_.tt).or:
+    Optional(jl.System.getProperty("java.io.tmpdir")).or:
       panic(m"the `java.io.tmpdir` system property is not set")
 
   given systemTemporaryDirectory: (system: System) => TemporaryDirectory =
-    () => jl.System.getProperty("java.io.tmpdir").nn.tt
+    () => jl.System.getProperty("java.io.tmpdir").nn
 
   // The first of `TMPDIR`, `TMP` and `TEMP` in the given environment.
   given environmentTemporaryDirectory: (environment: Environment) => TemporaryDirectory = () =>
@@ -96,7 +96,7 @@ package temporaryDirectories:
       case name :: more => environment.variable(name).or(first(more))
       case Nil          => panic(m"none of `TMPDIR`, `TMP` or `TEMP` environment variables is set")
 
-    first(List(t"TMPDIR", t"TMP", t"TEMP"))
+    first(List("TMPDIR", "TMP", "TEMP"))
 
 // Resolution goes through `Paths.Resolver` (ordinary implicit search) rather than an inline
 // `summonFrom`: the latter cannot be reduced when `temporaryDirectory`/`workingDirectory` is
@@ -125,9 +125,9 @@ package termcaps:
     override lazy val width: Int = safely(Environment.columns[Text].as[Int]).or(Int.MaxValue)
 
     lazy val color: ColorDepth =
-      if safely(Environment.colorterm[Text]) == t"truecolor" then ColorDepth.TrueColor else
+      if safely(Environment.colorterm[Text]) == "truecolor" then ColorDepth.TrueColor else
         val process = ProcessBuilder("tput", "colors").redirectErrorStream(true).nn.start().nn
         val output = process.getInputStream().nn.readAllBytes()
 
         if process.waitFor() != 0 then ColorDepth.NoColor
-        else ColorDepth(String(output).trim.nn.toInt)
+        else ColorDepth(Integer.parseInt(Primitive.trim(String(output))))

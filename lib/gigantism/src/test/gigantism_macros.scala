@@ -67,7 +67,7 @@ trait Sonnet[line <: Text]
 trait Rival[self <: Rival[self]]
 
 object Macros:
-  private def lift(text: Text): Macro[Text] = '{${Term(text.s)}.tt}
+  private def lift(text: Text): Macro[Text] = '{${Term(text)}}
 
   // The kind of a type, as it is written.
   def kinded[topic <: AnyKind: Lucid]: Macro[Text] = lift(Type[topic].kind.show)
@@ -76,10 +76,10 @@ object Macros:
   def shaped[topic <: AnyKind: Lucid]: Macro[Text] =
     val description: Text = Type[topic].kind match
       case Kind.Indefinite() =>
-        t"indefinite"
+        "indefinite"
 
       case Kind.Proper(_, _) =>
-        t"proper"
+        "proper"
 
       case kind@Kind.Constructor(parameters, Kind.Proper(_, _)) =>
         val variances = parameters.map: parameter =>
@@ -89,10 +89,10 @@ object Macros:
             case Kind.Variance.Invariant     => parameter.name
             case Kind.Variance.Bivariant     => t"±${parameter.name}"
 
-        t"${kind.arity}: ${variances.join(t", ")}"
+        t"${kind.arity}: ${variances.join(", ")}"
 
       case _ =>
-        t"other"
+        "other"
 
     lift(description)
 
@@ -116,11 +116,11 @@ object Macros:
         val selection: Term.Select = function
         t"apply ${qualifier.show} $name ${application.args.size}"
 
-      case Term.Apply(_, _*)    => t"apply"
+      case Term.Apply(_, _*)    => "apply"
       case Term.Select(_, name) => t"select $name"
       case Term.Ident(name)     => t"ident $name"
-      case Term.Literal(value)  => t"literal ${Universal.toString(value).tt}"
-      case _                    => t"other"
+      case Term.Literal(value)  => t"literal ${Universal.toString(value)}"
+      case _                    => "other"
 
     lift(description)
 
@@ -137,7 +137,7 @@ object Macros:
         t"applied $name ${applied.args.size}"
 
       case Type.Ref(name) => t"ref $name"
-      case _             => t"other"
+      case _             => "other"
 
     lift(description)
 
@@ -146,12 +146,12 @@ object Macros:
 
   // Describes the definition a type refers to, by its kind.
   def kind[topic <: AnyKind](tpe: Type of topic): Macro[Text] =
-    val description: Text = tpe.symbol.lay(t"none"):
+    val description: Text = tpe.symbol.lay("none"):
       case Symbol.Class(symbol) =>
-        val owner = symbol.owner.lay(t"nothing")(_.name)
-        val companion = symbol.companion.lay(t"no companion"):
+        val owner = symbol.owner.lay("nothing")(_.name)
+        val companion = symbol.companion.lay("no companion"):
           case Symbol.Module(module) => t"companion ${module.name}"
-          case _                     => t"no companion"
+          case _                     => "no companion"
 
         t"class ${symbol.name} in $owner, $companion, as ${symbol.tpe.show}"
 
@@ -177,7 +177,7 @@ object Macros:
     found.or('{Unset})
 
   def termKind(term: Term of Any): Macro[Text] =
-    val description: Text = term.uninlined.symbol.lay(t"none"):
+    val description: Text = term.uninlined.symbol.lay("none"):
       case Symbol.Method(symbol) => t"method ${symbol.name}"
       case Symbol.Module(symbol) => t"module ${symbol.name}"
       case Symbol.Field(symbol)  => t"field ${symbol.name}, as ${symbol.ref.show}"
@@ -188,27 +188,27 @@ object Macros:
   // Describes each case of a partial function by the shape of its pattern.
   def cases(function: Term of PartialFunction[Any, Any]): Macro[Text] =
     def describe(pattern: Pattern): Text = pattern match
-      case Pattern.Wildcard()                 => t"wildcard"
-      case Pattern.Sequence()                 => t"sequence"
-      case Pattern.Bind(symbol, inner)        => t"bind ${symbol.name} (${describe(inner)})"
-      case Pattern.Typed(inner, tpe)          => t"typed (${describe(inner)})"
-      case Pattern.Gathered(inner)            => t"gathered (${describe(inner)})"
-      case Pattern.Alternatives(patterns*)    => t"alternatives ${patterns.size}"
+      case Pattern.Wildcard()              => "wildcard"
+      case Pattern.Sequence()              => "sequence"
+      case Pattern.Bind(symbol, inner)     => t"bind ${symbol.name} (${describe(inner)})"
+      case Pattern.Typed(inner, tpe)       => t"typed (${describe(inner)})"
+      case Pattern.Gathered(inner)         => t"gathered (${describe(inner)})"
+      case Pattern.Alternatives(patterns*) => t"alternatives ${patterns.size}"
 
       case Pattern.Extractor(_, patterns*) =>
-        t"extractor ${patterns.size} (${patterns.map(describe(_)).join(t", ")})"
+        t"extractor ${patterns.size} (${patterns.map(describe(_)).join(", ")})"
 
-      case Pattern.Value(Term.Literal(value)) => t"literal ${Universal.toString(value).tt}"
+      case Pattern.Value(Term.Literal(value)) => t"literal ${Universal.toString(value)}"
       case Pattern.Value(term)                => t"value ${term.show}"
-      case _                                  => t"other"
+      case _                                  => "other"
 
     val description: Text = function.uninlined match
       case Term.Lambda(parameters, Term.Match(_, cases)) =>
         val shapes = cases.map: clause =>
-          val guard = clause.guard.lay(t"")(_ => t" if")
+          val guard = clause.guard.lay("")(_ => " if")
           t"${describe(clause.pattern)}$guard"
 
-        shapes.join(t"; ")
+        shapes.join("; ")
 
       case other =>
         t"not a partial function: ${other.show}"
@@ -217,24 +217,24 @@ object Macros:
 
   // Builds a `match` of a number from cases which are made, not written.
   def numeral(number: Term of Int): Macro[Text] =
-    val bind = Pattern.Bind("other".tt, Type[Int], Pattern.Wildcard())
+    val bind = Pattern.Bind("other", Type[Int], Pattern.Wildcard())
     val other: Term of Int = bind.symbol.ref.narrow[Int]
     val large: Term of Boolean = '{$other > 100}
     val few = Pattern.Alternatives(Pattern.Value(Term(2)), Pattern.Value(Term(3)))
 
     val cases: List[Term.Case] =
       List
-        ( Term.Case(Pattern.Value(Term(1)), lift(t"one")),
-          Term.Case(few, lift(t"few")),
-          Term.Case(bind, large, lift(t"many")),
-          Term.Case(Pattern.Typed(Pattern.Wildcard(), Type[Int]), lift(t"some")) )
+        ( Term.Case(Pattern.Value(Term(1)), lift("one")),
+          Term.Case(few, lift("few")),
+          Term.Case(bind, large, lift("many")),
+          Term.Case(Pattern.Typed(Pattern.Wildcard(), Type[Int]), lift("some")) )
 
     Term.Match(number, cases).narrow[Text]
 
   // Builds a loop over two local variables: the sum of the numbers up to a limit.
   def triangle(limit: Term of Int): Macro[Int] =
-    val total = Definition.Var("total".tt, Type[Int], Term(0))
-    val index = Definition.Var("index".tt, Type[Int], Term(1))
+    val total = Definition.Var("total", Type[Int], Term(0))
+    val index = Definition.Var("index", Type[Int], Term(1))
     val sum: Term of Int = total.ref.narrow[Int]
     val next: Term of Int = index.ref.narrow[Int]
     val condition: Term of Boolean = '{$next <= $limit}
@@ -248,11 +248,11 @@ object Macros:
 
   // Builds a local method, with a local value in its body, and calls it twice.
   def quadrupled(number: Term of Int): Macro[Int] =
-    val double = Definition.Method("double".tt, List("value".tt -> Type[Int]), Type[Int]):
+    val double = Definition.Method("double", List("value" -> Type[Int]), Type[Int]):
       arguments => arguments.absolve match
         case argument :: _ =>
           val value: Term of Int = argument.narrow[Int]
-          val copy = Definition.Val("copy".tt, Type[Int], '{$value + 0})
+          val copy = Definition.Val("copy", Type[Int], '{$value + 0})
           val second: Term of Int = copy.ref.narrow[Int]
           val small: Term of Boolean = '{$value == 0}
           Term.Block(List(copy), Term.If(small, Term(0), '{$value + $second}))
@@ -262,26 +262,26 @@ object Macros:
 
   // Builds a function of three parameters, and applies it.
   def summed(first: Term of Int, second: Term of Int, third: Term of Int): Macro[Int] =
-    val parameters = List("first".tt, "second".tt, "third".tt).map(_ -> Type[Int])
+    val parameters = List("first", "second", "third").map(_ -> Type[Int])
 
     val function = Term.Lambda(parameters, Type[Int]): arguments =>
       arguments.fold[Term of Int]('{0}): (sum, next) =>
         val addend: Term of Int = next.narrow[Int]
         '{$sum + $addend}
 
-    Term.Apply(function.select("apply".tt), first, second, third).narrow[Int]
+    Term.Apply(function.select("apply"), first, second, third).narrow[Int]
 
   // The names of the parameters of a function literal.
   def parameters(function: Term of Any): Macro[Text] =
     val description: Text = function.uninlined match
-      case Term.Lambda(parameters, _) => parameters.map(_.name).join(t", ")
-      case other                      => t"not a function literal"
+      case Term.Lambda(parameters, _) => parameters.map(_.name).join(", ")
+      case other                      => "not a function literal"
 
     lift(description)
 
   // Every string literal in a term, wherever it is.
   def strings(term: Term of Any): Macro[List[Text]] =
-    val found: List[Text] = term.sweep { case Term.Literal(text: String) => text.tt }
+    val found: List[Text] = term.sweep { case Term.Literal(text: String) => text }
     Term.list[Text](found.map(lift(_)))
 
   // The number of names a term refers to, and the number of parts it is directly made of.
@@ -303,18 +303,18 @@ object Macros:
   // The shapes which are found in a term, each once.
   def forms(term: Term of Any): Macro[Text] =
     val found: List[Text] = term.sweep:
-      case Term.If(_, _, _)         => t"if"
-      case Term.While(_, _)         => t"while"
-      case Term.Assign(_, _)        => t"assign"
-      case Term.Match(_, _)         => t"match"
-      case Term.This(_)             => t"this"
-      case Term.New(_)              => t"new"
-      case Term.Closure(_)          => t"closure"
-      case Term.Repeated(_*)        => t"repeated"
-      case Definition.Method(_, _)  => t"def"
-      case Definition.Val(_, _)     => t"val"
+      case Term.If(_, _, _)        => "if"
+      case Term.While(_, _)        => "while"
+      case Term.Assign(_, _)       => "assign"
+      case Term.Match(_, _)        => "match"
+      case Term.This(_)            => "this"
+      case Term.New(_)             => "new"
+      case Term.Closure(_)         => "closure"
+      case Term.Repeated(_*)       => "repeated"
+      case Definition.Method(_, _) => "def"
+      case Definition.Val(_, _)    => "val"
 
-    lift(found.distinct.join(t" "))
+    lift(found.distinct.join(" "))
 
   // Function types, and a type constructor, which are made from their parts.
   def arrows[first: Lucid, second: Lucid, result: Lucid]: Macro[Boolean] =
@@ -325,7 +325,7 @@ object Macros:
       function =:= Type[(first, second) -> result] && contextual =:= Type[first ?-> result]
 
   def constructed[topic: Lucid]: Macro[Boolean] =
-    val lambda = Type.Lambda("element".tt): arguments =>
+    val lambda = Type.Lambda("element"): arguments =>
       arguments.absolve match
         case element :: _ => Type.Applied(Type[Option], Type.Applied(Type[Option], element))
 
@@ -343,16 +343,16 @@ object Macros:
   // The signature of the method of a given name which a type's class declares.
   def signature[topic: Lucid](name: Term of String): Macro[Text] =
     val method = name.value.let: name =>
-      Type[topic].classSymbol.let(_.method(name.tt))
+      Type[topic].classSymbol.let(_.method(name))
 
-    val description: Text = method.lay(t"no method"): method =>
+    val description: Text = method.lay("no method"): method =>
       Type[topic].memberType(method) match
         case tpe@Type.Method(parameters, result) =>
-          val text = if result =:= Type[Text] then t"Text" else t"another type"
-          t"(${tpe.names.join(t", ")}) ${parameters.size} => $text"
+          val text = if result =:= Type[Text] then "Text" else "another type"
+          t"(${tpe.names.join(", ")}) ${parameters.size} => $text"
 
         case _ =>
-          t"not a method"
+          "not a method"
 
     lift(description)
 
@@ -365,7 +365,7 @@ object Macros:
 
   // A definition which is found by its name in full.
   def lookup(name: Term of String): Macro[Text] =
-    val text: Text = name.value.or(halt(m"the name must be a literal")).tt
+    val text: Text = name.value.or(halt(m"the name must be a literal"))
     val found: Optional[Symbol] = Symbol.Class.named(text)
     val module: Optional[Symbol] = Symbol.Module.named(text)
     val method: Optional[Symbol] = Symbol.Method.named(text)
@@ -374,7 +374,7 @@ object Macros:
       found.let { symbol => t"class ${symbol.fullName}" }
       . or(module.let { symbol => t"object ${symbol.fullName}" })
       . or(method.let { symbol => t"method ${symbol.name}" })
-      . or(t"nothing")
+      . or("nothing")
 
     lift(description)
 
@@ -385,22 +385,22 @@ object Macros:
     val fields = symbol.values.map: field =>
       val words: List[Text] =
         List
-          ( if field.mutable then t"mutable" else t"",
-            if field.contextual then t"contextual" else t"",
-            if field.restricted then t"restricted" else t"",
-            if field.parameter then t"parameter" else t"",
-            if field.synthetic then t"synthetic" else t"" )
+          ( if field.mutable then "mutable" else "",
+            if field.contextual then "contextual" else "",
+            if field.restricted then "restricted" else "",
+            if field.parameter then "parameter" else "",
+            if field.synthetic then "synthetic" else "" )
 
-      t"${field.name}:${words.filter(_ != t"").join(t"+")}"
+      t"${field.name}:${words.filter(_ != "").join("+")}"
 
     val kinds: List[Text] =
       List
-        ( if symbol.sealedClass then t"sealed" else t"open",
-          if symbol.interface then t"trait" else t"class",
-          if symbol.enumeration then t"enumeration" else t"plain",
-          t"types ${symbol.typeMembers.map(_.name).join(t",")}" )
+        ( if symbol.sealedClass then "sealed" else "open",
+          if symbol.interface then "trait" else "class",
+          if symbol.enumeration then "enumeration" else "plain",
+          t"types ${symbol.typeMembers.map(_.name).join(",")}" )
 
-    lift(t"${kinds.join(t" ")} ${fields.join(t" ")}")
+    lift(t"${kinds.join(" ")} ${fields.join(" ")}")
 
   // The name of the definition the macro is expanded in.
   def enclosing: Macro[Text] = lift(Symbol.enclosing.name)
@@ -410,10 +410,10 @@ object Macros:
   def available[topic: Lucid]: Macro[Text] =
     val tpe: Type = Type[topic]
 
-    val description: Text = Term.summon(tpe).lay(t"missing: ${Term.unavailable(tpe).or(t"")}"):
+    val description: Text = Term.summon(tpe).lay(t"missing: ${Term.unavailable(tpe).or("")}"):
       instance =>
         val again = instance.underlying.symbol.let(Term.summon(tpe, _))
-        if again.present then t"found twice" else t"found once"
+        if again.present then "found twice" else "found once"
 
     lift(description)
 
@@ -423,7 +423,7 @@ object Macros:
     lift(Term.Typed(term, Type[AnyVal]).tpe.show)
 
   def lengthOf(text: Term of String): Macro[Int] =
-    Term.Apply(text.select("length".tt)).narrow[Int]
+    Term.Apply(text.select("length")).narrow[Int]
 
   def reduced(number: Term of Int): Macro[Boolean] =
     val application: Term of Int = '{((value: Int) => value + 1)($number)}
@@ -442,7 +442,7 @@ object Macros:
     Type[topic].classSymbol.or(halt(m"the type is not a class"))
 
   private def literal(name: Term of String)(using Quotes): Text =
-    name.value.or(halt(m"the name must be a literal")).tt
+    name.value.or(halt(m"the name must be a literal"))
 
   def overloads[topic: Lucid](name: Term of String): Macro[Int] =
     Term(classOf[topic].methods(literal(name)).size)
@@ -454,7 +454,7 @@ object Macros:
     Term(classOf[topic].constructors.size)
 
   def packaged(name: Term of String): Macro[Int] =
-    val found = Symbol.Package.named("gigantism".tt).lay(-1): scope =>
+    val found = Symbol.Package.named("gigantism").lay(-1): scope =>
       scope.methods(literal(name)).size
 
     Term(found)
@@ -474,17 +474,17 @@ object Macros:
     val symbol = classOf[topic]
 
     val methods = symbol.ownMethods.filter: method =>
-      !method.synthetic && method.name != t"<init>"
+      !method.synthetic && method.name != "<init>"
 
     val described = methods.map: method =>
-      val scope = method.within.lay(t"") { scope => t" within ${scope.name}" }
+      val scope = method.within.lay("") { scope => t" within ${scope.name}" }
 
       val kind =
-        if method.guarded then t"guarded" else if method.restricted then t"restricted" else t"open"
+        if method.guarded then "guarded" else if method.restricted then "restricted" else "open"
 
       t"${method.name}:$kind$scope"
 
-    lift(t"${if symbol.foreign then t"foreign" else t"native"} ${described.join(t" ")}")
+    lift(t"${if symbol.foreign then "foreign" else "native"} ${described.join(" ")}")
 
   // Terms which are made from a Java class's symbols: a static field read, an instance made by
   // one of several constructors, an overload chosen by its argument, and a repeated argument
@@ -495,7 +495,7 @@ object Macros:
     module.ref.select(field).narrow[Int]
 
   def built(text: Term of String): Macro[String] =
-    val builder = Symbol.Class.named("java.lang.StringBuilder".tt).or(halt(m"no such class"))
+    val builder = Symbol.Class.named("java.lang.StringBuilder").or(halt(m"no such class"))
 
     val textual = List.iterator(builder.constructors).find: constructor =>
       val parameters = List.iterator(constructor.parameters).flatMap(List.iterator(_)).toList
@@ -503,16 +503,16 @@ object Macros:
 
     val constructor = textual.getOrElse(halt(m"no such constructor"))
 
-    Term.Apply(Term.construct(builder.tpe, constructor, text).select("toString".tt))
+    Term.Apply(Term.construct(builder.tpe, constructor, text).select("toString"))
     . narrow[String]
 
   def chosen(number: Term of Int): Macro[String] =
     val string = classOf[String].companion.or(halt(m"the class has no statics"))
-    '{${string.ref.call("valueOf".tt)(number).narrow[String | Null]}.nn}
+    '{${string.ref.call("valueOf")(number).narrow[String | Null]}.nn}
 
   def listed(first: Term of Int, second: Term of Int): Macro[Int] =
-    val module = Symbol.Module.named("scala.collection.immutable.List".tt).or(halt(m"no list"))
-    val constructor = Term.TypeApply(module.ref.select("apply".tt), Type[Int])
+    val module = Symbol.Module.named("scala.collection.immutable.List").or(halt(m"no list"))
+    val constructor = Term.TypeApply(module.ref.select("apply"), Type[Int])
     val made = Term.Apply(constructor, Term.variadic(Type[Int], List[Term](first, second)))
     '{${made.narrow[scala.collection.immutable.List[Int]]}.sum}
 
@@ -683,11 +683,11 @@ object Quoted:
     val acts: Sequence[Int] = Sequence(1, 2, 3, 4, 5)
     Term(acts)
 
-  def fools: Macro[Set[Text]] = Term(Set(t"Feste", t"Touchstone"))
-  def casts: Macro[Map[Text, Int]] = Term(Map(t"Hamlet" -> 30, t"Lear" -> 25))
+  def fools: Macro[Set[Text]] = Term(Set("Feste", "Touchstone"))
+  def casts: Macro[Map[Text, Int]] = Term(Map("Hamlet" -> 30, "Lear" -> 25))
   def procession: Macro[Ledger[Text, Int]] =
-    Term(Ledger(t"Puck" -> 1, t"Ariel" -> 2))
-  def pair: Macro[(Text, Int)] = Term((t"Macbeth", 5))
+    Term(Ledger("Puck" -> 1, "Ariel" -> 2))
+  def pair: Macro[(Text, Int)] = Term(("Macbeth", 5))
 
   def summed(numbers: Term of List[Int]): Macro[Int] =
     Term(numbers.value.let(_.fold(0)(_ + _)).or(-1))
@@ -754,14 +754,14 @@ object Brace:
 
 
 object Derived:
-  private val burbage: Player = Player(t"Burbage", 1470)
-  private val kempe: Player = Player(t"Kempe", 310)
+  private val burbage: Player = Player("Burbage", 1470)
+  private val kempe: Player = Player("Kempe", 310)
 
   private val company: Troupe =
     Troupe
-      ( t"Lord Chamberlain",
+      ( "Lord Chamberlain",
         List(burbage, kempe),
-        Map(t"Burbage" -> Humour.Melancholic, t"Kempe" -> Humour.Sanguine) )
+        Map("Burbage" -> Humour.Melancholic, "Kempe" -> Humour.Sanguine) )
 
   def player: Macro[Player] = Term(burbage)
   def humour: Macro[Humour] = Term[Humour, Humour](Humour.Choleric)
@@ -804,7 +804,7 @@ object Derived:
     Term(term.value.let(_ == company).or(false))
 
   def echoedBrace: Macro[Boolean] =
-    val brace: Brace[Text] = Brace(t"Rosencrantz", t"Guildenstern")
+    val brace: Brace[Text] = Brace("Rosencrantz", "Guildenstern")
     val term: Term of Brace[Text] = Term(brace)
     Term(term.value.let { value => value.first == brace.first && value.second == brace.second }.or(false))
 

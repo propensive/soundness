@@ -617,31 +617,33 @@ object rationalInternal:
   // with the value returned as a sign and a saturating fraction; `Unset` for anything else.
   // A zero denominator is well-formed — `1/0` — and builds NaR downstream.
   private def parsedRational(text: Text): Optional[(Boolean, Long, Long)] =
-    val input: String = text.s
-    val length = input.length
+    val input: String = text
+    val length = Primitive.length(input)
     var index = 0
     var negative = false
 
-    if index < length && (input.charAt(index) == '+' || input.charAt(index) == '-') then
-      if input.charAt(index) == '-' then negative = true
+    if index < length &&
+      (Primitive.charAt(input, index) == '+' || Primitive.charAt(input, index) == '-')
+    then
+      if Primitive.charAt(input, index) == '-' then negative = true
       index += 1
 
     var numerator = 0L
     var digits = false
 
-    while index < length && input.charAt(index).isDigit do
-      numerator = math.min(numerator*10 + (input.charAt(index) - '0'), Saturated)
+    while index < length && Primitive.charAt(input, index).isDigit do
+      numerator = math.min(numerator*10 + (Primitive.charAt(input, index) - '0'), Saturated)
       digits = true
       index += 1
 
     if !digits then Unset
-    else if index < length && input.charAt(index) == '/' then
+    else if index < length && Primitive.charAt(input, index) == '/' then
       index += 1
       var denominator = 0L
       var digits2 = false
 
-      while index < length && input.charAt(index).isDigit do
-        denominator = math.min(denominator*10 + (input.charAt(index) - '0'), Saturated)
+      while index < length && Primitive.charAt(input, index).isDigit do
+        denominator = math.min(denominator*10 + (Primitive.charAt(input, index) - '0'), Saturated)
         digits2 = true
         index += 1
 
@@ -649,13 +651,13 @@ object rationalInternal:
     else
       var scale = 0
 
-      if index < length && input.charAt(index) == '.' then
+      if index < length && Primitive.charAt(input, index) == '.' then
         index += 1
         var digits2 = false
 
-        while index < length && input.charAt(index).isDigit do
+        while index < length && Primitive.charAt(input, index).isDigit do
           if numerator < Saturated && scale < 18 then
-            numerator = numerator*10 + (input.charAt(index) - '0')
+            numerator = numerator*10 + (Primitive.charAt(input, index) - '0')
             scale += 1
 
           digits2 = true
@@ -665,18 +667,22 @@ object rationalInternal:
 
       var exponent = 0
 
-      if index < length && (input.charAt(index) == 'e' || input.charAt(index) == 'E') then
+      if index < length &&
+        (Primitive.charAt(input, index) == 'e' || Primitive.charAt(input, index) == 'E')
+      then
         index += 1
         var exponentNegative = false
 
-        if index < length && (input.charAt(index) == '+' || input.charAt(index) == '-') then
-          if input.charAt(index) == '-' then exponentNegative = true
+        if index < length &&
+          (Primitive.charAt(input, index) == '+' || Primitive.charAt(input, index) == '-')
+        then
+          if Primitive.charAt(input, index) == '-' then exponentNegative = true
           index += 1
 
-        if index >= length || !input.charAt(index).isDigit then return Unset
+        if index >= length || !Primitive.charAt(input, index).isDigit then return Unset
 
-        while index < length && input.charAt(index).isDigit do
-          exponent = math.min(exponent*10 + (input.charAt(index) - '0'), 999)
+        while index < length && Primitive.charAt(input, index).isDigit do
+          exponent = math.min(exponent*10 + (Primitive.charAt(input, index) - '0'), 999)
           index += 1
 
         if exponentNegative then exponent = -exponent
@@ -775,7 +781,7 @@ object rationalInternal:
         else q64(magnitude)
 
     def parse(text: Text): Q64 raises Rational.Error =
-      if text.s == "NaR" then Nar else parsedRational(text) match
+      if text == "NaR" then Nar else parsedRational(text) match
         case value: (Boolean, Long, Long) => build(value(0), value(1), value(2))
         case _                            => abort(Rational.Error(text))
 
@@ -816,7 +822,7 @@ object rationalInternal:
     // `val ratio: Q64 = 0.35` under `genericNumberLiterals`: decimal literals convert
     // exactly — 0.35 is 7/20 — whenever the fraction fits the payload.
     given fromDigits: FromDigits.Decimal[Q64] = digits =>
-      parsedRational(digits.tt) match
+      parsedRational(digits) match
         case value: (Boolean, Long, Long) => build(value(0), value(1), value(2))
         case _                            => throw FromDigits.MalformedNumber(digits)
 
@@ -1070,8 +1076,8 @@ object rationalInternal:
           if left < 0L then -quotient else quotient
 
       def text: Text =
-        if left == Long.MinValue then "NaR".tt
-        else if left == 0L then "0".tt
+        if left == Long.MinValue then "NaR"
+        else if left == 0L then "0"
         else
           val (numerator, denominator) = fractionOf(left & Long.MaxValue)
           render(left < 0L, numerator, denominator)
@@ -1126,7 +1132,7 @@ object rationalInternal:
         else q32(magnitude.toInt)
 
     def parse(text: Text): Q32 raises Rational.Error =
-      if text.s == "NaR" then Nar else parsedRational(text) match
+      if text == "NaR" then Nar else parsedRational(text) match
         case value: (Boolean, Long, Long) => build(value(0), value(1), value(2))
         case _                            => abort(Rational.Error(text))
 
@@ -1162,7 +1168,7 @@ object rationalInternal:
           else (if strict then result < 0 else result <= 0)
 
     given fromDigits: FromDigits.Decimal[Q32] = digits =>
-      parsedRational(digits.tt) match
+      parsedRational(digits) match
         case value: (Boolean, Long, Long) => build(value(0), value(1), value(2))
         case _                            => throw FromDigits.MalformedNumber(digits)
 
@@ -1394,8 +1400,8 @@ object rationalInternal:
           if left < 0 then -quotient else quotient
 
       def text: Text =
-        if left == Int.MinValue then "NaR".tt
-        else if left == 0 then "0".tt
+        if left == Int.MinValue then "NaR"
+        else if left == 0 then "0"
         else
           val (numerator, denominator) = fractionOf((left & Int.MaxValue).toLong)
           render(left < 0, numerator, denominator)

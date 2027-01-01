@@ -92,7 +92,7 @@ object WebIdl:
     override def statics(name: Text): Text = t"typeof $name"
 
     // The length of a `sequence` or a `FrozenArray` is an `unsigned long`.
-    override def length: Optional[Foreign.Type] = Foreign.Type.Named(t"u32")
+    override def length: Optional[Foreign.Type] = Foreign.Type.Named("u32")
 
     // An interface is found where its `[Exposed]` attribute says. One with no such attribute,
     // as a mixin or a dictionary has none, is found wherever what refers to it is.
@@ -166,7 +166,7 @@ object WebIdl:
               case WebIdl.Member.Kind.Operation =>
                 // A getter which takes a number is how a value of the type is indexed. It is
                 // kept under a name no member has, whether or not it has a name of its own.
-                val indexed: Boolean = special.lay(false)(_ == t"getter") && member.arguments.match
+                val indexed: Boolean = special.lay(false)(_ == "getter") && member.arguments.match
                   case argument :: Nil => numbers.has(argument.typed.text)
                   case _               => false
 
@@ -180,7 +180,7 @@ object WebIdl:
                 // A special operation which has a name (`getter DOMString? getItem(DOMString key)`)
                 // is an ordinary operation as well, to be called by that name; only one
                 // without a name has nothing to be called by.
-                if member.name.s.isEmpty then getter
+                if Primitive.isEmpty(member.name) then getter
                 else
                   val parameters = member.arguments.map(_.typed)
                   val prototype = Prototype(parameters, member.typed, optional = spare(member))
@@ -205,7 +205,7 @@ object WebIdl:
           record(name, Unset, navigable(members, false))
 
         case WebIdl.Definition.Enumeration(name, _) =>
-          typedefs(name) = Foreign.Type.Named(t"string")
+          typedefs(name) = Foreign.Type.Named("string")
 
         case WebIdl.Definition.Alias(name, typed) =>
           typedefs(name) = typed
@@ -220,7 +220,7 @@ object WebIdl:
           Map.freeze(typedefs) )
 
     private val numbers: Set[Text] =
-      Set(t"u8", t"u16", t"u32", t"u64", t"s8", t"s16", t"s32", t"s64")
+      Set("u8", "u16", "u32", "u64", "s8", "s16", "s32", "s64")
 
     // How many of an operation's arguments, counted from the last, may be left out.
     private def spare(member: WebIdl.Member): Int =
@@ -234,7 +234,7 @@ object WebIdl:
 
     private def aliases(definitions: List[WebIdl.Definition]): Map[Text, Foreign.Type] =
       definitions.bind:
-        case WebIdl.Definition.Enumeration(name, _) => List(name -> Foreign.Type.Named(t"string"))
+        case WebIdl.Definition.Enumeration(name, _) => List(name -> Foreign.Type.Named("string"))
         case WebIdl.Definition.Alias(name, typed)   => List(name -> typed)
         case _                                      => Nil
 
@@ -450,14 +450,14 @@ object WebIdl:
     // selectors), `new(…)` for constructors, and the special-operation keyword in brackets for
     // anonymous getters, setters and deleters.
     def selector: Text =
-      def signature: Text = arguments.map(_.typed.text).join(t",")
+      def signature: Text = arguments.map(_.typed.text).join(",")
 
       kind match
         case Member.Kind.Attribute | Member.Kind.Constant       => name
         case Member.Kind.Constructor                            => Text(s"new($signature)")
 
         case Member.Kind.Operation =>
-          if name.s.isEmpty then Text(s"${special.or(t"?")}[]($signature)")
+          if Primitive.isEmpty(name) then Text(s"${special.or("?")}[]($signature)")
           else Text(s"$name($signature)")
 
   // One field of a dictionary. A required member folds into the dictionary's own atom — adding
@@ -547,7 +547,7 @@ object WebIdl:
     import scala.collection.immutable.{::, Nil as SNil}
 
     def parse(source: Text): List[WebIdl.Definition] raises Error =
-      var tokens = tokenize(source.s)
+      var tokens = tokenize(source)
 
       List.build[WebIdl.Definition]: definitions =>
         while tokens.nonEmpty do
@@ -557,7 +557,7 @@ object WebIdl:
 
     private def fail(detail: Text, tokens: SList[String]): Nothing raises Error =
       val near = Text(tokens.take(5).mkString(" "))
-      abort(Error(Reason.Syntax(detail, if near.s.isEmpty then t"the end" else near)))
+      abort(Error(Reason.Syntax(detail, if Primitive.isEmpty(near) then "the end" else near)))
 
     private def unsupported(construct: Text): Nothing raises Error =
       abort(Error(Reason.Unsupported(construct)))
@@ -566,34 +566,35 @@ object WebIdl:
 
     private def tokenize(source: String): SList[String] =
       def skipLine(index: Int): Int =
-        if index >= source.length || source.charAt(index) == '\n' then index + 1
+        if index >= source.length || Primitive.charAt(source, index) == '\n' then index + 1
         else skipLine(index + 1)
 
       def skipBlock(index: Int): Int =
         if index + 1 >= source.length then source.length
-        else if source.charAt(index) == '*' && source.charAt(index + 1) == '/' then index + 2
+        else if Primitive.charAt(source, index) == '*' && Primitive.charAt(source, index + 1) == '/'
+        then index + 2
         else skipBlock(index + 1)
 
       def endString(index: Int): Int =
         if index >= source.length then source.length
-        else if source.charAt(index) == '"' then index + 1
+        else if Primitive.charAt(source, index) == '"' then index + 1
         else endString(index + 1)
 
       def ident(char: Char): Boolean = char.isLetterOrDigit || char == '_' || char == '-'
 
       def recur(index: Int, current: String, tokens: SList[String]): SList[String] =
-        val flushed = if current.isEmpty then tokens else current :: tokens
+        val flushed = if Primitive.isEmpty(current) then tokens else current :: tokens
 
         if index >= source.length then flushed.reverse else
-          val char = source.charAt(index)
-          val next = if index + 1 < source.length then source.charAt(index + 1) else ' '
-          val next2 = if index + 2 < source.length then source.charAt(index + 2) else ' '
+          val char = Primitive.charAt(source, index)
+          val next = if index + 1 < source.length then Primitive.charAt(source, index + 1) else ' '
+          val next2 = if index + 2 < source.length then Primitive.charAt(source, index + 2) else ' '
 
           if char == '/' && next == '/' then recur(skipLine(index), "", flushed)
           else if char == '/' && next == '*' then recur(skipBlock(index + 2), "", flushed)
           else if char == '"' then
             val end = endString(index + 1)
-            recur(end, "", source.substring(index, end).nn :: flushed)
+            recur(end, "", Primitive.substring(source, index, end) :: flushed)
           else if char == '.' && next == '.' && next2 == '.' then
             recur(index + 3, "", "..." :: flushed)
           else if ident(char) then
@@ -601,7 +602,7 @@ object WebIdl:
           else if char.isWhitespace then
             recur(index + 1, "", flushed)
           else
-            recur(index + 1, "", char.tt.s :: flushed)
+            recur(index + 1, "", char.tt :: flushed)
 
       recur(0, "", SList())
 
@@ -613,10 +614,10 @@ object WebIdl:
     private def attributes(tokens: SList[String]): (List[Text], SList[String]) raises Error =
       def scopes(tokens: SList[String], acc: SList[Text]): (SList[Text], SList[String]) =
         tokens match
-          case ")" :: rest        => (acc.reverse, rest)
-          case "," :: rest        => scopes(rest, acc)
-          case name :: rest       => scopes(rest, name.tt :: acc)
-          case SNil               => (acc.reverse, SList())
+          case ")" :: rest  => (acc.reverse, rest)
+          case "," :: rest  => scopes(rest, acc)
+          case name :: rest => scopes(rest, name :: acc)
+          case SNil         => (acc.reverse, SList())
 
       def group(tokens: SList[String], depth: Int, acc: SList[Text])
       :   (SList[Text], SList[String]) raises Error =
@@ -631,10 +632,10 @@ object WebIdl:
             group(more, depth, acc ++ names)
 
           case "Exposed" :: "=" :: name :: rest if depth == 0 =>
-            group(rest, depth, acc :+ name.tt)
+            group(rest, depth, acc :+ name)
 
           case _ :: rest => group(rest, depth, acc)
-          case SNil      => fail(t"an extended attribute is unterminated", tokens)
+          case SNil      => fail("an extended attribute is unterminated", tokens)
 
       tokens match
         case "[" :: rest =>
@@ -652,38 +653,38 @@ object WebIdl:
       val (base, rest) = baseType(afterAttrs)
 
       rest match
-        case "?" :: more => (Foreign.Type.Union(List(base, Foreign.Type.Named(t"null"))), more)
+        case "?" :: more => (Foreign.Type.Union(List(base, Foreign.Type.Named("null"))), more)
         case _           => (base, rest)
 
     private def baseType(tokens: SList[String]): (Foreign.Type, SList[String]) raises Error =
       tokens match
         case "(" :: rest                            => union(rest, SList())
-        case "unsigned" :: "long" :: "long" :: rest => (Foreign.Type.Named(t"u64"), rest)
-        case "unsigned" :: "long" :: rest           => (Foreign.Type.Named(t"u32"), rest)
-        case "unsigned" :: "short" :: rest          => (Foreign.Type.Named(t"u16"), rest)
-        case "long" :: "long" :: rest               => (Foreign.Type.Named(t"s64"), rest)
-        case "long" :: rest                         => (Foreign.Type.Named(t"s32"), rest)
-        case "short" :: rest                        => (Foreign.Type.Named(t"s16"), rest)
-        case "byte" :: rest                         => (Foreign.Type.Named(t"s8"), rest)
-        case "octet" :: rest                        => (Foreign.Type.Named(t"u8"), rest)
-        case "unrestricted" :: "float" :: rest      => (Foreign.Type.Named(t"f32"), rest)
-        case "unrestricted" :: "double" :: rest     => (Foreign.Type.Named(t"f64"), rest)
-        case "float" :: rest                        => (Foreign.Type.Named(t"f32"), rest)
-        case "double" :: rest                       => (Foreign.Type.Named(t"f64"), rest)
-        case "boolean" :: rest                      => (Foreign.Type.Named(t"boolean"), rest)
-        case "void" :: rest                         => (Foreign.Type.Named(t"undefined"), rest)
+        case "unsigned" :: "long" :: "long" :: rest => (Foreign.Type.Named("u64"), rest)
+        case "unsigned" :: "long" :: rest           => (Foreign.Type.Named("u32"), rest)
+        case "unsigned" :: "short" :: rest          => (Foreign.Type.Named("u16"), rest)
+        case "long" :: "long" :: rest               => (Foreign.Type.Named("s64"), rest)
+        case "long" :: rest                         => (Foreign.Type.Named("s32"), rest)
+        case "short" :: rest                        => (Foreign.Type.Named("s16"), rest)
+        case "byte" :: rest                         => (Foreign.Type.Named("s8"), rest)
+        case "octet" :: rest                        => (Foreign.Type.Named("u8"), rest)
+        case "unrestricted" :: "float" :: rest      => (Foreign.Type.Named("f32"), rest)
+        case "unrestricted" :: "double" :: rest     => (Foreign.Type.Named("f64"), rest)
+        case "float" :: rest                        => (Foreign.Type.Named("f32"), rest)
+        case "double" :: rest                       => (Foreign.Type.Named("f64"), rest)
+        case "boolean" :: rest                      => (Foreign.Type.Named("boolean"), rest)
+        case "void" :: rest                         => (Foreign.Type.Named("undefined"), rest)
 
         case ("DOMString" | "USVString" | "ByteString" | "CSSOMString") :: rest =>
-          (Foreign.Type.Named(t"string"), rest)
+          (Foreign.Type.Named("string"), rest)
 
         case name :: "<" :: rest =>
           val (args, after) = typeArguments(rest, SList())
-          (Foreign.Type.Applied(name.tt, args), after)
+          (Foreign.Type.Applied(name, args), after)
 
-        case name :: rest if name.headOption.exists(_.isLetter) =>
-          (Foreign.Type.Named(name.tt), rest)
+        case name :: rest if name.stdlib.headOption.exists(_.isLetter) =>
+          (Foreign.Type.Named(name), rest)
 
-        case _ => fail(t"a type was expected", tokens)
+        case _ => fail("a type was expected", tokens)
 
     private def union(tokens: SList[String], acc: SList[Foreign.Type])
     :   (Foreign.Type, SList[String]) raises Error =
@@ -693,7 +694,7 @@ object WebIdl:
       rest match
         case "or" :: more => union(more, member :: acc)
         case ")" :: more  => (Foreign.Type.Union(((member :: acc).reverse).to(List)), more)
-        case _            => fail(t"a union member must be followed by `or` or `)`", rest)
+        case _            => fail("a union member must be followed by `or` or `)`", rest)
 
     private def typeArguments(tokens: SList[String], acc: SList[Foreign.Type])
     :   (List[Foreign.Type], SList[String]) raises Error =
@@ -703,7 +704,7 @@ object WebIdl:
       rest match
         case "," :: more => typeArguments(more, arg :: acc)
         case ">" :: more => (((arg :: acc).reverse).to(List), more)
-        case _           => fail(t"a type argument must be followed by `,` or `>`", rest)
+        case _           => fail("a type argument must be followed by `,` or `>`", rest)
 
     // --- default values -------------------------------------------------------------------------
 
@@ -748,20 +749,20 @@ object WebIdl:
             afterVariadic match
               case name :: rest =>
                 val (default, afterDefault) = skipDefault(rest)
-                val argument = Argument(name.tt, typed, optional, variadic, default)
+                val argument = Argument(name, typed, optional, variadic, default)
 
                 afterDefault match
                   case "," :: more => recur(more, argument :: acc)
                   case ")" :: more => (((argument :: acc).reverse).to(List), more)
 
                   case _ =>
-                    fail(t"an argument must be followed by `,` or `)`", afterDefault)
+                    fail("an argument must be followed by `,` or `)`", afterDefault)
 
-              case SNil => fail(t"an argument name was expected", afterVariadic)
+              case SNil => fail("an argument name was expected", afterVariadic)
 
       tokens match
         case "(" :: rest => recur(rest, SList())
-        case _           => fail(t"an argument list was expected", tokens)
+        case _           => fail("an argument list was expected", tokens)
 
     private def member(tokens: SList[String])
     :   (Optional[Member], Optional[(Text, List[Foreign.Type])], SList[String]) raises
@@ -775,7 +776,7 @@ object WebIdl:
 
       def semicolon(tokens: SList[String]): SList[String] raises Error = tokens match
         case ";" :: rest => rest
-        case _           => fail(t"a `;` was expected", tokens)
+        case _           => fail("a `;` was expected", tokens)
 
       def attribute(tokens: SList[String], readonly: Boolean)
       :   (Optional[Member], Optional[(Text, List[Foreign.Type])], SList[String]) raises
@@ -786,12 +787,12 @@ object WebIdl:
         afterType match
           case name :: rest =>
             val member =
-              Member(Member.Kind.Attribute, name.tt, typed, readonly = readonly,
+              Member(Member.Kind.Attribute, name, typed, readonly = readonly,
                   static = static)
 
             (member, Unset, semicolon(rest))
 
-          case SNil => fail(t"an attribute name was expected", afterType)
+          case SNil => fail("an attribute name was expected", afterType)
 
       def intrinsic(keyword: Text, tokens: SList[String])
       :   (Optional[Member], Optional[(Text, List[Foreign.Type])], SList[String]) raises
@@ -816,7 +817,7 @@ object WebIdl:
             val (arguments, after) = argumentList(afterType)
 
             val member =
-              Member(Member.Kind.Operation, t"", typed, arguments, static = static,
+              Member(Member.Kind.Operation, "", typed, arguments, static = static,
                   special = special)
 
             (member, Unset, semicolon(after))
@@ -825,12 +826,12 @@ object WebIdl:
             val (arguments, after) = argumentList(rest)
 
             val member =
-              Member(Member.Kind.Operation, name.tt, typed, arguments, static = static,
+              Member(Member.Kind.Operation, name, typed, arguments, static = static,
                   special = special)
 
             (member, Unset, semicolon(after))
 
-          case SNil => fail(t"an operation was expected", afterType)
+          case SNil => fail("an operation was expected", afterType)
 
       afterStatic match
         case "readonly" :: "attribute" :: rest => attribute(rest, readonly = true)
@@ -848,31 +849,31 @@ object WebIdl:
               val (_, afterValue) = skipDefault(more)
 
               val constant =
-                Member(Member.Kind.Constant, name.tt, typed, readonly = true)
+                Member(Member.Kind.Constant, name, typed, readonly = true)
 
               (constant, Unset, semicolon(afterValue))
 
-            case SNil => fail(t"a constant name was expected", afterType)
+            case SNil => fail("a constant name was expected", afterType)
 
         case "constructor" :: rest =>
           val (arguments, after) = argumentList(rest)
 
           val member =
-            Member(Member.Kind.Constructor, t"", Foreign.Type.Named(t"undefined"),
+            Member(Member.Kind.Constructor, "", Foreign.Type.Named("undefined"),
                 arguments)
 
           (member, Unset, semicolon(after))
 
-        case "stringifier" :: ";" :: rest      => (Unset, (t"stringifier", List()), rest)
-        case "stringifier" :: rest             => member(rest)
-        case "iterable" :: rest                => intrinsic(t"iterable", rest)
-        case "maplike" :: rest                 => intrinsic(t"maplike", rest)
-        case "setlike" :: rest                 => intrinsic(t"setlike", rest)
-        case "async" :: "iterable" :: rest     => intrinsic(t"async-iterable", rest)
-        case "getter" :: rest                  => operation(rest, t"getter")
-        case "setter" :: rest                  => operation(rest, t"setter")
-        case "deleter" :: rest                 => operation(rest, t"deleter")
-        case _                                 => operation(afterStatic, Unset)
+        case "stringifier" :: ";" :: rest  => (Unset, ("stringifier", List()), rest)
+        case "stringifier" :: rest         => member(rest)
+        case "iterable" :: rest            => intrinsic("iterable", rest)
+        case "maplike" :: rest             => intrinsic("maplike", rest)
+        case "setlike" :: rest             => intrinsic("setlike", rest)
+        case "async" :: "iterable" :: rest => intrinsic("async-iterable", rest)
+        case "getter" :: rest              => operation(rest, "getter")
+        case "setter" :: rest              => operation(rest, "setter")
+        case "deleter" :: rest             => operation(rest, "deleter")
+        case _                             => operation(afterStatic, Unset)
 
     private def memberList(tokens: SList[String])
     :   (List[Member], List[(Text, List[Foreign.Type])], SList[String]) raises
@@ -889,8 +890,8 @@ object WebIdl:
           case "}" :: ";" :: rest =>
             (members.reverse.to(List), intrinsics.reverse.to(List), rest)
 
-          case "}" :: rest => fail(t"a definition must end `};`", rest)
-          case SNil        => fail(t"a definition body is unterminated", tokens)
+          case "}" :: rest => fail("a definition must end `};`", rest)
+          case SNil        => fail("a definition body is unterminated", tokens)
 
           case _ =>
             val (parsed, intrinsic, rest) = member(tokens)
@@ -900,7 +901,7 @@ object WebIdl:
 
       tokens match
         case "{" :: rest => recur(rest, SList(), SList())
-        case _           => fail(t"a definition body was expected", tokens)
+        case _           => fail("a definition body was expected", tokens)
 
     // --- definitions ----------------------------------------------------------------------------
 
@@ -913,15 +914,15 @@ object WebIdl:
         tokens match
           case name :: rest =>
             val (parent, afterParent) = rest match
-              case ":" :: parent :: more => (Optional(parent.tt), more)
+              case ":" :: parent :: more => (Optional(parent), more)
               case _                     => (Unset, rest)
 
             val (members, intrinsics, after) = memberList(afterParent)
 
-            (WebIdl.Definition.Interface(name.tt, parent, exposed, members, intrinsics, partial,
+            (WebIdl.Definition.Interface(name, parent, exposed, members, intrinsics, partial,
                 mixin, callback), after)
 
-          case SNil => fail(t"an interface name was expected", tokens)
+          case SNil => fail("an interface name was expected", tokens)
 
       def dictionary(tokens: SList[String], partial: Boolean)
       :   (WebIdl.Definition, SList[String]) raises Error =
@@ -931,7 +932,7 @@ object WebIdl:
 
           tokens match
             case "}" :: ";" :: rest => (acc.reverse.to(List), rest)
-            case SNil               => fail(t"a dictionary body is unterminated", tokens)
+            case SNil               => fail("a dictionary body is unterminated", tokens)
 
             case _ =>
               val (_, afterAttrs) = attributes(tokens)
@@ -948,26 +949,26 @@ object WebIdl:
 
                   afterDefault match
                     case ";" :: more =>
-                      fields(more, Field(name.tt, typed, required, default) :: acc)
+                      fields(more, Field(name, typed, required, default) :: acc)
 
-                    case _ => fail(t"a `;` was expected", afterDefault)
+                    case _ => fail("a `;` was expected", afterDefault)
 
-                case SNil => fail(t"a dictionary member name was expected", afterType)
+                case SNil => fail("a dictionary member name was expected", afterType)
 
         tokens match
           case name :: rest =>
             val (parent, afterParent) = rest match
-              case ":" :: parent :: more => (Optional(parent.tt), more)
+              case ":" :: parent :: more => (Optional(parent), more)
               case _                     => (Unset, rest)
 
             afterParent match
               case "{" :: body =>
                 val (members, after) = fields(body, SList())
-                (WebIdl.Definition.Dictionary(name.tt, parent, members, partial), after)
+                (WebIdl.Definition.Dictionary(name, parent, members, partial), after)
 
-              case _ => fail(t"a dictionary body was expected", afterParent)
+              case _ => fail("a dictionary body was expected", afterParent)
 
-          case SNil => fail(t"a dictionary name was expected", tokens)
+          case SNil => fail("a dictionary name was expected", tokens)
 
       afterAttrs match
         case "partial" :: "interface" :: "mixin" :: rest => interface(rest, true, true, false)
@@ -980,11 +981,11 @@ object WebIdl:
 
         case "partial" :: "namespace" :: name :: rest =>
           val (members, _, after) = memberList(rest)
-          (WebIdl.Definition.Namespace(name.tt, exposed, members, partial = true), after)
+          (WebIdl.Definition.Namespace(name, exposed, members, partial = true), after)
 
         case "namespace" :: name :: rest =>
           val (members, _, after) = memberList(rest)
-          (WebIdl.Definition.Namespace(name.tt, exposed, members), after)
+          (WebIdl.Definition.Namespace(name, exposed, members), after)
 
         case "enum" :: name :: "{" :: rest =>
           def values(tokens: SList[String], acc: SList[Text])
@@ -994,20 +995,20 @@ object WebIdl:
               case "}" :: ";" :: rest => (acc.reverse.to(List), rest)
               case "," :: rest        => values(rest, acc)
 
-              case value :: rest if value.startsWith("\"") =>
-                values(rest, Text(value.substring(1, value.length - 1).nn) :: acc)
+              case value :: rest if Primitive.startsWith(value, "\"") =>
+                values(rest, Text(Primitive.substring(value, 1, value.length - 1)) :: acc)
 
-              case _ => fail(t"an enumeration value was expected", tokens)
+              case _ => fail("an enumeration value was expected", tokens)
 
           val (list, after) = values(rest, SList())
-          (WebIdl.Definition.Enumeration(name.tt, list), after)
+          (WebIdl.Definition.Enumeration(name, list), after)
 
         case "typedef" :: rest =>
           val (typed, afterType) = typeOf(rest)
 
           afterType match
-            case name :: ";" :: more => (WebIdl.Definition.Alias(name.tt, typed), more)
-            case _                   => fail(t"a typedef name and `;` were expected", afterType)
+            case name :: ";" :: more => (WebIdl.Definition.Alias(name, typed), more)
+            case _                   => fail("a typedef name and `;` were expected", afterType)
 
         case "callback" :: name :: "=" :: rest =>
           val (result, afterResult) = typeOf(rest)
@@ -1015,15 +1016,15 @@ object WebIdl:
 
           after match
             case ";" :: more =>
-              (WebIdl.Definition.CallbackFunction(name.tt, result, arguments), more)
+              (WebIdl.Definition.CallbackFunction(name, result, arguments), more)
 
-            case _ => fail(t"a `;` was expected", after)
+            case _ => fail("a `;` was expected", after)
 
         case target :: "includes" :: mixin :: ";" :: rest =>
-          (WebIdl.Definition.Includes(target.tt, mixin.tt), rest)
+          (WebIdl.Definition.Includes(target, mixin), rest)
 
-        case construct :: _ => unsupported(construct.tt)
-        case SNil           => fail(t"a definition was expected", afterAttrs)
+        case construct :: _ => unsupported(construct)
+        case SNil           => fail("a definition was expected", afterAttrs)
 
 trait WebIdl extends Ecosystem:
   type Grammar = WebIdl.Dialect.type

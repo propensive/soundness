@@ -59,9 +59,9 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests") uses soundnes
          data  = Archive.Body(content.in[Data]) )
 
     
-    val layerTar = Tarfile(List(fileEntry(t"hello.txt", t"hello world\n")))
+    val layerTar = Tarfile(List(fileEntry("hello.txt", "hello world\n")))
     val layer    = Layer(layerTar)
-    val image    = Image(List(layer), config = ContainerConfig(Cmd = proscenium.List(t"/bin/sh")))
+    val image    = Image(List(layer), config = ContainerConfig(Cmd = proscenium.List("/bin/sh")))
 
     suite(m"Layer digests"):
       val raw = layerTar.source[Data].memoize
@@ -76,23 +76,23 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests") uses soundnes
 
       test(m"a digest literal is the digest it states"):
         oci"sha256:b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9".text
-      . assert(_ == t"sha256:b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9")
+      . assert(_ == "sha256:b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9")
 
       test(m"a digest is decoded from its text"):
         layer.digest.text.as[Oci.Digest]
       . assert(_ == layer.digest)
 
       test(m"text which is not a digest is not decoded as one"):
-        capture[Oci.Error](t"sha256:abc".as[Oci.Digest]).reason
-      . assert(_ == Oci.Error.Reason.MalformedDigest(t"sha256:abc"))
+        capture[Oci.Error]("sha256:abc".as[Oci.Digest]).reason
+      . assert(_ == Oci.Error.Reason.MalformedDigest("sha256:abc"))
 
       test(m"a digest in upper-case hexadecimal is not a sha256 digest"):
-        Oci.Digest.parse(layer.digest.text.upper.sub(t"SHA256", t"sha256"))
+        Oci.Digest.parse(layer.digest.text.upper.sub("SHA256", "sha256"))
       . assert(_ == Unset)
 
       test(m"a digest of an unregistered algorithm is held to the grammar"):
-        Oci.Digest.parse(t"multihash+base58:QmRZxt2b1FVZPNqd8hsiykDL3TdBDeTSPX9Kv46").let(_.algorithm)
-      . assert(_ == t"multihash+base58")
+        Oci.Digest.parse("multihash+base58:QmRZxt2b1FVZPNqd8hsiykDL3TdBDeTSPX9Kv46").let(_.algorithm)
+      . assert(_ == "multihash+base58")
 
       test(m"a digest literal which is malformed does not compile"):
         demilitarize:
@@ -113,7 +113,7 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests") uses soundnes
 
       test(m"the blob is a valid gzipped tar round-tripping to the original entry"):
         Tarfile.read(layer.blob.stream.decompress[Gzip]).map(_.entryName).to[List]
-      . assert(_ == List(t"hello.txt"))
+      . assert(_ == List("hello.txt"))
 
     suite(m"Image config"):
       val imageConfig = image.imageConfig.or(panic(m"the fixture image always has a config"))
@@ -128,18 +128,18 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests") uses soundnes
 
       test(m"rootfs type is 'layers'"):
         imageConfig.rootfs.`type`
-      . assert(_ == t"layers")
+      . assert(_ == "layers")
 
       test(m"architecture and os default to amd64/linux"):
         (imageConfig.architecture, imageConfig.os)
-      . assert(_ == (t"amd64", t"linux"))
+      . assert(_ == ("amd64", "linux"))
 
       test(m"config blob JSON uses the snake_case diff_ids key"):
-        imageConfig.in[Json].show.s.contains("\"diff_ids\"")
+        imageConfig.in[Json].show.contains("\"diff_ids\"")
       . assert(_ == true)
 
       test(m"config blob JSON preserves the capitalised Cmd key"):
-        imageConfig.in[Json].show.s.contains("\"Cmd\"")
+        imageConfig.in[Json].show.contains("\"Cmd\"")
       . assert(_ == true)
 
     suite(m"Manifest"):
@@ -160,7 +160,7 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests") uses soundnes
       . assert(_ == t"sha256:${image.configBytes.digest[Sha2[256]].serialize[Hex]}")
 
       test(m"manifest JSON renders the exact OCI media-type string"):
-        image.manifest.in[Json].show.s.contains("\"application/vnd.oci.image.manifest.v1+json\"")
+        image.manifest.in[Json].show.contains("\"application/vnd.oci.image.manifest.v1+json\"")
       . assert(_ == true)
 
       test(m"manifest JSON round-trips through jacinta"):
@@ -174,15 +174,15 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests") uses soundnes
       // Explicit result type: without it the collect lambda re-freshens the frozen chunk to
       // an `any.rd` that leaks out of the partial function.
       val layoutData = entries.sweep[Data, List[Data]]:
-        case file: Tar.Entry.File if file.entryName == t"oci-layout" =>
+        case file: Tar.Entry.File if file.entryName == "oci-layout" =>
           file.data.memoize
 
       test(m"archive contains the oci-layout marker and index.json"):
-        (names.has(t"oci-layout"), names.has(t"index.json"))
+        (names.has("oci-layout"), names.has("index.json"))
       . assert(_ == (true, true))
 
       test(m"archive contains one blob per config, layer and manifest"):
-        names.count(_.s.startsWith("blobs/sha256/"))
+        names.count(Primitive.startsWith(_, "blobs/sha256/"))
       . assert(_ == 3)
 
       test(m"the layer blob is stored under its digest path"):
@@ -191,7 +191,7 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests") uses soundnes
 
       test(m"oci-layout declares image layout version 1.0.0"):
         layoutData.map(bytes => bytes.to[List])
-      . assert(_ == List(t"""{"imageLayoutVersion":"1.0.0"}""".in[Data].to[List]))
+      . assert(_ == List("""{"imageLayoutVersion":"1.0.0"}""".in[Data].to[List]))
 
     suite(m"Opening an image archive"):
       val archiveData = image.archive.source[Data].memoize
@@ -239,12 +239,12 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests") uses soundnes
       . assert(_ == image.index)
 
       test(m"an archive without the oci-layout marker is rejected"):
-        val data = rebuilt(_.filter(_.entryName != t"oci-layout"))
+        val data = rebuilt(_.filter(_.entryName != "oci-layout"))
         failure(data.open[Image]() { handle ?=> handle.index })
       . assert(_ == Oci.Error.Reason.MissingLayout)
 
       test(m"an archive without index.json is rejected"):
-        val data = rebuilt(_.filter(_.entryName != t"index.json"))
+        val data = rebuilt(_.filter(_.entryName != "index.json"))
         failure(data.open[Image]() { handle ?=> handle.index })
       . assert(_ == Oci.Error.Reason.MissingIndex)
 
@@ -255,7 +255,7 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests") uses soundnes
 
       test(m"a corrupted blob fails its digest check"):
         val data = rebuilt(_.map: entry =>
-          if entry.entryName == manifestBlobPath then fileEntry(manifestBlobPath, t"{}")
+          if entry.entryName == manifestBlobPath then fileEntry(manifestBlobPath, "{}")
           else entry)
 
         failure(data.open[Image]() { handle ?=> handle.manifest })
@@ -273,14 +273,14 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests") uses soundnes
     suite(m"Wasm OCI artifact"):
       // Not a real component: the artifact machinery never parses the bytes, so an
       // arbitrary payload exercises every digest, descriptor and document the same way.
-      val component = t"\u0000asm\u0001\u0000\u0000\u0000".in[Data]
+      val component = "\u0000asm\u0001\u0000\u0000\u0000".in[Data]
 
       val artifact =
         Image.wasm
           ( component,
-            exports = List(t"wasi:http/incoming-handler@0.2.0"),
-            imports = List(t"wasi:io/streams@0.2.0"),
-            target  = t"wasi:http/proxy@0.2.0" )
+            exports = List("wasi:http/incoming-handler@0.2.0"),
+            imports = List("wasi:io/streams@0.2.0"),
+            target  = "wasi:http/proxy@0.2.0" )
 
       val wasmConfig = artifact.wasmConfig.or(panic(m"the fixture artifact always has a wasm config"))
       // Through the stdlib view: a `Layer` carries capturing fields, which the generic `head`
@@ -309,7 +309,7 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests") uses soundnes
 
       test(m"architecture and os default to wasm/wasip2"):
         (wasmConfig.architecture, wasmConfig.os)
-      . assert(_ == (t"wasm", t"wasip2"))
+      . assert(_ == ("wasm", "wasip2"))
 
       test(m"layerDigests names the component blob"):
         wasmConfig.layerDigests
@@ -319,16 +319,16 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests") uses soundnes
         wasmConfig.component
       . assert:
           _ == WasmComponent
-                ( List(t"wasi:http/incoming-handler@0.2.0"),
-                  List(t"wasi:io/streams@0.2.0"),
-                  t"wasi:http/proxy@0.2.0" )
+                ( List("wasi:http/incoming-handler@0.2.0"),
+                  List("wasi:io/streams@0.2.0"),
+                  "wasi:http/proxy@0.2.0" )
 
       test(m"config JSON uses the spec's camelCase layerDigests key"):
-        wasmConfig.in[Json].show.s.contains("\"layerDigests\"")
+        wasmConfig.in[Json].show.contains("\"layerDigests\"")
       . assert(_ == true)
 
       test(m"config JSON omits created and author when unset"):
-        val json = wasmConfig.in[Json].show.s
+        val json = wasmConfig.in[Json].show
         json.contains("\"created\"") || json.contains("\"author\"")
       . assert(_ == false)
 
@@ -341,7 +341,7 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests") uses soundnes
           Tarfile.read(artifact.archive.source[Data]).to[List]
 
         val names = entries.map(_.entryName)
-        (names.has(t"oci-layout"), names.count(_.s.startsWith("blobs/sha256/")))
+        (names.has("oci-layout"), names.count(Primitive.startsWith(_, "blobs/sha256/")))
       . assert(_ == (true, 3))
 
       test(m"the component round-trips out of the archive unchanged"):
@@ -374,7 +374,7 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests") uses soundnes
       // from the request, and replies to the `Version` call with a framed response.
       def runServer
         ( serverSide: Duplex, namespace: Promise[Text], body: Data, trailers: List[Hpack.Entry] =
-            List(Hpack.Entry(t"grpc-status", t"0")) )
+            List(Hpack.Entry("grpc-status", "0")) )
           ( using monitor: Monitor, probate: Probate )
       :   Daemon^{monitor} =
 
@@ -409,11 +409,11 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests") uses soundnes
 
                 case Frame.Headers(id, block, _, _) =>
                   val fields = hpack.decode(block)
-                  fields.seek(_.name == t"containerd-namespace").let: entry =>
+                  fields.seek(_.name == "containerd-namespace").let: entry =>
                     namespace.offer(entry.value)
 
-                  val status = hpack.encode(List(Hpack.Entry(t":status", t"200"),
-                      Hpack.Entry(t"content-type", t"application/grpc")))
+                  val status = hpack.encode(List(Hpack.Entry(":status", "200"),
+                      Hpack.Entry("content-type", "application/grpc")))
 
                   val trailer = hpack.encode(trailers)
                   serverSide.send(zephyrine.Stream(Frame.Headers(id, status, false, true).serialize))
@@ -426,18 +426,18 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests") uses soundnes
         supervise:
           val (clientSide, serverSide) = pair()
           val namespace = Promise[Text]()
-          val body = Grpc.Framing.encode(VersionResponse(t"1.7.0", t"deadbeef").in[Protobuf].encode)
+          val body = Grpc.Framing.encode(VersionResponse("1.7.0", "deadbeef").in[Protobuf].encode)
           runServer(serverSide, namespace, body)
 
           case class Loopback(duplex: Duplex)
           given (Loopback is Connectable) = Connectable((loopback, _) => loopback.duplex)
-          given (Loopback is Showable) = _ => t"loopback"
+          given (Loopback is Showable) = _ => "loopback"
 
-          val endpoint = Http2.Endpoint(Loopback(clientSide), t"localhost")
-          val containerd = Containerd(endpoint, t"example")
+          val endpoint = Http2.Endpoint(Loopback(clientSide), "localhost")
+          val containerd = Containerd(endpoint, "example")
           val response = containerd.version()
           (response.version, response.revision, namespace.await())
-      . check(_ == (t"1.7.0", t"deadbeef", t"example"))
+      . check(_ == ("1.7.0", "deadbeef", "example"))
 
       test(m"a call the daemon rejects raises a Containerd.Error with its status"):
         supervise:
@@ -445,41 +445,41 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests") uses soundnes
           val namespace = Promise[Text]()
 
           val trailers =
-            List(Hpack.Entry(t"grpc-status", t"5"), Hpack.Entry(t"grpc-message", t"no such container"))
+            List(Hpack.Entry("grpc-status", "5"), Hpack.Entry("grpc-message", "no such container"))
 
           runServer(serverSide, namespace, Data(), trailers)
 
           case class Loopback(duplex: Duplex)
           given (Loopback is Connectable) = Connectable((loopback, _) => loopback.duplex)
-          given (Loopback is Showable) = _ => t"loopback"
+          given (Loopback is Showable) = _ => "loopback"
 
-          val endpoint = Http2.Endpoint(Loopback(clientSide), t"localhost")
-          val containerd = Containerd(endpoint, t"example")
+          val endpoint = Http2.Endpoint(Loopback(clientSide), "localhost")
+          val containerd = Containerd(endpoint, "example")
 
-          capture[Containerd.Error](containerd.container(t"gamma")).reason match
+          capture[Containerd.Error](containerd.container("gamma")).reason match
             case Containerd.Error.Reason.Rejected(status, detail) => (status.code, detail)
-            case other                                            => (-1, t"")
-      . check(_ == (5, t"no such container"))
+            case other                                            => (-1, "")
+      . check(_ == (5, "no such container"))
 
       test(m"containers() decodes a repeated, labelled list"):
         supervise:
           val (clientSide, serverSide) = pair()
           val namespace = Promise[Text]()
 
-          val list = ListContainersResponse(List(Container(t"alpha", Map(t"tier" -> t"db")),
-              Container(t"beta")))
+          val list = ListContainersResponse(List(Container("alpha", Map("tier" -> "db")),
+              Container("beta")))
 
           val body = Grpc.Framing.encode(list.in[Protobuf].encode)
           runServer(serverSide, namespace, body)
 
           case class Loopback(duplex: Duplex)
           given (Loopback is Connectable) = Connectable((loopback, _) => loopback.duplex)
-          given (Loopback is Showable) = _ => t"loopback"
+          given (Loopback is Showable) = _ => "loopback"
 
-          val endpoint = Http2.Endpoint(Loopback(clientSide), t"localhost")
-          val containerd = Containerd(endpoint, t"example")
+          val endpoint = Http2.Endpoint(Loopback(clientSide), "localhost")
+          val containerd = Containerd(endpoint, "example")
           containerd.containers().map(container => (container.id, container.labels))
-      . check(_ == List((t"alpha", Map(t"tier" -> t"db")), (t"beta", Map())))
+      . check(_ == List(("alpha", Map("tier" -> "db")), ("beta", Map())))
 
       test(m"container(id) decodes a nested Container response"):
         supervise:
@@ -487,99 +487,99 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests") uses soundnes
           val namespace = Promise[Text]()
 
           val response =
-            GetContainerResponse(Container(t"gamma", Map(t"x" -> t"y"), image = t"img:1"))
+            GetContainerResponse(Container("gamma", Map("x" -> "y"), image = "img:1"))
 
           val body = Grpc.Framing.encode(response.in[Protobuf].encode)
           runServer(serverSide, namespace, body)
 
           case class Loopback(duplex: Duplex)
           given (Loopback is Connectable) = Connectable((loopback, _) => loopback.duplex)
-          given (Loopback is Showable) = _ => t"loopback"
+          given (Loopback is Showable) = _ => "loopback"
 
-          val endpoint = Http2.Endpoint(Loopback(clientSide), t"localhost")
-          val container = Containerd(endpoint, t"example").container(t"gamma")
+          val endpoint = Http2.Endpoint(Loopback(clientSide), "localhost")
+          val container = Containerd(endpoint, "example").container("gamma")
           (container.id, container.labels, container.image)
-      . check(_ == (t"gamma", Map(t"x" -> t"y"), t"img:1"))
+      . check(_ == ("gamma", Map("x" -> "y"), "img:1"))
 
       test(m"namespaces() decodes the namespace list"):
         supervise:
           val (clientSide, serverSide) = pair()
           val namespace = Promise[Text]()
 
-          val list = ListNamespacesResponse(List(Namespace(t"default"),
-              Namespace(t"k8s.io", Map(t"managed" -> t"true"))))
+          val list = ListNamespacesResponse(List(Namespace("default"),
+              Namespace("k8s.io", Map("managed" -> "true"))))
 
           val body = Grpc.Framing.encode(list.in[Protobuf].encode)
           runServer(serverSide, namespace, body)
 
           case class Loopback(duplex: Duplex)
           given (Loopback is Connectable) = Connectable((loopback, _) => loopback.duplex)
-          given (Loopback is Showable) = _ => t"loopback"
+          given (Loopback is Showable) = _ => "loopback"
 
-          val endpoint = Http2.Endpoint(Loopback(clientSide), t"localhost")
-          Containerd(endpoint, t"example").namespaces().map(ns => (ns.name, ns.labels))
-      . check(_ == List((t"default", Map()), (t"k8s.io", Map(t"managed" -> t"true"))))
+          val endpoint = Http2.Endpoint(Loopback(clientSide), "localhost")
+          Containerd(endpoint, "example").namespaces().map(ns => (ns.name, ns.labels))
+      . check(_ == List(("default", Map()), ("k8s.io", Map("managed" -> "true"))))
 
       test(m"images() decodes a list with nested descriptors and labels"):
         supervise:
           val (clientSide, serverSide) = pair()
           val namespace = Promise[Text]()
 
-          val target = ContentDescriptor(t"application/vnd.oci.image.manifest.v1+json",
-              t"sha256:abc", 1234L)
+          val target = ContentDescriptor("application/vnd.oci.image.manifest.v1+json",
+              "sha256:abc", 1234L)
 
-          val list = ListImagesResponse(List(ImageRecord(t"docker.io/library/alpine:latest",
-              Map(t"arch" -> t"amd64"), target)))
+          val list = ListImagesResponse(List(ImageRecord("docker.io/library/alpine:latest",
+              Map("arch" -> "amd64"), target)))
 
           val body = Grpc.Framing.encode(list.in[Protobuf].encode)
           runServer(serverSide, namespace, body)
 
           case class Loopback(duplex: Duplex)
           given (Loopback is Connectable) = Connectable((loopback, _) => loopback.duplex)
-          given (Loopback is Showable) = _ => t"loopback"
+          given (Loopback is Showable) = _ => "loopback"
 
-          val endpoint = Http2.Endpoint(Loopback(clientSide), t"localhost")
+          val endpoint = Http2.Endpoint(Loopback(clientSide), "localhost")
 
-          Containerd(endpoint, t"example").images().map: image =>
+          Containerd(endpoint, "example").images().map: image =>
             (image.name, image.labels, image.target.digest, image.target.size)
-      . check(_ == List((t"docker.io/library/alpine:latest", Map(t"arch" -> t"amd64"),
-          t"sha256:abc", 1234L)))
+      . check(_ == List(("docker.io/library/alpine:latest", Map("arch" -> "amd64"),
+          "sha256:abc", 1234L)))
 
       test(m"createContainer round-trips a container with an opaque spec"):
         supervise:
           val (clientSide, serverSide) = pair()
           val namespace = Promise[Text]()
 
-          val container = Container(t"web", image = t"img:1",
-              runtime = Runtime(t"io.containerd.runc.v2"),
-              spec = AnyMessage(t"oci-spec", AnyMessage.Payload(t"hello".in[Data])))
+          val container = Container("web", image = "img:1",
+              runtime = Runtime("io.containerd.runc.v2"),
+              spec = AnyMessage("oci-spec", AnyMessage.Payload("hello".in[Data])))
 
           val body = Grpc.Framing.encode(CreateContainerResponse(container).in[Protobuf].encode)
           runServer(serverSide, namespace, body)
 
           case class Loopback(duplex: Duplex)
           given (Loopback is Connectable) = Connectable((loopback, _) => loopback.duplex)
-          given (Loopback is Showable) = _ => t"loopback"
+          given (Loopback is Showable) = _ => "loopback"
 
-          val endpoint = Http2.Endpoint(Loopback(clientSide), t"localhost")
-          val created = Containerd(endpoint, t"example").createContainer(container)
+          val endpoint = Http2.Endpoint(Loopback(clientSide), "localhost")
+          val created = Containerd(endpoint, "example").createContainer(container)
           (created.id, created.runtime.name, created.spec.typeUrl, created.spec.value.data.to[List])
-      . check(_ == (t"web", t"io.containerd.runc.v2", t"oci-spec", t"hello".in[Data].to[List]))
+      . check(_ == ("web", "io.containerd.runc.v2", "oci-spec", "hello".in[Data].to[List]))
 
       test(m"createTask sends rootfs mounts and returns the task pid"):
         supervise:
           val (clientSide, serverSide) = pair()
           val namespace = Promise[Text]()
-          val body = Grpc.Framing.encode(CreateTaskResponse(t"web", 4321).in[Protobuf].encode)
+          val body = Grpc.Framing.encode(CreateTaskResponse("web", 4321).in[Protobuf].encode)
           runServer(serverSide, namespace, body)
 
           case class Loopback(duplex: Duplex)
           given (Loopback is Connectable) = Connectable((loopback, _) => loopback.duplex)
-          given (Loopback is Showable) = _ => t"loopback"
+          given (Loopback is Showable) = _ => "loopback"
 
-          val endpoint = Http2.Endpoint(Loopback(clientSide), t"localhost")
-          val rootfs = List(Mount(t"overlay", t"overlay", t"/", List(t"lowerdir=/a")))
-          Containerd(endpoint, t"example").createTask(t"web", rootfs).pid
+          val endpoint = Http2.Endpoint(Loopback(clientSide), "localhost")
+          val rootfs = List(Mount("overlay", "overlay", "/", List("lowerdir=/a")))
+          Containerd(endpoint, "example").createTask("web", rootfs).pid
       . check(_ == 4321)
 
       test(m"tasks() decodes processes and maps the status code to ProcessStatus"):
@@ -588,25 +588,25 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests") uses soundnes
           val namespace = Promise[Text]()
 
           val list =
-            ListTasksResponse(List(Workload(t"web", t"", 4321, ProcessStatus.Running.code)))
+            ListTasksResponse(List(Workload("web", "", 4321, ProcessStatus.Running.code)))
 
           val body = Grpc.Framing.encode(list.in[Protobuf].encode)
           runServer(serverSide, namespace, body)
 
           case class Loopback(duplex: Duplex)
           given (Loopback is Connectable) = Connectable((loopback, _) => loopback.duplex)
-          given (Loopback is Showable) = _ => t"loopback"
+          given (Loopback is Showable) = _ => "loopback"
 
-          val endpoint = Http2.Endpoint(Loopback(clientSide), t"localhost")
-          Containerd(endpoint, t"example").tasks().map(task => (task.containerId, task.pid, task.state))
-      . check(_ == List((t"web", 4321, ProcessStatus.Running)))
+          val endpoint = Http2.Endpoint(Loopback(clientSide), "localhost")
+          Containerd(endpoint, "example").tasks().map(task => (task.containerId, task.pid, task.state))
+      . check(_ == List(("web", 4321, ProcessStatus.Running)))
 
     suite(m"workload lifecycle over a gRPC loopback"):
       import threads.virtualThreads
       import probates.cancelProbate
 
-      val containersService = t"/containerd.services.containers.v1.Containers"
-      val tasksService = t"/containerd.services.tasks.v1.Tasks"
+      val containersService = "/containerd.services.containers.v1.Containers"
+      val tasksService = "/containerd.services.tasks.v1.Tasks"
 
       def pair(): (Duplex, Duplex) = Duplex.pair()
 
@@ -651,22 +651,22 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests") uses soundnes
 
                 case Frame.Headers(id, block, _, _) =>
                   val fields = hpack.decode(block)
-                  val path = fields.seek(_.name == t":path").let(_.value).or(t"")
+                  val path = fields.seek(_.name == ":path").let(_.value).or("")
                   mutex(calls.append(path))
 
-                  val status = hpack.encode(List(Hpack.Entry(t":status", t"200"),
-                      Hpack.Entry(t"content-type", t"application/grpc")))
+                  val status = hpack.encode(List(Hpack.Entry(":status", "200"),
+                      Hpack.Entry("content-type", "application/grpc")))
 
                   serverSide.send(zephyrine.Stream(Frame.Headers(id, status, false, true).serialize))
 
                   if failures.has(path) then
-                    val trailer = hpack.encode(List(Hpack.Entry(t"grpc-status", t"3")))
+                    val trailer = hpack.encode(List(Hpack.Entry("grpc-status", "3")))
                     serverSide.send(zephyrine.Stream(Frame.Headers(id, trailer, true, true).serialize))
                   else
                     val body =
                       responses(path).or(Grpc.Framing.encode(Empty().in[Protobuf].encode))
 
-                    val trailer = hpack.encode(List(Hpack.Entry(t"grpc-status", t"0")))
+                    val trailer = hpack.encode(List(Hpack.Entry("grpc-status", "0")))
                     serverSide.send(zephyrine.Stream(Frame.Data(id, body, false).serialize))
                     serverSide.send(zephyrine.Stream(Frame.Headers(id, trailer, true, true).serialize))
 
@@ -675,15 +675,15 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests") uses soundnes
       def lifecycleResponses(startPid: Int): Map[Text, Data] =
         Map
           ( t"$containersService/Create" ->
-              Grpc.Framing.encode(CreateContainerResponse(Container(t"web")).in[Protobuf].encode),
+              Grpc.Framing.encode(CreateContainerResponse(Container("web")).in[Protobuf].encode),
             t"$tasksService/Create" ->
-              Grpc.Framing.encode(CreateTaskResponse(t"web", 4321).in[Protobuf].encode),
+              Grpc.Framing.encode(CreateTaskResponse("web", 4321).in[Protobuf].encode),
             t"$tasksService/Start" ->
               Grpc.Framing.encode(StartResponse(startPid).in[Protobuf].encode),
             t"$tasksService/Wait" ->
               Grpc.Framing.encode(WaitResponse(7).in[Protobuf].encode),
             t"$tasksService/Delete" ->
-              Grpc.Framing.encode(DeleteTaskResponse(t"web", 4321, 7).in[Protobuf].encode) )
+              Grpc.Framing.encode(DeleteTaskResponse("web", 4321, 7).in[Protobuf].encode) )
 
       test(m"a Read-mode open creates container and task, never starts, then deletes"):
         supervise:
@@ -694,11 +694,11 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests") uses soundnes
 
           case class Loopback(duplex: Duplex)
           given (Loopback is Connectable) = Connectable((loopback, _) => loopback.duplex)
-          given (Loopback is Showable) = _ => t"loopback"
+          given (Loopback is Showable) = _ => "loopback"
 
-          val endpoint = Http2.Endpoint(Loopback(clientSide), t"localhost")
-          given containerd: (Containerd^) = Containerd(endpoint, t"example")
-          val spec = Container(t"web", image = t"img:1")
+          val endpoint = Http2.Endpoint(Loopback(clientSide), "localhost")
+          given containerd: (Containerd^) = Containerd(endpoint, "example")
+          val spec = Container("web", image = "img:1")
           val pid = spec.open[Workload]() { workload ?=> workload.pid }
           (pid, mutex(List.from(calls)))
       . check(_ == (4321, List(t"$containersService/Create", t"$tasksService/Create",
@@ -713,11 +713,11 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests") uses soundnes
 
           case class Loopback(duplex: Duplex)
           given (Loopback is Connectable) = Connectable((loopback, _) => loopback.duplex)
-          given (Loopback is Showable) = _ => t"loopback"
+          given (Loopback is Showable) = _ => "loopback"
 
-          val endpoint = Http2.Endpoint(Loopback(clientSide), t"localhost")
-          given containerd: (Containerd^) = Containerd(endpoint, t"example")
-          val spec = Container(t"web", image = t"img:1")
+          val endpoint = Http2.Endpoint(Loopback(clientSide), "localhost")
+          given containerd: (Containerd^) = Containerd(endpoint, "example")
+          val spec = Container("web", image = "img:1")
 
           val (pid, exit) = spec.open[Workload](Read & embarcadero.Launch & Signalling): workload ?=>
             (workload.pid, workload.await().exitStatus)
@@ -736,20 +736,20 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests") uses soundnes
 
           case class Loopback(duplex: Duplex)
           given (Loopback is Connectable) = Connectable((loopback, _) => loopback.duplex)
-          given (Loopback is Showable) = _ => t"loopback"
+          given (Loopback is Showable) = _ => "loopback"
 
-          val endpoint = Http2.Endpoint(Loopback(clientSide), t"localhost")
-          given containerd: (Containerd^) = Containerd(endpoint, t"example")
-          val spec = Container(t"web", image = t"img:1")
+          val endpoint = Http2.Endpoint(Loopback(clientSide), "localhost")
+          given containerd: (Containerd^) = Containerd(endpoint, "example")
+          val spec = Container("web", image = "img:1")
 
           val outcome =
             try
               spec.open[Workload](Read & embarcadero.Launch) { workload ?=> throw java.lang.IllegalStateException() }
-              t"returned"
-            catch case _: java.lang.IllegalStateException => t"escaped"
+              "returned"
+            catch case _: java.lang.IllegalStateException => "escaped"
 
           (outcome, mutex(List.from(calls)))
-      . check(_ == (t"escaped", List(t"$containersService/Create", t"$tasksService/Create",
+      . check(_ == ("escaped", List(t"$containersService/Create", t"$tasksService/Create",
           t"$tasksService/Start", t"$tasksService/Kill", t"$tasksService/Wait",
           t"$tasksService/Delete", t"$containersService/Delete")))
 
@@ -762,11 +762,11 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests") uses soundnes
 
           case class Loopback(duplex: Duplex)
           given (Loopback is Connectable) = Connectable((loopback, _) => loopback.duplex)
-          given (Loopback is Showable) = _ => t"loopback"
+          given (Loopback is Showable) = _ => "loopback"
 
-          val endpoint = Http2.Endpoint(Loopback(clientSide), t"localhost")
-          given containerd: (Containerd^) = Containerd(endpoint, t"example")
-          val spec = Container(t"web", image = t"img:1")
+          val endpoint = Http2.Endpoint(Loopback(clientSide), "localhost")
+          given containerd: (Containerd^) = Containerd(endpoint, "example")
+          val spec = Container("web", image = "img:1")
           val result = safely(spec.open[Workload]() { workload ?=> () })
           (result.absent, mutex(List.from(calls)))
       . check(_ == (true, List(t"$containersService/Create")))
@@ -779,7 +779,7 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests") uses soundnes
       val moment = Instant(1_700_000_001_000L)
 
       test(m"a Container timestamp round-trips and converts to an Aviation Instant"):
-        val container = Container(t"svc", createdAt = Containerd.Timestamp.of(moment))
+        val container = Container("svc", createdAt = Containerd.Timestamp.of(moment))
         val restored = proscenium.Chain(container.in[Protobuf].encode).read[Container in Protobuf]
         restored.createdAt.instant[Instant over Unix]
       . assert(_ == moment)

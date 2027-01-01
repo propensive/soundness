@@ -218,11 +218,11 @@ object Tels extends Tels2:
   // schema-of-schemas and any user schema that references them via
   // `Reference(TypeName)`.
   object Builtin:
-    val String:     Text = t"String"
-    val Identifier: Text = t"Identifier"
-    val TypeName:   Text = t"TypeName"
-    val Sigil:      Text = t"Sigil"
-    val Flag:       Text = t"Flag"
+    val String:     Text = "String"
+    val Identifier: Text = "Identifier"
+    val TypeName:   Text = "TypeName"
+    val Sigil:      Text = "Sigil"
+    val Flag:       Text = "Flag"
 
   // Hand-encoded `tels` axiom per §20.5 of the TEL specification.
   // This Scala literal mirrors the canonical `tels.tel` document
@@ -239,7 +239,7 @@ object Tels extends Tels2:
         key:        Boolean = false )
     :   Field =
 
-      Field(required, repeatable, keyword.tt, fieldType, default, key = key)
+      Field(required, repeatable, keyword, fieldType, default, key = key)
 
     private inline def selectRef
       ( reference:  String,
@@ -247,29 +247,29 @@ object Tels extends Tels2:
         repeatable: Polarity = Implicit )
     :   SelectRef =
 
-      SelectRef(required, repeatable, reference.tt)
+      SelectRef(required, repeatable, reference)
 
     private inline def variant(keyword: String, variantType: Type): Variant =
-      Variant(keyword.tt, variantType)
+      Variant(keyword, variantType)
 
     private inline def record(name: String, description: String, members: Member*)
     :   RecordDefinition =
 
-      RecordDefinition(name.tt, members.to[Array], Array.empty, description.tt)
+      RecordDefinition(name, members.to[Array], Array.empty, description)
 
     private inline def scalar(name: String, validators: String*): ScalarDefinition =
-      ScalarDefinition(name.tt, validators.map(_.tt).to[Array])
+      ScalarDefinition(name, validators.to[Array])
 
     private inline def select(name: String, description: String, variants: Variant*)
     :   SelectDefinition =
 
-      SelectDefinition(name.tt, variants.to[Array], Array.empty, description.tt)
+      SelectDefinition(name, variants.to[Array], Array.empty, description)
 
     // Built-in scalar types referenced from member declarations.
-    private val identifierRef: Type = Reference(t"Identifier")
-    private val typeNameRef:   Type = Reference(t"TypeName")
-    private val sigilRef:      Type = Reference(t"Sigil")
-    private val stringRef:     Type = Reference(t"String")
+    private val identifierRef: Type = Reference("Identifier")
+    private val typeNameRef:   Type = Reference("TypeName")
+    private val sigilRef:      Type = Reference("Sigil")
+    private val stringRef:     Type = Reference("String")
 
     // The schema's root struct, mirroring the `document` block in the
     // canonical tels.tel.
@@ -277,15 +277,15 @@ object Tels extends Tels2:
       members = Array(
         field("name",     identifierRef),
         field("sigil",    sigilRef,                              required = Loose),
-        field("record",   Reference(t"Record"), required = Loose, repeatable = Loose),
-        field("scalar",   Reference(t"Scalar"), required = Loose, repeatable = Loose),
-        field("select",   Reference(t"Select"), required = Loose, repeatable = Loose),
-        field("document", Reference(t"Body")),
-        field("layer", Reference(t"Layer"), required = Loose, repeatable = Loose)),
+        field("record",   Reference("Record"), required = Loose, repeatable = Loose),
+        field("scalar",   Reference("Scalar"), required = Loose, repeatable = Loose),
+        field("select",   Reference("Select"), required = Loose, repeatable = Loose),
+        field("document", Reference("Body")),
+        field("layer", Reference("Layer"), required = Loose, repeatable = Loose)),
       validators = Array.empty)
 
     val tels: Tels = Tels(
-      name     = t"tels",
+      name     = "tels",
       document = documentStruct,
       layers   = Array.empty,
       sigil    = Unset,
@@ -304,7 +304,7 @@ object Tels extends Tels2:
           field("default",      stringRef,  required = Loose),
           field("description",  stringRef,  required = Loose),
           // tels 2.1.0: appended, so that every earlier keyword index is unchanged.
-          field("index", Reference(t"Index"), required = Loose, repeatable = Loose)),
+          field("index", Reference("Index"), required = Loose, repeatable = Loose)),
 
         record("Index",
           "A secondary index over a repeatable field: an ordered tuple of static paths.",
@@ -357,10 +357,10 @@ object Tels extends Tels2:
         record("Layer",
           "A layer declaration: per-layer definitions and an optional overlay.",
           field("name",    identifierRef),
-          field("record",  Reference(t"Record"), required = Loose, repeatable = Loose),
-          field("scalar",  Reference(t"Scalar"), required = Loose, repeatable = Loose),
-          field("select",  Reference(t"Select"), required = Loose, repeatable = Loose),
-          field("overlay", Reference(t"Body"), required = Loose))),
+          field("record",  Reference("Record"), required = Loose, repeatable = Loose),
+          field("scalar",  Reference("Scalar"), required = Loose, repeatable = Loose),
+          field("select",  Reference("Select"), required = Loose, repeatable = Loose),
+          field("overlay", Reference("Body"), required = Loose))),
       scalars  = Array(
         scalar("Identifier", "identifier"),
         scalar("TypeName",   "type-name"),
@@ -369,12 +369,12 @@ object Tels extends Tels2:
       selects  = Array(
         select("Member",
           "Members admissible inside a struct-shaped body: a field, select, or validator.",
-          variant("field",    Reference(t"Field")),
-          variant("select",   Reference(t"SelectRef")),
+          variant("field",    Reference("Field")),
+          variant("select",   Reference("SelectRef")),
           variant("validate", identifierRef)),
         select("SelectChild",
           "Children admissible inside a Select body: a variant, exclude, or validator.",
-          variant("variant",  Reference(t"Variant")),
+          variant("variant",  Reference("Variant")),
           variant("exclude",  identifierRef),
           variant("validate", identifierRef))))
 
@@ -394,33 +394,33 @@ object Tels extends Tels2:
     // a peer can parse an acceptance before any schema has been exchanged;
     // its two encodings are bound by `Tel.Codec.Bindings.builtins`.
     val acceptance: Tels = Tels(
-      name     = t"acceptance",
+      name     = "acceptance",
       document = Struct(
-        members    = Array(field("accept", Reference(t"Alternative"), repeatable = Loose)),
+        members    = Array(field("accept", Reference("Alternative"), repeatable = Loose)),
         validators = Array.empty),
       layers   = Array.empty,
       sigil    = Unset,
       records  = Array(
         record("Alternative",
           "One composition the reader accepts, with the further components it can resolve.",
-          field("schema", Reference(t"Signature")),
+          field("schema", Reference("Signature")),
           field("self-contained", Flag, required = Loose),
           field("any-published",  Flag, required = Loose),
-          field("component",      Reference(t"Component"), required = Loose,
+          field("component",      Reference("Component"), required = Loose,
             repeatable = Loose))),
       scalars  = builtinScalars + Array(
         ScalarDefinition
-          ( t"Signature",
+          ( "Signature",
             Array.empty,
-            t"A schema signature (BinTEL §8.2): a palimpsest of component hashes at the " +
-              t"pinned parameters.",
-            encoding = t"schema-signature" ),
+            "A schema signature (BinTEL §8.2): a palimpsest of component hashes at the " +
+              "pinned parameters.",
+            encoding = "schema-signature" ),
         ScalarDefinition
-          ( t"Component",
+          ( "Component",
             Array.empty,
-            t"A component hash, or a prefix of one at least four bytes long.",
-            encoding = t"base-256",
-            patterns = Array(t".{4,32}") )),
+            "A component hash, or a prefix of one at least four bytes long.",
+            encoding = "base-256",
+            patterns = Array(".{4,32}") )),
       selects  = Array.empty)
 
   // Bridges the schema-aware semantic model into the existing
@@ -552,7 +552,7 @@ object Tels extends Tels2:
           m"the reference's lineage does not serve the authoritative signature"
 
         case Reason.Unresolved(step, identifier) =>
-          val stage = anticipation.identifier(step).s.toLowerCase.nn.tt
+          val stage = Primitive.toLowerCase(anticipation.identifier(step))
           m"'$identifier' was not resolved (failing at the $stage step)"
 
         case Reason.NotSchema(detail) =>
@@ -1104,7 +1104,7 @@ object Tels extends Tels2:
         val seen = Pool[Text]()
 
         select.variants.each: variant =>
-          if variant.keyword == t"tel" then abort(Tel.Error(Reason.TelKeywordReserved))
+          if variant.keyword == "tel" then abort(Tel.Error(Reason.TelKeywordReserved))
           if !seen.admit(variant.keyword) then abort(Tel.Error(Reason.DuplicateKeywordInStruct))
 
       // The storage-layout annotations (§20, *Layout annotations*), on the composed schema,
@@ -1192,7 +1192,7 @@ object Tels extends Tels2:
     private def sigilValid(sigil: Char): Boolean =
       !(sigil == ' ' || sigil == '\n' || sigil == '\r' || sigil == '\t') &&
         !sigil.isLetterOrDigit &&
-        "()[]{}<>".indexOf(sigil.toInt) < 0 &&
+        Primitive.indexOf("()[]{}<>", sigil.toInt) < 0 &&
         sigil != '+'
 
     // The Scalar a type resolves to through the composed namespace and
@@ -1221,7 +1221,7 @@ object Tels extends Tels2:
       // The enclosing method's tactic is used: a result type which was a context function
       // would hide `keywords`.
       def claim(keyword: Text): Unit =
-        if keyword == t"tel" then abort(Tel.Error(Reason.TelKeywordReserved))
+        if keyword == "tel" then abort(Tel.Error(Reason.TelKeywordReserved))
         if !keywords.admit(keyword) then abort(Tel.Error(Reason.DuplicateKeywordInStruct))
 
       struct.members.each:
@@ -1380,12 +1380,12 @@ object Tels extends Tels2:
       compounds.extent.each: i =>
         val c = compounds(i)
 
-        c.keyword.s match
+        c.keyword match
           case "name"     => name = firstAtomText(c)
 
           case "sigil" =>
             val s = firstAtomText(c)
-            sigil = s.let: text => if text.nil then Unset else text.s.charAt(0)
+            sigil = s.let: text => if text.nil then Unset else Primitive.charAt(text, 0)
 
           case "record"   => records.add(parseRecord(c))
           case "scalar"   => scalars.add(parseScalar(c))
@@ -1396,10 +1396,10 @@ object Tels extends Tels2:
 
       val builtinScalars =
         Array
-          ( ScalarDefinition(t"Identifier", Array(t"identifier")),
-            ScalarDefinition(t"TypeName",   Array(t"type-name")),
-            ScalarDefinition(t"Sigil",      Array(t"sigil")),
-            ScalarDefinition(t"String",     Array(t"string")) )
+          ( ScalarDefinition("Identifier", Array("identifier")),
+            ScalarDefinition("TypeName",   Array("type-name")),
+            ScalarDefinition("Sigil",      Array("sigil")),
+            ScalarDefinition("String",     Array("string")) )
 
       Tels
         ( name     = name.or(abort(Tel.Error(Reason.RequiredMemberAbsent))),
@@ -1421,14 +1421,14 @@ object Tels extends Tels2:
       c.children.bind(_.compounds)
 
     private def parseType(name: Text): Type =
-      if name == t"Flag" then Flag else Reference(name)
+      if name == "Flag" then Flag else Reference(name)
 
     // A Definition's name: the first inline atom, or (per the §20.5
     // atom/compound interchangeability rule) an explicit `name <value>`
     // child compound.
     private def nameOf(c: Tel.Compound): Optional[Text] =
       firstAtomText(c).or:
-        childCompounds(c).seek(_.keyword == t"name").let(scalarAtomText(_))
+        childCompounds(c).seek(_.keyword == "name").let(scalarAtomText(_))
 
     // The text of a scalar-valued child compound, taking its first atom
     // (inline, source, or literal) — used for both `default` and the §20
@@ -1442,7 +1442,7 @@ object Tels extends Tels2:
     // The optional §20 `description` of a Definition/Field/Variant: the
     // text of its `description` child compound, or `Unset` if absent.
     private def descriptionOf(children: Array[Tel.Compound]^{}): Optional[Text] =
-      children.seek(_.keyword == t"description").let(scalarAtomText(_))
+      children.seek(_.keyword == "description").let(scalarAtomText(_))
 
     private def parseRecord(c: Tel.Compound): RecordDefinition raises Tel.Error =
       val recName = nameOf(c).or(abort(Tel.Error(Reason.RequiredMemberAbsent)))
@@ -1455,37 +1455,39 @@ object Tels extends Tels2:
       val children = childCompounds(c)
 
       val validators = children.bind: cc =>
-        if cc.keyword == t"validate" then atomTexts(cc) else Array.empty[Text]
+        if cc.keyword == "validate" then atomTexts(cc) else Array.empty[Text]
 
       // §21.8: one RE2 pattern per `pattern` child, in declaration order. The
       // value is read with `scalarAtomText` rather than `atomTexts` because
       // §20.5 makes `pattern` a compound child whose regex may be carried as a
       // source atom (§14) when it contains a hard-space run.
       val patterns = children.bind: cc =>
-        if cc.keyword == t"pattern"
+        if cc.keyword == "pattern"
         then scalarAtomText(cc).lay(Array.empty[Text])(Array(_))
         else Array.empty[Text]
 
       var encoding: Optional[Text] = Unset
 
       children.each: cc =>
-        if cc.keyword == t"encoding" && encoding.absent then encoding = firstAtomText(cc)
+        if cc.keyword == "encoding" && encoding.absent then encoding = firstAtomText(cc)
 
       // §20.6: `width` is a canonical positive decimal, `[1-9][0-9]*` (E225); `intern` is
       // true iff an `intern` child is present.
-      val width: Optional[Int] = children.seek(_.keyword == t"width").let: cc =>
-        widthOf(firstAtomText(cc).or(t""))
+      val width: Optional[Int] = children.seek(_.keyword == "width").let: cc =>
+        widthOf(firstAtomText(cc).or(""))
 
-      val intern = children.exists(_.keyword == t"intern")
+      val intern = children.exists(_.keyword == "intern")
 
       ScalarDefinition
         ( scName, validators, descriptionOf(children), encoding, patterns, width, intern )
 
     // A `width` value: a canonical positive decimal which fits an `Int` (E225 otherwise).
     private[Tels] def widthOf(text: Text): Int raises Tel.Error =
-      val digits = text.s
-      val canonical = digits.length > 0 && digits.length <= 9 && !digits.startsWith("0") &&
-        digits.forall: char => char >= '0' && char <= '9'
+      val digits = text
+
+      val canonical =
+        digits.length > 0 && digits.length <= 9 && !Primitive.startsWith(digits, "0") &&
+          digits.stdlib.forall: char => char >= '0' && char <= '9'
 
       if canonical then Integer.parseInt(digits) else abort(Tel.Error(Reason.WidthNotDecimal))
 
@@ -1497,7 +1499,7 @@ object Tels extends Tels2:
       val excludes: Buffer[Text]^ = Buffer()
 
       children.each: cc =>
-        cc.keyword.s match
+        cc.keyword match
           case "validate"    => atomTexts(cc).each(validators.add(_))
           case "exclude"     => scalarAtomText(cc).let: keyword => excludes.add(keyword)
           case "description" => ()
@@ -1535,7 +1537,7 @@ object Tels extends Tels2:
       var overlay: Optional[Struct] = Struct(Array.empty, Array.empty)
 
       childCompounds(c).each: cc =>
-        cc.keyword.s match
+        cc.keyword match
           case "name"    => if name.absent then name = scalarAtomText(cc)
           case "record"  => recs.add(parseRecord(cc))
           case "scalar"  => scs.add(parseScalar(cc))
@@ -1559,7 +1561,7 @@ object Tels extends Tels2:
       val validators: Buffer[Text]^ = Buffer()
 
       compounds.each: cc =>
-        cc.keyword.s match
+        cc.keyword match
           case "field"    => members.add(parseField(cc))
           case "select"   => members.add(parseSelectRef(cc))
           case "validate" => atomTexts(cc).each(validators.add(_))
@@ -1593,28 +1595,28 @@ object Tels extends Tels2:
       // `default`, which follows `key` in member order — a trailing `key`
       // atom is therefore a flag, never a default value.
       while j < ats.length do
-        ats.readUnchecked(j).s match
+        ats.readUnchecked(j) match
           case "optional"     => required   = Polarity.Loose
           case "required"     => required   = Polarity.Tight
           case "repeatable"   => repeatable = Polarity.Loose
           case "irrepeatable" => repeatable = Polarity.Tight
           case "key"          => key        = true
-          case text           => if default.absent then default = text.tt
+          case text           => if default.absent then default = text
 
         j += 1
 
       // §20.6: each `index` child is one `Index`, of its inline atoms and then its `path`
       // children's.
       val indexes: List[Index] =
-        childCompounds(c).filter(_.keyword == t"index").to[List].map: cc =>
+        childCompounds(c).filter(_.keyword == "index").to[List].map: cc =>
           val nested = childCompounds(cc).bind: path =>
-            if path.keyword == t"path" then atomTexts(path) else Array.empty[Text]
+            if path.keyword == "path" then atomTexts(path) else Array.empty[Text]
 
           Index(atomTexts(cc).to[List] + nested.to[List])
 
       // Child compounds may supply the same members in compound form.
       childCompounds(c).each: cc =>
-        cc.keyword.s match
+        cc.keyword match
           case "optional"     => required   = Polarity.Loose
           case "required"     => required   = Polarity.Tight
           case "repeatable"   => repeatable = Polarity.Loose
@@ -1637,7 +1639,7 @@ object Tels extends Tels2:
       var j = 1
 
       while j < ats.length do
-        ats.readUnchecked(j).s match
+        ats.readUnchecked(j) match
           case "optional"     => required   = Polarity.Loose
           case "required"     => required   = Polarity.Tight
           case "repeatable"   => repeatable = Polarity.Loose
@@ -1664,7 +1666,7 @@ object Tels extends Tels2:
       val name = textAt(ch, 0).or(abort(Tel.Error(Reason.RequiredMemberAbsent)))
 
       val sigil: Optional[Char] = textAt(ch, 1) match
-        case t: Text => if t.nil then Unset else Optional(t.s.charAt(0))
+        case t: Text => if t.nil then Unset else Optional(Primitive.charAt(t, 0))
         case _       => Unset
 
       val records  = nodesAt(ch, 2).remap(recordFromElement)
@@ -1676,10 +1678,10 @@ object Tels extends Tels2:
 
       val builtinScalars =
         Array
-          ( ScalarDefinition(t"Identifier", Array(t"identifier")),
-            ScalarDefinition(t"TypeName",   Array(t"type-name")),
-            ScalarDefinition(t"Sigil",      Array(t"sigil")),
-            ScalarDefinition(t"String",     Array(t"string")) )
+          ( ScalarDefinition("Identifier", Array("identifier")),
+            ScalarDefinition("TypeName",   Array("type-name")),
+            ScalarDefinition("Sigil",      Array("sigil")),
+            ScalarDefinition("String",     Array("string")) )
 
       Tels
         ( name,
@@ -1691,7 +1693,7 @@ object Tels extends Tels2:
           selects )
 
     private def typeFromText(name: Text): Type =
-      if name == t"Flag" then Flag else Reference(name)
+      if name == "Flag" then Flag else Reference(name)
 
     private def childrenOf(element: Tel.Element): Array[Tel.Element]^{} = element match
       case Tel.Element.Node(_, _, c) => c
@@ -1742,8 +1744,8 @@ object Tels extends Tels2:
       Field
         ( required    = polarity(ch, 2, 3),
           repeatable  = polarity(ch, 4, 5),
-          keyword     = textAt(ch, 0).or(t""),
-          fieldType   = typeFromText(textAt(ch, 1).or(t"")),
+          keyword     = textAt(ch, 0).or(""),
+          fieldType   = typeFromText(textAt(ch, 1).or("")),
           default     = textAt(ch, 7),
           description = textAt(ch, 8),
           key         = present(ch, 6),
@@ -1754,12 +1756,12 @@ object Tels extends Tels2:
     // irrepeatable=4.
     private def selectRefFromElement(element: Tel.Element): SelectRef =
       val ch = childrenOf(element)
-      SelectRef(polarity(ch, 1, 2), polarity(ch, 3, 4), textAt(ch, 0).or(t""))
+      SelectRef(polarity(ch, 1, 2), polarity(ch, 3, 4), textAt(ch, 0).or(""))
 
     // Variant meta: keyword=0, type=1, description=2.
     private def variantFromElement(element: Tel.Element): Variant =
       val ch = childrenOf(element)
-      Variant(textAt(ch, 0).or(t""), typeFromText(textAt(ch, 1).or(t"")), textAt(ch, 2))
+      Variant(textAt(ch, 0).or(""), typeFromText(textAt(ch, 1).or("")), textAt(ch, 2))
 
     // Member group (field / select / validate at the given flat indices),
     // consumed in canonical order so members keep their source sequence.
@@ -1789,7 +1791,7 @@ object Tels extends Tels2:
     private def recordFromElement(element: Tel.Element): RecordDefinition =
       val ch = childrenOf(element)
       val (members, validators) = membersFromBody(ch, 1, 2, 3)
-      RecordDefinition(textAt(ch, 0).or(t""), members, validators, textAt(ch, 4))
+      RecordDefinition(textAt(ch, 0).or(""), members, validators, textAt(ch, 4))
 
     // Scalar meta: name=0, validate=1, pattern=2, encoding=3, description=4, width=5,
     // intern=6. These indices track the member order of the `Scalar` record in the
@@ -1802,7 +1804,7 @@ object Tels extends Tels2:
       val width: Optional[Int] = textAt(ch, 5).let: text => safely(Reconstructor.widthOf(text))
 
       ScalarDefinition
-        ( textAt(ch, 0).or(t""), textsAt(ch, 1), textAt(ch, 4), textAt(ch, 3),
+        ( textAt(ch, 0).or(""), textsAt(ch, 1), textAt(ch, 4), textAt(ch, 3),
           textsAt(ch, 2), width, present(ch, 6) )
 
     // Select meta: name=0, SelectChild{variant=1, exclude=2, validate=3}, description=4.
@@ -1829,7 +1831,7 @@ object Tels extends Tels2:
           case _ => ()
 
       SelectDefinition
-        ( textAt(ch, 0).or(t""),
+        ( textAt(ch, 0).or(""),
           Sequence.freeze(variants).to[Array],
           Sequence.freeze(validators).to[Array],
           textAt(ch, 4),
@@ -1845,7 +1847,7 @@ object Tels extends Tels2:
       val ch = childrenOf(element)
 
       Layer
-        ( name    = textAt(ch, 0).or(t""),
+        ( name    = textAt(ch, 0).or(""),
           overlay = nodeAt(ch, 4).let(bodyFromElement).or(Struct(Array.empty, Array.empty)),
           records = nodesAt(ch, 1).remap(recordFromElement),
           scalars = nodesAt(ch, 2).remap(scalarFromElement),
@@ -1860,7 +1862,7 @@ object Tels extends Tels2:
   object Renderer:
     // The four scalars every schema declares implicitly, which `Reconstructor` prepends and a
     // canonical `.tel` source never declares, so a rendered document omits them too.
-    private val builtinNames: Set[Text] = Set(t"Identifier", t"TypeName", t"Sigil", t"String")
+    private val builtinNames: Set[Text] = Set("Identifier", "TypeName", "Sigil", "String")
 
     private[Tels] def builtin(scalar: ScalarDefinition): Boolean =
       builtinNames.has(scalar.name) && scalar.encoding.absent && scalar.patterns.nil &&
@@ -1900,14 +1902,14 @@ object Tels extends Tels2:
     // and a scalar for the values.
     private class Context(axiom: Tels):
       def structOf(name: String): Struct =
-        val record = axiom.records.seek(_.name == name.tt).or:
-          panic(m"the axiom declares no record ${name.tt}")
+        val record = axiom.records.seek(_.name == name).or:
+          panic(m"the axiom declares no record ${name}")
 
         Struct(record.members, record.validators)
 
       def scalarOf(name: String): Scalar =
-        val definition = axiom.scalars.seek(_.name == name.tt).or:
-          panic(m"the axiom declares no scalar ${name.tt}")
+        val definition = axiom.scalars.seek(_.name == name).or:
+          panic(m"the axiom declares no scalar ${name}")
 
         definition.scalar
 
@@ -1924,7 +1926,7 @@ object Tels extends Tels2:
     // or constrained inline scalar has no textual form, and is `Error`.
     private def typeName(fieldType: Type, keyword: Text): Text raises Error = fieldType match
       case Reference(name) => name
-      case Flag            => t"Flag"
+      case Flag            => "Flag"
 
       case scalar: Scalar =>
         val constrained =
@@ -1932,13 +1934,13 @@ object Tels extends Tels2:
 
         if constrained then abort(Error(Error.Reason.InlineScalar(keyword)))
         else scalar.validators.to[List] match
-          case Nil => t"String"
+          case Nil => "String"
 
-          case single :: Nil => single.s match
-            case "identifier" => t"Identifier"
-            case "type-name"  => t"TypeName"
-            case "sigil"      => t"Sigil"
-            case "string"     => t"String"
+          case single :: Nil => single match
+            case "identifier" => "Identifier"
+            case "type-name"  => "TypeName"
+            case "sigil"      => "Sigil"
+            case "string"     => "String"
             case _            => abort(Error(Error.Reason.InlineScalar(keyword)))
 
           case _ => abort(Error(Error.Reason.InlineScalar(keyword)))
@@ -2215,7 +2217,7 @@ object Tels extends Tels2:
         selects: Array[SelectDefinition]^{} = Array.empty, overlay: Struct = empty)
     :   Atom =
 
-      Atom.Part(path, Layer(t"", overlay, records, scalars, selects))
+      Atom.Part(path, Layer("", overlay, records, scalars, selects))
 
     private def atomsOf
       ( records: Array[RecordDefinition]^{}, scalars: Array[ScalarDefinition]^{},
@@ -2320,7 +2322,7 @@ object Tels extends Tels2:
     object Failure:
       given communicable: Failure is Communicable = failure =>
         def at(path: List[Text]): Text =
-          if path.nil then t"the document root" else path.reverse.join(t"/")
+          if path.nil then "the document root" else path.reverse.join("/")
 
         failure match
           case MissingRequired(path, keyword) =>
@@ -2382,7 +2384,7 @@ object Tels extends Tels2:
     // parsed document but by no derived one, so it is disregarded when validator sets are
     // compared.
     private def constraining(validators: Array[Text]^{}): Set[Text] =
-      validators.to[List].filter(_ != t"string").to[Set]
+      validators.to[List].filter(_ != "string").to[Set]
 
     // Whether a subtype's validators include every one its supertype requires.
     private def includes(left: Array[Text]^{}, right: Array[Text]^{}): Boolean =
@@ -2419,9 +2421,9 @@ object Tels extends Tels2:
 
       private def builtinScalar(name: Text): Optional[Type] =
         if name == Builtin.String then Scalar(Array.empty)
-        else if name == Builtin.Identifier then Scalar(Array(t"identifier"))
-        else if name == Builtin.TypeName then Scalar(Array(t"type-name"))
-        else if name == Builtin.Sigil then Scalar(Array(t"sigil"))
+        else if name == Builtin.Identifier then Scalar(Array("identifier"))
+        else if name == Builtin.TypeName then Scalar(Array("type-name"))
+        else if name == Builtin.Sigil then Scalar(Array("sigil"))
         else Unset
 
       def struct(left: Struct, right: Struct, path: List[Text], assumed: Set[(Text, Text)])
@@ -2445,7 +2447,7 @@ object Tels extends Tels2:
 
               val keyword = keys match
                 case first :: _ => first
-                case Nil        => t""
+                case Nil        => ""
 
               val found: Optional[((Member, List[Text]), Ordinal)] =
                 members.seek { case ((_, own), _) => own.exists(keys.has(_)) }
@@ -2552,7 +2554,7 @@ object Tels extends Tels2:
 
       private def nameOf(fieldType: Type): Text = fieldType match
         case Reference(name) => name
-        case _               => t""
+        case _               => ""
 
       // [Sub-Scalar]: the subtype has at least the supertype's validators, its pattern language
       // lies within the supertype's (an empty pattern set denoting Σ*), and it keeps the
@@ -2667,8 +2669,8 @@ object Tels extends Tels2:
         val name: TextBuilder^ = TextBuilder()
 
         @scala.annotation.tailrec
-        def recur(index: Int, initial: Boolean): Unit = if index < text.s.length then
-          val char = text.s.codePointAt(index)
+        def recur(index: Int, initial: Boolean): Unit = if index < text.length then
+          val char = Primitive.codePointAt(text, index)
 
           // Only ASCII is kept, so the codepoint is a `Char`
           if char >= 128 || !char.toChar.alphanumeric then recur(index + 1, true) else
@@ -2678,7 +2680,7 @@ object Tels extends Tels2:
         recur(0, true)
         name()
 
-      val stored: Text = scalar.encoding.lay(t"Text")(typeName(_))
+      val stored: Text = scalar.encoding.lay("Text")(typeName(_))
       val sized: Text = scalar.width.lay(stored): width => t"${stored}Of$width"
       val name: Text = if scalar.intern then t"${sized}Interned" else sized
       if taken.has(name) then t"${name}Scalar" else name
@@ -2773,7 +2775,7 @@ object Tels extends Tels2:
       // A segment as part of a TypeName: its ASCII letters and digits, capitalised, so that a
       // package qualifies as `Pkg`. Anything else (an anonymous scope) contributes nothing.
       private def typeName(segment: Text): Text =
-        segment.s.filter { char => char < 128 && char.isLetterOrDigit }.capitalize.tt
+        segment.filter { char => char < 128 && char.isLetterOrDigit }.capitalize
 
     // The identity of a derived definition — a product's record or a sum's select — as its type:
     // the type's simple name, which the definition takes when no other type in the schema shares
@@ -2787,7 +2789,7 @@ object Tels extends Tels2:
       def qualified(depth: Int): Text =
         def prefix(enclosing: List[Text], depth: Int): Text = enclosing match
           case segment :: rest if depth > 1 => prefix(rest, depth - 1) + Identity.typeName(segment)
-          case _                            => t""
+          case _                            => ""
 
         prefix(enclosing, depth) + name
 
@@ -2999,7 +3001,7 @@ object Tels extends Tels2:
 
       def layerName: Text = layer match
         case name: Text => name
-        case _          => t""
+        case _          => ""
 
       // A field with no layout annotation is declared exactly as it was before there were any.
       def field(naming: Naming): Tels.Field =
@@ -3157,7 +3159,7 @@ object Tels extends Tels2:
         Derivation.listed:
           contexts[derivation]():
             [field] => schematic =>
-              val keyword: Text = renames(label).or(Tel.camelToKebab(label.s))
+              val keyword: Text = renames(label).or(Tel.camelToKebab(label))
 
               Derivation.member
                 ( schematic,
@@ -3252,7 +3254,7 @@ object Tels extends Tels2:
 
       layers.map: layer =>
         val excludes: scala.List[Text] =
-          retractions.filter(_(1) == layer).map: (label, _) => Tel.camelToKebab(label.s)
+          retractions.filter(_(1) == layer).map: (label, _) => Tel.camelToKebab(label)
 
         val definition =
           Tels.SelectDefinition(select, Array.empty, Array.empty, excludes = Array.from(excludes))
@@ -3269,7 +3271,7 @@ object Tels extends Tels2:
         val array =
           choices:
             [variant <: derivation] => schematic =>
-              Derivation.variant(schematic, Tel.camelToKebab(label.s))
+              Derivation.variant(schematic, Tel.camelToKebab(label))
 
         array.to[proscenium.List]
 

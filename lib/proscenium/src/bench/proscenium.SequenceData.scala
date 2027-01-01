@@ -728,16 +728,18 @@ object SequenceTiming:
     best
 
   def main(arguments: scala.Array[String]): Unit =
-    val sizes = if arguments.length > 0 then arguments(0).split(",").nn.map(_.nn.toInt).toList else scala.List(8, 32, 1024, 1 << 20)
+    val sizes = if arguments.length > 0 then Primitive.split(arguments(0), ",").map(value => Integer.parseInt(value.nn)).toList else scala.List(8, 32, 1024, 1 << 20)
     val only = if arguments.length > 1 then arguments(1) else ""
-    val budget = (if arguments.length > 2 then arguments(2).toLong else 1500L)*1000000L
+
+    val budget =
+      (if arguments.length > 2 then java.lang.Long.parseLong(arguments(2)) else 1500L)*1000000L
 
     sizes.foreach: size =>
       val data = new SequenceData(size)
       java.lang.System.out.nn.println("size "+size+" unsound "+data.unsound)
 
       data.rows.foreach: (name, unboxed, boxed, stdlib) =>
-        if only == "" || only.split(",").nn.contains(name) then
+        if only == "" || Primitive.split(only, ",").contains(name) then
           // Each warmed, in turn, before any is measured.
           least(unboxed, budget/3)
           least(boxed, budget/3)

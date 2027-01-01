@@ -84,7 +84,7 @@ object internal:
     extension (left: Memory)
       def long: Long = left
 
-      def text: Text = (left.long.tt.s+" bytes").tt
+      def text: Text = left.long.tt+" bytes"
 
   def probe[target: Lucid]: Macro[Nothing] =
     halt(23, 1, m"the type is ${Type[target].dealias.widen.show}")
@@ -97,7 +97,8 @@ object internal:
     def strip(tpe: Type): Type = tpe match
       case annotated@Type.Annotated(parent) =>
         val internal =
-          annotated.annotation.tpe.symbol.lay(false)(_.fullName.s.startsWith("scala.caps"))
+          annotated.annotation.tpe.symbol.lay(false): value =>
+            Primitive.startsWith(value.fullName, "scala.caps")
 
         if internal then strip(parent) else tpe
 
@@ -111,6 +112,6 @@ object internal:
 
   def reflectClass[target: Lucid]: Macro[Class[target]] =
     val name: String =
-      Type[target].symbol.or(halt(m"the type ${Type[target].show} has no class")).fullName.s
+      Type[target].symbol.or(halt(m"the type ${Type[target].show} has no class")).fullName
 
     '{Universal.cast[Class[target]](Class.forName(${Term(name)}))}

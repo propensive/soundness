@@ -93,7 +93,7 @@ object internal:
         // how a `Diagnostician` knows it for one.
         val className: Optional[Text] = owner match
           case Symbol.Class(owner)  => owner.fullName
-          case Symbol.Module(owner) => (owner.fullName.s+"$").tt
+          case Symbol.Module(owner) => owner.fullName+"$"
           case _                    => Unset
 
         // A predicate which is not written at the assertion — `assert()`'s — has no site.
@@ -101,10 +101,10 @@ object internal:
           className.present && owner.position.lay(false): ownerPosition =>
             ownerPosition.path == position.path && position.end > position.start
 
-        val ownerName: Term of String = Term(if located then className.lay("")(_.s) else "")
+        val ownerName: Term of String = Term(if located then className.or("") else "")
         val start: Term of Int = Term(if located then position.start else -1)
         val end: Term of Int = Term(if located then position.end else -1)
-        val source: Term of String = Term(if located then position.source.lay("")(_.s) else "")
+        val source: Term of String = Term(if located then position.source.or("") else "")
 
         // What a diagnosis is compiled with must be what the predicate was compiled with, so
         // the site records that too: one constant, which every site of a class shares.
@@ -145,7 +145,7 @@ object internal:
 
           . reverse
 
-        val names: Term of String = Term(locals.map(_.name).join(t",").s)
+        val names: Term of String = Term(locals.map(_.name).join(","))
 
         // A function's type captures, so this is a term known by a bound.
         val captures: Term of (? <: Optional[() => List[Any]]) =
@@ -164,12 +164,12 @@ object internal:
                 Nil,
                 $discardTerm,
                 $verifiedTerm,
-                $ownerName.tt,
+                $ownerName,
                 $start,
                 $end,
-                $source.tt,
-                $options.tt,
-                $names.tt,
+                $source,
+                $options,
+                $names,
                 $captures )
           }
 
@@ -225,7 +225,7 @@ object internal:
       case "-Z" | "-Zsemantic-diagnostics" | "-Zbolt-codes"                          => false
 
       case name =>
-        name.startsWith("-Z")
+        Primitive.startsWith(name, "-Z")
 
     // Capture checking and separation checking generate nothing: they are checks, which the
     // code was held to when it was compiled, and which code made from it need not pass again.
@@ -292,14 +292,14 @@ object internal:
       val request = runner.diagnosis
 
       if !request.nil then
-        val stated: List[Text] = if options == "".tt then Nil else options.cut("\n".tt)
+        val stated: List[Text] = if options == "" then Nil else options.cut("\n")
         val site = Diagnosis.Site(owner, start, end, source, stated)
 
         val details: List[Verdict.Detail] =
           harmlessly:
             Diagnostician().lay(Nil): diagnostician =>
               val locals: List[(Text, Any)] = captures.lay(Nil): thunk =>
-                names.cut(",".tt).zip(thunk())
+                names.cut(",").zip(thunk())
 
               diagnostician.diagnose(site, value, locals, request)
 
@@ -307,7 +307,7 @@ object internal:
 
         val details2: List[Verdict.Detail] =
           if !details.nil then details
-          else List(Verdict.Detail.Message(java.lang.String.valueOf(value).nn.tt))
+          else List(Verdict.Detail.Message(java.lang.String.valueOf(value).nn))
 
         details2.each: detail => inc2.include(runner.report, test.id, coordinates, detail)
 

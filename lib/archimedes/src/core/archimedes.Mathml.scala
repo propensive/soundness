@@ -118,31 +118,31 @@ object Mathml:
     def contents: List[Mathml] = Nil
 
   case class Mi(value: Text, attributes: List[(Text, Text)] = Nil) extends Token:
-    def label: Text = t"mi"
+    def label: Text = "mi"
     def text: Optional[Text] = value
 
   case class Mn(value: Text, attributes: List[(Text, Text)] = Nil) extends Token:
-    def label: Text = t"mn"
+    def label: Text = "mn"
     def text: Optional[Text] = value
 
   case class Mo(value: Text, attributes: List[(Text, Text)] = Nil) extends Token:
-    def label: Text = t"mo"
+    def label: Text = "mo"
     def text: Optional[Text] = value
 
   case class Mtext(value: Text, attributes: List[(Text, Text)] = Nil) extends Token:
-    def label: Text = t"mtext"
+    def label: Text = "mtext"
     def text: Optional[Text] = value
 
   case class Ms(value: Text, attributes: List[(Text, Text)] = Nil) extends Token:
-    def label: Text = t"ms"
+    def label: Text = "ms"
     def text: Optional[Text] = value
 
   case class Mspace(attributes: List[(Text, Text)] = Nil) extends Token:
-    def label: Text = t"mspace"
+    def label: Text = "mspace"
     def text: Optional[Text] = Unset
 
   case class Mglyph(attributes: List[(Text, Text)] = Nil) extends Token:
-    def label: Text = t"mglyph"
+    def label: Text = "mglyph"
     def text: Optional[Text] = Unset
 
   // General layout schemata. The uniform containers (`Mrow`, `Msqrt`, `Mstyle`,
@@ -156,52 +156,52 @@ object Mathml:
   object Mrow extends Container(new Mrow(_))
 
   case class Mrow(contents: List[Mathml], attributes: List[(Text, Text)] = Nil) extends Layout:
-    def label: Text = t"mrow"
+    def label: Text = "mrow"
 
   case class Mfrac(numerator: Mathml, denominator: Mathml, attributes: List[(Text, Text)] = Nil)
   extends Layout:
-    def label: Text = t"mfrac"
+    def label: Text = "mfrac"
     def contents: List[Mathml] = List(numerator, denominator)
 
   object Msqrt extends Container(new Msqrt(_))
 
   case class Msqrt(contents: List[Mathml], attributes: List[(Text, Text)] = Nil) extends Layout:
-    def label: Text = t"msqrt"
+    def label: Text = "msqrt"
 
   case class Mroot(base: Mathml, index: Mathml, attributes: List[(Text, Text)] = Nil)
   extends Layout:
-    def label: Text = t"mroot"
+    def label: Text = "mroot"
     def contents: List[Mathml] = List(base, index)
 
   object Mstyle extends Container(new Mstyle(_))
 
   case class Mstyle(contents: List[Mathml], attributes: List[(Text, Text)] = Nil) extends Layout:
-    def label: Text = t"mstyle"
+    def label: Text = "mstyle"
 
   object Merror extends Container(new Merror(_))
 
   case class Merror(contents: List[Mathml], attributes: List[(Text, Text)] = Nil) extends Layout:
-    def label: Text = t"merror"
+    def label: Text = "merror"
 
   object Mpadded extends Container(new Mpadded(_))
 
   case class Mpadded(contents: List[Mathml], attributes: List[(Text, Text)] = Nil) extends Layout:
-    def label: Text = t"mpadded"
+    def label: Text = "mpadded"
 
   object Mphantom extends Container(new Mphantom(_))
 
   case class Mphantom(contents: List[Mathml], attributes: List[(Text, Text)] = Nil) extends Layout:
-    def label: Text = t"mphantom"
+    def label: Text = "mphantom"
 
   object Menclose extends Container(new Menclose(_))
 
   case class Menclose(contents: List[Mathml], attributes: List[(Text, Text)] = Nil) extends Layout:
-    def label: Text = t"menclose"
+    def label: Text = "menclose"
 
   object Mfenced extends Container(new Mfenced(_))
 
   case class Mfenced(contents: List[Mathml], attributes: List[(Text, Text)] = Nil) extends Layout:
-    def label: Text = t"mfenced"
+    def label: Text = "mfenced"
 
   // Script and limit schemata. `Msub`/`Msup`/`Msubsup` and `Munder`/`Mover`/
   // `Munderover` are positional; `Mmultiscripts` is a container whose children
@@ -213,12 +213,12 @@ object Mathml:
 
   case class Msub(base: Mathml, subscript: Mathml, attributes: List[(Text, Text)] = Nil)
   extends Script:
-    def label: Text = t"msub"
+    def label: Text = "msub"
     def contents: List[Mathml] = List(base, subscript)
 
   case class Msup(base: Mathml, superscript: Mathml, attributes: List[(Text, Text)] = Nil)
   extends Script:
-    def label: Text = t"msup"
+    def label: Text = "msup"
     def contents: List[Mathml] = List(base, superscript)
 
   case class Msubsup
@@ -227,17 +227,17 @@ object Mathml:
       superscript: Mathml,
       attributes:  List[(Text, Text)] = Nil )
   extends Script:
-    def label: Text = t"msubsup"
+    def label: Text = "msubsup"
     def contents: List[Mathml] = List(base, subscript, superscript)
 
   case class Munder(base: Mathml, underscript: Mathml, attributes: List[(Text, Text)] = Nil)
   extends Script:
-    def label: Text = t"munder"
+    def label: Text = "munder"
     def contents: List[Mathml] = List(base, underscript)
 
   case class Mover(base: Mathml, overscript: Mathml, attributes: List[(Text, Text)] = Nil)
   extends Script:
-    def label: Text = t"mover"
+    def label: Text = "mover"
     def contents: List[Mathml] = List(base, overscript)
 
   case class Munderover
@@ -246,21 +246,21 @@ object Mathml:
       overscript:  Mathml,
       attributes:  List[(Text, Text)] = Nil )
   extends Script:
-    def label: Text = t"munderover"
+    def label: Text = "munderover"
     def contents: List[Mathml] = List(base, underscript, overscript)
 
   object Mmultiscripts extends Container(new Mmultiscripts(_))
 
   case class Mmultiscripts(contents: List[Mathml], attributes: List[(Text, Text)] = Nil)
   extends Script:
-    def label: Text = t"mmultiscripts"
+    def label: Text = "mmultiscripts"
 
   case class Mprescripts(attributes: List[(Text, Text)] = Nil) extends Script:
-    def label: Text = t"mprescripts"
+    def label: Text = "mprescripts"
     def contents: List[Mathml] = Nil
 
   case class Mnone(attributes: List[(Text, Text)] = Nil) extends Script:
-    def label: Text = t"mnone"
+    def label: Text = "mnone"
     def contents: List[Mathml] = Nil
 
   // Table schemata: `<mtable>` and its rows (`<mtr>`, `<mlabeledtr>`), cells
@@ -272,30 +272,30 @@ object Mathml:
   object Mtable extends Container(new Mtable(_))
 
   case class Mtable(contents: List[Mathml], attributes: List[(Text, Text)] = Nil) extends Tabular:
-    def label: Text = t"mtable"
+    def label: Text = "mtable"
 
   object Mtr extends Container(new Mtr(_))
 
   case class Mtr(contents: List[Mathml], attributes: List[(Text, Text)] = Nil) extends Tabular:
-    def label: Text = t"mtr"
+    def label: Text = "mtr"
 
   object Mlabeledtr extends Container(new Mlabeledtr(_))
 
   case class Mlabeledtr(contents: List[Mathml], attributes: List[(Text, Text)] = Nil)
   extends Tabular:
-    def label: Text = t"mlabeledtr"
+    def label: Text = "mlabeledtr"
 
   object Mtd extends Container(new Mtd(_))
 
   case class Mtd(contents: List[Mathml], attributes: List[(Text, Text)] = Nil) extends Tabular:
-    def label: Text = t"mtd"
+    def label: Text = "mtd"
 
   case class Maligngroup(attributes: List[(Text, Text)] = Nil) extends Tabular:
-    def label: Text = t"maligngroup"
+    def label: Text = "maligngroup"
     def contents: List[Mathml] = Nil
 
   case class Malignmark(attributes: List[(Text, Text)] = Nil) extends Tabular:
-    def label: Text = t"malignmark"
+    def label: Text = "malignmark"
     def contents: List[Mathml] = Nil
 
   // Elementary-math schemata, used for column arithmetic and long division:
@@ -309,40 +309,40 @@ object Mathml:
 
   case class Mstack(contents: List[Mathml], attributes: List[(Text, Text)] = Nil)
   extends Elementary:
-    def label: Text = t"mstack"
+    def label: Text = "mstack"
 
   object Mlongdiv extends Container(new Mlongdiv(_))
 
   case class Mlongdiv(contents: List[Mathml], attributes: List[(Text, Text)] = Nil)
   extends Elementary:
-    def label: Text = t"mlongdiv"
+    def label: Text = "mlongdiv"
 
   object Msgroup extends Container(new Msgroup(_))
 
   case class Msgroup(contents: List[Mathml], attributes: List[(Text, Text)] = Nil)
   extends Elementary:
-    def label: Text = t"msgroup"
+    def label: Text = "msgroup"
 
   object Msrow extends Container(new Msrow(_))
 
   case class Msrow(contents: List[Mathml], attributes: List[(Text, Text)] = Nil)
   extends Elementary:
-    def label: Text = t"msrow"
+    def label: Text = "msrow"
 
   object Mscarries extends Container(new Mscarries(_))
 
   case class Mscarries(contents: List[Mathml], attributes: List[(Text, Text)] = Nil)
   extends Elementary:
-    def label: Text = t"mscarries"
+    def label: Text = "mscarries"
 
   object Mscarry extends Container(new Mscarry(_))
 
   case class Mscarry(contents: List[Mathml], attributes: List[(Text, Text)] = Nil)
   extends Elementary:
-    def label: Text = t"mscarry"
+    def label: Text = "mscarry"
 
   case class Msline(attributes: List[(Text, Text)] = Nil) extends Elementary:
-    def label: Text = t"msline"
+    def label: Text = "msline"
     def contents: List[Mathml] = Nil
 
   // `<maction>` (bound actions such as toggle/highlight) plus the semantics
@@ -356,18 +356,18 @@ object Mathml:
 
   case class Maction(contents: List[Mathml], attributes: List[(Text, Text)] = Nil)
   extends Semantic:
-    def label: Text = t"maction"
+    def label: Text = "maction"
     def text: Optional[Text] = Unset
 
   object Semantics extends Container(new Semantics(_))
 
   case class Semantics(contents: List[Mathml], attributes: List[(Text, Text)] = Nil)
   extends Semantic:
-    def label: Text = t"semantics"
+    def label: Text = "semantics"
     def text: Optional[Text] = Unset
 
   case class Annotation(value: Text, attributes: List[(Text, Text)] = Nil) extends Semantic:
-    def label: Text = t"annotation"
+    def label: Text = "annotation"
     def contents: List[Mathml] = Nil
     def text: Optional[Text] = value
 
@@ -375,7 +375,7 @@ object Mathml:
 
   case class AnnotationXml(contents: List[Mathml], attributes: List[(Text, Text)] = Nil)
   extends Semantic:
-    def label: Text = t"annotation-xml"
+    def label: Text = "annotation-xml"
     def text: Optional[Text] = Unset
 
   // MathmlError → Mathml.Error
@@ -400,16 +400,16 @@ object Mathml:
   object Parser:
     def labelOf(xml: Xml): Text = xml match
       case element: Xml.Element => element.label
-      case _                    => t"<unknown>"
+      case _                    => "<unknown>"
 
     def findMath(nodes: List[Xml.Node])(using Tactic[Mathml.Error]): Xml.Element =
-      nodes.reap { case element: Xml.Element if element.label == t"math" => element }
+      nodes.reap { case element: Xml.Element if element.label == "math" => element }
       . or:
-        abort(Mathml.Error(Mathml.Error.Reason.NotMathml(t"<missing>")))
+        abort(Mathml.Error(Mathml.Error.Reason.NotMathml("<missing>")))
 
     def rootElement(xml: Xml)(using Tactic[Mathml.Error]): Xml.Element = xml match
-      case element: Xml.Element if element.label == t"math" => element
-      case Xml.Fragment(nodes*)                             => findMath(nodes)
+      case element: Xml.Element if element.label == "math" => element
+      case Xml.Fragment(nodes*)                            => findMath(nodes)
 
       case other =>
         abort(Mathml.Error(Mathml.Error.Reason.NotMathml(labelOf(other))))
@@ -429,9 +429,9 @@ object Mathml:
       nodes.at(index.z).or(Mrow(Nil))
 
     def decodeMath(elem: Xml.Element)(using Tactic[Mathml.Error]): Math =
-      val kept = elem.attributes.to[List].filter: (key, _) => key != t"xmlns" && key != t"display"
+      val kept = elem.attributes.to[List].filter: (key, _) => key != "xmlns" && key != "display"
 
-      val display: Optional[Display] = elem.attributes(t"display").let:
+      val display: Optional[Display] = elem.attributes("display").let:
         case Display(display) => display
         case _                => Display.Inline
 
@@ -443,54 +443,54 @@ object Mathml:
 
       // Forty-three names: reached by a hash of the label, and not by comparing it with each.
       elem.label.switch:
-        case t"mi"             => Mi(textOf(elem), attrs)
-        case t"mn"             => Mn(textOf(elem), attrs)
-        case t"mo"             => Mo(textOf(elem), attrs)
-        case t"mtext"          => Mtext(textOf(elem), attrs)
-        case t"ms"             => Ms(textOf(elem), attrs)
-        case t"mspace"         => Mspace(attrs)
-        case t"mglyph"         => Mglyph(attrs)
+        case "mi"     => Mi(textOf(elem), attrs)
+        case "mn"     => Mn(textOf(elem), attrs)
+        case "mo"     => Mo(textOf(elem), attrs)
+        case "mtext"  => Mtext(textOf(elem), attrs)
+        case "ms"     => Ms(textOf(elem), attrs)
+        case "mspace" => Mspace(attrs)
+        case "mglyph" => Mglyph(attrs)
 
-        case t"mrow"           => Mrow(cs, attrs)
-        case t"msqrt"          => Msqrt(cs, attrs)
-        case t"mstyle"         => Mstyle(cs, attrs)
-        case t"merror"         => Merror(cs, attrs)
-        case t"mpadded"        => Mpadded(cs, attrs)
-        case t"mphantom"       => Mphantom(cs, attrs)
-        case t"menclose"       => Menclose(cs, attrs)
-        case t"mfenced"        => Mfenced(cs, attrs)
-        case t"mfrac"          => Mfrac(at(cs, 0), at(cs, 1), attrs)
-        case t"mroot"          => Mroot(at(cs, 0), at(cs, 1), attrs)
+        case "mrow"     => Mrow(cs, attrs)
+        case "msqrt"    => Msqrt(cs, attrs)
+        case "mstyle"   => Mstyle(cs, attrs)
+        case "merror"   => Merror(cs, attrs)
+        case "mpadded"  => Mpadded(cs, attrs)
+        case "mphantom" => Mphantom(cs, attrs)
+        case "menclose" => Menclose(cs, attrs)
+        case "mfenced"  => Mfenced(cs, attrs)
+        case "mfrac"    => Mfrac(at(cs, 0), at(cs, 1), attrs)
+        case "mroot"    => Mroot(at(cs, 0), at(cs, 1), attrs)
 
-        case t"msub"           => Msub(at(cs, 0), at(cs, 1), attrs)
-        case t"msup"           => Msup(at(cs, 0), at(cs, 1), attrs)
-        case t"msubsup"        => Msubsup(at(cs, 0), at(cs, 1), at(cs, 2), attrs)
-        case t"munder"         => Munder(at(cs, 0), at(cs, 1), attrs)
-        case t"mover"          => Mover(at(cs, 0), at(cs, 1), attrs)
-        case t"munderover"     => Munderover(at(cs, 0), at(cs, 1), at(cs, 2), attrs)
-        case t"mmultiscripts"  => Mmultiscripts(cs, attrs)
-        case t"mprescripts"    => Mprescripts(attrs)
-        case t"mnone"          => Mnone(attrs)
+        case "msub"          => Msub(at(cs, 0), at(cs, 1), attrs)
+        case "msup"          => Msup(at(cs, 0), at(cs, 1), attrs)
+        case "msubsup"       => Msubsup(at(cs, 0), at(cs, 1), at(cs, 2), attrs)
+        case "munder"        => Munder(at(cs, 0), at(cs, 1), attrs)
+        case "mover"         => Mover(at(cs, 0), at(cs, 1), attrs)
+        case "munderover"    => Munderover(at(cs, 0), at(cs, 1), at(cs, 2), attrs)
+        case "mmultiscripts" => Mmultiscripts(cs, attrs)
+        case "mprescripts"   => Mprescripts(attrs)
+        case "mnone"         => Mnone(attrs)
 
-        case t"mtable"         => Mtable(cs, attrs)
-        case t"mtr"            => Mtr(cs, attrs)
-        case t"mlabeledtr"     => Mlabeledtr(cs, attrs)
-        case t"mtd"            => Mtd(cs, attrs)
-        case t"maligngroup"    => Maligngroup(attrs)
-        case t"malignmark"     => Malignmark(attrs)
+        case "mtable"      => Mtable(cs, attrs)
+        case "mtr"         => Mtr(cs, attrs)
+        case "mlabeledtr"  => Mlabeledtr(cs, attrs)
+        case "mtd"         => Mtd(cs, attrs)
+        case "maligngroup" => Maligngroup(attrs)
+        case "malignmark"  => Malignmark(attrs)
 
-        case t"mstack"         => Mstack(cs, attrs)
-        case t"mlongdiv"       => Mlongdiv(cs, attrs)
-        case t"msgroup"        => Msgroup(cs, attrs)
-        case t"msrow"          => Msrow(cs, attrs)
-        case t"mscarries"      => Mscarries(cs, attrs)
-        case t"mscarry"        => Mscarry(cs, attrs)
-        case t"msline"         => Msline(attrs)
+        case "mstack"    => Mstack(cs, attrs)
+        case "mlongdiv"  => Mlongdiv(cs, attrs)
+        case "msgroup"   => Msgroup(cs, attrs)
+        case "msrow"     => Msrow(cs, attrs)
+        case "mscarries" => Mscarries(cs, attrs)
+        case "mscarry"   => Mscarry(cs, attrs)
+        case "msline"    => Msline(attrs)
 
-        case t"maction"        => Maction(cs, attrs)
-        case t"semantics"      => Semantics(cs, attrs)
-        case t"annotation"     => Annotation(textOf(elem), attrs)
-        case t"annotation-xml" => AnnotationXml(cs, attrs)
+        case "maction"        => Maction(cs, attrs)
+        case "semantics"      => Semantics(cs, attrs)
+        case "annotation"     => Annotation(textOf(elem), attrs)
+        case "annotation-xml" => AnnotationXml(cs, attrs)
 
         case other             => abort(Mathml.Error(Mathml.Error.Reason.UnknownElement(other)))
 
@@ -504,12 +504,12 @@ object Mathml:
   object Reader:
     def read(html: Html)(using Tactic[Mathml.Error]): Math =
       findMath(html)
-      . lay(abort(Mathml.Error(Mathml.Error.Reason.NotMathml(t"<missing>")))): element =>
+      . lay(abort(Mathml.Error(Mathml.Error.Reason.NotMathml("<missing>")))): element =>
         Mathml.Parser.decodeMath(toXmlElement(element))
 
     def findMath(html: Html): Optional[honeycomb.Html.Element] = html match
       case element: honeycomb.Html.Element =>
-        if element.label == t"math" then element else searchNodes(element.children)
+        if element.label == "math" then element else searchNodes(element.children)
 
       case fragment: honeycomb.Html.Fragment => searchNodes(Array.from(fragment.nodes))
       case _                                 => Unset
@@ -528,7 +528,7 @@ object Mathml:
 
     private def toXmlElement(element: honeycomb.Html.Element): Xml.Element =
       val pairs: List[(Text, Text)] =
-        element.attributes.keys.map { key => (key, element.attributes(key).or(t"")) }.to[List]
+        element.attributes.keys.map { key => (key, element.attributes(key).or("")) }.to[List]
 
       val nodes: Array[Xml.Node]^{} = element.children.remap(toXmlNode)
       Xml.Element(element.label, Attributes(pairs*), nodes)
@@ -537,21 +537,20 @@ object Mathml:
       case element: honeycomb.Html.Element => toXmlElement(element)
       case textNode: honeycomb.Html.Text   => Xml.Text(textNode.text)
       case comment: honeycomb.Html.Comment => Xml.Comment(comment.text)
-      case _                               => Xml.Text(t"")
+      case _                               => Xml.Text("")
 
   object Display:
     import anticipation.*
-    import gossamer.*
     import prepositional.*
 
     given encodable: Display is Encodable in Text =
-      case Block  => t"block"
-      case Inline => t"inline"
+      case Block  => "block"
+      case Inline => "inline"
 
     def unapply(text: Text): Option[Display] = text match
-      case t"block"  => Some(Block)
-      case t"inline" => Some(Inline)
-      case _         => None
+      case "block"  => Some(Block)
+      case "inline" => Some(Inline)
+      case _        => None
 
   enum Display derives Discernible:
     import anticipation.*
@@ -583,8 +582,8 @@ object Mathml:
     private val bigOperators: Set[Char] = Set('∑', '∏')
 
     private val binaryOperators: Set[Text] =
-      Set(t"+", t"−", t"-", t"=", t"±", t"∓", t"×", t"÷", t"·", t"∙", t"<", t">", t"≤", t"≥", t"≠",
-          t"≈", t"≡", t"→", t"⇒", t"↦", t"∈", t"∉", t"⊂", t"⊆", t"∪", t"∩", t"∧", t"∨")
+      Set("+", "−", "-", "=", "±", "∓", "×", "÷", "·", "∙", "<", ">", "≤", "≥", "≠",
+          "≈", "≡", "→", "⇒", "↦", "∈", "∉", "⊂", "⊆", "∪", "∩", "∧", "∨")
 
     private def max(left: Int, right: Int): Int = if left > right then left else right
     private def min(left: Int, right: Int): Int = if left < right then left else right
@@ -603,7 +602,7 @@ object Mathml:
     // depends on, and which `render` shows only implicitly) are written first, then each line as a
     // text literal, so that trailing padding spaces are visible.
     given inspectable: [cell <: Cell] => cell is Inspectable = cell =>
-      val lines = cell.lines.map(_.text.inspect).join(t" ")
+      val lines = cell.lines.map(_.text.inspect).join(" ")
       t"Cell(${cell.width}×${cell.height}@${cell.baseline} $lines)"
 
     val empty: Cell = Cell(Sequence(Writing.empty), 0, 0)
@@ -690,7 +689,7 @@ object Mathml:
     private def scriptTexts(nodes: List[Mathml]): Optional[Text] =
       // `Optional` is a union, so a `let` inside a `let` flattens: one absent child
       // makes the whole concatenation absent.
-      nodes.fold(t"": Optional[Text]): (text, node) =>
+      nodes.fold("": Optional[Text]): (text, node) =>
         text.let: prefix =>
           scriptText(node).let: part => t"$prefix$part"
 
@@ -700,10 +699,10 @@ object Mathml:
 
       def recur(index: Int, done: Text): Optional[Text] =
         if index == length then done else
-          val char = text.s.charAt(index)
+          val char = Primitive.charAt(text, index)
           if glyphs.contains(char) then recur(index + 1, t"$done${glyphs(char)}") else Unset
 
-      if length == 0 then Unset else recur(0, t"")
+      if length == 0 then Unset else recur(0, "")
 
     // A one-line rendering of `base` with `script` set beside it, when the base
     // occupies a single line and the script has glyphs for every character.
@@ -878,9 +877,9 @@ object Mathml:
           Sequence.from:
             (0 until height).map: row =>
               val glyphs = (0 until strokes).map: column =>
-                if row == 0 then t"╭"
-                else if row == height - 1 then t"╯"
-                else if circle && column == 0 && row == axis then t"○"
+                if row == 0 then "╭"
+                else if row == height - 1 then "╯"
+                else if circle && column == 0 && row == axis then "○"
                 else Stem.show
 
               Writing(t"${glyphs.join} ")
@@ -938,14 +937,16 @@ object Mathml:
       Cell(lines, width, height/2)
 
     private def stretchyChar(node: Mathml): Optional[Char] = node match
-      case Mo(value, _) if value.length == 1 && stretchable(value.s.charAt(0)) => value.s.charAt(0)
+      case Mo(value, _) if value.length == 1 && stretchable(Primitive.charAt(value, 0)) =>
+        Primitive.charAt(value, 0)
       case _                                                                   => Unset
 
     private def stretchable(char: Char): Boolean =
       brackets.contains(char) || integrals.contains(char) || bigOperators.contains(char)
 
     private def operator(value: Text): Text =
-      if value.length == 1 && value.s.charAt(0) >= '⁡' && value.s.charAt(0) <= '⁤' then t""
+      if value.length == 1 && Primitive.charAt(value, 0) >= '⁡' && Primitive.charAt(value, 0) <= '⁤'
+      then ""
       else if binaryOperators.contains(value) then t" $value "
       else value
 
@@ -1004,7 +1005,7 @@ object Mathml:
     import symbolism.*
 
     def height: Int = lines.size
-    def render: Text = lines.map(_.text).join(t"\n")
+    def render: Text = lines.map(_.text).join("\n")
 
     // Pad each line on the left and right with spaces, widening the block.
     def hpad(left: Int, right: Int): Cell =

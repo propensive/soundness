@@ -41,7 +41,6 @@ import contingency.*
 import denominative.*
 import digression.*
 import galilei.*
-import gossamer.*
 import hellenism.*
 import org.jetbrains.kotlin.cli.common.ExitCode
 import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSeverity
@@ -64,7 +63,7 @@ object Kotlinc:
   case class Option[-version <: Versions](flags: Text*)
 
   // The version of the embedded compiler, as it reports itself: `2.4.10`.
-  def version: Text = KotlinCompilerVersion.VERSION.nn.tt
+  def version: Text = KotlinCompilerVersion.VERSION.nn
 
 // Drives the Kotlin compiler in-process, presenting the same interface as `Scalac` and `Javac`:
 // named sources compile against an explicit classpath into an output directory, and the
@@ -101,7 +100,7 @@ case class Kotlinc[version <: Kotlinc.Versions](options: List[Kotlinc.Option[ver
 
         . protect:
             temporaryDirectory[Path on Local].open[Scratch](Read & Write): handle ?=>
-              val scratch: jnf.Path = jnf.Path.of(handle.stem.encode.s).nn
+              val scratch: jnf.Path = jnf.Path.of(handle.stem.encode).nn
               compile(classpath, sources, out.generic, scratch, process)
 
       catch case error: Throwable => crash(error)
@@ -125,9 +124,9 @@ case class Kotlinc[version <: Kotlinc.Versions](options: List[Kotlinc.Option[ver
       import anticipation.pathInterfaces.javaNioPath
 
       sources.to[List].map: (name, code) =>
-        val file = scratch.resolve(name.s).nn
+        val file = scratch.resolve(name).nn
         jnf.Files.createDirectories(file.getParent.nn)
-        jnf.Files.writeString(file, code.s)
+        jnf.Files.writeString(file, code)
 
         (file.toRealPath().nn.generic, name)
 
@@ -152,12 +151,12 @@ case class Kotlinc[version <: Kotlinc.Versions](options: List[Kotlinc.Option[ver
         // Only what the compiler says about the sources becomes a notice; its logging output,
         // which `-verbose` makes copious, would otherwise flood the stream.
         if importance != Compiler.Importance.Info || location != null then
-          val text: Text = if message == null then t"" else message.tt
+          val text: Text = if message == null then "" else message
           Log.fine(Compiler.Event.Notice(text))
 
           val file: Text =
-            if location == null then t"unknown"
-            else location.getPath.nn.tt.pipe: path => names(path).or(path)
+            if location == null then "unknown"
+            else location.getPath.nn.pipe: path => names(path).or(path)
 
           val span: Optional[Span] =
             if location == null || location.getLine < 1 then Unset else
@@ -173,21 +172,21 @@ case class Kotlinc[version <: Kotlinc.Versions](options: List[Kotlinc.Option[ver
     // The Kotlin standard library is never implied: like every other classpath entry it is the
     // caller's to provide, which is what `-no-stdlib` makes so.
     val arguments: List[Text] =
-      List(t"-no-stdlib", t"-classpath", classpath(), t"-d", out) +
+      List("-no-stdlib", "-classpath", classpath(), "-d", out) +
         commandLineArguments +
         names.keys.to[List]
 
-    Log.info(Compiler.Event.Running(t"kotlinc" :: arguments))
+    Log.info(Compiler.Event.Running("kotlinc" :: arguments))
 
-    process.put(Compiler.Progress(0.1, t"kotlinc"))
-    jnf.Files.createDirectories(jnf.Paths.get(out.s))
+    process.put(Compiler.Progress(0.1, "kotlinc"))
+    jnf.Files.createDirectories(jnf.Paths.get(out))
     val compiler = K2JVMCompiler()
     val parsed = compiler.createArguments().nn
     // stdlib bridge: `parseArguments` takes a Java array of *nullable* `String`, and no
     // `ClassTag` witnesses a union element, so the native `to[Array]` cannot build it.
-    compiler.parseArguments(arguments.map(_.s).stdlib.toArray, parsed)
+    compiler.parseArguments(arguments.stdlib.toArray, parsed)
     val exit = compiler.exec(collector, Services.EMPTY.nn, parsed).nn
     val success = Universal.eq(exit, ExitCode.OK)
 
-    if success then process.put(Compiler.Progress(1.0, t"kotlinc"))
+    if success then process.put(Compiler.Progress(1.0, "kotlinc"))
     process.put(if success then Compiler.Result.Success else Compiler.Result.Failure)

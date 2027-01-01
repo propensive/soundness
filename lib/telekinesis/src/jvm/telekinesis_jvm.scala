@@ -111,7 +111,7 @@ private def buildJavaRequest
   request.header("User-Agent", "internal/1.0.0")
 
   textHeaders.each:
-    case Http.Header(key, value) => request.header(key.s, value.s)
+    case Http.Header(key, value) => request.header(key, value)
 
   request.build().nn
 
@@ -133,7 +133,7 @@ private def connectReason(error: ji.IOException): Connect.Error.Reason =
   def message(text: String): Boolean = causes.exists: cause =>
     cause.getMessage match
       case null            => false
-      case message: String => message.toLowerCase.nn.contains(text)
+      case message: String => Primitive.contains(Primitive.toLowerCase(message), text)
 
   error match
     case error: jns.SSLHandshakeException      => Ssl(Handshake)
@@ -173,7 +173,7 @@ private def buildResponse(response: jnh.HttpResponse[ji.InputStream])(using Tact
     case _                   => abort(Connect.Error(Connect.Error.Reason.Unknown))
 
   val headers: List[Http.Header] = response.headers.nn.map().nn.to[List].bind:
-    (key, values) => values.to[List].map: value => Http.Header(key.tt, value.tt)
+    (key, values) => values.to[List].map: value => Http.Header(key, value)
 
   val body = Http.Body.Flowing:
     new Stream.Source[Data]:
@@ -195,7 +195,7 @@ package httpBackends:
       ( using Tactic[Connect.Error] )
     :   Http.Response =
 
-      buildResponse(send(buildJavaRequest(jn.URI.create(url.s).nn, method, headers, body)))
+      buildResponse(send(buildJavaRequest(jn.URI.create(url).nn, method, headers, body)))
 
 // A request is transmitted over a raw socket as its HTTP/1.1 wire form.
 given requestTransmissible: Tactic[Truncation.Error] => Http.Request is Transmissible =

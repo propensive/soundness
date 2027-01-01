@@ -221,7 +221,7 @@ uses parasite.threads:
 
   def run(): Unit =
     val bench = Bench()
-    val constrained = Stress(heap = t"512m")
+    val constrained = Stress(heap = "512m")
 
     // The stress block must begin where the definite array's elements begin.
     val arrayHead = encode(Cbor.Ast.array(Array.from((0 until 720).map(index => Universal.cast[Any](logEntry(index))))))

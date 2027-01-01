@@ -32,14 +32,13 @@
                                                                                                   */
 package fulminate
 
-import anticipation.*
 
 object Panic:
   def apply(error: Exception): Panic =
     Panic
       ( m"""
-          an ${runtimeClass(error).getName.nn.tt} exception was unexpectedly thrown; the error was:
-          ${Option(error.getMessage).getOrElse("[null]").tt}
+          an ${runtimeClass(error).getName.nn} exception was unexpectedly thrown; the error was:
+          ${Option(error.getMessage).getOrElse("[null]")}
         """ )
 
-case class Panic(message: Message) extends java.lang.Error(message.text.s)
+case class Panic(message: Message) extends java.lang.Error(message.text)

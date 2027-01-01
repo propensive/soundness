@@ -100,11 +100,11 @@ private[telekinesis] object Sessions:
       val code: Int = head.status.code
 
       val chunked: Boolean = head.headers.exists: header =>
-        header.key.lower == t"transfer-encoding" && header.value.lower.contains(t"chunked")
+        header.key.lower == "transfer-encoding" && header.value.lower.contains("chunked")
 
       val length: Optional[Int] =
-        head.headers.filter(_.key.lower == t"content-length").head.let(_.value)
-        . lay(Unset: Optional[Int]): text => safely(Integer.parseInt(text.s.trim.nn))
+        head.headers.filter(_.key.lower == "content-length").head.let(_.value)
+        . lay(Unset: Optional[Int]): text => safely(Integer.parseInt(Primitive.trim(text)))
 
       val bodiless: Boolean =
         request.method == Http.Head || code == 204 || code == 304 || (code >= 100 && code < 200)
@@ -148,7 +148,7 @@ private[telekinesis] object Sessions:
 
       // RFC 7540 §8.1.2.2: connection-specific headers must not appear in h2.
       val headers: List[Http.Header] = request.textHeaders.filter: header =>
-        header.key.lower != t"connection"
+        header.key.lower != "connection"
 
       // The same body spring, so this request retains what `request` does; the connection
       // drains it within the fetch.
@@ -165,7 +165,7 @@ private[telekinesis] object Sessions:
         case error: Truncation.Error => Connect.Error(Unknown)(using error.diagnostics)
 
       . protect:
-          val (_, response) = connection.fetch(request2, t"https", authority)
+          val (_, response) = connection.fetch(request2, "https", authority)
           val data: Data = response.body.stream.memoize
 
           val body: Http.Body = response.body match

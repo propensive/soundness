@@ -40,15 +40,15 @@ final class TextBuilder(size: Int) extends Draft[Text]:
 
   private val builder: java.lang.StringBuilder = java.lang.StringBuilder(size)
 
-  protected update def put(text: Text): Unit = builder.append(text.s)
+  protected update def put(text: Text): Unit = builder.append(text)
   protected update def putChar(char: Char): Unit = builder.append(char)
   update def put(char: Char): Unit = builder.append(char)
   protected update def wipe(): Unit = builder.setLength(0)
-  protected def result(): Text = String(builder).tt
+  protected def result(): Text = String(builder)
   def length: Int = builder.length
 
   override update def append(text: Text): Unit =
-    builder.append(text.s)
+    builder.append(text)
 
   override update def append(char: Char): Unit =
     builder.append(char)
@@ -61,7 +61,7 @@ final class TextBuilder(size: Int) extends Draft[Text]:
 
   // The part of `text` from index `start` up to, but not including, `end`
   update def append(text: Text, start: Int, end: Int): Unit =
-    builder.append(text.s, start, end)
+    builder.append(text, start, end)
 
   // `count` characters of `chars`, from index `start`
   update def append(chars: scala.Array[Char], start: Int, count: Int): Unit =
@@ -71,7 +71,7 @@ final class TextBuilder(size: Int) extends Draft[Text]:
     builder.appendCodePoint(codepoint)
 
   update def insert(index: Int, text: Text): Unit =
-    builder.insert(index, text.s)
+    builder.insert(index, text)
 
   update def insert(index: Int, char: Char): Unit =
     builder.insert(index, char)
@@ -85,4 +85,4 @@ final class TextBuilder(size: Int) extends Draft[Text]:
     builder.setLength(length)
 
   // The content from index `start` up to, but not including, `end`
-  def slice(start: Int, end: Int): Text = builder.substring(start, end).nn.tt
+  def slice(start: Int, end: Int): Text = builder.substring(start, end).nn

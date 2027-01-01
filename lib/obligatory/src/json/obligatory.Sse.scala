@@ -32,7 +32,6 @@
                                                                                                   */
 package obligatory
 
-import scala.caps
 
 import anticipation.*
 import contingency.*
@@ -108,11 +107,11 @@ object Sse:
       var retry: Optional[Long] = Unset
 
       text.cut(Lf).each: line =>
-        line.offsetOf(t":").lay(raise(Sse.Error(Sse.Error.Reason.MalformedField))): ordinal =>
+        line.offsetOf(":").lay(raise(Sse.Error(Sse.Error.Reason.MalformedField))): ordinal =>
           val n = ordinal.n0
           val value = line.skip(if line(n.z + 1) == ' ' then n + 2 else n + 1)
 
-          line.keep(n).s match
+          line.keep(n) match
             case "event" => event = value
             case "data"  => data ::= value
             case "id"    => id = value
@@ -133,26 +132,26 @@ object Sse:
   given encodable: Sse is Encodable in Text =
     sse =>
       val buffer = TextBuilder()
-      buffer.append(t"event: ")
+      buffer.append("event: ")
       buffer.append(sse.event)
-      buffer.append(t"\n")
+      buffer.append("\n")
 
       sse.data.each: line =>
-        buffer.append(t"data: ")
+        buffer.append("data: ")
         buffer.append(line)
-        buffer.append(t"\n")
+        buffer.append("\n")
 
       sse.id.let: id =>
-        buffer.append(t"id: ")
+        buffer.append("id: ")
         buffer.append(id)
-        buffer.append(t"\n")
+        buffer.append("\n")
 
       sse.retry.let: retry =>
-        buffer.append(t"retry: ")
+        buffer.append("retry: ")
         buffer.append(retry)
-        buffer.append(t"\n")
+        buffer.append("\n")
 
-      buffer.append(t"\n")
+      buffer.append("\n")
       buffer()
 
   // SseError → Sse.Error

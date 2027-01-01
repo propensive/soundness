@@ -41,6 +41,7 @@ import gossamer.*
 import hieroglyph.*
 import prepositional.*
 import rudiments.*
+import symbolism.*
 import turbulence.*
 import vacuous.*
 
@@ -69,14 +70,14 @@ object Suite:
   def derive(title: Text): Text =
     val builder: TextBuilder^ = TextBuilder()
 
-    title.s.toLowerCase.nn.foreach: char =>
+    Primitive.toLowerCase(title).foreach: char =>
       if char.alphanumeric then builder.append(char)
       else if builder.length > 0 && builder.last != '-'
       then builder.append('-')
 
     if builder.length > 0 && builder.last == '-' then builder.truncate(builder.length - 1)
 
-    if builder.length == 0 then t"suite" else builder()
+    if builder.length == 0 then "suite" else builder()
 
   // The plain-`java` entry point: a suite has no `main` (a host, normally fume, drives it through
   // `invoke`), so a repository wanting one — for CI, or for a host too old to read the jar's
@@ -95,17 +96,17 @@ object Suite:
         Out.println(t"    ${component.className}: ${component.message}")
 
         component.frames.keep(16).each: frame =>
-          val line: Text = frame.line.lay(t"")(line => t"$line")
+          val line: Text = frame.line.lay(""): line => t"$line"
           Out.println(t"      at ${frame.className}.${frame.method} (${frame.file}:$line)")
 
     val statuses: List[Int] = suites.map: suite =>
       suite.invoke(arguments, event => event match
         case TestEvent.TestCompleted(test, _, _, outcome, _, _) =>
           // An aspiration which is not yet met is neither: the suite's status does not count it
-          val passed: Boolean = outcome.outcome == t"pass" || outcome.outcome == t"aspire-pass"
-          val aspired: Boolean = outcome.outcome == t"aspire-fail"
+          val passed: Boolean = outcome.outcome == "pass" || outcome.outcome == "aspire-pass"
+          val aspired: Boolean = outcome.outcome == "aspire-fail"
           if passed then passes.since(_ + 1) else if !aspired then failures.since(_ + 1)
-          Out.println(t"[${outcome.outcome}] ${test.path.join(t" / ")}")
+          Out.println(t"[${outcome.outcome}] ${test.path.join(" / ")}")
 
           outcome.stack.let(thrown(_))
 
@@ -118,11 +119,11 @@ object Suite:
 
         case TestEvent.DetailDissection(_, _, rows, _) =>
           rows.each: row =>
-            val indent: Text = ("  "*(row.depth + 2)).tt
+            val indent: Text = "  "*(row.depth + 2)
             Out.println(t"$indent${row.code}  ${row.value}")
 
         case TestEvent.RunTerminated(error, _, _) =>
-          Out.println(t"suite threw: ${error.components.map(_.message).join(t"; ")}")
+          Out.println(t"suite threw: ${error.components.map(_.message).join("; ")}")
           thrown(error)
 
         case _ =>
@@ -135,7 +136,7 @@ object Suite:
     import stdios.javaLangSystemStdio, termcapDefinitions.basicTermcap
 
     val words: Text =
-      List.from(scala.collection.immutable.ArraySeq.unsafeWrapArray(arguments)).map(_.tt).join(t" ")
+      List.from(scala.collection.immutable.ArraySeq.unsafeWrapArray(arguments)).join(" ")
 
     Exit(run(words, suites*)).terminate()
 
@@ -143,7 +144,7 @@ abstract class Suite[topic <: Label] private (key0: Text, suiteName: Message, un
 extends Testable(suiteName, Nil, Unset, key0):
   type Topic = topic
 
-  def this(id: topic, title: Message) = this(id.tt, title, ())
+  def this(id: topic, title: Message) = this(id, title, ())
 
   def this(title: Message)(using Suite.Derivation[topic]) =
     this(Suite.derive(title.text), title, ())
@@ -237,7 +238,7 @@ extends Testable(suiteName, Nil, Unset, key0):
   // (full path segments, file and line), which no text format could carry unambiguously
   // (test and suite names may contain any character).
   final def invoke(arguments: Text, sink: TestEvent -> Unit): Int =
-    val selection = Selection.parse(arguments.cut(t"\n").filter(_ != t""))
+    val selection = Selection.parse(arguments.cut("\n").filter(_ != ""))
 
     if selection.listOnly then
       runner0() = makeRunner(selection, sink)

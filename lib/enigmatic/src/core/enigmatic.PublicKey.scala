@@ -83,7 +83,7 @@ object PublicKey:
 
       case other =>
         val found = t"a ${Pem.Label.showable.text(other).lower} block"
-        abort(PublicKey.Error(Error.Reason.Mismatch(t"public", found)))
+        abort(PublicKey.Error(Error.Reason.Mismatch("public", found)))
 
   // A public key from its raw form — the content of a SubjectPublicKeyInfo's BIT STRING, which
   // is what a wire protocol such as SSH or TLS carries: 32 bytes for X25519 or Ed25519, an

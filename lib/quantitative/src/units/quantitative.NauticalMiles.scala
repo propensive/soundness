@@ -32,10 +32,9 @@
                                                                                                   */
 package quantitative
 
-import anticipation.*
 
 object NauticalMiles:
-  given designation: Designation[NauticalMiles[1]] = () => "NM".tt
+  given designation: Designation[NauticalMiles[1]] = () => "NM"
 
   erased given ratio: Ratio[NauticalMiles[1] & Metres[-1], 5.399568034557236E-4] =
     Ratio.Evidence[NauticalMiles[1] & Metres[-1], 5.399568034557236E-4]()

@@ -75,7 +75,7 @@ object Css:
     // `tech(…)`, which are in wide use, so that one descriptor's grammar is written here.
     private def fontSource: Text =
       val remote =
-        t"<url> [ format( [ <string> | <custom-ident> ]# ) ]? [ tech( <custom-ident># ) ]?"
+        "<url> [ format( [ <string> | <custom-ident> ]# ) ]? [ tech( <custom-ident># ) ]?"
 
       t"[ $remote | local( <family-name> ) ]#"
 
@@ -86,11 +86,11 @@ object Css:
 
     private[cataclysm] lazy val descriptorList: List[(Text, Css.Property)] =
       CssData.rules.bind: (rule, entry) =>
-        val owner: Text = if rule.starts(t"@") then rule.skip(1) else rule
+        val owner: Text = if rule.starts("@") then rule.skip(1) else rule
 
         entry.descriptors.map: (name, descriptor) =>
           val key: Text = t"$owner/$name"
-          val syntax = if key == t"font-face/src" then fontSource else descriptor.syntax
+          val syntax = if key == "font-face/src" then fontSource else descriptor.syntax
 
           (key, Css.Property(name, syntax))
 
@@ -100,8 +100,8 @@ object Css:
 
     // Whether the at-rule `rule` is one whose block holds descriptors the dataset defines.
     def descriptive(rule: Text): Boolean = rule match
-      case t"font-face" | t"counter-style" | t"font-palette-values" | t"page" | t"property"
-      | t"view-transition" =>
+      case "font-face" | "counter-style" | "font-palette-values" | "page" | "property"
+      | "view-transition" =>
         true
 
       case _ =>
@@ -163,14 +163,14 @@ object Css:
     def newline(indent: Int): Unit = if formatter.newlines then put(indentText(indent))
 
     def block(body: List[Css.Node], indent: Int): Unit =
-      put(if formatter.spaces then t" {" else t"{")
+      put(if formatter.spaces then " {" else "{")
 
       body.each: child =>
         newline(indent + 1)
         emitNode(child, indent + 1)
 
       newline(indent)
-      put(t"}")
+      put("}")
 
     def emitNode(node: Css.Node, indent: Int): Unit = node match
       case Css.Node.Rule(selector, body) =>
@@ -179,15 +179,15 @@ object Css:
 
       case Css.Node.Declaration(property, value) =>
         put(property)
-        put(if formatter.spaces then t": " else t":")
+        put(if formatter.spaces then ": " else ":")
         put(value)
-        put(t";")
+        put(";")
 
       case Css.Node.At(name, prelude, body) =>
         put(t"@$name")
-        if prelude != t"" then put(t" $prelude")
+        if prelude != "" then put(t" $prelude")
 
-        body.lay(put(t";")): nodes => block(nodes, indent)
+        body.lay(put(";")): nodes => block(nodes, indent)
 
     var first = true
 
@@ -195,7 +195,7 @@ object Css:
       if first then first = false else newline(0)
       emitNode(child, 0)
 
-    if formatter.newlines then put(t"\n")
+    if formatter.newlines then put("\n")
 
   private def indentText(indent: Int): Text = t"\n${Text.fill(2*indent)(_ => ' ')}"
 
@@ -249,7 +249,7 @@ object Css:
     // type is still uninstantiated, tripping dotc's `wildApprox` assertion (scala/scala3#24824).
     def text: Text =
       def declaration(name: Text, value: Text): Text = t"$name: $value"
-      properties.map { (name, value) => declaration(name, value) }.join(t"; ")
+      properties.map { (name, value) => declaration(name, value) }.join("; ")
 
   // A typed CSS value tagged with its value-definition-syntax type (e.g.
   // `Css.Value of "length"`). Native types convert in via `Css.Convertible`; the
@@ -346,25 +346,25 @@ object Css:
   // `Css.Value`) lifts any such type into a `Css.Value of Topic`, so a new
   // convertible type costs one instance here, not one given per CSS property.
   object Convertible:
-    given pixels: (Quantity[Pixels[1]] is Css.Convertible of "length") = dimension(t"px")
-    given ems: (Quantity[Ems[1]] is Css.Convertible of "length") = dimension(t"em")
-    given rems: (Quantity[Rems[1]] is Css.Convertible of "length") = dimension(t"rem")
-    given exs: (Quantity[Exs[1]] is Css.Convertible of "length") = dimension(t"ex")
-    given chs: (Quantity[Chs[1]] is Css.Convertible of "length") = dimension(t"ch")
-    given vws: (Quantity[ViewportWidths[1]] is Css.Convertible of "length") = dimension(t"vw")
-    given vhs: (Quantity[ViewportHeights[1]] is Css.Convertible of "length") = dimension(t"vh")
-    given vmins: (Quantity[ViewportMins[1]] is Css.Convertible of "length") = dimension(t"vmin")
-    given vmaxes: (Quantity[ViewportMaxes[1]] is Css.Convertible of "length") = dimension(t"vmax")
+    given pixels: (Quantity[Pixels[1]] is Css.Convertible of "length") = dimension("px")
+    given ems: (Quantity[Ems[1]] is Css.Convertible of "length") = dimension("em")
+    given rems: (Quantity[Rems[1]] is Css.Convertible of "length") = dimension("rem")
+    given exs: (Quantity[Exs[1]] is Css.Convertible of "length") = dimension("ex")
+    given chs: (Quantity[Chs[1]] is Css.Convertible of "length") = dimension("ch")
+    given vws: (Quantity[ViewportWidths[1]] is Css.Convertible of "length") = dimension("vw")
+    given vhs: (Quantity[ViewportHeights[1]] is Css.Convertible of "length") = dimension("vh")
+    given vmins: (Quantity[ViewportMins[1]] is Css.Convertible of "length") = dimension("vmin")
+    given vmaxes: (Quantity[ViewportMaxes[1]] is Css.Convertible of "length") = dimension("vmax")
 
     // Any physical length (Quantitative's `Distance` dimension) renders in `mm`; CSS
     // reads `cm`/`mm`/etc. consistently, so the rendered unit need not match how the
     // value was written. The value is in metres, hence the factor of 1000.
-    given metres: (Quantity[Metres[1]] is Css.Convertible of "length") = dimension(t"mm", 1000)
+    given metres: (Quantity[Metres[1]] is Css.Convertible of "length") = dimension("mm", 1000)
 
-    given inches: (Quantity[Inches[1]] is Css.Convertible of "length") = dimension(t"in")
-    given points: (Quantity[Points[1]] is Css.Convertible of "length") = dimension(t"pt")
-    given picas: (Quantity[Picas[1]] is Css.Convertible of "length") = dimension(t"pc")
-    given percents: (Quantity[Percents[1]] is Css.Convertible of "percentage") = dimension(t"%")
+    given inches: (Quantity[Inches[1]] is Css.Convertible of "length") = dimension("in")
+    given points: (Quantity[Points[1]] is Css.Convertible of "length") = dimension("pt")
+    given picas: (Quantity[Picas[1]] is Css.Convertible of "length") = dimension("pc")
+    given percents: (Quantity[Percents[1]] is Css.Convertible of "percentage") = dimension("%")
 
     // Any colour with a `Chromatic` instance (anticipation's own `Chroma`, and every iridescence
     // colour form through `Color.chromatic`) renders as a hex triplet. The instance is sought for
@@ -377,26 +377,26 @@ object Css:
 
     // Likewise any time (Quantitative's `Seconds`) renders in `ms`; the value is in seconds,
     // hence the factor of 1000.
-    given seconds: (Quantity[Seconds[1]] is Css.Convertible of "time") = dimension(t"ms", 1000)
+    given seconds: (Quantity[Seconds[1]] is Css.Convertible of "time") = dimension("ms", 1000)
 
-    given degrees: (Quantity[Degrees[1]] is Css.Convertible of "angle") = dimension(t"deg")
-    given radians: (Quantity[Radians[1]] is Css.Convertible of "angle") = dimension(t"rad")
-    given turns: (Quantity[Turns[1]] is Css.Convertible of "angle") = dimension(t"turn")
-    given flexes: (Quantity[Flexes[1]] is Css.Convertible of "flex") = dimension(t"fr")
+    given degrees: (Quantity[Degrees[1]] is Css.Convertible of "angle") = dimension("deg")
+    given radians: (Quantity[Radians[1]] is Css.Convertible of "angle") = dimension("rad")
+    given turns: (Quantity[Turns[1]] is Css.Convertible of "angle") = dimension("turn")
+    given flexes: (Quantity[Flexes[1]] is Css.Convertible of "flex") = dimension("fr")
 
     given integer: (Int is Css.Convertible of "integer") = _.show
     given decimal: (Double is Css.Convertible of "number") = Css.number(_)
 
     given keyword: (Css.Keyword is Css.Convertible of "*") = _ match
-      case Css.Keyword.Inherit     => t"inherit"
-      case Css.Keyword.Initial     => t"initial"
-      case Css.Keyword.Unset       => t"unset"
-      case Css.Keyword.Revert      => t"revert"
-      case Css.Keyword.RevertLayer => t"revert-layer"
+      case Css.Keyword.Inherit     => "inherit"
+      case Css.Keyword.Initial     => "initial"
+      case Css.Keyword.Unset       => "unset"
+      case Css.Keyword.Revert      => "revert"
+      case Css.Keyword.RevertLayer => "revert-layer"
 
     given colorKeyword: (Css.ColorKeyword is Css.Convertible of "color") = _ match
-      case Css.ColorKeyword.Transparent  => t"transparent"
-      case Css.ColorKeyword.CurrentColor => t"currentcolor"
+      case Css.ColorKeyword.Transparent  => "transparent"
+      case Css.ColorKeyword.CurrentColor => "currentcolor"
 
     // A quantity rendered as a CSS dimension: its value, scaled, then the unit.
     private def dimension[units <: Measure, topic](unit: Text, scale: Double = 1.0)
@@ -406,7 +406,7 @@ object Css:
 
     private def hex(red: Int, green: Int, blue: Int): Text =
       def channel(value: Int): Text =
-        Integer.toHexString(value.max(0).min(255) | 0x100).nn.substring(1).nn.tt
+        Primitive.substring(Integer.toHexString(value.max(0).min(255) | 0x100).nn, 1)
 
       t"#${channel(red)}${channel(green)}${channel(blue)}"
 

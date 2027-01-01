@@ -57,37 +57,37 @@ object Tests extends Suite("streams", m"Turbulence tests") uses soundness.thread
     suite(m"Stdio"):
       def input(text: String): Stdio =
         import termcapDefinitions.basicTermcap
-        Stdio(null, null, ji.ByteArrayInputStream(text.getBytes("UTF-8")), summon[Termcap])
+        Stdio(null, null, ji.ByteArrayInputStream(Primitive.getBytes(text, "UTF-8")), summon[Termcap])
 
       test(m"a line is read without its line break"):
         given Stdio = input("Macbeth\nBanquo\n")
         In.readLine()
-      . assert(_ == t"Macbeth")
+      . assert(_ == "Macbeth")
 
       test(m"lines are read one after another, and then the input has ended"):
         given Stdio = input("Macbeth\nBanquo\n")
         List(In.readLine(), In.readLine(), In.readLine())
-      . assert(_ == List(t"Macbeth", t"Banquo", Unset))
+      . assert(_ == List("Macbeth", "Banquo", Unset))
 
       test(m"a carriage return before the line feed is not part of the line"):
         given Stdio = input("Macbeth\r\nBanquo\r\n")
         List(In.readLine(), In.readLine())
-      . assert(_ == List(t"Macbeth", t"Banquo"))
+      . assert(_ == List("Macbeth", "Banquo"))
 
       test(m"an empty line is read as an empty text, not as the end of input"):
         given Stdio = input("\nBanquo\n")
         List(In.readLine(), In.readLine(), In.readLine())
-      . assert(_ == List(t"", t"Banquo", Unset))
+      . assert(_ == List("", "Banquo", Unset))
 
       test(m"a last line with no line break is read"):
         given Stdio = input("Macbeth\nBanquo")
         List(In.readLine(), In.readLine(), In.readLine())
-      . assert(_ == List(t"Macbeth", t"Banquo", Unset))
+      . assert(_ == List("Macbeth", "Banquo", Unset))
 
       test(m"a line is read in the encoding of the input"):
         given Stdio = input("Où est le poignard?\n")
         In.readLine()
-      . assert(_ == t"Où est le poignard?")
+      . assert(_ == "Où est le poignard?")
 
       test(m"a character read after a line is the first of the next line"):
         given stdio: Stdio = input("Macbeth\nBanquo\n")
@@ -105,7 +105,7 @@ object Tests extends Suite("streams", m"Turbulence tests") uses soundness.thread
           jl.System.out.nn.print("shown")
           jl.System.err.nn.print("warned")
           7
-      . assert(_ == Stdio.Capture(7, t"shown", t"warned"))
+      . assert(_ == Stdio.Capture(7, "shown", "warned"))
 
       test(m"each output stream is printed to with its own termcap"):
         def termcap(columns: Int): Termcap = new Termcap:
@@ -121,8 +121,8 @@ object Tests extends Suite("streams", m"Turbulence tests") uses soundness.thread
 
         Out.print(summon[Termcap].width.show)
         Err.print(summon[Termcap].width.show)
-        (out.toString("UTF-8").nn.tt, err.toString("UTF-8").nn.tt)
-      . assert(_ == (t"80", t"40"))
+        (out.toString("UTF-8").nn, err.toString("UTF-8").nn)
+      . assert(_ == ("80", "40"))
 
       test(m"standard error's termcap is standard output's unless it is given"):
         val termcap: Termcap = new Termcap:
@@ -137,9 +137,9 @@ object Tests extends Suite("streams", m"Turbulence tests") uses soundness.thread
         Stdio.capture:
           import stdios.javaLangSystemStdio
           import termcapDefinitions.basicTermcap
-          Out.print(t"routed")
+          Out.print("routed")
         . out
-      . assert(_ == t"routed")
+      . assert(_ == "routed")
 
       test(m"two tasks' diversions keep their output apart"):
         supervise:
@@ -157,14 +157,14 @@ object Tests extends Suite("streams", m"Turbulence tests") uses soundness.thread
               jl.System.out.nn.print("-two")
 
           (left.await().out, right.await().out)
-      . check(_ == (t"left-one", t"right-two"))
+      . check(_ == ("left-one", "right-two"))
 
       test(m"a diversion reaches a task spawned within it"):
         Stdio.capture:
           supervise:
             async(jl.System.out.nn.print("child")).await()
         . out
-      . check(_ == t"child")
+      . check(_ == "child")
 
       test(m"Err diverted to Out gives both streams in one text, in order"):
         Stdio.capture:
@@ -172,27 +172,27 @@ object Tests extends Suite("streams", m"Turbulence tests") uses soundness.thread
             jl.System.out.nn.print("one ")
             jl.System.err.nn.print("two ")
             jl.System.out.nn.print("three")
-      . assert(_ == Stdio.Capture((), t"one two three", t""))
+      . assert(_ == Stdio.Capture((), "one two three", ""))
 
       test(m"Out diverted to Err gives both streams in the error text"):
         Stdio.capture:
           Out.divert(Err):
             jl.System.err.nn.print("one ")
             jl.System.out.nn.print("two")
-      . assert(_ == Stdio.Capture((), t"", t"one two"))
+      . assert(_ == Stdio.Capture((), "", "one two"))
 
       test(m"a stream diverted to itself is unchanged"):
         Stdio.capture:
           Out.divert(Out):
             jl.System.out.nn.print("shown")
             jl.System.err.nn.print("warned")
-      . assert(_ == Stdio.Capture((), t"shown", t"warned"))
+      . assert(_ == Stdio.Capture((), "shown", "warned"))
 
       test(m"a diverted stream is restored after its block"):
         Stdio.capture:
           Err.divert(Out)(jl.System.err.nn.print("within "))
           jl.System.err.nn.print("after")
-      . assert(_ == Stdio.Capture((), t"within ", t"after"))
+      . assert(_ == Stdio.Capture((), "within ", "after"))
 
       test(m"Err diverted to Out reaches what is printed through the system stdio"):
         Stdio.capture:
@@ -200,16 +200,16 @@ object Tests extends Suite("streams", m"Turbulence tests") uses soundness.thread
           import termcapDefinitions.basicTermcap
 
           Err.divert(Out):
-            Out.print(t"shown ")
-            Err.print(t"warned")
+            Out.print("shown ")
+            Err.print("warned")
         . out
-      . assert(_ == t"shown warned")
+      . assert(_ == "shown warned")
 
       test(m"a capture reaches Scala's Console"):
         Stdio.capture:
           scala.Console.out.print("shown")
           scala.Console.err.print("warned")
-      . assert(_ == Stdio.Capture((), t"shown", t"warned"))
+      . assert(_ == Stdio.Capture((), "shown", "warned"))
 
       test(m"Err diverted to Out interleaves Scala's Console with the system streams"):
         Stdio.capture:
@@ -218,7 +218,7 @@ object Tests extends Suite("streams", m"Turbulence tests") uses soundness.thread
             jl.System.err.nn.print("two ")
             scala.Console.err.print("three")
         . out
-      . assert(_ == t"one two three")
+      . assert(_ == "one two three")
 
       test(m"Scala's Console is restored after a capture"):
         val before = scala.Console.out
@@ -264,16 +264,16 @@ object Tests extends Suite("streams", m"Turbulence tests") uses soundness.thread
         . assert(_ === data)
 
     suite(m"Streaming Unicode tests"):
-      val ascii = Array(t"", t"a", t"ab", t"abc", t"abcd")
+      val ascii = Array("", "a", "ab", "abc", "abcd")
 
       val strings = for
-        asc0 <- List(t"", t"a", t"ab", t"abc") // 4 combinations
-        cp2  <- List(t"", t"£")                // 8
-        asc1 <- List(t"", t"a", t"ab", t"abc") // 32
-        cp3  <- List(t"", t"€")                // 64
-        asc2 <- List(t"", t"a", t"ab", t"abc") // 256
-        cp4  <- List(t"", t"𐍈")                // 512
-        asc3 <- List(t"", t"a", t"ab", t"abc") // 2048
+        asc0 <- List("", "a", "ab", "abc") // 4 combinations
+        cp2  <- List("", "£")                // 8
+        asc1 <- List("", "a", "ab", "abc") // 32
+        cp3  <- List("", "€")                // 64
+        asc2 <- List("", "a", "ab", "abc") // 256
+        cp4  <- List("", "𐍈")                // 512
+        asc3 <- List("", "a", "ab", "abc") // 2048
       yield asc0+cp2+asc1+cp3+asc2+cp4
 
       for
@@ -290,46 +290,46 @@ object Tests extends Suite("streams", m"Turbulence tests") uses soundness.thread
           val stream = string.in[Data].batched(bs).to[Chain]
           val result = stream.read[Text]
 
-          result.s
-        . assert(_ == string.s)
+          result
+        . assert(_ == string)
 
       test(m"a surrogate pair split across chunks encodes correctly"):
-        val gothic = t"𐍈"
-        val high = gothic.s.charAt(0).show
-        val low = gothic.s.charAt(1).show
+        val gothic = "𐍈"
+        val high = Primitive.charAt(gothic, 0).show
+        val low = Primitive.charAt(gothic, 1).show
 
-        val chunks: List[Data] = summon[Codepage].encoded(Chain(t"a", high, low, t"b")).to[List]
+        val chunks: List[Data] = summon[Codepage].encoded(Chain("a", high, low, "b")).to[List]
         chunks.bind(_.to[List])
-      . assert(_ == t"a𐍈b".in[Data].to[List])
+      . assert(_ == "a𐍈b".in[Data].to[List])
 
       test(m"per-char-chunk streams roundtrip through encode and decode"):
         val string = "aë€𐍈z"
 
         val chunks =
-          Chain.from((0 until string.length).map { index => string.charAt(index).show })
+          Chain.from((0 until string.length).map { index => Primitive.charAt(string, index).show })
 
         summon[Charset].decoded(summon[Codepage].encoded(chunks))
-        . to[List].join.s
+        . to[List].join
       . assert(_ == "aë€𐍈z")
 
-    val qbf = t"The quick brown fox\njumps over the lazy dog"
+    val qbf = "The quick brown fox\njumps over the lazy dog"
     val qbfData = qbf.in[Data]
 
     object Ref:
       given textSource: Ref is Streamable by Text over Credit =
-        ref => Stream(Chain(t"abc", t"def"))
+        ref => Stream(Chain("abc", "def"))
       given dataSource: Ref is Streamable by Data over Credit =
-        ref => Stream(Chain(t"abc".in[Data], t"def".in[Data]))
+        ref => Stream(Chain("abc".in[Data], "def".in[Data]))
 
     case class Ref()
 
     object Ref2:
-      given Ref2 is Streamable by Text over Credit = ref => Stream(Chain(t"abc", t"def"))
+      given Ref2 is Streamable by Text over Credit = ref => Stream(Chain("abc", "def"))
 
     case class Ref2()
 
     object Ref3:
-      given Ref3 is Streamable by Data over Credit = ref => Stream(Chain(t"abc".in[Data], t"def".in[Data]))
+      given Ref3 is Streamable by Data over Credit = ref => Stream(Chain("abc".in[Data], "def".in[Data]))
 
     case class Ref3()
 
@@ -343,32 +343,32 @@ object Tests extends Suite("streams", m"Turbulence tests") uses soundness.thread
       . assert(_ == qbfData.to[List])
 
       test(m"Read Text as Text"):
-        qbf.read[Text].s
-      . assert(_ == qbf.s)
+        qbf.read[Text]
+      . assert(_ == qbf)
 
       test(m"Read type as Text with Text and Byte Source"):
-        Ref().read[Text].s
-      . assert(_ == t"abcdef".s)
+        Ref().read[Text]
+      . assert(_ == "abcdef")
 
       test(m"Read type as Data with Text and Byte Source"):
         Ref().read[Data].to[List]
-      . assert(_ == t"abcdef".in[Data].to[List])
+      . assert(_ == "abcdef".in[Data].to[List])
 
       test(m"Read some type as Text with only Text Source instance"):
-        Ref2().read[Text].s
-      . assert(_ == t"abcdef".s)
+        Ref2().read[Text]
+      . assert(_ == "abcdef")
 
       test(m"Read some type as Data with only Text Source instance"):
         Ref2().read[Data].to[List]
-      . assert(_ == t"abcdef".in[Data].to[List])
+      . assert(_ == "abcdef".in[Data].to[List])
 
       test(m"Read some type as Text with only Data Source instance"):
-        Ref3().read[Text].s
-      . assert(_ == t"abcdef".s)
+        Ref3().read[Text]
+      . assert(_ == "abcdef")
 
       test(m"Read some type as Data with only Data Streamable instance"):
         Ref3().read[Data].to[List]
-      . assert(_ == t"abcdef".in[Data].to[List])
+      . assert(_ == "abcdef".in[Data].to[List])
 
       test(m"Read Text as Chain[Text]"):
         qbf.read[Chain[Text]].join
@@ -383,8 +383,8 @@ object Tests extends Suite("streams", m"Turbulence tests") uses soundness.thread
       . assert(stream => stream.fold(Array.empty[Byte])(_ + _).to[List] == qbfData.to[List])
 
       test(m"Read Data as Text"):
-        qbfData.read[Text].s
-      . assert(_ == qbf.s)
+        qbfData.read[Text]
+      . assert(_ == qbf)
 
       test(m"Read Data as Chain[Text]"):
         qbfData.read[Chain[Text]].join
@@ -410,7 +410,7 @@ object Tests extends Suite("streams", m"Turbulence tests") uses soundness.thread
 
       class GeneralStore():
         val arrayBuffer: scm.ArrayBuffer[Byte] = scm.ArrayBuffer()
-        def apply(): Text = String(arrayBuffer.toArray, "UTF-8").tt
+        def apply(): Text = String(arrayBuffer.toArray, "UTF-8")
 
       object GeneralStore:
         given GeneralStore is Writable by Data = (store, stream) =>
@@ -425,7 +425,7 @@ object Tests extends Suite("streams", m"Turbulence tests") uses soundness.thread
 
       class ByteStore():
         val arrayBuffer: scm.ArrayBuffer[Byte] = scm.ArrayBuffer()
-        def apply(): Text = String(arrayBuffer.toArray, "UTF-8").tt
+        def apply(): Text = String(arrayBuffer.toArray, "UTF-8")
 
       object ByteStore:
         given ByteStore is Writable by Data = (store, stream) =>
@@ -436,7 +436,7 @@ object Tests extends Suite("streams", m"Turbulence tests") uses soundness.thread
       class TextStore():
         // [test-harness] test TextStore text var
         @scala.caps.unsafe.untrackedCaptures
-        var text: Text = t""
+        var text: Text = ""
         def apply(): Text = text
 
       object TextStore:
@@ -447,14 +447,14 @@ object Tests extends Suite("streams", m"Turbulence tests") uses soundness.thread
       test(m"Write Text to some reference with Text and Data instances"):
         val store = GeneralStore()
         qbf.writeTo(store)
-        store().s
-      . assert(_ == qbf.s)
+        store()
+      . assert(_ == qbf)
 
       test(m"Write Data to some reference with Text and Data instances"):
         val store = GeneralStore()
         qbfData.writeTo(store)
-        store().s
-      . assert(_ == qbf.s)
+        store()
+      . assert(_ == qbf)
 
       test(m"Write Chain[Text] with Text and Data instances"):
         val store = GeneralStore()
@@ -471,14 +471,14 @@ object Tests extends Suite("streams", m"Turbulence tests") uses soundness.thread
       test(m"Write Text to some reference with only a Data instance"):
         val store = ByteStore()
         qbf.writeTo(store)
-        store().s
-      . assert(_ == qbf.s)
+        store()
+      . assert(_ == qbf)
 
       test(m"Write Data to some reference with only a Data instance"):
         val store = ByteStore()
         qbfData.writeTo(store)
-        store().s
-      . assert(_ == qbf.s)
+        store()
+      . assert(_ == qbf)
 
       test(m"Write Chain[Text] with only Data instance"):
         val store = ByteStore()
@@ -495,14 +495,14 @@ object Tests extends Suite("streams", m"Turbulence tests") uses soundness.thread
       test(m"Write Text to some reference with only a Text instance"):
         val store = TextStore()
         qbf.writeTo(store)
-        store().s
-      . assert(_ == qbf.s)
+        store()
+      . assert(_ == qbf)
 
       test(m"Write Data to some reference with only a Text instance"):
         val store = TextStore()
         qbfData.writeTo(store)
-        store().s
-      . assert(_ == qbf.s)
+        store()
+      . assert(_ == qbf)
 
       test(m"Write Chain[Text] with only Text instance"):
         val store = TextStore()
@@ -623,18 +623,18 @@ object Tests extends Suite("streams", m"Turbulence tests") uses soundness.thread
     suite(m"Relay tests"):
       test(m"records put before draining arrive in order"):
         val relay = Relay[Text]()
-        relay.put(t"one")
-        relay.put(t"two")
-        relay.put(t"three")
+        relay.put("one")
+        relay.put("two")
+        relay.put("three")
         relay.stop()
         relay.stream.records.to[List]
-      . assert(_ == List(t"one", t"two", t"three"))
+      . assert(_ == List("one", "two", "three"))
 
       test(m"records already queued batch into one window"):
         val relay = Relay[Text]()
-        relay.put(t"a")
-        relay.put(t"b")
-        relay.put(t"c")
+        relay.put("a")
+        relay.put("b")
+        relay.put("c")
         relay.stop()
         var windows: Int = 0
 
@@ -652,27 +652,27 @@ object Tests extends Suite("streams", m"Turbulence tests") uses soundness.thread
 
       test(m"records after stop are not delivered"):
         val relay = Relay[Text]()
-        relay.put(t"before")
+        relay.put("before")
         relay.stop()
-        relay.put(t"after")
+        relay.put("after")
         relay.stream.records.to[List]
-      . assert(_ == List(t"before"))
+      . assert(_ == List("before"))
 
       test(m"records queued before draining form one batch"):
         val relay = Relay[Text]()
-        relay.put(t"a")
-        relay.put(t"b")
-        relay.put(t"c")
+        relay.put("a")
+        relay.put("b")
+        relay.put("c")
         relay.stop()
         relay.batches(50L).to[List]
-      . assert(_ == List(List(t"a", t"b", t"c")))
+      . assert(_ == List(List("a", "b", "c")))
 
       test(m"a stop mid-burst delivers the partial batch"):
         val relay = Relay[Text]()
-        relay.put(t"a")
+        relay.put("a")
         relay.stop()
         relay.batches(50L).to[List]
-      . assert(_ == List(List(t"a")))
+      . assert(_ == List(List("a")))
 
       test(m"an immediately-stopped relay yields no batches"):
         val relay = Relay[Text]()
@@ -686,15 +686,15 @@ object Tests extends Suite("streams", m"Turbulence tests") uses soundness.thread
 
           val producer =
             async:
-              relay.put(t"a")
+              relay.put("a")
               snooze(300L)
-              relay.put(t"b")
+              relay.put("b")
               relay.stop()
 
           val batches = relay.batches(50L).to[List]
           producer.await()
           batches
-      . check(_ == List(List(t"a"), List(t"b")))
+      . check(_ == List(List("a"), List("b")))
 
       test(m"the reader blocks for records from concurrent producers"):
         supervise:
@@ -720,7 +720,7 @@ object Tests extends Suite("streams", m"Turbulence tests") uses soundness.thread
       // reader attached.
       test(m"relay puts never block, even with no reader"):
         val relay = Relay[Text]()
-        for _ <- 1 to 100000 do relay.put(t"x")
+        for _ <- 1 to 100000 do relay.put("x")
         relay.stop()
         relay.stream.records.to[List].size
       . assert(_ == 100000)
@@ -738,9 +738,9 @@ object Tests extends Suite("streams", m"Turbulence tests") uses soundness.thread
     suite(m"Line splitting"):
       test(m"whole-value Data delineate agrees with the stream form"):
         import lineSeparation.adaptiveLinefeedLineSeparation
-        val bytes: Data = t"one\ntwo\r\nthree".in[Data]
+        val bytes: Data = "one\ntwo\r\nthree".in[Data]
         bytes.delineate.to[List]
-      . assert(_ == List(t"one", t"two", t"three"))
+      . assert(_ == List("one", "two", "three"))
 
       // Split whole, or fragmented into `chunk`-char pieces — the fragmented
       // rows exercise separator sequences spanning window boundaries. A chunk
@@ -750,7 +750,7 @@ object Tests extends Suite("streams", m"Turbulence tests") uses soundness.thread
       def splitLines(input: Text, chunk: Int)(using LineSeparation): List[Text] =
         if chunk == -1 then input.delineate.to[List]
         else if chunk == 0 then input.stream.delineate.records.to[List]
-        else Iterator.from(input.s.grouped(chunk).map(_.tt)).stream.delineate.records.to[List]
+        else Iterator(input.slices(chunk)*).stream.delineate.records.to[List]
 
       // The same input through the byte-level duct (`Stream[Data].delineate`
       // under a UTF-8 decoder, which is ASCII-transparent, so the separators are
@@ -762,7 +762,7 @@ object Tests extends Suite("streams", m"Turbulence tests") uses soundness.thread
         // by the cast. The chunking is an explicit loop rather than `grouped` +
         // `map`: mapping a cast over an iterator of fresh arrays is not
         // capture-polymorphic enough to typecheck.
-        val bytes = input.s.getBytes("UTF-8").nn
+        val bytes = Primitive.getBytes(input, "UTF-8")
         val pieces = scala.collection.mutable.ListBuffer[Data]()
         var index = 0
 
@@ -794,88 +794,88 @@ object Tests extends Suite("streams", m"Turbulence tests") uses soundness.thread
       suite(m"adaptive linefeeds"):
         import lineSeparation.adaptiveLinefeedLineSeparation
 
-        check(t"adaptive", List(
-          (t"", List()),
-          (t"a", List(t"a")),
-          (t"a\nb", List(t"a", t"b")),
-          (t"a\nb\n", List(t"a", t"b")),
-          (t"a\rb", List(t"a", t"b")),
-          (t"a\r\nb", List(t"a", t"b")),
-          (t"a\n\rb", List(t"a", t"b")),
-          (t"a\n\nb", List(t"a", t"", t"b")),
-          (t"a\r", List(t"a")),
-          (t"\n", List(t"")),
-          (t"one two\nthree four\r\nfive", List(t"one two", t"three four", t"five"))))
+        check("adaptive", List(
+          ("", List()),
+          ("a", List("a")),
+          ("a\nb", List("a", "b")),
+          ("a\nb\n", List("a", "b")),
+          ("a\rb", List("a", "b")),
+          ("a\r\nb", List("a", "b")),
+          ("a\n\rb", List("a", "b")),
+          ("a\n\nb", List("a", "", "b")),
+          ("a\r", List("a")),
+          ("\n", List("")),
+          ("one two\nthree four\r\nfive", List("one two", "three four", "five"))))
 
       suite(m"linefeeds"):
         import lineSeparation.linefeedLineSeparation
 
-        check(t"linefeed", List(
-          (t"a\nb", List(t"a", t"b")),
-          (t"a\rb", List(t"ab")),
-          (t"a\r\nb", List(t"a", t"b")),
-          (t"a\n\rb", List(t"a", t"b")),
-          (t"a\r", List(t"a"))))
+        check("linefeed", List(
+          ("a\nb", List("a", "b")),
+          ("a\rb", List("ab")),
+          ("a\r\nb", List("a", "b")),
+          ("a\n\rb", List("a", "b")),
+          ("a\r", List("a"))))
 
       suite(m"strict linefeeds"):
         import lineSeparation.strictLinefeedsLineSeparation
 
-        check(t"strict linefeed", List(
-          (t"a\nb", List(t"a", t"b")),
-          (t"a\rb", List(t"a\rb")),
-          (t"a\r\nb", List(t"a\r", t"b")),
-          (t"a\n\rb", List(t"a", t"\rb"))))
+        check("strict linefeed", List(
+          ("a\nb", List("a", "b")),
+          ("a\rb", List("a\rb")),
+          ("a\r\nb", List("a\r", "b")),
+          ("a\n\rb", List("a", "\rb"))))
 
       suite(m"carriage returns"):
         import lineSeparation.carriageReturnLineSeparation
 
-        check(t"carriage return", List(
-          (t"a\rb", List(t"a", t"b")),
-          (t"a\nb", List(t"ab")),
-          (t"a\r\nb", List(t"a", t"b")),
-          (t"a\n\rb", List(t"a", t"b")),
-          (t"a\r", List(t"a"))))
+        check("carriage return", List(
+          ("a\rb", List("a", "b")),
+          ("a\nb", List("ab")),
+          ("a\r\nb", List("a", "b")),
+          ("a\n\rb", List("a", "b")),
+          ("a\r", List("a"))))
 
       suite(m"strict carriage returns"):
         import lineSeparation.strictCarriageReturnLineSeparation
 
-        check(t"strict carriage return", List(
-          (t"a\rb", List(t"a", t"b")),
-          (t"a\nb", List(t"a\nb")),
-          (t"a\r\nb", List(t"a", t"\nb")),
-          (t"a\n\rb", List(t"a\n", t"b"))))
+        check("strict carriage return", List(
+          ("a\rb", List("a", "b")),
+          ("a\nb", List("a\nb")),
+          ("a\r\nb", List("a", "\nb")),
+          ("a\n\rb", List("a\n", "b"))))
 
       suite(m"carriage return linefeeds"):
         import lineSeparation.carriageReturnLinefeedLineSeparation
 
-        check(t"crlf", List(
-          (t"a\r\nb", List(t"a", t"b")),
-          (t"a\nb", List(t"a\nb")),
-          (t"a\rb", List(t"ab")),
-          (t"a\n\rb", List(t"a\n", t"b")),
-          (t"a\r\n", List(t"a")),
-          (t"a\r", List(t"a"))))
+        check("crlf", List(
+          ("a\r\nb", List("a", "b")),
+          ("a\nb", List("a\nb")),
+          ("a\rb", List("ab")),
+          ("a\n\rb", List("a\n", "b")),
+          ("a\r\n", List("a")),
+          ("a\r", List("a"))))
 
       suite(m"byte streams and long lines"):
         import lineSeparation.adaptiveLinefeedLineSeparation
 
         test(m"lines splits a byte stream through the character decoder"):
-          t"first\nsecond\r\nthird".in[Data].stream.delineate.records.to[List]
-        . assert(_ == List(t"first", t"second", t"third"))
+          "first\nsecond\r\nthird".in[Data].stream.delineate.records.to[List]
+        . assert(_ == List("first", "second", "third"))
 
         test(m"a line spanning many windows is reassembled"):
           val long = Text(String(scala.Array.fill(10000)('x')))
-          val input = long + t"\ny"
-          Iterator.from(input.s.grouped(7).map(_.tt)).stream.delineate.records.to[List]
-        . assert(_ == List(Text(String(scala.Array.fill(10000)('x'))), t"y"))
+          val input = long + "\ny"
+          Iterator(input.slices(7)*).stream.delineate.records.to[List]
+        . assert(_ == List(Text(String(scala.Array.fill(10000)('x'))), "y"))
 
         // Characters of two, three and four bytes, fragmented at every byte
         // boundary: each window boundary lands mid-character, so the byte duct
         // is forced to accumulate a partial character and decode it only once
         // the whole line is present. (The char-level harness cannot cover this:
         // fragmenting *characters* would split the surrogate pair of `🚀`.)
-        val multiByte = t"café\n— dash\n数据\r\n🚀 rocket"
-        val multiByteLines = List(t"café", t"— dash", t"数据", t"🚀 rocket")
+        val multiByte = "café\n— dash\n数据\r\n🚀 rocket"
+        val multiByteLines = List("café", "— dash", "数据", "🚀 rocket")
 
         for chunk <- List(1, 2, 3, 5, 7) do
           test(m"multi-byte characters split across windows, byte chunk size $chunk"):
@@ -888,7 +888,7 @@ object Tests extends Suite("streams", m"Turbulence tests") uses soundness.thread
         for size <- List(10, 100, 700, 1000, 4000) do
           test(m"a long line of multi-byte characters is decoded whole, $size chars"):
             val long = Text(String(scala.Array.fill(size)('数')))
-            splitBytes(long + t"\n" + long, 3) == List(long, long)
+            splitBytes(long + "\n" + long, 3) == List(long, long)
           . assert(_ == true)
 
         // The byte duct searches eight bytes at a time, and the last seven bytes of a window one
@@ -897,10 +897,10 @@ object Tests extends Suite("streams", m"Turbulence tests") uses soundness.thread
         // that it also falls at every offset from a window's end. The character duct is the
         // reference.
         val lengths = (0 to 40).to(List)
-        val verse = t"Now is the winter of our discontent, made glorious summer"
+        val verse = "Now is the winter of our discontent, made glorious summer"
 
-        for (separator, name) <- List((t"\n", t"LF"), (t"\r\n", t"CRLF"), (t"\r", t"CR")) do
-          val input = lengths.map(verse.keep(_)).join(separator) + separator + t"é"
+        for (separator, name) <- List(("\n", "LF"), ("\r\n", "CRLF"), ("\r", "CR")) do
+          val input = lengths.map(verse.keep(_)).join(separator) + separator + "é"
 
           for chunk <- List(0, 13) do
             test(m"$name after lines of every length matches the char duct, chunk $chunk"):
@@ -930,10 +930,10 @@ object Tests extends Suite("streams", m"Turbulence tests") uses soundness.thread
         Array.unsafeFrozen(output.toByteArray.nn).to[List]
       . assert(_ == payload.to[List])
 
-      val original = t"The quick brown fox jumps over the lazy dog"*100
+      val original = "The quick brown fox jumps over the lazy dog"*100
 
       test(m"reader source delivers text across refills"):
-        val reader = ji.StringReader(original.s)
+        val reader = ji.StringReader(original)
         val source = summon[(ji.StringReader is Streamable by Text over Credit)^]
         val stream = source.stream(reader)
         val builder = StringBuilder()
@@ -948,7 +948,7 @@ object Tests extends Suite("streams", m"Turbulence tests") uses soundness.thread
           case _ => ()
 
         recur(stream)
-        Universal.toString(builder).tt
+        Universal.toString(builder)
       . assert(_ == original)
 
       test(m"memoize view drains a stream as one value"):
@@ -1003,7 +1003,7 @@ object Tests extends Suite("streams", m"Turbulence tests") uses soundness.thread
 
             intake.transfer: (intake, _, _) ?=> relent(intake().put(data))
             ()
-        . map(_.message.tt)
+        . map(_.message)
       . assert(_ == Nil)
 
       test(m"a transferred resource's carrier cannot be the result of its task"):
@@ -1014,8 +1014,8 @@ object Tests extends Suite("streams", m"Turbulence tests") uses soundness.thread
 
             intake.transfer: (intake, _, _) ?=> intake
             ()
-        . map(_.message.tt)
-      . assert(_.exists(_.contains(t"outlives its scope")))
+        . map(_.message)
+      . assert(_.exists(_.contains("outlives its scope")))
 
       test(m"a nested task cannot take a transferred resource"):
         demilitarize:
@@ -1026,8 +1026,8 @@ object Tests extends Suite("streams", m"Turbulence tests") uses soundness.thread
             intake.transfer: (intake, _, _) ?=>
               async(intake().put(data)).await()
             ()
-        . map(_.message.tt)
-      . check(_.exists(_.contains(t"Durable")))
+        . map(_.message)
+      . check(_.exists(_.contains("Durable")))
 
       test(m"confluence merges all sources completely"):
         supervise:
@@ -1061,7 +1061,7 @@ object Tests extends Suite("streams", m"Turbulence tests") uses soundness.thread
       . check(_ == List.fill(3)(payload.to[List]))
 
       val mixed: Data =
-        Array.concat(Data.fill(50000) { index => (index%251).toByte }, (t"repetition "*500).in[Data])
+        Array.concat(Data.fill(50000) { index => (index%251).toByte }, ("repetition "*500).in[Data])
 
       // A duct-chain source has a transient window (its buffer is reused between
       // refills), so the fan-out must snapshot each chunk rather than share it.
@@ -1110,8 +1110,8 @@ object Tests extends Suite("streams", m"Turbulence tests") uses soundness.thread
 
             Confluence(origin)
             ()
-        . map(_.message.tt)
-      . assert(_.exists(_.contains(t"Durable")))
+        . map(_.message)
+      . assert(_.exists(_.contains("Durable")))
 
       test(m"cancelling a detached flow blocked on an empty conduit releases it"):
         supervise:

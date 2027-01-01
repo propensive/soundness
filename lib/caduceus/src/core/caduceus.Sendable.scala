@@ -34,7 +34,6 @@ package caduceus
 
 import anticipation.*
 import gesticulate.*
-import gossamer.*
 import prepositional.*
 import turbulence.*
 import zephyrine.*
@@ -52,7 +51,7 @@ object Sendable:
     val content = document.read[Text]
 
     val body =
-      if document.mediaType.basic == t"text/html" then Email.Body.HtmlOnly(content)
+      if document.mediaType.basic == "text/html" then Email.Body.HtmlOnly(content)
       else Email.Body(content)
 
     Email(Map(), Email.Message(Email.Content(body)))

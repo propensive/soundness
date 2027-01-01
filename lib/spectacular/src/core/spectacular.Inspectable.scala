@@ -97,7 +97,7 @@ object Inspectable extends Inspectable2:
           if this.tuple then text else s"$label:$text"
 
         if rendered.stdlib.isEmpty && !this.tuple then typeName
-        else rendered.stdlib.mkString(if this.tuple then "(" else s"$typeName(", " ╱ ", ")").tt
+        else rendered.stdlib.mkString(if this.tuple then "(" else s"$typeName(", " ╱ ", ")")
 
     inline def disjunction[derivation: SumReflection]: derivation is Inspectable = value =>
       variant(value):
@@ -110,37 +110,34 @@ object Inspectable extends Inspectable2:
   // further refinement of it. Each such near-miss falls silently through `derived` to the
   // `“…”` toString case rather than failing to compile, so the bound is what keeps a rendering
   // from disappearing when a type is refined.
-  given char: [char <: Char] => char is Inspectable = char => ("'"+escape(char).s+"'").tt
+  given char: [char <: Char] => char is Inspectable = char => "'"+escape(char)+"'"
   given int: [int <: Int] => int is Inspectable = int => int.tt
-  given long: [long <: Long] => long is Inspectable = long => (long.tt.s+"L").tt
-  given byte: [byte <: Byte] => byte is Inspectable = byte => (byte.tt.s+".toByte").tt
-  given short: [short <: Short] => short is Inspectable = short => (short.tt.s+".toShort").tt
-
-  given string: [string <: String] => string is Inspectable = string =>
-    text.text(string.tt).s.substring(1).nn.tt
+  given long: [long <: Long] => long is Inspectable = long => long.tt+"L"
+  given byte: [byte <: Byte] => byte is Inspectable = byte => byte.tt+".toByte"
+  given short: [short <: Short] => short is Inspectable = short => short.tt+".toShort"
 
   given text: [text <: Text] => text is Inspectable = text =>
     val builder: TextBuilder^ = TextBuilder()
-    text.each: char => builder.append(escape(char, true))
+    text.each: char => builder.append(escape(char))
 
-    ("t\""+builder().s+"\"").tt
+    "\""+builder()+"\""
 
   given float: [float <: Float] => float is Inspectable =
-    case Float.PositiveInfinity  => "Float.PositiveInfinity".tt
-    case Float.NegativeInfinity  => "Float.NegativeInfinity".tt
-    case float if float.nan      => "Float.NaN".tt
-    case float                   => (Text(float).s+"F").tt
+    case Float.PositiveInfinity => "Float.PositiveInfinity"
+    case Float.NegativeInfinity => "Float.NegativeInfinity"
+    case float if float.nan     => "Float.NaN"
+    case float                  => Text(float)+"F"
 
   given double: [double <: Double] => double is Inspectable =
-    case Double.PositiveInfinity  => "Double.PositiveInfinity".tt
-    case Double.NegativeInfinity  => "Double.NegativeInfinity".tt
-    case double if double.nan     => "Double.NaN".tt
-    case double                   => Text(double)
+    case Double.PositiveInfinity => "Double.PositiveInfinity"
+    case Double.NegativeInfinity => "Double.NegativeInfinity"
+    case double if double.nan    => "Double.NaN"
+    case double                  => Text(double)
 
   given boolean: [boolean <: Boolean] => boolean is Inspectable = boolean =>
-    if boolean then "true".tt else "false".tt
+    if boolean then "true" else "false"
 
-  given unit: [unit <: Unit] => unit is Inspectable = unit => "()".tt
+  given unit: [unit <: Unit] => unit is Inspectable = unit => "()"
 
   // A packed color as the `rgb"…"` literal which makes it: six hexadecimal digits. `Chroma` is
   // an opaque `Int` of anticipation's, whose companion cannot see this typeclass, and without
@@ -150,16 +147,16 @@ object Inspectable extends Inspectable2:
 
     def hex(channel: Int): String =
       val digits = Integer.toHexString(channel).nn
-      if digits.length < 2 then "0"+digits else digits
+      if Primitive.length(digits) < 2 then "0"+digits else digits
 
-    ("rgb\"#"+hex(color.red)+hex(color.green)+hex(color.blue)+"\"").tt
+    ("rgb\"#"+hex(color.red)+hex(color.green)+hex(color.blue)+"\"")
 
-  given bigInt: [bigInt <: BigInt] => bigInt is Inspectable = bigInt => ("BigInt("+bigInt+")").tt
+  given bigInt: [bigInt <: BigInt] => bigInt is Inspectable = bigInt => "BigInt("+bigInt+")"
 
   given bigDecimal: [bigDecimal <: BigDecimal] => bigDecimal is Inspectable = bigDecimal =>
-    ("BigDecimal("+bigDecimal+")").tt
+    ("BigDecimal("+bigDecimal+")")
 
-  given unset: [unset <: Unset] => unset is Inspectable = unset => "○".tt
+  given unset: [unset <: Unset] => unset is Inspectable = unset => "○"
 
   // Only for a value statically typed as `reflect.Enum` itself, for which no reflection is
   // available; a value of a known enum type is rendered structurally by `enumeration`, below.
@@ -229,7 +226,7 @@ object Inspectable extends Inspectable2:
     inline compiletime.erasedValue[tuple] match
       case _: (head *: tail) =>
         val inspectable = compiletime.summonInline[head is Inspectable]
-        val text = inspectable.text(Universal.cast[head](product.productElement(index))).s
+        val text = inspectable.text(Universal.cast[head](product.productElement(index)))
         val separator = if index == 0 then "" else " ╱ "
 
         inline compiletime.erasedValue[names] match
@@ -240,12 +237,12 @@ object Inspectable extends Inspectable2:
           case _ =>
             elements[scala.EmptyTuple, tail](product, index + 1, done+separator+text)
 
-      case _: scala.EmptyTuple.type => ("("+done+")").tt
+      case _: scala.EmptyTuple.type => "("+done+")"
       case _                        => Unset
 
   // The same marker `derived` uses for a value with no instance at all, so a tuple which
   // cannot be walked is reported by `fallbacks` exactly as any other uncovered type is.
-  private def unrenderable(value: Any): Text = ("“"+value+"”").tt
+  private def unrenderable(value: Any): Text = "“"+value+"”"
 
   // The sized numeric types all erase to a primitive, so a rendering which showed only the
   // number would be indistinguishable from an `Int` or a `Long` — and, for the unsigned types,
@@ -254,64 +251,64 @@ object Inspectable extends Inspectable2:
   // Each value is widened to the exact type before its accessor is called: these are `inline`
   // extensions on an opaque type, whose expansion unseals the underlying primitive, and that
   // expansion is not available through a subtype of the opaque type.
-  given u8: [u8 <: U8] => u8 is Inspectable = u8 => ((u8: U8).text.s+"ᵘ⁸").tt
-  given u16: [u16 <: U16] => u16 is Inspectable = u16 => ((u16: U16).text.s+"ᵘ¹⁶").tt
-  given u32: [u32 <: U32] => u32 is Inspectable = u32 => ((u32: U32).text.s+"ᵘ³²").tt
-  given u64: [u64 <: U64] => u64 is Inspectable = u64 => ((u64: U64).text.s+"ᵘ⁶⁴").tt
-  given s8: [s8 <: S8] => s8 is Inspectable = s8 => (((s8: S8).int).tt.s+"ˢ⁸").tt
-  given s16: [s16 <: S16] => s16 is Inspectable = s16 => (((s16: S16).int).tt.s+"ˢ¹⁶").tt
-  given s32: [s32 <: S32] => s32 is Inspectable = s32 => (((s32: S32).int).tt.s+"ˢ³²").tt
-  given s64: [s64 <: S64] => s64 is Inspectable = s64 => (((s64: S64).long).tt.s+"ˢ⁶⁴").tt
+  given u8: [u8 <: U8] => u8 is Inspectable = u8 => (u8: U8).text+"ᵘ⁸"
+  given u16: [u16 <: U16] => u16 is Inspectable = u16 => (u16: U16).text+"ᵘ¹⁶"
+  given u32: [u32 <: U32] => u32 is Inspectable = u32 => (u32: U32).text+"ᵘ³²"
+  given u64: [u64 <: U64] => u64 is Inspectable = u64 => (u64: U64).text+"ᵘ⁶⁴"
+  given s8: [s8 <: S8] => s8 is Inspectable = s8 => ((s8: S8).int).tt+"ˢ⁸"
+  given s16: [s16 <: S16] => s16 is Inspectable = s16 => ((s16: S16).int).tt+"ˢ¹⁶"
+  given s32: [s32 <: S32] => s32 is Inspectable = s32 => ((s32: S32).int).tt+"ˢ³²"
+  given s64: [s64 <: S64] => s64 is Inspectable = s64 => ((s64: S64).long).tt+"ˢ⁶⁴"
 
   // The bit types are rendered as full-width hexadecimal — zero-padded, so that the width is
   // legible from the rendering itself, and uppercase, so that the digits are distinct from the
   // superscript suffix which follows them. The hexadecimal is formatted here rather than
   // through hypotenuse's own `hex`, whose inline expansion of `String.format` does not survive
   // separation checking at this use site.
-  given b8: [b8 <: B8] => b8 is Inspectable = b8 => (hexadecimal((b8: B8).s8.int.toLong, 2)+"ᵇ⁸").tt
+  given b8: [b8 <: B8] => b8 is Inspectable = b8 => hexadecimal((b8: B8).s8.int.toLong, 2)+"ᵇ⁸"
 
   given b16: [b16 <: B16] => b16 is Inspectable = b16 =>
-    (hexadecimal((b16: B16).s16.int.toLong, 4)+"ᵇ¹⁶").tt
+    (hexadecimal((b16: B16).s16.int.toLong, 4)+"ᵇ¹⁶")
 
   given b32: [b32 <: B32] => b32 is Inspectable = b32 =>
-    (hexadecimal((b32: B32).s32.int.toLong, 8)+"ᵇ³²").tt
+    (hexadecimal((b32: B32).s32.int.toLong, 8)+"ᵇ³²")
 
   given b64: [b64 <: B64] => b64 is Inspectable = b64 =>
-    (hexadecimal((b64: B64).s64.long, 16)+"ᵇ⁶⁴").tt
+    (hexadecimal((b64: B64).s64.long, 16)+"ᵇ⁶⁴")
 
   private def hexadecimal(value: Long, digits: Int): String =
     val masked = if digits >= 16 then value else value & ((1L << (digits*4)) - 1)
-    val string = java.lang.Long.toHexString(masked).nn.toUpperCase.nn
+    val string = Primitive.toUpperCase(java.lang.Long.toHexString(masked).nn)
     val builder: TextBuilder^ = TextBuilder()
-    while builder.length + string.length < digits do builder.append('0')
+    while builder.length + Primitive.length(string) < digits do builder.append('0')
 
-    builder.append(string.tt)
-    builder().s
+    builder.append(string)
+    builder()
 
   given f32: [f32 <: F32] => f32 is Inspectable = f32 =>
     val float: Float = (f32: F32).float
-    (floatingPoint(float.toDouble, float.nan)+"ᶠ³²").tt
+    (floatingPoint(float.toDouble, float.nan)+"ᶠ³²")
 
   given f64: [f64 <: F64] => f64 is Inspectable = f64 =>
     val double: Double = (f64: F64).double
-    (floatingPoint(double, double.nan)+"ᶠ⁶⁴").tt
+    (floatingPoint(double, double.nan)+"ᶠ⁶⁴")
 
   private def floatingPoint(double: Double, nan: Boolean): String =
     if nan then "NaN"
     else if double.coincides(Double.PositiveInfinity) then "∞"
     else if double.coincides(Double.NegativeInfinity) then "-∞"
-    else Text(double).s
+    else Text(double)
 
   // The remaining hypotenuse numerics: two rationals, which render as a fraction, and two
   // arbitrary-precision decimals. Each keeps hypotenuse's own textual form and adds the suffix
   // which says which type produced it — without one, `3/4` and `3.14` would be as anonymous as
   // the primitives the sized types erase to.
-  given q32: [q32 <: Q32] => q32 is Inspectable = q32 => ((q32: Q32).text.s+"ʳ³²").tt
-  given q64: [q64 <: Q64] => q64 is Inspectable = q64 => ((q64: Q64).text.s+"ʳ⁶⁴").tt
-  given bcd: [bcd <: Bcd] => bcd is Inspectable = bcd => ((bcd: Bcd).text+"ᵇᶜᵈ").tt
+  given q32: [q32 <: Q32] => q32 is Inspectable = q32 => (q32: Q32).text+"ʳ³²"
+  given q64: [q64 <: Q64] => q64 is Inspectable = q64 => (q64: Q64).text+"ʳ⁶⁴"
+  given bcd: [bcd <: Bcd] => bcd is Inspectable = bcd => (bcd: Bcd).text+"ᵇᶜᵈ"
 
   given decimal: [decimal <: Decimal] => decimal is Inspectable = decimal =>
-    ((decimal: Decimal).text.s+"ᵈ").tt
+    ((decimal: Decimal).text+"ᵈ")
 
   // An `Ordinal` is rendered in its one-based form, with the English ordinal suffix, since that
   // is the number the programmer counts with; the zero-based `n0` is an implementation detail
@@ -321,7 +318,7 @@ object Inspectable extends Inspectable2:
   // Shared by `ordinal` and `interval`; the givens themselves are parameterised, so neither
   // can be referred to by name without a type application.
   private def ordinal(value: Ordinal): Text =
-    (value.n1.tt.s+ordinalSuffix(value.n1)).tt
+    (value.n1.tt+ordinalSuffix(value.n1))
 
   private def ordinalSuffix(n1: Int): String =
     if n1 % 100 >= 11 && n1 % 100 <= 13 then "ᵗʰ" else n1 % 10 match
@@ -332,7 +329,7 @@ object Inspectable extends Inspectable2:
 
   given interval: [interval <: Interval] => interval is Inspectable = interval =>
     val value: Interval = interval
-    if value.nil then "∅".tt else (ordinal(value.start).s+"‥"+ordinal(value.end).s).tt
+    if value.nil then "∅" else ordinal(value.start)+"‥"+ordinal(value.end)
 
   // A `Span` packs one of five differently-shaped ranges into a `Long`, so its rendering shows
   // the shape as well as the numbers: `⟪∅⟫` empty, `⟪@4+5⟫` an offset and length, `⟪4:8+5⟫` a
@@ -340,34 +337,34 @@ object Inspectable extends Inspectable2:
   // numbers are one-based ordinals, without suffixes, which the `:` and `‥` keep unambiguous.
   given span: [span <: Span] => span is Inspectable = span =>
     def n(ordinal: Optional[Ordinal]): String =
-      ordinal.let { ordinal => ordinal.n1.tt.s }.or("?")
+      ordinal.let { ordinal => ordinal.n1.tt }.or("?")
 
     val body = span.mode match
       case Span.Mode.Empty  => "∅"
-      case Span.Mode.Offset => "@"+n(span.offset)+"+"+span.length.let(_.tt.s).or("?")
+      case Span.Mode.Offset => "@"+n(span.offset)+"+"+span.length.let(_.tt).or("?")
       case Span.Mode.Lines  => n(span.startLine)+"‥"+n(span.endLine)
 
       case Span.Mode.Line =>
-        n(span.startLine)+":"+n(span.startColumn)+"+"+span.length.let(_.tt.s).or("?")
+        n(span.startLine)+":"+n(span.startColumn)+"+"+span.length.let(_.tt).or("?")
 
       case Span.Mode.Area =>
         n(span.startLine)+":"+n(span.startColumn)+"‥"+n(span.endLine)+":"+n(span.endColumn)
 
-    ("⟪"+body+"⟫").tt
+    ("⟪"+body+"⟫")
 
   // `Memory` is a count, not a quantity to be rounded for display: an inspection which showed
   // `4MB` would hide the difference between two nearby sizes, which is usually the reason for
   // looking.
   given memory: [memory <: Memory] => memory is Inspectable =
-    memory => (memory.long.tt.s+"B").tt
+    memory => memory.long.tt+"B"
 
   given digit: [digit <: Digit] => digit is Inspectable =
-    digit => (digit.int.tt.s+"ᵈᵍ").tt
+    digit => digit.int.tt+"ᵈᵍ"
 
   // A `Message` renders as its own text, in the style of a `t"…"` literal but marked `m"…"`,
   // since the interpolated parts are no longer distinguishable once the message is built.
   given message: [message <: Message] => message is Inspectable = message =>
-    ("m\""+message.text.s+"\"").tt
+    ("m\""+message.text+"\"")
 
   // A missing instance is never a compile error: `derived` always succeeds, and quietly
   // substitutes a `toString`, a `Showable` or an `Encodable` rendering, each marked as such.
@@ -381,25 +378,25 @@ object Inspectable extends Inspectable2:
   //     . assert(_ == Nil)
   //
   def fallbacks(renderings: Text*): List[Text] =
-    renderings.filter: rendering => rendering.s.exists(marker(_))
+    renderings.filter: rendering => rendering.exists(marker(_))
 
   def marker(char: Char): Boolean = char == '“' || char == '⸢' || char == '⸤'
 
   def escape(char: Char, eEscape: Boolean = false): Text = char match
-    case '\n'                => "\\n".tt
-    case '\t'                => "\\t".tt
-    case '\r'                => "\\r".tt
-    case '\\'                => "\\\\".tt
-    case '\"'                => "\\\"".tt
-    case '\''                => "\\\'".tt
-    case '\b'                => "\\b".tt
-    case '\f'                => "\\f".tt
-    case '\u001b' if eEscape => "\\e".tt
+    case '\n'                => "\\n"
+    case '\t'                => "\\t"
+    case '\r'                => "\\r"
+    case '\\'                => "\\\\"
+    case '\"'                => "\\\""
+    case '\''                => "\\\'"
+    case '\b'                => "\\b"
+    case '\f'                => "\\f"
+    case '\u001b' if eEscape => "\\e"
 
     case char =>
       if char < 128 && char >= 32
       then char.tt
-      else ("\\u"+Integer.toHexString(char.toInt | 0x10000).nn.substring(1)).tt
+      else "\\u"+Primitive.substring(Integer.toHexString(char.toInt | 0x10000).nn, 1)
 
   // The collection instances below retain their by-name element instance, which shares each
   // instance's given-resolution lifetime. The by-name is declared pure (`->`), as an instance
@@ -425,8 +422,8 @@ object Inspectable extends Inspectable2:
       () => inspectableValue
 
     entries =>
-      entries.remap: (key, value) => inspKey().text(key).s+" → "+inspValue().text(value).s
-      . stdlib.mkString("{", ", ", "}").tt
+      entries.remap: (key, value) => inspKey().text(key)+" → "+inspValue().text(value)
+      . stdlib.mkString("{", ", ", "}")
 
   // A `Ledger` keeps its insertion order, so it is bracketed differently from the unordered
   // `Map` above: the rendering has to say which of the two a value is, since the entries of a
@@ -442,7 +439,7 @@ object Inspectable extends Inspectable2:
 
     ledger =>
       Showable.enclose
-        ( ledger.remap { (key, value) => inspKey().text(key).s+" → "+inspValue().text(value).s },
+        ( ledger.remap { (key, value) => inspKey().text(key)+" → "+inspValue().text(value) },
           "⟦", ", ", "⟧" )
 
   // `Self` is subtype-parametric so branded literals (`Sequence(1, 2, 3)`, typed
@@ -479,14 +476,14 @@ object Inspectable extends Inspectable2:
   =>  scala.collection.immutable.List[element] is Inspectable =
 
     val insp: () -> (element is Inspectable) = () => inspectable
-    list => list.iterator.map(insp().text(_).s).mkString("List(", ", ", ")").tt
+    list => list.iterator.map(insp().text(_)).mkString("List(", ", ", ")")
 
   given standardCons: [element] => (inspectable: -> element is Inspectable)
   =>  scala.collection.immutable.::[element] is Inspectable =
 
     standardList[element](using inspectable).contramap: list => list
 
-  given standardNil: scala.collection.immutable.Nil.type is Inspectable = nil => "List()".tt
+  given standardNil: scala.collection.immutable.Nil.type is Inspectable = nil => "List()"
 
   given populatedSet: [element] => (inspectable: -> element is Inspectable)
   =>  (Set[element] & Populated) is Inspectable =
@@ -500,10 +497,10 @@ object Inspectable extends Inspectable2:
 
     array =>
       array.iterator.zipWithIndex.map: (value, index) =>
-        val subscript = index.tt.s.map { digit => (digit + 8272).toChar }.mkString
-        (subscript+insp().text(value).s).tt
+        val subscript = index.tt.stdlib.map: digit => (digit + 8272).toChar
+        (subscript+insp().text(value))
 
-      . mkString("⦋"+arrayPrefix(array), "∣", "⦌").tt
+      . mkString("⦋"+arrayPrefix(array), "∣", "⦌")
 
   given arraySeq: [element, arraySeq <: scm.ArraySeq[element]]
   =>  ( inspectable: -> element is Inspectable )
@@ -512,10 +509,10 @@ object Inspectable extends Inspectable2:
 
     array =>
       array.zipWithIndex.map: (value, index) =>
-        val subscript = index.tt.s.map { digit => (digit + 8272).toChar }.mkString
-        (subscript+insp().text(value).s).tt
+        val subscript = index.tt.stdlib.map: digit => (digit + 8272).toChar
+        (subscript+insp().text(value))
 
-      . mkString("⦋"+arrayPrefix(array.array), "∣", "⦌ₛ").tt
+      . mkString("⦋"+arrayPrefix(array.array), "∣", "⦌ₛ")
 
   // Exact `Self`, for the reason given at `set` above. A chain may retain capabilities, which
   // the instance names as a parameter: inspecting one evaluates nothing, so it needs none.
@@ -526,11 +523,11 @@ object Inspectable extends Inspectable2:
 
     stream =>
       def recur(stream: Chain[element]^{retained}, todo: Int): Text =
-        if todo <= 0 then "..?".tt
-        else if !stream.computed then "∿∿∿".tt
+        if todo <= 0 then "..?"
+        else if !stream.computed then "∿∿∿"
         else stream match
-          case first #:: rest => (insp().text(first).s+" ⋰ "+recur(rest, todo - 1)).tt
-          case _              => "⯁ ".tt
+          case first #:: rest => insp().text(first)+" ⋰ "+recur(rest, todo - 1)
+          case _              => "⯁ "
 
       recur(stream, 3)
 
@@ -541,17 +538,17 @@ object Inspectable extends Inspectable2:
 
     array =>
       val builder = TextBuilder()
-      builder.append((arrayPrefix(array)+"⁅").tt)
+      builder.append((arrayPrefix(array)+"⁅"))
       var index = 0
 
       while index < array.length do
-        if index > 0 then builder.append("╱".tt)
-        val subscript = index.tt.s.map { digit => (digit + 8272).toChar }.mkString
-        builder.append(subscript.tt)
+        if index > 0 then builder.append("╱")
+        val subscript = index.tt.stdlib.map: digit => (digit + 8272).toChar
+        builder.append(subscript)
         builder.append(insp().text(array.readUnchecked(index)))
         index += 1
 
-      builder.append("⁆".tt)
+      builder.append("⁆")
       builder()
 
   // The mark of an array's elements, and after it the number of its dimensions, if more than
@@ -571,7 +568,7 @@ object Inspectable extends Inspectable2:
 
     case _: scala.Array[?] =>
       val name: String = runtimeClass(array).getName.nn
-      if name.startsWith("[[") then descriptorPrefix(name) else "🅻"
+      if Primitive.startsWith(name, "[[") then descriptorPrefix(name) else "🅻"
 
     case _ =>
       "🯄"
@@ -579,7 +576,7 @@ object Inspectable extends Inspectable2:
   private def descriptorPrefix(string: String): String =
     val brackets = string.count(_ == '[')
 
-    val arrayType = string.charAt(brackets) match
+    val arrayType = Primitive.charAt(string, brackets) match
       case 'B' => "🅱" // Byte
       case 'C' => "🅲" // Char
       case 'D' => "🅳" // Double
@@ -592,10 +589,10 @@ object Inspectable extends Inspectable2:
       case _   => "🯄" // Unknown
 
     val dimension =
-      if brackets < 2 then "".tt
+      if brackets < 2 then ""
       else
-        val digits = brackets.tt.s.map: digit => "⁰¹²³⁴⁵⁶⁷⁸⁹".charAt(digit - '0')
-        digits.tt
+        val digits = brackets.tt.stdlib.map: digit => Primitive.charAt("⁰¹²³⁴⁵⁶⁷⁸⁹", digit - '0')
+        digits
 
     arrayType+dimension
 
@@ -604,11 +601,11 @@ object Inspectable extends Inspectable2:
     val insp: () -> (value is Inspectable) = () => inspectable
 
     {
-      case None        => "None".tt
-      case Some(value) => s"Some(${insp().text(value).s})".tt
+      case None        => "None"
+      case Some(value) => s"Some(${insp().text(value)})"
     }
 
-  given none: None.type is Inspectable = none => "None".tt
+  given none: None.type is Inspectable = none => "None"
 
   // An attempt names its case around the value or the error, as an `Option` does. It is written
   // out because it cannot be derived: `Attempt`'s cases take the enum's own type parameters, and
@@ -618,8 +615,8 @@ object Inspectable extends Inspectable2:
   =>  ( success: result is Inspectable, failure: error is Inspectable )
   =>  contingency.Attempt[result, error] is Inspectable =
 
-    case contingency.Attempt.Success(value) => s"Success(${success.text(value).s})".tt
-    case contingency.Attempt.Failure(value) => s"Failure(${failure.text(value).s})".tt
+    case contingency.Attempt.Success(value) => s"Success(${success.text(value)})"
+    case contingency.Attempt.Failure(value) => s"Failure(${failure.text(value)})"
 
 trait Inspectable2:
   // The `Encodable` and `Showable` branches borrow a rendering which was designed for another
@@ -629,20 +626,20 @@ trait Inspectable2:
   // so that the types still relying on them can be found by inspecting output. A type whose
   // encoded form is escaped (`legerdemain.Query`, URL-encoded) must define its own instance.
   inline given derived: [value] => value is Inspectable = compiletime.summonFrom:
-    case given (`value` is Encodable in Text) => value => ("⸤"+value.encode.s+"⸥").tt
-    case given (`value` is Showable)          => value => ("⸢"+value.show.s+"⸣").tt
+    case given (`value` is Encodable in Text) => value => "⸤"+value.encode+"⸥"
+    case given (`value` is Showable)          => value => "⸢"+value.show+"⸣"
 
     case mandatable: (`value` is Mandatable) =>
       val inspectable = compiletime.summonInline[mandatable.Result is Inspectable]
 
       optional =>
         optional.let: present =>
-          s"｢${inspectable.text(Universal.cast[mandatable.Result](present))}｣".tt
+          s"｢${inspectable.text(Universal.cast[mandatable.Result](present))}｣"
 
-        . or("○".tt)
+        . or("○")
 
     case given Reflection[`value`] => Inspectable.Derivation.derived[value]
-    case _                         => value => ("“"+value+"”").tt
+    case _                         => value => "“"+value+"”"
 
 trait Inspectable extends Typeclass.Pure:
   def text(value: Self): Text

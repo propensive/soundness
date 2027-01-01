@@ -70,7 +70,7 @@ object Benchmarks extends Suite("hyphenation-bench", m"Polysyllabic benchmarks")
 
   def run(): Unit =
     val bench = Bench()
-    val size: Quantity[Bytes[1]] = warAndPeace.s.getBytes("UTF-8").nn.length*Byte
+    val size: Quantity[Bytes[1]] = Primitive.getBytes(warAndPeace, "UTF-8").length*Byte
 
     suite(m"Hyphenation throughput"):
       // Wraps the whole text to 80 columns with English hyphenation in scope. The returned line
@@ -87,4 +87,4 @@ object Benchmarks extends Suite("hyphenation-bench", m"Polysyllabic benchmarks")
       // algorithm or its data structure than wrapping, which only hyphenates overflow words.
       bench(m"hyphenate every word in War and Peace")
         ( target = 5*Second, operationSize = size ):
-        '{ polysyllabic.Benchmarks.warAndPeace.hyphenate(hyphen = '-').s.length }
+        '{ Primitive.length(polysyllabic.Benchmarks.warAndPeace.hyphenate(hyphen = '-')) }

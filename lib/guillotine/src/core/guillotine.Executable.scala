@@ -129,21 +129,21 @@ sealed trait Executable:
 object Command:
   private def formattedArguments(arguments: List[Text]): Text =
     arguments.map: (argument: Text) =>
-      if argument.contains(t"\"") && !argument.contains(t"'") then t"""'$argument'"""
-      else if argument.contains(t"'") && !argument.contains(t"\"") then t""""$argument""""
-      else if argument.contains(t"'") && argument.contains(t"\"")
-      then t""""${argument.sub(r"""\"""", t"\\\\\"")}""""
-      else if argument.contains(t" ") || argument.contains(t"\t") || argument.contains(t"\\")
+      if argument.contains("\"") && !argument.contains("'") then t"""'$argument'"""
+      else if argument.contains("'") && !argument.contains("\"") then t""""$argument""""
+      else if argument.contains("'") && argument.contains("\"")
+      then t""""${argument.sub(r"""\"""", "\\\\\"")}""""
+      else if argument.contains(" ") || argument.contains("\t") || argument.contains("\\")
       then t"'$argument'"
       else argument
 
-    . join(t" ")
+    . join(" ")
 
   // Subtype-bounded, so that the type `sh"…"` expands to — a refinement of `Command`, not
   // `Command` itself — still finds this instance rather than falling through to `showable`.
   given inspectable: [command <: Command] => command is Inspectable = command =>
     val commandText: Text = formattedArguments(command.arguments.to(List))
-    if commandText.contains(t"\"") then t"sh\"\"\"$commandText\"\"\"" else t"sh\"$commandText\""
+    if commandText.contains("\"") then t"sh\"\"\"$commandText\"\"\"" else t"sh\"$commandText\""
 
   given showable: Command is Showable = command => formattedArguments(command.arguments.to(List))
 
@@ -278,7 +278,7 @@ object Command:
 
     log.lay(builder.redirectOutput(ProcessBuilder.Redirect.to(nullDevice)).nn
         .redirectError(ProcessBuilder.Redirect.to(nullDevice)).nn): log =>
-      val file: ji.File = ji.File(log.s)
+      val file: ji.File = ji.File(log)
       val parent: ji.File | Null = file.getParentFile
       if parent != null then parent.mkdirs()
       builder.redirectOutput(ProcessBuilder.Redirect.appendTo(file)).nn
@@ -291,34 +291,34 @@ object Command:
     // The `java.util.List` overload, not the varargs one: a Java varargs splice of an array
     // value is rejected under separation checking.
     val javaArguments = java.util.ArrayList[String]()
-    arguments.map(_.s).each(javaArguments.add(_))
+    arguments.each(javaArguments.add(_))
     val processBuilder = ProcessBuilder(javaArguments)
-    processBuilder.directory(ji.File(working.directory().s))
+    processBuilder.directory(ji.File(working.directory()))
 
     environment.entries.let: entries =>
-      if !javaArguments.isEmpty then javaArguments.set(0, locate(javaArguments.get(0).nn.tt).s)
+      if !javaArguments.isEmpty then javaArguments.set(0, locate(javaArguments.get(0).nn))
       val variables = processBuilder.environment().nn
       variables.clear()
-      entries.each: (name, value) => variables.put(name.s, value.s)
+      entries.each: (name, value) => variables.put(name, value)
 
     processBuilder
 
   // The executable a command name refers to on the environment's `PATH`: the name itself if it
   // contains a directory, or if no directory on the `PATH` holds an executable of that name.
   private def locate(name: Text)(using environment: Environment): Text =
-    if name.contains(t"/") || name.contains(t"\\") then name else
+    if name.contains("/") || name.contains("\\") then name else
       val extensions: List[Text] =
         if ji.File.separatorChar == '\\'
-        then List.prepend(environment.variable(t"PATHEXT").or(t".EXE").cut(t";"), t"")
-        else List(t"")
+        then List.prepend(environment.variable("PATHEXT").or(".EXE").cut(";"), "")
+        else List("")
 
       val candidates: List[ji.File] =
-        environment.variable(t"PATH").or(t"").cut(ji.File.pathSeparator.nn.tt).bind: directory =>
-          if directory == t"" then Nil
-          else extensions.map: extension => ji.File(directory.s, t"$name$extension".s)
+        environment.variable("PATH").or("").cut(ji.File.pathSeparator.nn).bind: directory =>
+          if directory == "" then Nil
+          else extensions.map: extension => ji.File(directory, t"$name$extension")
 
       val found: Optional[ji.File] = candidates.seek: file => file.isFile && file.canExecute
-      found.lay(name)(_.getAbsolutePath.nn.tt)
+      found.lay(name)(_.getAbsolutePath.nn)
 
 case class Command(arguments: Text*) extends Executable:
   protected def failing: Command = this
@@ -380,17 +380,17 @@ case class Command(arguments: Text*) extends Executable:
   // single-quoted, and a single quote within one is written as `'\''` — the quote closed, a
   // backslash-escaped quote, the quote reopened — since nothing is escapable inside single
   // quotes.
-  def escape: Text = arguments.map { argument => t"'${argument.sub(t"'", t"'\\''")}'" }.join(t" ")
+  def escape: Text = arguments.map { argument => t"'${argument.sub("'", "'\\''")}'" }.join(" ")
 
 object Pipeline:
   given communicable: Pipeline is Communicable =
-    pipeline => m"${pipeline.commands.map(_.show).join(t" | ")}"
+    pipeline => m"${pipeline.commands.map(_.show).join(" | ")}"
 
   // Subtype-bounded for the same reason as `Command.inspectable`, above.
   given inspectable: [pipeline <: Pipeline] => pipeline is Inspectable =
-    _.commands.map(_.inspect).join(t" | ")
+    _.commands.map(_.inspect).join(" | ")
 
-  given showable: Pipeline is Showable = _.commands.map(_.show).join(t" | ")
+  given showable: Pipeline is Showable = _.commands.map(_.show).join(" | ")
 
 case class Pipeline(commands: Command*) extends Executable:
   protected def failing: Command = commands.last

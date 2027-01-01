@@ -639,7 +639,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
   protected def decodeBcdLongToScalar(value: Long): Any =
     val text = Bcd.bcdLongText(value)
 
-    Numerals.long(text.tt)(java.lang.Double.parseDouble(text))
+    Numerals.long(text)(java.lang.Double.parseDouble(text))
 
   protected update def getBcdIntBuffer(): Scroll[Int] =
     bcdIntBufferId += 1
@@ -1873,7 +1873,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
         val v = src(i)
         val text = Bcd.bcdLongText(v)
 
-        val ast: Any = Numerals.long(text.tt)(java.lang.Double.parseDouble(text))
+        val ast: Any = Numerals.long(text)(java.lang.Double.parseDouble(text))
 
         dst.append(ast)
         i += 1
@@ -2800,7 +2800,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
       case value: Double                         => Bcd(BigDecimal(value))
 
       case value: Int =>
-        Bcd.fromString(Bcd.bcdIntText(value).stripPrefix("-"), value < 0)
+        Bcd.fromString(Bcd.bcdIntText(value).stdlib.stripPrefix("-"), value < 0)
 
       case _ =>
         Bcd(BigDecimal(0L)) // unreachable

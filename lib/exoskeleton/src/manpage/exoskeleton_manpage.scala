@@ -91,14 +91,14 @@ extension (help: Help)
         t"${help.command} - $synopsis"
 
     val synopsis: Text =
-      if leaf then Help.summarize(help.parameters, t"options")
+      if leaf then Help.summarize(help.parameters, "options")
       else
-        val globals: Text = Help.summarize(globalParams, t"global options")
+        val globals: Text = Help.summarize(globalParams, "global options")
 
         val posterior: List[Help.Param] =
           (localParams + help.subcommands.flatMap(Help.descendants)).distinct
 
-        t"$globals <command>${Help.summarize(posterior, t"options")}"
+        t"$globals <command>${Help.summarize(posterior, "options")}"
 
     // The tree's description and the manual's prose, each a paragraph when present. Written as
     // two `lay`s rather than a traversal of a list of `Optional`s: that form leaves the element
@@ -144,7 +144,7 @@ extension (help: Help)
 
             Block.Subsection(group.name, explanation + commandBlocks(members))
 
-        section(t"COMMANDS", commandBlocks(ungrouped) + grouped)
+        section("COMMANDS", commandBlocks(ungrouped) + grouped)
 
     val exampleBlocks: List[Block] =
       manual.examples.flatMap: example =>
@@ -214,7 +214,7 @@ extension (help: Help)
     val seeAlsoBlocks: List[Block] =
       // Named methods, not lambdas, for the `wildApprox` reason noted above.
       def cite(reference: Manpages.Manual.Reference, first: Boolean): List[Inline] =
-        val separator: List[Inline] = if first then Nil else List(Inline.Plain(t", "))
+        val separator: List[Inline] = if first then Nil else List(Inline.Plain(", "))
         separator + List(Inline.bold(reference.name), Inline.Plain(t"(${reference.section})"))
 
       // Deconstructed rather than indexed, so only the first reference goes unseparated.
@@ -232,32 +232,32 @@ extension (help: Help)
       referenceBlocks + homepage
 
     val nameSection =
-      Block.Section(t"NAME", List(Block.Paragraph(List(Inline.Plain(name)))))
+      Block.Section("NAME", List(Block.Paragraph(List(Inline.Plain(name)))))
 
     val synopsisSection =
       Block.Section
-        ( t"SYNOPSIS",
+        ( "SYNOPSIS",
           List(Block.Paragraph(List(Inline.bold(help.command), Inline.Plain(synopsis)))) )
 
     val optionSections: List[Block] =
-      if leaf then section(t"OPTIONS", optionBlocks(help.parameters))
+      if leaf then section("OPTIONS", optionBlocks(help.parameters))
       else
-        section(t"GLOBAL OPTIONS", optionBlocks(globalParams)) +
-          section(t"OPTIONS", optionBlocks(localParams))
+        section("GLOBAL OPTIONS", optionBlocks(globalParams)) +
+          section("OPTIONS", optionBlocks(localParams))
 
     val blocks: List[Block] =
       List
         ( List(nameSection, synopsisSection),
-          section(t"DESCRIPTION", descriptionBlocks),
+          section("DESCRIPTION", descriptionBlocks),
           optionSections,
           commandSections,
-          section(t"EXAMPLES", exampleBlocks),
-          section(t"EXIT STATUS", exitStatusBlocks),
-          section(t"ENVIRONMENT", environmentBlocks),
-          section(t"FILES", fileBlocks),
-          section(t"AUTHORS", authorBlocks),
-          section(t"BUGS", bugsBlocks),
-          section(t"SEE ALSO", seeAlsoBlocks) )
+          section("EXAMPLES", exampleBlocks),
+          section("EXIT STATUS", exitStatusBlocks),
+          section("ENVIRONMENT", environmentBlocks),
+          section("FILES", fileBlocks),
+          section("AUTHORS", authorBlocks),
+          section("BUGS", bugsBlocks),
+          section("SEE ALSO", seeAlsoBlocks) )
 
       . flat
 

@@ -52,7 +52,7 @@ extends Highlight.Compilation:
       case Classpath.Entry.Jar(jar)             => List(jar)
       case _                                    => Nil
 
-    . join(java.io.File.pathSeparator.nn.tt)
+    . join(java.io.File.pathSeparator.nn)
 
 // A warm anthology compiler session, as typechecked highlighting runs in it: on the session's
 // own compiler and in a child of its base context, so a snippet is typed against everything the

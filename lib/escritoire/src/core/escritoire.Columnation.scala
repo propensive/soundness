@@ -128,7 +128,7 @@ object Columnation:
         if uniform then natural
         else widen(natural, width - natural.fuse(0)(state + next) - gap*(columns - 1))
 
-      val spacer: text = Textual(t" "*gap)
+      val spacer: text = Textual(" "*gap)
 
       // The columns present in a row are its first few, so an item is the last of its row
       // when the column after it is beyond the last, or has nothing in this row.

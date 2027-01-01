@@ -32,10 +32,9 @@
                                                                                                   */
 package quantitative
 
-import anticipation.*
 
 object Yards:
-  given designation: Designation[Yards[1]] = () => "yd".tt
+  given designation: Designation[Yards[1]] = () => "yd"
 
   erased given ratio: Ratio[Yards[-1] & Metres[1], 0.9144] =
     Ratio.Evidence[Yards[-1] & Metres[1], 0.9144]()

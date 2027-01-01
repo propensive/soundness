@@ -58,9 +58,9 @@ object Keypress:
       // Typed patterns with field access rather than extractors: under capture checking, an
       // enum-case unapply of a union-typed field fails to unify with the synthesized
       // capture-variable-decorated scrutinee.
-      case shift: Shift => t"${key(t"⇧")}+${render(shift.keypress)}"
-      case alt: Alt     => t"${key(t"⌥")}+${render(alt.keypress)}"
-      case meta: Meta   => t"${key(t"⌘")}+${render(meta.keypress)}"
+      case shift: Shift => t"${key("⇧")}+${render(shift.keypress)}"
+      case alt: Alt     => t"${key("⌥")}+${render(alt.keypress)}"
+      case meta: Meta   => t"${key("⌘")}+${render(meta.keypress)}"
 
       case ctrl: Ctrl =>
         // Widened to a clean binary union first: a type test against the raw field type's
@@ -69,28 +69,28 @@ object Keypress:
         val inner: Keypress | Char = ctrl.keypress
 
         inner match
-          case char: Char      => t"${key(t"⌃")}+${key(char.show)}"
-          case other: Keypress => t"${key(t"⌃")}+${render(other)}"
+          case char: Char      => t"${key("⌃")}+${key(char.show)}"
+          case other: Keypress => t"${key("⌃")}+${render(other)}"
 
-      case CharKey(' ')      => key(t"␣")
+      case CharKey(' ')      => key("␣")
       case CharKey(char)     => key(char.show)
       case FunctionKey(n)    => key(t"F$n")
       case EscapeSeq(id, _*) => key(t"⎋$id")
 
-      case Tab       => key(t"⇥")
-      case Enter     => key(t"↵")
-      case Backspace => key(t"⌫")
-      case Delete    => key(t"⌦")
-      case Escape    => key(t"⎋")
-      case Up        => key(t"↑")
-      case Down      => key(t"↓")
-      case Left      => key(t"←")
-      case Right     => key(t"→")
-      case Home      => key(t"↖")
-      case End       => key(t"↘")
-      case PageUp    => key(t"⇞")
-      case PageDown  => key(t"⇟")
-      case Insert    => key(t"⎀")
+      case Tab       => key("⇥")
+      case Enter     => key("↵")
+      case Backspace => key("⌫")
+      case Delete    => key("⌦")
+      case Escape    => key("⎋")
+      case Up        => key("↑")
+      case Down      => key("↓")
+      case Left      => key("←")
+      case Right     => key("→")
+      case Home      => key("↖")
+      case End       => key("↘")
+      case PageUp    => key("⇞")
+      case PageDown  => key("⇟")
+      case Insert    => key("⎀")
 
   given showable: Keypress is Showable = render(_)
 

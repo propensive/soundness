@@ -45,7 +45,7 @@ object internal:
   // digest it states is constructed from its two parts.
   def digest(context: Term of StringContext): Macro[Oci.Digest] =
     val text: Text =
-      context.value.or(halt(m"the interpolated string is not a literal")).parts.head.tt
+      context.value.or(halt(m"the interpolated string is not a literal")).parts.head
 
     val digest = Oci.Digest.parse(text).or(halt(m"$text is not a valid OCI digest"))
 

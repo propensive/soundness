@@ -42,6 +42,6 @@ object DomId:
   inline given nominative: DomId is Nominative under DomIdentifier["a valid DOM id"] = !!
 
   // A DOM id focuses on its element as the CSS selector `#id`.
-  given focusable: Name[DomId] is Focusable = Focusable("css selector".tt, id => ("#"+id.s).tt)
+  given focusable: Name[DomId] is Focusable = Focusable("css selector", id => ("#"+id))
 
 sealed trait DomId

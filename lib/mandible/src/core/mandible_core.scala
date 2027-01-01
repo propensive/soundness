@@ -41,11 +41,9 @@ import contingency.*
 import digression.*
 import fulminate.*
 import galilei.*
-import gossamer.*
 import hellenism.*
 import inimitable.*
 import iridescence.*
-import nomenclature.*
 import prepositional.*
 import rudiments.seek
 import serpentine.*
@@ -70,7 +68,7 @@ def disassemble(using codepoint: Codepoint)(code0: Quotes ?=> Expr[Any])(using T
   // stdlib bridge: `staging.Compiler.Settings.make` is the Scala 3 staging API, and takes the
   // compiler's own `Option`/`List` of `String`.
   val settings: staging.Compiler.Settings =
-    staging.Compiler.Settings.make(Some(out.encode.s), scalac.commandLineArguments.stdlib.map(_.s))
+    staging.Compiler.Settings.make(Some(out.encode), scalac.commandLineArguments.stdlib)
 
   given compiler: staging.Compiler = staging.Compiler.make(classloader.java)(using settings)
 
@@ -84,7 +82,7 @@ def disassemble(using codepoint: Codepoint)(code0: Quotes ?=> Expr[Any])(using T
       val code: Quotes ?->{code0} Expr[Unit] = '{def _code(): Unit = $code0}
       staging.run(code)
       val classfile: Classfile = Classfile(file.read[Data])
-      classfile.methods.seek(_.name == t"_code$$1").let(_.bytecode)
+      classfile.methods.seek(_.name == "_code$1").let(_.bytecode)
       . lay(abort(Bytecode.Error(Bytecode.Error.Reason.ClassfileUnreadable)))(_.embed(codepoint))
 
 

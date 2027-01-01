@@ -44,7 +44,7 @@ object Tests extends Suite("money", m"Plutocrat tests"):
         val amount: Money in "EUR" = Eur(3.01)
         t"Received $amount"
 
-      . assert(_ == t"Received €3.01")
+      . assert(_ == "Received €3.01")
 
       test(m"Type error for different currencies"):
         demilitarize:
@@ -69,19 +69,19 @@ object Tests extends Suite("money", m"Plutocrat tests"):
         val amount = Eur(3.01)
         t"Received $amount"
 
-      . assert(_ == t"Received 3.01 EUR")
+      . assert(_ == "Received 3.01 EUR")
 
       test(m"Show a negative monetary value with its sign first"):
         import currencyStyles.localCurrencyStyle
         (-Eur(1.99)).show
 
-      . assert(_ == t"-€1.99")
+      . assert(_ == "-€1.99")
 
       test(m"Show a negative amount of less than one unit"):
         import currencyStyles.genericCurrencyStyle
         (-Eur(0.05)).show
 
-      . assert(_ == t"-0.05 EUR")
+      . assert(_ == "-0.05 EUR")
 
       test(m"Add two amounts"):
         Eur(3.01) + Eur(0.02)
@@ -158,20 +158,20 @@ object Tests extends Suite("money", m"Plutocrat tests"):
         import currencyStyles.localCurrencyStyle
         Gbp(2.30).tax(0.2).show
 
-      . assert(_ == t"£2.76")
+      . assert(_ == "£2.76")
 
       test(m"A price in dollars shows with the dollar sign"):
         import currencyStyles.localCurrencyStyle, currencies.Usd
         Usd(1.99).tax(0.0).show
 
-      . assert(_ == t"$$1.99")
+      . assert(_ == "$1.99")
 
       test(m"A price interpolates as its inclusive amount"):
         import currencyStyles.genericCurrencyStyle
         val price = Eur(3.00).tax(0.2)
         t"Total: $price"
 
-      . assert(_ == t"Total: 3.60 EUR")
+      . assert(_ == "Total: 3.60 EUR")
 
       test(m"A price needs a currency style to be shown"):
         demilitarize(Gbp(2.30).tax(0.2).show)
@@ -194,39 +194,39 @@ object Tests extends Suite("money", m"Plutocrat tests"):
 
       test(m"Create an ISIN and get country code"):
         unsafely(Isin("US0378331005")).countryCode
-      . assert(_ == t"US")
+      . assert(_ == "US")
 
       test(m"Create an ISIN and get NSIN"):
         unsafely(Isin("US0378331005")).nsin
-      . assert(_ == t"0378331005")
+      . assert(_ == "0378331005")
 
       test(m"Create an ISIN and get it back"):
         unsafely(Isin("US0378331005")).isin
-      . assert(_ == t"US0378331005")
+      . assert(_ == "US0378331005")
 
       test(m"Create a more complex ISIN and get it back"):
         unsafely(Isin("GB00BH4HKS39")).isin
-      . assert(_ == t"GB00BH4HKS39")
+      . assert(_ == "GB00BH4HKS39")
 
       test(m"Compiletime ISIN"):
         isin"GB00BH4HKS39"
-      . assert(_ == unsafely(Isin(t"GB00BH4HKS39")))
+      . assert(_ == unsafely(Isin("GB00BH4HKS39")))
 
       test(m"Compiletime ISIN length error"):
         demilitarize(isin"GB00BH4HKS3").map(_.message)
-      . assert(_ == List(t"↯/s.50.1.3 the ISIN number is not valid because it had length 11, but it should be 12 characters long"))
+      . assert(_ == List("↯/s.50.1.3 the ISIN number is not valid because it had length 11, but it should be 12 characters long"))
 
       test(m"Compiletime ISIN bad country code"):
         demilitarize(isin"5500BH4HKS30").map(_.message)
-      . assert(_ == List(t"↯/s.50.1.2 the ISIN number is not valid because its country code 55 was not valid"))
+      . assert(_ == List("↯/s.50.1.2 the ISIN number is not valid because its country code 55 was not valid"))
 
       test(m"Compiletime ISIN invalid character"):
         demilitarize(isin"US00Bx4HKS30").map(_.message)
-      . assert(_ == List(t"↯/s.50.1.1 the ISIN number is not valid because the character x is not a digit or uppercase letter"))
+      . assert(_ == List("↯/s.50.1.1 the ISIN number is not valid because the character x is not a digit or uppercase letter"))
 
       test(m"Compiletime ISIN Luhn check failure"):
         demilitarize(isin"GB00BH4HKS34").map(_.message)
-      . assert(_ == List(t"↯/s.50.1.4 the ISIN number is not valid because its last digit failed the Luhn check"))
+      . assert(_ == List("↯/s.50.1.4 the ISIN number is not valid because its last digit failed the Luhn check"))
 
     suite(m"Native-rendering coverage"):
       test(m"plutocrat's types inspect natively"):
@@ -235,8 +235,8 @@ object Tests extends Suite("money", m"Plutocrat tests"):
 
       test(m"A monetary value shows its currency and exact minor units"):
         Eur(3.01).inspect
-      . assert(_ == t"¤EUR301ₘ")
+      . assert(_ == "¤EUR301ₘ")
 
       test(m"An ISIN shows the form its interpolator takes"):
         isin"US0378331005".inspect
-      . assert(_ == t"isin\"US0378331005\"")
+      . assert(_ == "isin\"US0378331005\"")

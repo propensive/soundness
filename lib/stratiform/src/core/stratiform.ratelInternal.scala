@@ -60,7 +60,7 @@ object ratelInternal:
 
     val brand: Type =
       if !path.singleton then halt(m"the reader of the image must be a stable value")
-      else path.typeMember("Topic".tt).or(halt(m"the reader of the image has no brand"))
+      else path.typeMember("Topic").or(halt(m"the reader of the image has no brand"))
 
     brand.absolve match
       case '[brand] =>
@@ -72,7 +72,7 @@ object ratelInternal:
   // what makes it optional or repeated: the type of one value of it.
   private def member[record: Lucid](name: String)(using Quotes): Type =
     def find(tpe: Type): Optional[Type] = tpe.dealias match
-      case Type.Refinement(parent, label, info) => if label.s == name then info else find(parent)
+      case Type.Refinement(parent, label, info) => if label == name then info else find(parent)
       case _                                    => Unset
 
     def table(tpe: Type): Boolean =
@@ -96,7 +96,7 @@ object ratelInternal:
       case other =>
         other
 
-    single(find(Type[record]).or(halt(m"the record has no member ${name.tt}")))
+    single(find(Type[record]).or(halt(m"the record has no member ${name}")))
 
   // A step of a path, to a member which is itself a record.
   def descend[record: Lucid](path: Term of Ratel.Path[record], name: Term of String)
@@ -106,10 +106,10 @@ object ratelInternal:
 
     member[record](keyword) match
       case '[type inner <: Record; inner] =>
-        '{new Ratel.Path[inner](${Term(keyword)}.tt :: $path.keywords)}
+        '{new Ratel.Path[inner](${Term(keyword)} :: $path.keywords)}
 
       case _ =>
-        halt(m"the member ${keyword.tt} is not a record, so a path cannot go through it")
+        halt(m"the member ${keyword} is not a record, so a path cannot go through it")
 
   // The end of a path, at a scalar, and the value sought there, which must have the type the
   // scalar is read as.
@@ -123,7 +123,7 @@ object ratelInternal:
     if !(Type[value] <:< scalar) then
       val expected = scalar.show
       val found = Type[value].widen.show
-      halt(m"the member ${keyword.tt} is read as $expected, but the value sought is a $found")
+      halt(m"the member ${keyword} is read as $expected, but the value sought is a $found")
 
     val text: Term of Text = value match
       case '{$text: Text}     => text
@@ -138,4 +138,4 @@ object ratelInternal:
 
         '{$encodable.encoded($value)}
 
-    '{Ratel.Query(${Term(keyword)}.tt :: $path.keywords, $text)}
+    '{Ratel.Query(${Term(keyword)} :: $path.keywords, $text)}

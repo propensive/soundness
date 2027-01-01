@@ -71,7 +71,7 @@ object ContentLength:
       // The cursor's operand type is abstract, but over `Data` it is always a byte.
       inline def current(): Byte = Universal.cast[Byte](cursor.unsafeDatum(using Unsafe))
 
-      val name: Text = t"content-length"
+      val name: Text = "content-length"
 
       def frame(): Optional[Data] =
         if cursor.finished then Unset else
@@ -92,7 +92,10 @@ object ContentLength:
 
               while !cursor.finished && current() != colon do
                 val byte = lower(current())
-                if index >= name.length || byte != name.s.charAt(index).toByte then matches = false
+
+                if index >= name.length || byte != Primitive.charAt(name, index).toByte
+                then matches = false
+
                 index += 1
                 cursor.next()
 

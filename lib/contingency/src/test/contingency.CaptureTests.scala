@@ -41,9 +41,9 @@ case class CapturedError(value: Int) extends Error(m"captured error: $value")(us
 
 def captureFail(value: Int): Text raises CapturedError =
   raise(CapturedError(value))
-  t"fallback"
+  "fallback"
 
-def capturePass(value: Int): Text raises CapturedError = t"passed"
+def capturePass(value: Int): Text raises CapturedError = "passed"
 
 object CaptureTests extends Suite("capture", m"Contingency tests of capture with nothing in scope"):
   def run(): Unit =
@@ -52,15 +52,15 @@ object CaptureTests extends Suite("capture", m"Contingency tests of capture with
     . assert(_ == 7)
 
     test(m"capture returns a library's error with nothing imported for it"):
-      capture[Number.Error](t"abc".as[Int]).reason
+      capture[Number.Error]("abc".as[Int]).reason
     . assert(_ == Number.Error.Reason.Unparseable)
 
     test(m"capture of a block which does not fail throws its expectation"):
       try
         capture[CapturedError](capturePass(7))
-        t"returned"
-      catch case error: Exception => error.getMessage.nn.tt
-    . assert(_.contains(t"was expected to fail, but succeeded"))
+        "returned"
+      catch case error: Exception => error.getMessage.nn
+    . assert(_.contains("was expected to fail, but succeeded"))
 
     test(m"capture reports a block which does not fail to a strategy in scope"):
       safely(capture[CapturedError](capturePass(7)))

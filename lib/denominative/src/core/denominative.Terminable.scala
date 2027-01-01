@@ -56,7 +56,8 @@ object Terminable:
   =>  (Array[element]^{} & Sized[length]) is Terminable by element =
     array => array.readUnchecked(array.length - 1)
 
-  given text: Text is Terminable by Char = text => text.s.charAt(text.s.length - 1)
+  given text: Text is Terminable by Char =
+    text => Primitive.charAt(text, Primitive.length(text) - 1)
 
   given indexedSeq: [element] => IndexedSeq[element] is Terminable by element = _.last
 
@@ -83,7 +84,7 @@ object Truncable:
     Sequence.lead(_)
 
   given text: [text <: Text] => text is Truncable to Text =
-    text => text.s.substring(0, text.s.length - 1).nn.tt
+    text => Primitive.substring(text, 0, Primitive.length(text) - 1)
 
   given indexedSeq: [element, seq <: IndexedSeq[element]]
   =>  seq is Truncable to IndexedSeq[element] =

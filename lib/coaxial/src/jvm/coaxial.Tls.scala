@@ -143,7 +143,7 @@ object Tls:
                 case _             => false
 
               if entry.size == 2 && named then entry.get(1) match
-                case name: String => names = name.tt.lower :: names
+                case name: String => names = Text(name).lower :: names
                 case _            => ()
       catch case _: jsc.CertificateParsingException => ()
 
@@ -165,22 +165,22 @@ object Tls:
     def covers(name: Text): Boolean =
       val sought = name.lower
 
-      val parent: Optional[Text] = sought.s.indexOf('.') match
+      val parent: Optional[Text] = Primitive.indexOf(sought, '.') match
         case -1    => Unset
-        case index => sought.s.substring(index).nn.tt
+        case index => Primitive.substring(sought, index)
 
       val wildcard: Optional[Text] = parent.let: parent => t"*$parent"
 
-      names.exists: candidate => candidate == sought || candidate == wildcard
+      names.exists: candidate => candidate == sought || wildcard.let(candidate == _).or(false)
 
     // Whether a handshake which wants a key of the named type (`EC`, `RSA`, `EdDSA`, as JSSE
     // asks for them, once for each the client can verify) can use this one. An identity with no
     // certificate can be used by none.
     private[coaxial] def suits(keyType: Text): Boolean =
-      val algorithm = key.getAlgorithm.nn.tt
+      val algorithm = key.getAlgorithm.nn
 
       val named = algorithm.lower == keyType.lower
-      val edwards = keyType.lower == t"eddsa" && algorithm.lower.starts(t"ed")
+      val edwards = keyType.lower == "eddsa" && algorithm.lower.starts("ed")
 
       !chain.nil && (named || edwards)
 
@@ -308,7 +308,7 @@ object Tls:
   private[coaxial] def load(keystore: Data, password: Text): js.KeyStore =
     val store = js.KeyStore.getInstance("PKCS12").nn
     val in = ji.ByteArrayInputStream(Array.unsafeJvm(keystore))
-    try store.load(in, password.s.toCharArray) finally in.close()
+    try store.load(in, Primitive.toCharArray(password)) finally in.close()
     store
 
 case class Tls
@@ -328,7 +328,7 @@ case class Tls
   def constrain(parameters: javax.net.ssl.SSLParameters): Unit =
     // stdlib bridge: the SSL parameter setters take Java arrays of *nullable* `String`, and no
     // `ClassTag` witnesses a union element, so the native `to[Array]` cannot build them.
-    if !versions.nil then parameters.setProtocols(versions.stdlib.map(_.s).toArray)
+    if !versions.nil then parameters.setProtocols(versions.stdlib.toArray)
     if mutual then parameters.setNeedClientAuth(true)
 
     identities.let: identities =>

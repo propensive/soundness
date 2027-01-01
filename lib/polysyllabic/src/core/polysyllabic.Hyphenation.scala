@@ -101,7 +101,7 @@ object Hyphenation:
   def breakPoints(word: Text, hyphenation: Hyphenation, leftMin: Int, rightMin: Int)
   :   Array[Int]^{} =
 
-    breakPoints(word.s, 0, word.length, hyphenation, leftMin, rightMin)
+    breakPoints(word, 0, word.length, hyphenation, leftMin, rightMin)
 
   // Slice variant: operate on `source[offset, offset + length)` without
   // allocating a substring. Allocates fresh scratch buffers internally; hot
@@ -123,7 +123,7 @@ object Hyphenation:
     var i = 0
 
     while i < length do
-      val c = source.charAt(offset + i)
+      val c = Primitive.charAt(source, offset + i)
       padded(i + 1) = if c >= 'A' && c <= 'Z' then (c + 32).toChar else c
       i += 1
 
@@ -250,7 +250,7 @@ object Hyphenation:
     var i = 0
 
     while i < length do
-      val c = source.charAt(offset + i)
+      val c = Primitive.charAt(source, offset + i)
       padded(i + 1) = if c >= 'A' && c <= 'Z' then (c + 32).toChar else c
       i += 1
 

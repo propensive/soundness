@@ -50,7 +50,9 @@ private[gossamer] object Levenshtein:
   private inline val Small = 100
 
   private inline def at(text: String, index: Int, fold: Boolean): Char =
-    if fold then Character.toUpperCase(text.charAt(index)) else text.charAt(index)
+    if fold
+    then Character.toUpperCase(Primitive.charAt(text, index))
+    else Primitive.charAt(text, index)
 
   def distance(left: String, right: String, sensitivity: CaseSensitivity): Int =
     sensitivity.folding match
@@ -132,7 +134,7 @@ private[gossamer] object Levenshtein:
     var i = 0
 
     while i < left.length do
-      val char = left.charAt(i)
+      val char = Primitive.charAt(left, i)
       var diagonal = row.readUnchecked(0)
       row(0) = i + 1
       j = 1
@@ -143,7 +145,9 @@ private[gossamer] object Levenshtein:
         val least = if above < beside then above + 1 else beside + 1
 
         val substitution =
-          if sensitivity.compare(char, right.charAt(j - 1)) then diagonal else diagonal + 1
+          if sensitivity.compare(char, Primitive.charAt(right, j - 1))
+          then diagonal
+          else diagonal + 1
 
         row(j) = if substitution < least then substitution else least
         diagonal = above
@@ -222,7 +226,7 @@ private[gossamer] object Levenshtein:
     var j = 0
 
     while j < n do
-      val same = index(text.charAt(start + j), 0)
+      val same = index(Primitive.charAt(text, start + j), 0)
       val diagonal = (((same & rises) + rises) ^ rises) | same | falls
       var up = falls | ~(diagonal | rises)
       var down = diagonal & rises
@@ -253,7 +257,7 @@ private[gossamer] object Levenshtein:
     var j = 0
 
     while j < n do
-      val char = text.charAt(start + j)
+      val char = Primitive.charAt(text, start + j)
       var upCarry = 1L
       var downCarry = 0L
       k = 0

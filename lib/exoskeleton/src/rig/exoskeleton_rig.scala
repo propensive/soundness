@@ -110,7 +110,7 @@ object rig:
 
     val home = tool.home
     val directory = tool.path.parent.lay(abort(Pane.Error(Pane.Error.Reason.ExecFailed)))(_.encode)
-    def quote(text: Text): Text = t"'${text.sub(t"'", t"'\\\\''")}'"
+    def quote(text: Text): Text = t"'${text.sub("'", "'\\\\''")}'"
 
     // Named methods, not lambdas: interpolating inside a lambda passed to a combinator runs the
     // interpolator's implicit search while the combinator's type is still uninstantiated,
@@ -118,11 +118,11 @@ object rig:
     def prefixed(rest: Text): Text = t"$directory:$rest"
     def assignment(variable: (Text, Text)): Text = t"${variable(0)}=${variable(1)}"
 
-    val path = environment.variable(t"PATH").lay(directory)(prefixed)
+    val path = environment.variable("PATH").lay(directory)(prefixed)
 
     val variables: List[(Text, Text)] =
-      val own = List(t"PATH" -> path, t"POWERSHELL_UPDATECHECK" -> t"Off")
-      val term = if terminal then List(t"TERM" -> t"xterm-256color") else Nil
+      val own = List("PATH" -> path, "POWERSHELL_UPDATECHECK" -> "Off")
+      val term = if terminal then List("TERM" -> "xterm-256color") else Nil
       (Enclave.scratch(home, tool.runtime).to[List] + own) + term
 
     // Writes a configuration file into `directory`, a path of names under the scratch home.
@@ -158,59 +158,60 @@ object rig:
 
     val invocation: List[Text] = shell match
       case Shell.Bash =>
-        val completions = List(t".local", t"share", t"bash-completion", t"completions")
+        val completions = List(".local", "share", "bash-completion", "completions")
         val source = t". ${quote(script(completions, tool.command))}"
 
-        val rc = write(List(t".rig"), t"bashrc", t"""PS1='> '
+        val rc = write(List(".rig"), "bashrc", t"""PS1='> '
           |_init_completion() { return 0; }
           |$source
           |bind "set show-all-if-ambiguous on"
           |bind "set show-all-if-unmodified on"
-          |""".s.stripMargin.tt)
+          |""".stripMargin)
 
-        List(t"bash", t"--rcfile", rc, t"-i")
+        List("bash", "--rcfile", rc, "-i")
 
       case Shell.Zsh =>
-        val functions = List(t".rig", t"functions")
+        val functions = List(".rig", "functions")
         val fpath = t"fpath+=(${quote(rig.directory(script(functions, t"_${tool.command}")))})"
 
-        val rc = write(List(t".rig", t"zsh"), t".zshrc", t"""PROMPT='> '
+        val rc = write(List(".rig", "zsh"), ".zshrc", t"""PROMPT='> '
           |RPROMPT=''
           |$fpath
           |autoload -Uz compinit
           |compinit -u -d ${quote(t"${home.encode}/.rig/zcompdump")}
-          |""".s.stripMargin.tt)
+          |""".stripMargin)
 
-        List(t"env", t"ZDOTDIR=${rig.directory(rc)}", t"zsh", t"-i")
+        List("env", t"ZDOTDIR=${rig.directory(rc)}", "zsh", "-i")
 
       case Shell.Fish =>
-        val completions = List(t".config", t"fish", t"completions")
+        val completions = List(".config", "fish", "completions")
         val source = t"source ${quote(script(completions, t"${tool.command}.fish"))}"
 
-        write(List(t".config", t"fish"), t"config.fish", t"""set -g fish_greeting ''
+        write(List(".config", "fish"), "config.fish", t"""set -g fish_greeting ''
           |function fish_prompt; echo -n '> '; end
           |function fish_right_prompt; end
           |$source
-          |""".s.stripMargin.tt)
+          |""".stripMargin)
 
-        List(t"fish", t"-i")
+        List("fish", "-i")
 
       case Shell.Powershell =>
-        val profile = write(List(t".rig"), t"profile.ps1", rig.powershell(tool.command))
-        List(t"pwsh", t"-NoLogo", t"-NoProfile", t"-NoExit", t"-File", profile)
+        val profile = write(List(".rig"), "profile.ps1", rig.powershell(tool.command))
+        List("pwsh", "-NoLogo", "-NoProfile", "-NoExit", "-File", profile)
 
     val assignments = variables.map(assignment)
-    Command((t"env" :: assignments) + invocation*)
+    Command(("env" :: assignments) + invocation*)
 
   // The directory part of a path.
-  def directory(path: Text): Text = Text(path.s.substring(0, path.s.lastIndexOf('/').max(0)).nn)
+  def directory(path: Text): Text =
+    Text(Primitive.substring(path, 0, Primitive.lastIndexOf(path, '/').max(0)))
 
   // Waits until the shell has started and loaded its configuration, then clears the screen, so a
   // test begins with a prompt alone. Every shell but PowerShell is asked to echo a marker, whose
   // appearance shows every line of its configuration has been processed.
   def ready(using pane: Pane)(using Monitor, Tactic[Pane.Error]): Unit =
     val shell = pane.shell.identifier
-    if !Pane.waitFor(_.starts(t">")) then abort(Pane.Error(Pane.Error.Reason.NotReady(shell)))
+    if !Pane.waitFor(_.starts(">")) then abort(Pane.Error(Pane.Error.Reason.NotReady(shell)))
 
     // The marker is short, so that neither it nor the command echoing it wraps in a narrow pane,
     // where no single line would match it; it need only be unlikely to appear by chance.
@@ -220,7 +221,7 @@ object rig:
 
       if !Pane.waitFor(_.trim == marker) then abort(Pane.Error(Pane.Error.Reason.NotReady(shell)))
 
-      Pane.attend(t"C-l")
+      Pane.attend("C-l")
 
   // A PowerShell profile giving a prompt of `> `, completing `command` on Tab through its own
   // completion protocol, and defining `_completions`, which prints each completion of a line as
@@ -271,4 +272,4 @@ object rig:
        |        { "$$n@@$$($$p[1])" } else { $$n }
        |    }
        |}
-       |""".stripMargin.tt
+       |""".stripMargin

@@ -62,10 +62,10 @@ object embedding:
   private def read(form: Form): Datum = form match
     case Form.Whole(value)    => Datum.Whole(value)
     case Form.Real(value)     => Datum.Real(value)
-    case Form.Integer(value)  => Datum.Words(value.tt)
-    case Form.Fraction(value) => Datum.Words(value.tt)
-    case Form.Decimal(digits) => Datum.Words(digits.tt)
-    case Form.Words(value)    => Datum.Words(value.tt)
+    case Form.Integer(value)  => Datum.Words(value)
+    case Form.Fraction(value) => Datum.Words(value)
+    case Form.Decimal(digits) => Datum.Words(digits)
+    case Form.Words(value)    => Datum.Words(value)
     case Form.Flag(value)     => Datum.Flag(value)
     case Form.Null            => Datum.Absent
     case Form.Absent          => Datum.Absent
@@ -80,7 +80,7 @@ object embedding:
 
   private def label(key: Form): Text = read(key) match
     case Datum.Words(text)  => text
-    case Datum.Whole(value) => java.lang.Long.toString(value).nn.tt
-    case Datum.Real(value)  => java.lang.Double.toString(value).nn.tt
-    case Datum.Flag(value)  => (if value then "true" else "false").tt
-    case _                  => "".tt
+    case Datum.Whole(value) => java.lang.Long.toString(value).nn
+    case Datum.Real(value)  => java.lang.Double.toString(value).nn
+    case Datum.Flag(value)  => if value then "true" else "false"
+    case _                  => ""

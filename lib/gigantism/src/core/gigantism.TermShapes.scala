@@ -165,12 +165,12 @@ trait TermShapes:
     extension (term: Failure)
       // The compiler's account of the failure, in the words it would use to report it.
       def explanation(using Quotes): Text =
-        Universal.cast[Implicits.SearchFailureType](term.tree.tpe).explanation(using context).tt
+        Universal.cast[Implicits.SearchFailureType](term.tree.tpe).explanation(using context)
 
       // The account which a diagnostic given, one that aborts with a message of its own
       // instead of being an instance, gave of the failure, if one was a candidate.
       def diagnosis(using Quotes): Optional[Text] = term.tree.tpe match
-        case failure: Implicits.DiagnosticFailure => failure.msg(using context).message.tt
+        case failure: Implicits.DiagnosticFailure => failure.msg(using context).message
         case _                                    => Unset
 
   // The shape of a term which is `new` of a type, before its constructor is applied; a new

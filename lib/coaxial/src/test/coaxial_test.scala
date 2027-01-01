@@ -59,7 +59,7 @@ object Tests extends Suite("sockets", m"Coaxial tests"):
 
     // A `Data` (`Array[Byte]^{}`) compares by reference, so byte-level assertions
     // go through `List[Byte]`.
-    def ascii(text: Text): Data = Array.unsafeFrozen(text.s.getBytes("US-ASCII").nn)
+    def ascii(text: Text): Data = Array.unsafeFrozen(Primitive.getBytes(text, "US-ASCII"))
     def bytes(data: Data): List[Byte] = data.to[List]
     def joined(stream: Chain[Data]): List[Byte] =
       stream.to[List].bind(_.to[List])
@@ -93,43 +93,43 @@ object Tests extends Suite("sockets", m"Coaxial tests"):
 
     suite(m"Transmissible serialization"):
       test(m"Data is transmitted as a single chunk"):
-        drained(summon[Data is Transmissible].serialize(ascii(t"abc")))
-      . assert(_ == bytes(ascii(t"abc")))
+        drained(summon[Data is Transmissible].serialize(ascii("abc")))
+      . assert(_ == bytes(ascii("abc")))
 
       test(m"A Chain[Data] is transmitted unchanged"):
-        val stream = Chain(ascii(t"ab"), ascii(t"cd"))
+        val stream = Chain(ascii("ab"), ascii("cd"))
         drained(summon[Chain[Data] is Transmissible].serialize(stream))
-      . assert(_ == bytes(ascii(t"abcd")))
+      . assert(_ == bytes(ascii("abcd")))
 
       test(m"Text is transmitted via its character encoding"):
-        drained(summon[Text is Transmissible].serialize(t"hello"))
-      . assert(_ == bytes(ascii(t"hello")))
+        drained(summon[Text is Transmissible].serialize("hello"))
+      . assert(_ == bytes(ascii("hello")))
 
       test(m"An Encodable value is transmitted via its Text encoding"):
         drained(summon[Port is Transmissible].serialize(Port.unsafe[Tcp](8080)))
-      . assert(_ == bytes(ascii(t"8080")))
+      . assert(_ == bytes(ascii("8080")))
 
       test(m"contramap adapts a Transmissible to a new source type"):
         val ints: Int is Transmissible = summon[Text is Transmissible].contramap[Int](_.show)
         drained(ints.serialize(42))
-      . assert(_ == bytes(ascii(t"42")))
+      . assert(_ == bytes(ascii("42")))
 
     suite(m"Ingressive deserialization"):
       test(m"Data is received as identity"):
-        bytes(Ingressive.bytes.deserialize(ascii(t"xyz")))
-      . assert(_ == bytes(ascii(t"xyz")))
+        bytes(Ingressive.bytes.deserialize(ascii("xyz")))
+      . assert(_ == bytes(ascii("xyz")))
 
       test(m"Text is received via its character encoding"):
-        Ingressive.text.deserialize(ascii(t"hello"))
-      . assert(_ == t"hello")
+        Ingressive.text.deserialize(ascii("hello"))
+      . assert(_ == "hello")
 
       test(m"A Decodable value is received via its Text decoding"):
-        Ingressive.decoder[Port].deserialize(ascii(t"443")).number
+        Ingressive.decoder[Port].deserialize(ascii("443")).number
       . assert(_ == 443)
 
       test(m"map adapts an Ingressive to a new result type"):
         val lengths: Int is Ingressive = Ingressive.text.map[Int](_.length)
-        lengths.deserialize(ascii(t"hello"))
+        lengths.deserialize(ascii("hello"))
       . assert(_ == 5)
 
     suite(m"Control state machine"):
@@ -148,28 +148,28 @@ object Tests extends Suite("sockets", m"Coaxial tests"):
       . assert(_ == true)
 
       test(m"Reply from Data stores the message bytes verbatim"):
-        bytes(Reply(ascii(t"hi"), 3).message)
-      . assert(_ == bytes(ascii(t"hi")))
+        bytes(Reply(ascii("hi"), 3).message)
+      . assert(_ == bytes(ascii("hi")))
 
       test(m"Conclude from Data stores the message bytes verbatim"):
-        bytes(Conclude(ascii(t"bye"), 3).message)
-      . assert(_ == bytes(ascii(t"bye")))
+        bytes(Conclude(ascii("bye"), 3).message)
+      . assert(_ == bytes(ascii("bye")))
 
       test(m"Continue and Reply are Interactive"):
-        (Continue(1).isInstanceOf[Interactive], Reply(ascii(t"x"), 1).isInstanceOf[Interactive])
+        (Continue(1).isInstanceOf[Interactive], Reply(ascii("x"), 1).isInstanceOf[Interactive])
       . assert(_ == (true, true))
 
       test(m"Conclude is not Interactive"):
-        Conclude(ascii(t"x"), 1).isInstanceOf[Interactive]
+        Conclude(ascii("x"), 1).isInstanceOf[Interactive]
       . assert(_ == false)
 
       test(m"Reply serializes a Transmissible (Text) message"):
-        bytes(Reply(t"hi", 1).message)
-      . assert(_ == bytes(ascii(t"hi")))
+        bytes(Reply("hi", 1).message)
+      . assert(_ == bytes(ascii("hi")))
 
       test(m"Conclude serializes a Transmissible (Text) message"):
-        bytes(Conclude(t"bye", 1).message)
-      . assert(_ == bytes(ascii(t"bye")))
+        bytes(Conclude("bye", 1).message)
+      . assert(_ == bytes(ascii("bye")))
 
     suite(m"UdpResponse"):
       test(m"Ignore is a distinct response"):
@@ -177,40 +177,40 @@ object Tests extends Suite("sockets", m"Coaxial tests"):
       . assert(_ == UdpResponse.Ignore)
 
       test(m"Reply carries its payload"):
-        UdpResponse.Reply(ascii(t"pong")) match
+        UdpResponse.Reply(ascii("pong")) match
           case UdpResponse.Reply(data) => bytes(data)
           case UdpResponse.Ignore      => Nil
-      . assert(_ == bytes(ascii(t"pong")))
+      . assert(_ == bytes(ascii("pong")))
 
     suite(m"Packet"):
       test(m"A Packet exposes its data, sender and port"):
-        val packet = Packet(ascii(t"payload"), ip"192.168.0.1", Port.unsafe[Udp](9999))
+        val packet = Packet(ascii("payload"), ip"192.168.0.1", Port.unsafe[Udp](9999))
         (bytes(packet.data), packet.sender, packet.port.number)
-      . assert(_ == (bytes(ascii(t"payload")), ip"192.168.0.1", 9999))
+      . assert(_ == (bytes(ascii("payload")), ip"192.168.0.1", 9999))
 
     suite(m"Uds"):
       test(m"A Uds endpoint pairs a socket with a path"):
-        val socket = Uds(t"/var/run/docker.sock")
-        socket.at(t"/info") == Uds.Endpoint(socket, t"/info")
+        val socket = Uds("/var/run/docker.sock")
+        socket.at("/info") == Uds.Endpoint(socket, "/info")
       . assert(_ == true)
 
     suite(m"Bind.Error"):
       test(m"PortInUse has a descriptive message"):
         Bind.Error.Reason.PortInUse.communicate.text
-      . assert(_ == t"another process is already bound to the port")
+      . assert(_ == "another process is already bound to the port")
 
       test(m"PermissionDenied has a descriptive message"):
         Bind.Error.Reason.PermissionDenied.communicate.text
-      . assert(_ == t"the user does not have permission to bind the port")
+      . assert(_ == "the user does not have permission to bind the port")
 
       test(m"AddressUnavailable has a descriptive message"):
         Bind.Error.Reason.AddressUnavailable.communicate.text
-      . assert(_ == t"the requested address is not available on this host")
+      . assert(_ == "the requested address is not available on this host")
 
       test(m"A Bind.Error incorporates its reason"):
         Bind.Error(Bind.Error.Reason.PortInUse).message.text
-      . assert(_ == t"the socket could not be bound because another process is already "+
-          t"bound to the port")
+      . assert(_ == "the socket could not be bound because another process is already "+
+          "bound to the port")
 
     supervise:
       suite(m"UDP server and client"):
@@ -220,7 +220,7 @@ object Tests extends Suite("sockets", m"Coaxial tests"):
 
           val handler = (packet: Packet) =>
             received.fulfill(packet.data.utf8)
-            UdpResponse.Reply(ascii(t"ack"))
+            UdpResponse.Reply(ascii("ack"))
 
           port.listen[Data](handler):
 
@@ -229,19 +229,19 @@ object Tests extends Suite("sockets", m"Coaxial tests"):
             // makes any type conform to `Unit`, the `Routable` overload is not
             // reachable by ascription, so its given is exercised directly here.
             val routable = summon[Udp.Port is Routable]
-            routable.transmit(routable.connect(port, Unset), zephyrine.Stream(ascii(t"ping")))
+            routable.transmit(routable.connect(port, Unset), zephyrine.Stream(ascii("ping")))
             received.await()
-        . assert(_ == t"ping")
+        . assert(_ == "ping")
 
       suite(m"TCP server and client"):
         test(m"A client reacts to the server's pushed message"):
           val port = Port[Tcp]()
-          port.listen[Data](socket => ascii(t"greeting")):
+          port.listen[Data](socket => ascii("greeting")):
             val received: Data = port.react(Data())[Data]: message =>
-              Conclude(ascii(t""), message)
+              Conclude(ascii(""), message)
 
             bytes(received)
-        . assert(_ == bytes(ascii(t"greeting")))
+        . assert(_ == bytes(ascii("greeting")))
 
         // Two sessions which do not nest: the second opened is used and closed first, and
         // each reads from its own server.
@@ -249,8 +249,8 @@ object Tests extends Suite("sockets", m"Coaxial tests"):
           val north = Port[Tcp]()
           val south = Port[Tcp]()
 
-          north.listen[Data](socket => ascii(t"Elsinore")):
-            south.listen[Data](socket => ascii(t"Inverness")):
+          north.listen[Data](socket => ascii("Elsinore")):
+            south.listen[Data](socket => ascii("Inverness")):
               import internetAccess.online
 
               Manager[Endpoint[Tcp.Port]].scope: manager ?=>
@@ -260,7 +260,7 @@ object Tests extends Suite("sockets", m"Coaxial tests"):
                 manager.close(second)
                 val earlier = manager.request(first)(connection => bytes(connection.source.memoize))
                 (earlier, later)
-        . assert(_ == (bytes(ascii(t"Elsinore")), bytes(ascii(t"Inverness"))))
+        . assert(_ == (bytes(ascii("Elsinore")), bytes(ascii("Inverness"))))
 
       suite(m"Port literals"):
         // A literal port is refined to its number, `Port over Tcp of 8080`; these only need to
@@ -269,11 +269,11 @@ object Tests extends Suite("sockets", m"Coaxial tests"):
           import internetAccess.online
           def duplex(): Unit = (ip"127.0.0.1" on tcp"8080").duplex(_ => ())
           def endpoint(): Data =
-            (ip"127.0.0.1" on tcp"8080").react(Data())[Data](Conclude(ascii(t""), _))
+            (ip"127.0.0.1" on tcp"8080").react(Data())[Data](Conclude(ascii(""), _))
 
-          def port(): Data = tcp"8080".react(Data())[Data](Conclude(ascii(t""), _))
+          def port(): Data = tcp"8080".react(Data())[Data](Conclude(ascii(""), _))
           (ip"127.0.0.1" on tcp"8080").show
-        . assert(_ == t"127.0.0.1:8080")
+        . assert(_ == "127.0.0.1:8080")
 
       suite(m"Unix domain socket server and client"):
         test(m"A server receives the bytes a client transmits"):
@@ -296,9 +296,9 @@ object Tests extends Suite("sockets", m"Coaxial tests"):
 
               // The ascription selects the `Serviceable` overload of `transmit`; the
               // client half-closes after sending, so the server reads to EOF.
-              val _: zephyrine.Stream[Data] over zephyrine.Credit = socket.transmit(t"request")
+              val _: zephyrine.Stream[Data] over zephyrine.Credit = socket.transmit("request")
               received.await()
-        . assert(_ == t"request")
+        . assert(_ == "request")
 
       suite(m"Duplex connections"):
         test(m"A Duplex sends and receives over a domain socket"):
@@ -320,7 +320,7 @@ object Tests extends Suite("sockets", m"Coaxial tests"):
             socket.listen[Data](handler):
 
               socket.duplex: duplex =>
-                duplex.send(zephyrine.Stream(ascii(t"ping")))
+                duplex.send(zephyrine.Stream(ascii("ping")))
 
                 // One refill window is the server's single reply.
                 val source = duplex.source
@@ -329,7 +329,7 @@ object Tests extends Suite("sockets", m"Coaxial tests"):
                   source.lend { region => range => region.materialize(range.capped(count)) }
 
                 bytes(data)
-        . assert(_ == bytes(ascii(t"ping")))
+        . assert(_ == bytes(ascii("ping")))
 
     supervise:
       suite(m"TLS server and client"):
@@ -337,7 +337,7 @@ object Tests extends Suite("sockets", m"Coaxial tests"):
 
         // Throwaway self-signed identities from the JDK's own `keytool`, so the test needs no
         // checked-in key material. PKCS#12 bytes, password `secret`.
-        val password: Text = t"secret"
+        val password: Text = "secret"
 
         def identity(name: Text): Data =
           import galilei.Local.pathOnLocal, systems.javaBaseSystem, strategies.throwUnsafely
@@ -346,15 +346,15 @@ object Tests extends Suite("sockets", m"Coaxial tests"):
 
           // Read into memory before the scratch directory holding the keystore is deleted.
           temporaryDirectory[Path on Local].open[Scratch](Read & Write): scratch ?=>
-            val file = java.nio.file.Path.of((scratch.stem / "identity.p12").encode.s).nn
+            val file = java.nio.file.Path.of((scratch.stem / "identity.p12").encode).nn
             val keytool = java.lang.System.getProperty("java.home").nn+"/bin/keytool"
 
             val process =
               ProcessBuilder
                 ( keytool, "-genkeypair", "-alias", "peer", "-keyalg", "EC", "-groupname",
-                  "secp256r1", "-dname", s"CN=${name.s}", "-validity", "1", "-storetype",
-                  "PKCS12", "-keystore", Universal.toString(file), "-storepass", password.s,
-                  "-keypass", password.s )
+                  "secp256r1", "-dname", s"CN=${name}", "-validity", "1", "-storetype",
+                  "PKCS12", "-keystore", Universal.toString(file), "-storepass", password,
+                  "-keypass", password )
               . directory(file.getParent.nn.toFile) // not the daemon's cwd, which may be gone
               . nn.redirectErrorStream(true).nn.start().nn
 
@@ -363,16 +363,16 @@ object Tests extends Suite("sockets", m"Coaxial tests"):
 
             // Reported here rather than as a missing file: `keytool`'s complaint is the diagnosis.
             if !java.nio.file.Files.exists(file)
-            then panic(m"keytool produced no keystore for $name: ${output.tt}")
+            then panic(m"keytool produced no keystore for $name: ${output}")
 
             Array.unsafeFrozen(java.nio.file.Files.readAllBytes(file).nn)
 
-        val keystore: Data = identity(t"coaxial-test")
+        val keystore: Data = identity("coaxial-test")
         val certificate: Data = Tls.certificate(keystore, password).or(Data())
         val fingerprint: Data = Tls.fingerprint(certificate)
 
         // A second identity, for a client that authenticates itself to the listener.
-        val clientStore: Data = identity(t"coaxial-client")
+        val clientStore: Data = identity("coaxial-client")
 
         val clientFingerprint: Data =
           Tls.fingerprint(Tls.certificate(clientStore, password).or(Data()))
@@ -391,8 +391,8 @@ object Tests extends Suite("sockets", m"Coaxial tests"):
           secure.listen[Data](message(_)):
             given client: Tls = clientTls
 
-            SecureEndpoint(t"127.0.0.1", port.number).duplex: duplex =>
-              duplex.send(zephyrine.Stream(ascii(t"ping")))
+            SecureEndpoint("127.0.0.1", port.number).duplex: duplex =>
+              duplex.send(zephyrine.Stream(ascii("ping")))
               bytes(message(duplex))
 
         // A refusal surfaces as a handshake exception on the client, or — under TLS 1.3, where
@@ -400,9 +400,9 @@ object Tests extends Suite("sockets", m"Coaxial tests"):
         // the listener closing the connection without replying.
         def outcome(serverTls: Tls, clientTls: Tls): Text =
           try
-            if exchange(serverTls, clientTls) == bytes(ascii(t"ping")) then t"connected"
-            else t"refused"
-          catch case error: Exception => t"refused"
+            if exchange(serverTls, clientTls) == bytes(ascii("ping")) then "connected"
+            else "refused"
+          catch case error: Exception => "refused"
 
         test(m"the keystore's certificate is found and fingerprinted"):
           (certificate.length > 0, fingerprint.length)
@@ -410,40 +410,40 @@ object Tests extends Suite("sockets", m"Coaxial tests"):
 
         test(m"a client pinning the server's certificate completes an exchange"):
           exchange(Tls.keyed(keystore, password), TlsAcceptance().pinning(fingerprint).tls())
-        . assert(_ == bytes(ascii(t"ping")))
+        . assert(_ == bytes(ascii("ping")))
 
         test(m"a client pinning a different fingerprint is refused"):
           val wrong: Data = Data.fill(32) { index => index.toByte }
           outcome(Tls.keyed(keystore, password), TlsAcceptance().pinning(wrong).tls())
-        . assert(_ == t"refused")
+        . assert(_ == "refused")
 
         test(m"a strict client rejects the self-signed server"):
           outcome(Tls.keyed(keystore, password), TlsAcceptance().tls())
-        . assert(_ == t"refused")
+        . assert(_ == "refused")
 
         test(m"peers pinning each other complete a mutually-authenticated exchange"):
           exchange
             ( TlsAcceptance().pinning(clientFingerprint).keyed(keystore, password, mutual = true),
               TlsAcceptance().pinning(fingerprint).keyed(clientStore, password) )
-        . assert(_ == bytes(ascii(t"ping")))
+        . assert(_ == bytes(ascii("ping")))
 
         test(m"a mutual listener refuses a client presenting a different identity"):
           outcome
             ( TlsAcceptance().pinning(clientFingerprint).keyed(keystore, password, mutual = true),
               TlsAcceptance().pinning(fingerprint).keyed(keystore, password) )
-        . assert(_ == t"refused")
+        . assert(_ == "refused")
 
         test(m"a mutual listener refuses a client presenting no certificate"):
           outcome
             ( TlsAcceptance().pinning(clientFingerprint).keyed(keystore, password, mutual = true),
               TlsAcceptance().pinning(fingerprint).tls() )
-        . assert(_ == t"refused")
+        . assert(_ == "refused")
 
         test(m"a listener that is not mutual still admits a client without a certificate"):
           outcome
             ( TlsAcceptance().pinning(clientFingerprint).keyed(keystore, password),
               TlsAcceptance().pinning(fingerprint).tls() )
-        . assert(_ == t"connected")
+        . assert(_ == "connected")
 
     suite(m"TLS identities chosen by name"):
       import cloaks.heapCloak, providers.javaBaseProvider, chronometries.unixChronometry
@@ -452,107 +452,107 @@ object Tests extends Suite("sockets", m"Coaxial tests"):
       def mint(names: List[Text]): Tls.Identity =
         val key = PrivateKey.generate[Ecdsa[256]]()
         val period = Instant(1_700_000_000_000L) ~ Instant(4_000_000_000_000L)
-        val subject = Distinguished(commonName = t"globe")
+        val subject = Distinguished(commonName = "globe")
 
         val certificate =
           Certificate.selfSigned(subject, key, period, BigInt(1), alternatives = names)
 
         Tls.Identity.certified(key, List(certificate))
 
-      val elsinore = mint(List(t"elsinore.example", t"www.elsinore.example"))
-      val verona = mint(List(t"*.verona.example"))
+      val elsinore = mint(List("elsinore.example", "www.elsinore.example"))
+      val verona = mint(List("*.verona.example"))
       val anonymous = mint(Nil)
-      val fallback = mint(List(t"localhost"))
+      val fallback = mint(List("localhost"))
 
       test(m"an identity's names are its certificate's alternative names"):
         elsinore.names
-      . assert(_ == List(t"elsinore.example", t"www.elsinore.example"))
+      . assert(_ == List("elsinore.example", "www.elsinore.example"))
 
       test(m"an identity's names are read in lower case"):
-        mint(List(t"Elsinore.Example")).names
-      . assert(_ == List(t"elsinore.example"))
+        mint(List("Elsinore.Example")).names
+      . assert(_ == List("elsinore.example"))
 
       test(m"an identity whose certificate has no alternative names has no names"):
         anonymous.names
       . assert(_ == Nil)
 
       test(m"an identity covers the names its certificate carries, whatever their case"):
-        List(t"elsinore.example", t"WWW.Elsinore.Example", t"dunsinane.example")
+        List("elsinore.example", "WWW.Elsinore.Example", "dunsinane.example")
         . map(elsinore.covers(_))
       . assert(_ == List(true, true, false))
 
       test(m"a wildcard covers exactly one more label"):
         List
-          ( t"www.verona.example", t"verona.example", t"juliet.capulet.verona.example",
-            t"wwwverona.example", t"example", t"*.verona.example" )
+          ( "www.verona.example", "verona.example", "juliet.capulet.verona.example",
+            "wwwverona.example", "example", "*.verona.example" )
         . map(verona.covers(_))
       . assert(_ == List(true, false, false, false, false, true))
 
       test(m"an identity suits the kind of key it holds, and no other"):
-        List(t"EC", t"ec", t"RSA", t"EdDSA").map(elsinore.suits(_))
+        List("EC", "ec", "RSA", "EdDSA").map(elsinore.suits(_))
       . assert(_ == List(true, true, false, false))
 
       test(m"an empty store serves no name"):
         val store = Tls.Identities()
-        (store.serves(t"elsinore.example"), store.select(t"elsinore.example", t"EC").present)
+        (store.serves("elsinore.example"), store.select("elsinore.example", "EC").present)
       . assert(_ == (false, false))
 
       test(m"a name is given the identity registered under it"):
         val store = Tls.Identities()
         store(host"dunsinane.example") = elsinore
-        store.select(t"dunsinane.example", t"EC").lay(false)(Universal.eq(_, elsinore))
+        store.select("dunsinane.example", "EC").lay(false)(Universal.eq(_, elsinore))
       . assert(identity)
 
       test(m"a registered name is found whatever its case"):
         val store = Tls.Identities()
         store(host"dunsinane.example") = elsinore
-        store.select(t"DUNSINANE.example", t"EC").lay(false)(Universal.eq(_, elsinore))
+        store.select("DUNSINANE.example", "EC").lay(false)(Universal.eq(_, elsinore))
       . assert(identity)
 
       test(m"a registered identity serves the other names its certificate covers"):
         val store = Tls.Identities()
         store(host"elsinore.example") = elsinore
-        store.select(t"www.elsinore.example", t"EC").lay(false)(Universal.eq(_, elsinore))
+        store.select("www.elsinore.example", "EC").lay(false)(Universal.eq(_, elsinore))
       . assert(identity)
 
       test(m"an added identity serves the names its certificate covers and no others"):
         val store = Tls.Identities()
         store.add(verona)
-        List(t"www.verona.example", t"verona.example").map(store.serves(_))
+        List("www.verona.example", "verona.example").map(store.serves(_))
       . assert(_ == List(true, false))
 
       test(m"a dropped identity serves nothing"):
         val store = Tls.Identities()
         store.add(verona)
         store.drop(verona)
-        store.serves(t"www.verona.example")
+        store.serves("www.verona.example")
       . assert(!_)
 
       test(m"the name registered outranks a certificate which covers it"):
         val store = Tls.Identities()
         store.add(verona)
         store(host"www.verona.example") = elsinore
-        store.select(t"www.verona.example", t"EC").lay(false)(Universal.eq(_, elsinore))
+        store.select("www.verona.example", "EC").lay(false)(Universal.eq(_, elsinore))
       . assert(identity)
 
       test(m"the fallback is given for a name nothing covers, and for no name"):
         val store = Tls.Identities(fallback)
         store(host"elsinore.example") = elsinore
 
-        List(store.select(t"arden.example", t"EC"), store.select(Unset, t"EC"))
+        List(store.select("arden.example", "EC"), store.select(Unset, "EC"))
         . map(_.lay(false)(Universal.eq(_, fallback)))
       . assert(_ == List(true, true))
 
       test(m"without a fallback, no name is given nothing"):
         val store = Tls.Identities()
         store(host"elsinore.example") = elsinore
-        store.select(Unset, t"EC").present
+        store.select(Unset, "EC").present
       . assert(!_)
 
       test(m"a handshake for a kind of key no identity holds is given nothing"):
         val store = Tls.Identities(fallback)
         store(host"elsinore.example") = elsinore
-        store.select(t"elsinore.example", t"RSA").present
+        store.select("elsinore.example", "RSA").present
       . assert(!_)
 
       test(m"the identity registered under a name is read back, and removed"):
@@ -560,7 +560,7 @@ object Tests extends Suite("sockets", m"Coaxial tests"):
         store(host"elsinore.example") = elsinore
         val found = store(host"elsinore.example").lay(false)(Universal.eq(_, elsinore))
         val removed = store.remove(host"elsinore.example").lay(false)(Universal.eq(_, elsinore))
-        (found, removed, store(host"elsinore.example").present, store.serves(t"elsinore.example"))
+        (found, removed, store(host"elsinore.example").present, store.serves("elsinore.example"))
       . assert(_ == (true, true, false, false))
 
       test(m"removing a name which was not registered gives nothing"):
@@ -572,14 +572,14 @@ object Tests extends Suite("sockets", m"Coaxial tests"):
         store.fallback = elsinore
         val replaced = store.fallback.lay(false)(Universal.eq(_, elsinore))
         store.fallback = Unset
-        (replaced, store.fallback.present, store.serves(t"arden.example"))
+        (replaced, store.fallback.present, store.serves("arden.example"))
       . assert(_ == (true, false, false))
 
       test(m"a replaced identity is still answered for by the alias it was chosen under"):
         val store = Tls.Identities()
         store(host"elsinore.example") = elsinore
-        val alias = store.select(t"elsinore.example", t"EC").lay(t"")(_.alias)
-        store(host"elsinore.example") = mint(List(t"elsinore.example"))
+        val alias = store.select("elsinore.example", "EC").lay("")(_.alias)
+        store(host"elsinore.example") = mint(List("elsinore.example"))
         store.known(alias).lay(false)(Universal.eq(_, elsinore))
       . assert(identity)
 
@@ -589,7 +589,7 @@ object Tests extends Suite("sockets", m"Coaxial tests"):
         val alias = elsinore.alias
 
         List.range(0, 300).each: _ =>
-          store(host"elsinore.example") = mint(List(t"elsinore.example"))
+          store(host"elsinore.example") = mint(List("elsinore.example"))
 
         store.known(alias).present
       . assert(!_)
@@ -600,7 +600,7 @@ object Tests extends Suite("sockets", m"Coaxial tests"):
         store(host"www.elsinore.example") = elsinore
 
         List.range(0, 300).each: _ =>
-          store(host"elsinore.example") = mint(List(t"elsinore.example"))
+          store(host"elsinore.example") = mint(List("elsinore.example"))
 
         store.known(elsinore.alias).lay(false)(Universal.eq(_, elsinore))
       . assert(identity)
@@ -619,7 +619,7 @@ object Tests extends Suite("sockets", m"Coaxial tests"):
         val store = Tls.Identities()
         store(host"elsinore.example") = elsinore
         val parameters = javax.net.ssl.SSLParameters()
-        Tls.keyed(store).copy(versions = List(t"TLSv1.3"), mutual = true).constrain(parameters)
+        Tls.keyed(store).copy(versions = List("TLSv1.3"), mutual = true).constrain(parameters)
         val matcher = parameters.getSNIMatchers.nn.iterator.nn.next().nn
 
         ( matcher.matches(javax.net.ssl.SNIHostName("elsinore.example")),
@@ -665,12 +665,12 @@ object Tests extends Suite("sockets", m"Coaxial tests"):
 
         test(m"A datagram exchange returns the server's reply"):
           val port = Port[Udp]()
-          val handler = (packet: Packet) => UdpResponse.Reply(ascii(t"pong"))
+          val handler = (packet: Packet) => UdpResponse.Reply(ascii("pong"))
 
           port.listen[Data](handler):
-            backend.exchangeUdp(Localhost on port, Unset, List(Socket.Option.Timeout(2000)), ascii(t"ping"))
+            backend.exchangeUdp(Localhost on port, Unset, List(Socket.Option.Timeout(2000)), ascii("ping"))
             . data.utf8
-        . assert(_ == t"pong")
+        . assert(_ == "pong")
 
         test(m"A group made with a literal port can be subscribed to"):
           import socketOptions.multicastLoopSocketOption
@@ -679,10 +679,10 @@ object Tests extends Suite("sockets", m"Coaxial tests"):
           // Compiled, not run: joining the real mDNS group is not the test's business.
           def announce(): Unit =
             group.subscribe(packet => Multicast.Reply.Group(packet.data)):
-              summon[Multicast.Subscription].send(ascii(t"hello"))
+              summon[Multicast.Subscription].send(ascii("hello"))
 
           group.show
-        . assert(_ == t"224.0.0.251:5353")
+        . assert(_ == "224.0.0.251:5353")
 
         // Aspirational: both tests need the host's multicast route to loop the group traffic
         // back, which a VPN tunnel owning that route prevents (the send fails, or the packet
@@ -696,15 +696,15 @@ object Tests extends Suite("sockets", m"Coaxial tests"):
             val multicast = Multicast(ip"239.255.77.77", Port[Udp]())
 
             // Vacuous on a host with no multicast-capable interface.
-            if Multicast.interfaces(Unset) == Nil then t"hello" else
+            if Multicast.interfaces(Unset) == Nil then "hello" else
               val handler = (packet: Packet) =>
                 received.fulfill(packet.data.utf8)
                 Multicast.Reply.Ignore
 
               multicast.subscribe(handler):
-                summon[Multicast.Subscription].send(ascii(t"hello"))
+                summon[Multicast.Subscription].send(ascii("hello"))
                 received.await(15000L)
-          . assert(_ == t"hello")
+          . assert(_ == "hello")
 
           test(m"A multicast subscription can answer one sender by unicast"):
             import socketOptions.multicastLoopSocketOption
@@ -714,16 +714,16 @@ object Tests extends Suite("sockets", m"Coaxial tests"):
 
             // The subscription's own looped-back "ping" is answered by unicast to its sender, which
             // is the subscription itself, so the "pong" arrives as a second packet.
-            if Multicast.interfaces(Unset) == Nil then t"pong" else
+            if Multicast.interfaces(Unset) == Nil then "pong" else
               val handler = (packet: Packet) =>
-                if packet.data.utf8 == t"ping" then Multicast.Reply.Unicast(ascii(t"pong")) else
+                if packet.data.utf8 == "ping" then Multicast.Reply.Unicast(ascii("pong")) else
                   received.fulfill(packet.data.utf8)
                   Multicast.Reply.Ignore
 
               multicast.subscribe(handler):
-                summon[Multicast.Subscription].send(ascii(t"ping"))
+                summon[Multicast.Subscription].send(ascii("ping"))
                 received.await(15000L)
-          . assert(_ == t"pong")
+          . assert(_ == "pong")
 
         val example = dns"example.com"
         val question = Dns.Question(example, Dns.Type.A)
@@ -776,7 +776,7 @@ object Tests extends Suite("sockets", m"Coaxial tests"):
 
           port.listen[Data](handler):
             capture[Socket.Error]:
-              backend.exchangeUdp(Localhost on port, Unset, List(Socket.Option.Timeout(200)), ascii(t"ping"))
+              backend.exchangeUdp(Localhost on port, Unset, List(Socket.Option.Timeout(200)), ascii("ping"))
             . reason
         . assert(_ == Socket.Error.Reason.Timeout)
 
@@ -828,9 +828,9 @@ object Tests extends Suite("sockets", m"Coaxial tests"):
 
     suite(m"Native-rendering coverage"):
       test(m"coaxial's types inspect natively"):
-        Inspectable.fallbacks(Uds(t"/tmp/example.sock").inspect)
+        Inspectable.fallbacks(Uds("/tmp/example.sock").inspect)
       . assert(_ == Nil)
 
       test(m"A domain socket shows its path, marked as an endpoint"):
-        Uds(t"/tmp/example.sock").inspect
-      . assert(_ == t"⇄/tmp/example.sock")
+        Uds("/tmp/example.sock").inspect
+      . assert(_ == "⇄/tmp/example.sock")

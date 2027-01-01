@@ -47,161 +47,161 @@ object SwitchData:
 
   private def subjects(from: Array[Text]^{}): Array[Text]^{} =
     val random = new java.util.Random(2718281828L)
-    Array.tabulate(size) { index => new String(from(random.nextInt(from.length)).s).tt }
+    Array.tabulate(size) { index => new String(from(random.nextInt(from.length))) }
 
   val cssEvenNames: Array[Text]^{} =
     Array
       (
-        t"length", t"percentage", t"number", t"number-token", t"integer", t"angle", t"time",
-        t"resolution", t"frequency", t"flex", t"ratio", t"declaration-value", t"any-value",
-        t"dimension", t"dimension-token", t"string", t"string-token", t"url", t"url-token",
-        t"hex-color", t"hash-token", t"custom-ident", t"ident", t"ident-token", t"dashed-ident",
-        t"custom-property-name" )
+        "length", "percentage", "number", "number-token", "integer", "angle", "time",
+        "resolution", "frequency", "flex", "ratio", "declaration-value", "any-value",
+        "dimension", "dimension-token", "string", "string-token", "url", "url-token",
+        "hex-color", "hash-token", "custom-ident", "ident", "ident-token", "dashed-ident",
+        "custom-property-name" )
 
   val cssEven: Array[Text]^{} = subjects(cssEvenNames)
 
   val svgEvenNames: Array[Text]^{} =
     Array
       (
-        t"rect", t"circle", t"ellipse", t"path", t"g", t"polyline", t"polygon", t"text" )
+        "rect", "circle", "ellipse", "path", "g", "polyline", "polygon", "text" )
 
   val svgEven: Array[Text]^{} = subjects(svgEvenNames)
 
   val svgUsualNames: Array[Text]^{} =
     Array.from:
-        scala.List.fill(50)(t"path") ++ scala.List.fill(20)(t"g") ++
-        scala.List.fill(10)(t"rect") ++ scala.List.fill(8)(t"circle") ++
-        scala.List.fill(6)(t"text") ++ scala.List.fill(2)(t"polyline") ++
-        scala.List.fill(2)(t"polygon") ++ scala.List.fill(2)(t"ellipse")
+        scala.List.fill(50)("path") ++ scala.List.fill(20)("g") ++
+        scala.List.fill(10)("rect") ++ scala.List.fill(8)("circle") ++
+        scala.List.fill(6)("text") ++ scala.List.fill(2)("polyline") ++
+        scala.List.fill(2)("polygon") ++ scala.List.fill(2)("ellipse")
 
   val svgUsual: Array[Text]^{} = subjects(svgUsualNames)
 
   val httpUsualNames: Array[Text]^{} =
     Array.from:
-        scala.List.fill(60)(t"GET") ++ scala.List.fill(25)(t"POST") ++
-        scala.List.fill(5)(t"PUT") ++ scala.List.fill(5)(t"DELETE") ++
-        scala.List.fill(3)(t"HEAD") ++ scala.List.fill(2)(t"OPTIONS")
+        scala.List.fill(60)("GET") ++ scala.List.fill(25)("POST") ++
+        scala.List.fill(5)("PUT") ++ scala.List.fill(5)("DELETE") ++
+        scala.List.fill(3)("HEAD") ++ scala.List.fill(2)("OPTIONS")
 
   val httpUsual: Array[Text]^{} = subjects(httpUsualNames)
 
   val fontEvenNames: Array[Text]^{} =
     Array
       (
-        t"Arial", t"ArialMT", t"Arial-BoldMT", t"Arial-ItalicMT", t"Arial-BoldItalicMT",
-        t"TimesNewRomanPSMT", t"TimesNewRomanPS-BoldMT", t"TimesNewRomanPS-ItalicMT",
-        t"TimesNewRomanPS-BoldItalicMT", t"CourierNew", t"CourierNewPSMT",
-        t"CourierNewPS-BoldMT", t"CourierNewPS-ItalicMT", t"CourierNewPS-BoldItalicMT" )
+        "Arial", "ArialMT", "Arial-BoldMT", "Arial-ItalicMT", "Arial-BoldItalicMT",
+        "TimesNewRomanPSMT", "TimesNewRomanPS-BoldMT", "TimesNewRomanPS-ItalicMT",
+        "TimesNewRomanPS-BoldItalicMT", "CourierNew", "CourierNewPSMT",
+        "CourierNewPS-BoldMT", "CourierNewPS-ItalicMT", "CourierNewPS-BoldItalicMT" )
 
   val fontEven: Array[Text]^{} = subjects(fontEvenNames)
 
   def cssSwitched(label: Text): Int = label.switch:
-    case t"length" => 1
-    case t"percentage" => 2
-    case t"number" | t"number-token" | t"integer" => 3
-    case t"angle" => 4
-    case t"time" => 5
-    case t"resolution" => 6
-    case t"frequency" => 7
-    case t"flex" => 8
-    case t"ratio" => 9
-    case t"declaration-value" | t"any-value" => 10
-    case t"dimension" | t"dimension-token" => 11
-    case t"string" | t"string-token" => 12
-    case t"url" | t"url-token" => 13
-    case t"hex-color" | t"hash-token" => 14
-    case t"custom-ident" | t"ident" | t"ident-token" | t"dashed-ident" | t"custom-property-name" => 15
+    case "length" => 1
+    case "percentage" => 2
+    case "number" | "number-token" | "integer" => 3
+    case "angle" => 4
+    case "time" => 5
+    case "resolution" => 6
+    case "frequency" => 7
+    case "flex" => 8
+    case "ratio" => 9
+    case "declaration-value" | "any-value" => 10
+    case "dimension" | "dimension-token" => 11
+    case "string" | "string-token" => 12
+    case "url" | "url-token" => 13
+    case "hex-color" | "hash-token" => 14
+    case "custom-ident" | "ident" | "ident-token" | "dashed-ident" | "custom-property-name" => 15
     case _ => 0
 
   def cssMatched(label: Text): Int = label match
-    case t"length" => 1
-    case t"percentage" => 2
-    case t"number" | t"number-token" | t"integer" => 3
-    case t"angle" => 4
-    case t"time" => 5
-    case t"resolution" => 6
-    case t"frequency" => 7
-    case t"flex" => 8
-    case t"ratio" => 9
-    case t"declaration-value" | t"any-value" => 10
-    case t"dimension" | t"dimension-token" => 11
-    case t"string" | t"string-token" => 12
-    case t"url" | t"url-token" => 13
-    case t"hex-color" | t"hash-token" => 14
-    case t"custom-ident" | t"ident" | t"ident-token" | t"dashed-ident" | t"custom-property-name" => 15
+    case "length" => 1
+    case "percentage" => 2
+    case "number" | "number-token" | "integer" => 3
+    case "angle" => 4
+    case "time" => 5
+    case "resolution" => 6
+    case "frequency" => 7
+    case "flex" => 8
+    case "ratio" => 9
+    case "declaration-value" | "any-value" => 10
+    case "dimension" | "dimension-token" => 11
+    case "string" | "string-token" => 12
+    case "url" | "url-token" => 13
+    case "hex-color" | "hash-token" => 14
+    case "custom-ident" | "ident" | "ident-token" | "dashed-ident" | "custom-property-name" => 15
     case _ => 0
 
   def svgSwitched(label: Text): Int = label.switch:
-    case t"rect" => 1
-    case t"circle" => 2
-    case t"ellipse" => 3
-    case t"path" => 4
-    case t"g" => 5
-    case t"polyline" => 6
-    case t"polygon" => 7
-    case t"text" => 8
+    case "rect" => 1
+    case "circle" => 2
+    case "ellipse" => 3
+    case "path" => 4
+    case "g" => 5
+    case "polyline" => 6
+    case "polygon" => 7
+    case "text" => 8
     case _ => 0
 
   def svgMatched(label: Text): Int = label match
-    case t"rect" => 1
-    case t"circle" => 2
-    case t"ellipse" => 3
-    case t"path" => 4
-    case t"g" => 5
-    case t"polyline" => 6
-    case t"polygon" => 7
-    case t"text" => 8
+    case "rect" => 1
+    case "circle" => 2
+    case "ellipse" => 3
+    case "path" => 4
+    case "g" => 5
+    case "polyline" => 6
+    case "polygon" => 7
+    case "text" => 8
     case _ => 0
 
   def httpSwitched(label: Text): Int = label.switch:
-    case t"HEAD" => 1
-    case t"POST" => 2
-    case t"PUT" => 3
-    case t"DELETE" => 4
-    case t"CONNECT" => 5
-    case t"OPTIONS" => 6
-    case t"TRACE" => 7
-    case t"PATCH" => 8
+    case "HEAD" => 1
+    case "POST" => 2
+    case "PUT" => 3
+    case "DELETE" => 4
+    case "CONNECT" => 5
+    case "OPTIONS" => 6
+    case "TRACE" => 7
+    case "PATCH" => 8
     case _ => 0
 
   def httpMatched(label: Text): Int = label match
-    case t"HEAD" => 1
-    case t"POST" => 2
-    case t"PUT" => 3
-    case t"DELETE" => 4
-    case t"CONNECT" => 5
-    case t"OPTIONS" => 6
-    case t"TRACE" => 7
-    case t"PATCH" => 8
+    case "HEAD" => 1
+    case "POST" => 2
+    case "PUT" => 3
+    case "DELETE" => 4
+    case "CONNECT" => 5
+    case "OPTIONS" => 6
+    case "TRACE" => 7
+    case "PATCH" => 8
     case _ => 0
 
   def fontSwitched(label: Text): Int = label.switch:
-    case t"Arial" | t"ArialMT" => 1
-    case t"Arial-BoldMT" => 2
-    case t"Arial-ItalicMT" => 3
-    case t"Arial-BoldItalicMT" => 4
-    case t"TimesNewRomanPSMT" => 5
-    case t"TimesNewRomanPS-BoldMT" => 6
-    case t"TimesNewRomanPS-ItalicMT" => 7
-    case t"TimesNewRomanPS-BoldItalicMT" => 8
-    case t"CourierNew" | t"CourierNewPSMT" => 9
-    case t"CourierNewPS-BoldMT" => 10
-    case t"CourierNewPS-ItalicMT" => 11
-    case t"CourierNewPS-BoldItalicMT" => 12
+    case "Arial" | "ArialMT" => 1
+    case "Arial-BoldMT" => 2
+    case "Arial-ItalicMT" => 3
+    case "Arial-BoldItalicMT" => 4
+    case "TimesNewRomanPSMT" => 5
+    case "TimesNewRomanPS-BoldMT" => 6
+    case "TimesNewRomanPS-ItalicMT" => 7
+    case "TimesNewRomanPS-BoldItalicMT" => 8
+    case "CourierNew" | "CourierNewPSMT" => 9
+    case "CourierNewPS-BoldMT" => 10
+    case "CourierNewPS-ItalicMT" => 11
+    case "CourierNewPS-BoldItalicMT" => 12
     case _ => 0
 
   def fontMatched(label: Text): Int = label match
-    case t"Arial" | t"ArialMT" => 1
-    case t"Arial-BoldMT" => 2
-    case t"Arial-ItalicMT" => 3
-    case t"Arial-BoldItalicMT" => 4
-    case t"TimesNewRomanPSMT" => 5
-    case t"TimesNewRomanPS-BoldMT" => 6
-    case t"TimesNewRomanPS-ItalicMT" => 7
-    case t"TimesNewRomanPS-BoldItalicMT" => 8
-    case t"CourierNew" | t"CourierNewPSMT" => 9
-    case t"CourierNewPS-BoldMT" => 10
-    case t"CourierNewPS-ItalicMT" => 11
-    case t"CourierNewPS-BoldItalicMT" => 12
+    case "Arial" | "ArialMT" => 1
+    case "Arial-BoldMT" => 2
+    case "Arial-ItalicMT" => 3
+    case "Arial-BoldItalicMT" => 4
+    case "TimesNewRomanPSMT" => 5
+    case "TimesNewRomanPS-BoldMT" => 6
+    case "TimesNewRomanPS-ItalicMT" => 7
+    case "TimesNewRomanPS-BoldItalicMT" => 8
+    case "CourierNew" | "CourierNewPSMT" => 9
+    case "CourierNewPS-BoldMT" => 10
+    case "CourierNewPS-ItalicMT" => 11
+    case "CourierNewPS-BoldItalicMT" => 12
     case _ => 0
 
   def cssEvenSwitched(): Int =

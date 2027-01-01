@@ -62,12 +62,12 @@ object internal2:
         case prefixes: (Prefixes `on` `units`) =>
           val prefix = prefixes.select(quantity.value)
           val scaled = quantity.value/math.pow(prefix.base.toDouble, prefix.exponent.toDouble)
-          t"$scaled ${prefix.symbol.tt}${Quantity.expressUnits(units)}"
+          t"$scaled ${prefix.symbol}${Quantity.expressUnits(units)}"
 
         case prefixes: Prefixes =>
           val prefix = prefixes.select(quantity.value)
           val scaled = quantity.value/math.pow(prefix.base.toDouble, prefix.exponent.toDouble)
-          t"$scaled ${prefix.symbol.tt}${Quantity.expressUnits(units)}"
+          t"$scaled ${prefix.symbol}${Quantity.expressUnits(units)}"
 
         case _ =>
           t"${quantity.value} ${Quantity.expressUnits(units)}"

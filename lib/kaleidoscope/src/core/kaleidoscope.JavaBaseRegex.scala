@@ -50,7 +50,7 @@ object JavaBaseRegex:
     def matches(regex: Regex, text: Text)(using scanner: Scanner^): Boolean =
       scanner.nextStart match
         case index: Int =>
-          val matcher = regex.javaPattern.matcher(text.s).nn
+          val matcher = regex.javaPattern.matcher(text).nn
           val found = matcher.find(index)
 
           if found then
@@ -60,17 +60,17 @@ object JavaBaseRegex:
           found
 
         case _ =>
-          regex.javaPattern.matcher(text.s).nn.matches
+          regex.javaPattern.matcher(text).nn.matches
 
     def seek(regex: Regex, input: Text, start: Ordinal): Optional[Interval] =
-      val matcher: jur.Matcher = regex.javaPattern.matcher(input.s).nn
+      val matcher: jur.Matcher = regex.javaPattern.matcher(input).nn
       if matcher.find(start.n0) then Interval.zerary(matcher.start, matcher.end) else Unset
 
     def search(regex: Regex, input: Text, start: Ordinal, overlap: Boolean): Chain[Interval] =
-      val matcher: jur.Matcher = regex.javaPattern.matcher(input.s).nn
+      val matcher: jur.Matcher = regex.javaPattern.matcher(input).nn
 
       def recur(offset: Int): Chain[Interval] =
-        if offset > input.s.length then Chain()
+        if offset > Primitive.length(input) then Chain()
         else if matcher.find(offset)
         then
           Interval.zerary(matcher.start, matcher.end) #::
@@ -84,7 +84,7 @@ object JavaBaseRegex:
     private[kaleidoscope] def matchGroups(regex: Regex, text: Text)(using scanner: Scanner^)
     :   Option[Array[List[Text | Char] | Optional[Text | Char]]^{}] =
 
-      val matcher: jur.Matcher = regex.javaPattern.matcher(text.s).nn
+      val matcher: jur.Matcher = regex.javaPattern.matcher(text).nn
 
 
       def recur
@@ -104,15 +104,15 @@ object JavaBaseRegex:
                 if group.charMatcher then
                   if group.quantifier.unitary then matchedText.head :: matches
                   else if group.quantifier == Regex.Quantifier.Between(0, 1)
-                  then matchedText.headOption.optional :: matches
-                  else matchedText.toCharArray.nn.iterator.to(List) :: matches
+                  then matchedText.stdlib.headOption.optional :: matches
+                  else Primitive.toCharArray(matchedText).iterator.to(List) :: matches
                 else
 
-                if group.quantifier.unitary then matcher.group(s"g$index").nn.tt :: matches
+                if group.quantifier.unitary then matcher.group(s"g$index").nn :: matches
                 else if group.charClass then
-                  matchedText.toCharArray.nn.iterator.to(List) :: matches
+                  Primitive.toCharArray(matchedText).iterator.to(List) :: matches
                 else
-                  val subpattern = regex.pattern.s.substring(group.start, group.end).nn
+                  val subpattern = Primitive.substring(regex.pattern, group.start, group.end)
 
                   val compiled = Regex.compiled(subpattern)
 
@@ -120,7 +120,7 @@ object JavaBaseRegex:
                   var submatches: List[Text] = Nil
 
                   while submatcher.find()
-                  do submatches ::= submatcher.toMatchResult.nn.group(0).nn.tt
+                  do submatches ::= submatcher.toMatchResult.nn.group(0).nn
 
                   if group.quantifier == Regex.Quantifier.Between(0, 1)
                   then submatches.head :: matches

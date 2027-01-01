@@ -30,9 +30,32 @@
 ┃                                                                                                  ┃
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
                                                                                                   */
-package gossamer
+package anticipation
 
-import anticipation.*
+// Text is a string: one type with two names. Under `-Zbare-string` a string has none of Java's
+// methods as members, so what may be called on one is what Soundness gives it, and the
+// instances of a typeclass for it are in that typeclass's companion.
+type Text = String
 
-case class SimpleTExtractor(text: Text):
-  def unapply(scrutinee: Text): Boolean = text == scrutinee
+// The ways to make a text of something else.
+object Text:
+  // Inline, so that the text of a constant is that constant, as a macro reads it.
+  inline def apply(inline string: String): Text = string
+  def apply(chars: Array[Char]^{}): Text = String(Universal.cast[scala.Array[Char]](chars))
+
+  def apply(bytes: Array[Byte]^{}): Text =
+    Strings.ascii(Universal.cast[scala.Array[Byte]](bytes), 0, bytes.length)
+
+  // The text of a primitive value, as the JVM writes it. For a `Double` or a `Float` that is the
+  // shortest decimal which reads back as exactly the value: what a machine-readable format
+  // writes. Text which a person is to read comes from a `Decimalizer` instead. Scala.js and
+  // Scala Native would write some of those otherwise, so `Numeral` is each platform's way
+  // to the one text. Android's is its own, by the rule Java had before Java 19.
+  def apply(boolean: Boolean): Text = String.valueOf(boolean).nn
+  def apply(byte: Byte): Text = String.valueOf(byte.toInt).nn
+  def apply(short: Short): Text = String.valueOf(short.toInt).nn
+  def apply(int: Int): Text = String.valueOf(int).nn
+  def apply(long: Long): Text = String.valueOf(long).nn
+  def apply(float: Float): Text = Numeral.float(float)
+  def apply(double: Double): Text = Numeral.double(double)
+  def apply(char: Char): Text = String.valueOf(char).nn

@@ -47,7 +47,7 @@ import vacuous.*
 // escapes are already characters — a subprocess's output, or a diagnostic rendered before it was
 // captured.
 extension (text: Text)
-  def unstyled: Text = text.sub(csi.pattern, t"")
+  def unstyled: Text = text.sub(csi.pattern, "")
 
 object csi:
   val esc: Text = t"\e"
@@ -57,24 +57,24 @@ object csi:
   // names the operation (`m` for SGR, `A`-`H` for cursor movement, `J`/`K` for erasure, …).
   val pattern: Regex = r"\e\[[0-9;?]*[a-zA-Z]"
 
-  def cuu(n: Optional[Int] = Unset): Text = t"$csi${n.let(_.show).or(t"")}A"
-  def cud(n: Optional[Int] = Unset): Text = t"$csi${n.let(_.show).or(t"")}B"
-  def cuf(n: Optional[Int] = Unset): Text = t"$csi${n.let(_.show).or(t"")}C"
-  def cub(n: Optional[Int] = Unset): Text = t"$csi${n.let(_.show).or(t"")}D"
-  def cnl(n: Optional[Int] = Unset): Text = t"$csi${n.let(_.show).or(t"")}E"
-  def cpl(n: Optional[Int] = Unset): Text = t"$csi${n.let(_.show).or(t"")}F"
-  def cha(n: Optional[Int] = Unset): Text = t"$csi${n.let(_.show).or(t"")}G"
+  def cuu(n: Optional[Int] = Unset): Text = t"$csi${n.let(_.show).or("")}A"
+  def cud(n: Optional[Int] = Unset): Text = t"$csi${n.let(_.show).or("")}B"
+  def cuf(n: Optional[Int] = Unset): Text = t"$csi${n.let(_.show).or("")}C"
+  def cub(n: Optional[Int] = Unset): Text = t"$csi${n.let(_.show).or("")}D"
+  def cnl(n: Optional[Int] = Unset): Text = t"$csi${n.let(_.show).or("")}E"
+  def cpl(n: Optional[Int] = Unset): Text = t"$csi${n.let(_.show).or("")}F"
+  def cha(n: Optional[Int] = Unset): Text = t"$csi${n.let(_.show).or("")}G"
 
   def cup(n: Optional[Int] = Unset, m: Optional[Int] = Unset): Text =
-    t"$csi${n.let(_.show).or(t"")};${m.let(_.show).or(t"")}H"
+    t"$csi${n.let(_.show).or("")};${m.let(_.show).or("")}H"
 
-  def ed(n: Optional[Int] = Unset): Text = t"$csi${n.let(_.show).or(t"")}J"
-  def el(n: Optional[Int] = Unset): Text = t"$csi${n.let(_.show).or(t"")}K"
-  def su(n: Optional[Int] = Unset): Text = t"$csi${n.let(_.show).or(t"")}S"
-  def sd(n: Optional[Int] = Unset): Text = t"$csi${n.let(_.show).or(t"")}T"
+  def ed(n: Optional[Int] = Unset): Text = t"$csi${n.let(_.show).or("")}J"
+  def el(n: Optional[Int] = Unset): Text = t"$csi${n.let(_.show).or("")}K"
+  def su(n: Optional[Int] = Unset): Text = t"$csi${n.let(_.show).or("")}S"
+  def sd(n: Optional[Int] = Unset): Text = t"$csi${n.let(_.show).or("")}T"
   def hvp(n: Int, m: Int): Text = t"$csi${n};${m}f"
   def dsr(): Text = t"${csi}6n"
   def scp(): Text = t"${csi}s"
   def rcp(): Text = t"${csi}u"
-  def sgr(ns: Int*): Text = t"${csi}${ns.map(_.show).join(t";")}m"
-  def dectcem(on: Boolean = false): Text = t"${csi}?25${if on then t"h" else t"l"}"
+  def sgr(ns: Int*): Text = t"${csi}${ns.map(_.show).join(";")}m"
+  def dectcem(on: Boolean = false): Text = t"${csi}?25${if on then "h" else "l"}"

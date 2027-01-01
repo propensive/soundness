@@ -337,7 +337,7 @@ object Inlinable:
       ( using Quotes, Lucid[Text] )
     :   Term of Int =
 
-      '{$sizes.stashText($value.s)}
+      '{$sizes.stashText($value)}
 
     override def write
       ( value:   Term of Text,

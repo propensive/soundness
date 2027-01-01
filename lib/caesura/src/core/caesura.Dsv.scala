@@ -61,7 +61,7 @@ trait Dsv2:
   given decoder: [decodable] => (decodable: (decodable is Decodable in Text)^)
   =>  ( (decodable is Decodable in Dsv)^{decodable} ) =
     // A row of no cells is read as one empty cell.
-    value => decodable.decoded(value.data.at(Prim).or(t""))
+    value => decodable.decoded(value.data.at(Prim).or(""))
 
   // The write-side mirror of `read[Play in Dsv]`: `play.in[Text over Dsv]` is the value as a
   // single DSV record, encoded to the row and rendered in the `Dsv.Format` in scope.
@@ -218,35 +218,30 @@ object Dsv extends Dsv1:
   // The primitive cell decoders capture the tactic they raise through.
   given int: (format: Dsv.Format) => (tactic: Tactic[Dsv.Error])
   =>  ( (Int is Decodable in Dsv)^{tactic} ) = dsv =>
-    decodeCell(dsv, t"Int", 0): cell => safely(cell.as[Int])
+    decodeCell(dsv, "Int", 0): cell => safely(cell.as[Int])
 
   given long: (format: Dsv.Format) => (tactic: Tactic[Dsv.Error])
   =>  ( (Long is Decodable in Dsv)^{tactic} ) = dsv =>
-    decodeCell(dsv, t"Long", 0L): cell => safely(cell.as[Long])
+    decodeCell(dsv, "Long", 0L): cell => safely(cell.as[Long])
 
   given double: (format: Dsv.Format) => (tactic: Tactic[Dsv.Error])
   =>  ( (Double is Decodable in Dsv)^{tactic} ) = dsv =>
-    decodeCell(dsv, t"Double", 0.0): cell => safely(cell.as[Double])
+    decodeCell(dsv, "Double", 0.0): cell => safely(cell.as[Double])
 
   given float: (format: Dsv.Format) => (tactic: Tactic[Dsv.Error])
   =>  ( (Float is Decodable in Dsv)^{tactic} ) = dsv =>
-    decodeCell(dsv, t"Float", 0.0f): cell => safely(cell.as[Float])
+    decodeCell(dsv, "Float", 0.0f): cell => safely(cell.as[Float])
 
   given boolean: (format: Dsv.Format) => (tactic: Tactic[Dsv.Error])
   =>  ( (Boolean is Decodable in Dsv)^{tactic} ) = dsv =>
-    decodeCell(dsv, t"Boolean", false): cell =>
-      cell.s match
+    decodeCell(dsv, "Boolean", false): cell =>
+      cell match
         case "true"  => true
         case "false" => false
         case _       => Unset
 
   given text: (format: Dsv.Format) => (tactic: Tactic[Dsv.Error])
-  =>  ( (Text is Decodable in Dsv)^{tactic} ) = dsv => decodeCell(dsv, t"Text", t""): cell => cell
-
-  given string: (format: Dsv.Format) => (tactic: Tactic[Dsv.Error])
-  =>  ( (String is Decodable in Dsv)^{tactic} ) =
-
-    dsv => decodeCell(dsv, t"String", ""): cell => cell.s
+  =>  ( (Text is Decodable in Dsv)^{tactic} ) = dsv => decodeCell(dsv, "Text", ""): cell => cell
 
   inline given decodableDerivation: [value <: Product: ProductReflection]
   =>  value is Decodable in Dsv =
@@ -627,7 +622,7 @@ object Dsv extends Dsv1:
         private[caesura] def divides: Boolean = true
 
         private[caesura] def attempt(text: Text, format: Format): Optional[Sheet] =
-          val count = (text.s.length/grain.max(1)).min(parts)
+          val count = (text.length/grain.max(1)).min(parts)
 
           if count < 2 then Unset else
             Division.prelude(text, format).let: prelude =>
@@ -682,7 +677,7 @@ extends Dynamic:
     columns.let: map =>
       val names = map.stdlib.map(_.swap)
       val width = names.keys.foldLeft(0) { (width, index) => width.max(index + 1) }
-      Array.tabulate(width)(names.getOrElse(_, t""))
+      Array.tabulate(width)(names.getOrElse(_, ""))
 
 
   def selectDynamic[value](field: String)(using erased dynamical: (? >: Dsv) is Dynamical)
@@ -690,7 +685,7 @@ extends Dynamic:
     ( using Dsv.Redesignation )
   :   Optional[value] =
 
-    apply(summon[Dsv.Redesignation].transform(field.tt))
+    apply(summon[Dsv.Redesignation].transform(field))
 
 
   def apply[value](using value: (value is Decodable in Text)^)(field: Text): Optional[value] =

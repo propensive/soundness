@@ -231,7 +231,7 @@ extends caps.Stateful, caps.ExclusiveCapability:
   // The identification exchange and the first key exchange, leaving the connection encrypted.
   update def connect()(using Tactic[Ssh.Error], Diagnostics): Unit =
     // [java-boundary] fresh array returned by the JDK, retained by nobody else
-    duplex.send(Stream(Array.unsafeFrozen(t"${Ssh.Version}\r\n".s.getBytes("UTF-8").nn)))
+    duplex.send(Stream(Array.unsafeFrozen(Primitive.getBytes(t"${Ssh.Version}\r\n", "UTF-8"))))
     val server = identification()
     serverVersion0 = server
     exchange(server)
@@ -267,11 +267,11 @@ extends caps.Stateful, caps.ExclusiveCapability:
     val padding = reader.byte() & 0xff
 
     if padding + 1 > body.length
-    then abort(Ssh.Error(Reason.Malformed(t"the padding exceeds the packet")))
+    then abort(Ssh.Error(Reason.Malformed("the padding exceeds the packet")))
 
     val payload = body.skip(1).keep(body.length - 1 - padding)
 
-    if payload.length == 0 then abort(Ssh.Error(Reason.Malformed(t"an empty payload")))
+    if payload.length == 0 then abort(Ssh.Error(Reason.Malformed("an empty payload")))
 
     Array.unsafeJvm(payload)(0) match
       case Ssh.Message.Ignore | Ssh.Message.Debug | Ssh.Message.ExtInfo =>
@@ -322,8 +322,8 @@ extends caps.Stateful, caps.ExclusiveCapability:
   :   Unit =
 
     given wire: Tactic[Wire.Error] = malformed
-    val session = sessionId.or(abort(Ssh.Error(Reason.Malformed(t"no session yet"))))
-    service(t"ssh-userauth")
+    val session = sessionId.or(abort(Ssh.Error(Reason.Malformed("no session yet"))))
+    service("ssh-userauth")
 
     // The request, as a query (`signed` false, no signature), as the data the signature covers
     // (`signed` true, no signature) or as the real thing (`signed` true, with the signature).
@@ -331,8 +331,8 @@ extends caps.Stateful, caps.ExclusiveCapability:
       val writer = Wire.Writer()
       writer.byte(Ssh.Message.UserauthRequest)
       writer.text(user)
-      writer.text(t"ssh-connection")
-      writer.text(t"publickey")
+      writer.text("ssh-connection")
+      writer.text("publickey")
       writer.boolean(signed)
       writer.text(signer.algorithm)
       writer.string(signer.blob)
@@ -365,13 +365,13 @@ extends caps.Stateful, caps.ExclusiveCapability:
                 ()
 
               case (Ssh.Message.UserauthFailure, reader) =>
-                attempt(rest, reader.names().join(t","))
+                attempt(rest, reader.names().join(","))
 
               case (kind, _) =>
                 abort(Ssh.Error(Reason.Unexpected(kind & 0xff)))
 
           case (Ssh.Message.UserauthFailure, reader) =>
-            attempt(rest, reader.names().join(t","))
+            attempt(rest, reader.names().join(","))
 
           case (kind, _) =>
             abort(Ssh.Error(Reason.Unexpected(kind & 0xff)))
@@ -379,15 +379,15 @@ extends caps.Stateful, caps.ExclusiveCapability:
       case _ =>
         abort(Ssh.Error(Reason.Unauthenticated(methods)))
 
-    attempt(signers, t"")
+    attempt(signers, "")
 
   // Ends the connection politely (RFC 4253 §11.1).
   update def disconnect()(using Tactic[Ssh.Error], Diagnostics): Unit =
     val writer = Wire.Writer()
     writer.byte(Ssh.Message.Disconnect)
     writer.uint32(11) // SSH_DISCONNECT_BY_APPLICATION
-    writer.text(t"")
-    writer.text(t"")
+    writer.text("")
+    writer.text("")
     send(writer.data)
     duplex.close()
 
@@ -412,26 +412,26 @@ extends caps.Stateful, caps.ExclusiveCapability:
         val byte = input.read()
 
         if byte < 0 then abort(Ssh.Error(Reason.ClosedConnection))
-        else if byte == '\n' then String(buffer.toByteArray.nn, "UTF-8").tt
+        else if byte == '\n' then String(buffer.toByteArray.nn, "UTF-8")
         else
           if byte != '\r' then buffer.write(byte)
 
           if buffer.size > 255
-          then abort(Ssh.Error(Reason.Malformed(t"an overlong identification line")))
+          then abort(Ssh.Error(Reason.Malformed("an overlong identification line")))
 
           recur()
 
       recur()
 
     def recur(remaining: Int): Text =
-      if remaining == 0 then abort(Ssh.Error(Reason.Malformed(t"no identification line")))
+      if remaining == 0 then abort(Ssh.Error(Reason.Malformed("no identification line")))
       else
         val next = line()
-        if next.starts(t"SSH-") then next else recur(remaining - 1)
+        if next.starts("SSH-") then next else recur(remaining - 1)
 
     val version = recur(100)
 
-    if !version.starts(t"SSH-2.0-") && !version.starts(t"SSH-1.99-")
+    if !version.starts("SSH-2.0-") && !version.starts("SSH-1.99-")
     then abort(Ssh.Error(Reason.Malformed(t"the server speaks $version, not SSH-2.0")))
 
     version
@@ -477,10 +477,10 @@ extends caps.Stateful, caps.ExclusiveCapability:
       ours.filter { ours => theirs.exists(_ == ours) }.head.or:
         abort(Ssh.Error(Reason.NoCommonAlgorithm(kind)))
 
-    val kex = choose(t"key exchange", algorithms.kex, serverKex)
-    val hostKeyAlgorithm = choose(t"host key", algorithms.hostKey, serverHostKey)
-    val cipherOut = choose(t"cipher", algorithms.cipher, serverCipherOut)
-    val cipherIn = choose(t"cipher", algorithms.cipher, serverCipherIn)
+    val kex = choose("key exchange", algorithms.kex, serverKex)
+    val hostKeyAlgorithm = choose("host key", algorithms.hostKey, serverHostKey)
+    val cipherOut = choose("cipher", algorithms.cipher, serverCipherOut)
+    val cipherIn = choose("cipher", algorithms.cipher, serverCipherIn)
     negotiated0 = Negotiated(kex, hostKeyAlgorithm, cipherOut)
 
     // A wrong guess leaves a KEX packet to be ignored (RFC 4253 §7.1). The server guessed only
@@ -491,12 +491,12 @@ extends caps.Stateful, caps.ExclusiveCapability:
     if guess && guessedWrong then receive()
 
     // ECDH: our ephemeral key, its raw public point on the wire.
-    val agreement = if kex == t"ecdh-sha2-nistp256" then crypto.ecdh else crypto.x25519
+    val agreement = if kex == "ecdh-sha2-nistp256" then crypto.ecdh else crypto.x25519
     val ephemeral = agreement.generateKeyPair(256)
     val ourPoint = rawPoint(agreement.privateToPublic(ephemeral))
 
     val identifier: Asn1 =
-      if kex == t"ecdh-sha2-nistp256"
+      if kex == "ecdh-sha2-nistp256"
       then Asn1.Sequence(List(Asn1.ObjectId(KeyAlgorithm.Ec), Asn1.ObjectId(KeyAlgorithm.P256)))
       else Asn1.Sequence(List(Asn1.ObjectId(KeyAlgorithm.X25519)))
 
@@ -515,7 +515,7 @@ extends caps.Stateful, caps.ExclusiveCapability:
 
     val keyType: Ssh.KeyType =
       safely(Wire.Reader(hostKey).text()).let(Ssh.KeyType(_)).or:
-        abort(Ssh.Error(Reason.Malformed(t"the host key is of no known type")))
+        abort(Ssh.Error(Reason.Malformed("the host key is of no known type")))
 
     if keyType.name != hostKeyTypeOf(hostKeyAlgorithm)
     then abort(Ssh.Error(Reason.Malformed(t"the host key is not a $hostKeyAlgorithm key")))
@@ -548,10 +548,10 @@ extends caps.Stateful, caps.ExclusiveCapability:
     expect(Ssh.Message.NewKeys).end()
 
     def keys(ivLetter: Char, keyLetter: Char, cipher: Text, base: Int): Codec = cipher match
-      case t"chacha20-poly1305@openssh.com" =>
+      case "chacha20-poly1305@openssh.com" =>
         ChaCha(crypto.chaCha20, derive(shared, exchangeHash, session, keyLetter, 64))
 
-      case t"aes128-gcm@openssh.com" =>
+      case "aes128-gcm@openssh.com" =>
         Gcm(crypto.aesGcm, derive(shared, exchangeHash, session, keyLetter, 16),
           derive(shared, exchangeHash, session, ivLetter, 12), base)
 
@@ -563,8 +563,8 @@ extends caps.Stateful, caps.ExclusiveCapability:
     decoder = keys('B', 'D', cipherIn, incoming)
 
   private def hostKeyTypeOf(algorithm: Text): Text = algorithm match
-    case t"rsa-sha2-256" | t"rsa-sha2-512" => t"ssh-rsa"
-    case other                             => other
+    case "rsa-sha2-256" | "rsa-sha2-512" => "ssh-rsa"
+    case other                           => other
 
   // The BIT STRING of a SubjectPublicKeyInfo: the raw point the wire carries.
   private def rawPoint(spki: Data)(using Tactic[Ssh.Error], Diagnostics): Data =
@@ -573,7 +573,7 @@ extends caps.Stateful, caps.ExclusiveCapability:
         bits
 
       case _ =>
-        abort(Ssh.Error(Reason.Malformed(t"the ephemeral key is malformed")))
+        abort(Ssh.Error(Reason.Malformed("the ephemeral key is malformed")))
 
   // The server's signature over the exchange hash, in the wire form of its algorithm (RFC 8332,
   // RFC 5656 §3.1.2, RFC 8709), checked against the host key.
@@ -592,21 +592,21 @@ extends caps.Stateful, caps.ExclusiveCapability:
     val bytes = reader.string()
 
     if signatureType != algorithm then false else algorithm match
-      case t"ssh-ed25519" =>
+      case "ssh-ed25519" =>
         crypto.ed25519.verify(hash, bytes, spki)
 
-      case t"ecdsa-sha2-nistp256" =>
+      case "ecdsa-sha2-nistp256" =>
         val inner = Wire.Reader(bytes)
         val r = inner.mpint()
         val s = inner.mpint()
         val der: Asn1 = Asn1.Sequence(List(Asn1.Integer(r), Asn1.Integer(s)))
-        crypto.ecdsa(t"SHA256").verify(hash, der.in[Der].data, spki)
+        crypto.ecdsa("SHA256").verify(hash, der.in[Der].data, spki)
 
-      case t"rsa-sha2-256" =>
-        crypto.rsaSignature(t"SHA256").verify(hash, bytes, spki)
+      case "rsa-sha2-256" =>
+        crypto.rsaSignature("SHA256").verify(hash, bytes, spki)
 
-      case t"rsa-sha2-512" =>
-        crypto.rsaSignature(t"SHA512").verify(hash, bytes, spki)
+      case "rsa-sha2-512" =>
+        crypto.rsaSignature("SHA512").verify(hash, bytes, spki)
 
       case _ =>
         false

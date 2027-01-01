@@ -64,14 +64,14 @@ object Normalization:
   private lazy val tables: Tables =
     val in: ji.InputStream =
       Optional(runtimeClass(this).getResourceAsStream("/hieroglyph/UnicodeData.txt"))
-      . or(remoteUnicodeData("UNIDATA/UnicodeData.txt".tt))
+      . or(remoteUnicodeData("UNIDATA/UnicodeData.txt"))
       . or(panic(m"could not find hieroglyph/UnicodeData.txt on the classpath"))
 
     val cccPairs: Buffer[(Int, Int)]^ = Buffer()
     val rawDecompositions = Registry[Int, Sequence[Int]]()
 
     scala.io.Source.fromInputStream(in).getLines().foreach: line =>
-      val fields = line.split(";", -1).nn
+      val fields = Primitive.split(line, ";", -1)
 
       if fields.length > 5 then
         val codepoint = Integer.parseInt(fields(0).nn, 16)
@@ -80,9 +80,10 @@ object Normalization:
 
         val mapping = fields(5).nn
 
-        if !mapping.isEmpty && !mapping.startsWith("<") then
+        if !Primitive.isEmpty(mapping) && !Primitive.startsWith(mapping, "<") then
           val decomposition: Sequence[Int] =
-            Sequence.from(mapping.split(" ").nn.iterator.map { part => Integer.parseInt(part.nn, 16) })
+            val parts = Primitive.split(mapping, " ").iterator
+            Sequence.from(parts.map { part => Integer.parseInt(part.nn, 16) })
 
           rawDecompositions(codepoint) = decomposition
 
@@ -168,8 +169,8 @@ object Normalization:
     if index < 0 then 0 else tables.cccValues.at(Ordinal.zerary(index)).lay(0)(_.toInt & 0xff)
 
   def decompose(text: Text): Array[Int]^{} =
-    val s = text.s
-    val n = s.length
+    val s = text
+    val n = Primitive.length(s)
     val raw = Array.scratch[Int](n)
     var count = 0
     var index = 0

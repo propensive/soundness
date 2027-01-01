@@ -48,7 +48,7 @@ import vacuous.*
 object Cuttable:
   given textualText: [textual: {Textual, Countable}] => textual is Cuttable by Text =
     (text, delimiter, limit) =>
-      val dLength = delimiter.s.length
+      val dLength = delimiter.length
 
       @tailrec
       def recur(start: Ordinal, results: List[textual]): List[textual] =
@@ -61,8 +61,8 @@ object Cuttable:
   given textualRegex: [textual: {Textual, Countable}, form]
   =>  textual is Cuttable by (Regex in form) =
     (text, regex, limit) =>
-      val string = textual.text(text).s
-      val matcher = Pattern.compile(regex.pattern.s).nn.matcher(string).nn
+      val string = textual.text(text)
+      val matcher = Pattern.compile(regex.pattern).nn.matcher(string).nn
 
       // The pieces *between* matches, with the text after the last match as the final piece
       // (so there is always at least one, the invariant `cut` relies on). A zero-width match at
@@ -80,23 +80,23 @@ object Cuttable:
   // (`allocation size too large`), so the regex form made any wasm-reachable `Text.cut` unusable.
   // Matches `String.split`'s positive-limit semantics (trailing empties kept).
   given textText: Text is Cuttable by Text = (text, delimiter, limit) =>
-    val string = text.s
-    val delim = delimiter.s
+    val string = text
+    val delim = delimiter
     val dLength = delim.length
 
     if dLength == 0 || limit == 1 then List(text) else
       val buffer = sci.List.newBuilder[Text]
       var start = 0
       var count = 1
-      var index = string.indexOf(delim, start)
+      var index = Primitive.indexOf(string, delim, start)
 
       while index >= 0 && count < limit do
-        buffer += string.substring(start, index).nn.tt
+        buffer += Primitive.substring(string, start, index)
         start = index + dLength
         count += 1
-        index = string.indexOf(delim, start)
+        index = Primitive.indexOf(string, delim, start)
 
-      buffer += string.substring(start).nn.tt
+      buffer += Primitive.substring(string, start)
       buffer.result().to(List)
 
   // ASCII text is cut by scanning its bytes, a single-character delimiter being compared with
@@ -105,7 +105,7 @@ object Cuttable:
   given asciiText: Ascii is Cuttable by Text = (ascii, delimiter, limit) =>
     val textual = Ascii.textual
     val size = textual.length(ascii)
-    val gap = delimiter.s.length
+    val gap = delimiter.length
     val single = gap == 1 && Textual.text.access(delimiter, Prim) < 128
     val byte: Byte = if single then Textual.text.access(delimiter, Prim).toByte else 0
 
@@ -132,7 +132,7 @@ object Cuttable:
       buffer.result().to(List)
 
   given textRegex: [form] => Text is Cuttable by (Regex in form) = (text, regex, limit) =>
-    text.s.split(regex.pattern.s, limit).nn.iterator.map(_.nn.tt).to(List)
+    Primitive.split(text, regex.pattern, limit).iterator.map(_.nn).to(List)
 
   given textualText: [textual] => (cuttable: textual is Cuttable by Text)
   =>  textual is Cuttable by Char =

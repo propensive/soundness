@@ -74,4 +74,4 @@ trait Record extends Selectable, Original:
   // a context function over the specification's `Tactic[Failure]`, which a refined record's field
   // type applies at the call site; called by name, the caller applies it.
   def selectDynamic(name: String): Any =
-    recordAccess(scala.reflect.NameTransformer.decode(name).tt)(recordData)
+    recordAccess(scala.reflect.NameTransformer.decode(name))(recordData)

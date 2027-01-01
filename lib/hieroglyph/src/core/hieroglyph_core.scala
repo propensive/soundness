@@ -97,13 +97,13 @@ package charsets:
     Charset(Encoding.Utf8)
 
   given utf16Charset: (sanitizer: TextSanitizer) => (Charset) =
-    Charset(Encoding.codec("UTF-16".tt))
+    Charset(Encoding.codec("UTF-16"))
 
   given utf16LeCharset: (sanitizer: TextSanitizer) => (Charset) =
-    Charset(Encoding.codec("UTF-16LE".tt))
+    Charset(Encoding.codec("UTF-16LE"))
 
   given utf16BeCharset: (sanitizer: TextSanitizer) => (Charset) =
-    Charset(Encoding.codec("UTF-16BE".tt))
+    Charset(Encoding.codec("UTF-16BE"))
 
   given asciiCharset: (sanitizer: TextSanitizer) => (Charset) =
     Charset(Encoding.Ascii)
@@ -116,9 +116,9 @@ package codepages:
   // the usual case allocates nothing when a codepage is summoned. Each is lazy, so that a program
   // links the encodings it names, and not all of these for the sake of one (#2815).
   private lazy val utf8: Codepage = Codepage(Encoding.Utf8)
-  private lazy val utf16: Codepage = Codepage(Encoding.codec("UTF-16".tt))
-  private lazy val utf16Le: Codepage = Codepage(Encoding.codec("UTF-16LE".tt))
-  private lazy val utf16Be: Codepage = Codepage(Encoding.codec("UTF-16BE".tt))
+  private lazy val utf16: Codepage = Codepage(Encoding.codec("UTF-16"))
+  private lazy val utf16Le: Codepage = Codepage(Encoding.codec("UTF-16LE"))
+  private lazy val utf16Be: Codepage = Codepage(Encoding.codec("UTF-16BE"))
   private lazy val ascii: Codepage = Codepage(Encoding.Ascii)
   private lazy val iso88591: Codepage = Codepage(Encoding.Latin1)
 
@@ -170,9 +170,9 @@ package textSanitizers:
 package communication:
   given unicodeCharNamesCommunicable: Char is Communicable = char => Message:
     val name =
-      char.designation.let { text => Unicode.smallCaps(text.s.toLowerCase.nn.tt) }.or("unknown".tt)
+      char.designation.let { text => Unicode.smallCaps(Primitive.toLowerCase(text)) }.or("unknown")
 
-    if char.printable then s"$name [$char]".tt else name
+    if char.printable then s"$name [$char]" else name
 
 extension (inline context: StringContext)
   transparent inline def enc(): Encoding = ${hieroglyph.internal.encoding('context)}
@@ -194,7 +194,7 @@ extension (char: Char)
   inline def titlecase: Char = java.lang.Character.toTitleCase(char)
 
 extension (int: Int)
-  def unicode: Text = String(java.lang.Character.toChars(int)).tt
+  def unicode: Text = String(java.lang.Character.toChars(int))
 
 extension [measurable: Measurable](element: measurable) def metrics: Int = measurable.width(element)
 

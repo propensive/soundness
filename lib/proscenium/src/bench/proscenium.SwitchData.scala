@@ -68,7 +68,7 @@ object SwitchData:
 
     Array.tabulate(size): index =>
       if chosen(index) < 0 then (new String("Arden"), 'c')
-      else (new String(plays(chosen(index)/4)), acts.charAt(chosen(index)%4))
+      else (new String(plays(chosen(index)/4)), Primitive.charAt(acts, chosen(index)%4))
 
   val texts8: Array[String]^{} = texts(8)
   val texts32: Array[String]^{} = texts(32)
@@ -317,7 +317,7 @@ object SwitchData:
 
     Array.tabulate(size): index =>
       if chosen(index) < 0 then (new String("sonnet-"+(900 + index%100)), 'c')
-      else (new String(sonnets(chosen(index))), acts.charAt(chosen(index)%4))
+      else (new String(sonnets(chosen(index))), Primitive.charAt(acts, chosen(index)%4))
 
   private def numberPairs(count: Int): Array[(Int, Int)]^{} =
     val chosen = shuffled(count)

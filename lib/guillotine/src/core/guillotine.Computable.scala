@@ -78,8 +78,6 @@ object Computable:
 
   given text: Text is Computable = Computable: (process, _) => process.text()
 
-  given string: String is Computable = Computable: (process, _) => process.text().s
-
   given data: Buffering => (Data is Computable) =
     // The whole of standard output as one block of bytes; the streaming byte
     // endpoint is `Subprocess.stdout()` for callers who want it lazy.

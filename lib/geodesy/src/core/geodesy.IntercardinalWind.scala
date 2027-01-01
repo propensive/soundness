@@ -32,15 +32,14 @@
                                                                                                   */
 package geodesy
 
-import gossamer.*
 import spectacular.*
 
 object IntercardinalWind:
   given showable: IntercardinalWind is Showable =
-    case Northeast => t"NE"
-    case Southeast => t"SE"
-    case Southwest => t"SW"
-    case Northwest => t"NW"
+    case Northeast => "NE"
+    case Southeast => "SE"
+    case Southwest => "SW"
+    case Northwest => "NW"
 
   // A bearing of eight points is a union, which has no companion of its own; the companions
   // of its members are in its implicit scope, so the instance for the union lives here.

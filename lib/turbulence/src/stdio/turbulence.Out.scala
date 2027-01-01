@@ -49,7 +49,7 @@ object Out extends Stdio.Channel:
   def print[textual: Printable as printable](text: Termcap ?=> textual)(using stdio: Stdio^): Unit =
     stdio.print(printable.print(text(using stdio.termcap), stdio.termcap))
 
-  def println()(using Stdio^): Unit = print("\n".tt)
+  def println()(using Stdio^): Unit = print("\n")
 
   def println[textual: Printable as printable, C^](lines: (Termcap ?->{C} textual)*)
     ( using stdio: Stdio^ )
@@ -58,4 +58,4 @@ object Out extends Stdio.Channel:
     mutex:
       List.iterator(lines).foreach: line =>
         stdio.print(printable.print(line(using stdio.termcap), stdio.termcap))
-        stdio.print("\n".tt)
+        stdio.print("\n")

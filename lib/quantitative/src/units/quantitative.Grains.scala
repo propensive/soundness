@@ -32,10 +32,9 @@
                                                                                                   */
 package quantitative
 
-import anticipation.*
 
 object Grains:
-  given designation: Designation[Grains[1]] = () => "gr".tt
+  given designation: Designation[Grains[1]] = () => "gr"
 
   erased given ratio: Ratio[Kilograms[1] & Grains[-1], 0.00006479891] =
     Ratio.Evidence[Kilograms[1] & Grains[-1], 0.00006479891]()

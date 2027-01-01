@@ -46,7 +46,6 @@ object Errors:
     val joined =
       List.iterator(errors.reverse.map { (focus, error) => s"${error.message.text} at $focus" })
       . mkString("; ")
-      . tt
 
     m"${List.size(errors)} accrued errors: $joined"
 

@@ -60,7 +60,7 @@ object Pie:
     def labelThreshold: Double = 0.04
 
     def wedge(ops: List[Stroke], color: Color in Srgb, index: Int): List[Figure] =
-      List(Outline(ops, style = filled(color) + Css.Style.of(List(t"fill-rule" -> t"evenodd"))))
+      List(Outline(ops, style = filled(color) + Css.Style.of(List("fill-rule" -> "evenodd"))))
 
     // A wedge's percentage, centred in the wedge when that is clear of other labels, or moved
     // outward with a leader when it is not.
@@ -180,7 +180,7 @@ object Pie:
             index += 1
             label.reverse + (shape.reverse + acc)
 
-          val wedges = Svg.Id(t"wedges") -> Group(figures.reverse, id = Svg.Id(t"wedges"))
+          val wedges = Svg.Id("wedges") -> Group(figures.reverse, id = Svg.Id("wedges"))
           Framing.drawing(wedges :: legendPart(legendFrame(names), names))
 
       // A pie has no axes, so its frame is the canvas less the insets and the legend.

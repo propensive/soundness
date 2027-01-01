@@ -36,6 +36,6 @@ import anticipation.*
 import fulminate.*
 
 object MustMatch extends Rule
-  ( { text => m"must match $text" }, { (text, param) => text.s.matches(param.s) } )
+  ( { text => m"must match $text" }, { (text, param) => Primitive.matches(text, param) } )
 
 sealed trait MustMatch[text <: Label] extends Check[text]

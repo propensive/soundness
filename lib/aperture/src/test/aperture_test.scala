@@ -88,7 +88,7 @@ class BinOpenable extends Openable:
     ( block: ((DocHandle & Granting[grants])^) ?=> result )
   :   result =
 
-    block(using new DocHandle(t"bin:"+value.name, flags) with Granting[grants] {})
+    block(using new DocHandle("bin:"+value.name, flags) with Granting[grants] {})
 
 class SoleOpenable extends Openable:
   type Self = Sole
@@ -172,83 +172,83 @@ given relaySessional: (tick: Tick) => (RelaySessional^{tick}) = RelaySessional()
 object Tests extends Suite("open", m"Aperture Tests"):
   def run(): Unit =
     test(m"An entity opens readably by default"):
-      Ref(t"alpha").open[Doc]() { handle ?=> handle.title }
-    . assert(_ == t"doc:alpha")
+      Ref("alpha").open[Doc]() { handle ?=> handle.title }
+    . assert(_ == "doc:alpha")
 
     test(m"An explicit form selects between instances"):
-      Ref(t"alpha").open[Bin]() { handle ?=> handle.title }
-    . assert(_ == t"doc:bin:alpha")
+      Ref("alpha").open[Bin]() { handle ?=> handle.title }
+    . assert(_ == "doc:bin:alpha")
 
     test(m"The form is inferred when the target has a unique instance"):
-      Sole(t"beta").open() { handle ?=> handle.title }
-    . assert(_ == t"doc:beta")
+      Sole("beta").open() { handle ?=> handle.title }
+    . assert(_ == "doc:beta")
 
     test(m"A mode of Read & Write permits both kinds of operation"):
-      Ref(t"gamma").open[Doc](Read & Write): handle ?=>
-        handle.append(t"more")
+      Ref("gamma").open[Doc](Read & Write): handle ?=>
+        handle.append("more")
         handle.title
-    . assert(_ == t"doc:gamma")
+    . assert(_ == "doc:gamma")
 
     test(m"Flags are passed through to the instance"):
-      Ref(t"delta").open[Doc](TestFlag.Fast, TestFlag.Careful) { handle ?=> handle.flags }
+      Ref("delta").open[Doc](TestFlag.Fast, TestFlag.Careful) { handle ?=> handle.flags }
     . assert(_ == List(TestFlag.Fast, TestFlag.Careful))
 
     test(m"Flags may follow an explicit mode"):
-      Ref(t"epsilon").open[Doc](Read & Write, TestFlag.Fast) { handle ?=> handle.flags }
+      Ref("epsilon").open[Doc](Read & Write, TestFlag.Fast) { handle ?=> handle.flags }
     . assert(_ == List(TestFlag.Fast))
 
     test(m"A write operation without the Write grant does not compile"):
       demilitarize:
-        Ref(t"zeta").open[Doc]() { handle ?=> handle.append(t"nope") }
+        Ref("zeta").open[Doc]() { handle ?=> handle.append("nope") }
       . map(_.message)
     . assert(!_.nil)
 
     test(m"An ambiguous form does not compile"):
       demilitarize:
-        Ref(t"eta").open() { handle ?=> handle.title }
+        Ref("eta").open() { handle ?=> handle.title }
       . map(_.message)
     . assert(!_.nil)
 
     test(m"A session-independent value leaves a session"):
       given Tick = Tick()
-      Relay(t"alpha").session { lease ?=> lease.read() }
-    . assert(_ == t"from:alpha")
+      Relay("alpha").session { lease ?=> lease.read() }
+    . assert(_ == "from:alpha")
 
     test(m"The lent handle cannot be a session's result"):
       demilitarize:
         given Tick = Tick()
-        def attempt(): Lease^ = Relay(t"beta").session { lease ?=> lease }
-      . map(_.message.tt)
-    . assert(_.exists(_.contains(t"outlives its scope")))
+        def attempt(): Lease^ = Relay("beta").session { lease ?=> lease }
+      . map(_.message)
+    . assert(_.exists(_.contains("outlives its scope")))
 
     test(m"A closure over the handle cannot be a session's result"):
       demilitarize:
         given Tick = Tick()
-        def attempt(): () => Boolean = Relay(t"gamma").session { lease ?=> () => lease.alive }
-      . map(_.message.tt)
-    . assert(_.exists(_.contains(t"outlives its scope")))
+        def attempt(): () => Boolean = Relay("gamma").session { lease ?=> () => lease.alive }
+      . map(_.message)
+    . assert(_.exists(_.contains("outlives its scope")))
 
     test(m"A closure over the handle cannot leave as an inferred result"):
       demilitarize:
         given Tick = Tick()
-        def attempt() = Relay(t"delta").session { lease ?=> () => lease.alive }
-      . map(_.message.tt)
-    . assert(_.exists(_.contains(t"outlives its scope")))
+        def attempt() = Relay("delta").session { lease ?=> () => lease.alive }
+      . map(_.message)
+    . assert(_.exists(_.contains("outlives its scope")))
 
     test(m"A collection holding the handle cannot be a session's result"):
       demilitarize:
         given Tick = Tick()
-        def attempt(): List[Lease^] = Relay(t"epsilon").session { lease ?=> List(lease) }
-      . map(_.message.tt)
-    . assert(_.exists(_.contains(t"Lease^{lease}")))
+        def attempt(): List[Lease^] = Relay("epsilon").session { lease ?=> List(lease) }
+      . map(_.message)
+    . assert(_.exists(_.contains("Lease^{lease}")))
 
     test(m"The handle cannot be saved in a variable outside the session"):
       demilitarize:
         given Tick = Tick()
         var saved: Optional[Lease^] = Unset
-        Relay(t"zeta").session { lease ?=> saved = lease }
-      . map(_.message.tt)
-    . assert(_.exists(_.contains(t"cannot flow into capture set")))
+        Relay("zeta").session { lease ?=> saved = lease }
+      . map(_.message)
+    . assert(_.exists(_.contains("cannot flow into capture set")))
 
     test(m"Instantiation creates an empty artifact and returns the target"):
       val vault = Vault()
@@ -260,18 +260,18 @@ object Tests extends Suite("open", m"Aperture Tests"):
       val vault = Vault()
 
       VaultRef(vault).create(): scribe ?=>
-        scribe.append(t"first")
-        scribe.append(t"second")
+        scribe.append("first")
+        scribe.append("second")
 
       vault.committed
-    . assert(_.lay(false)(_ == List(t"first", t"second")))
+    . assert(_.lay(false)(_ == List("first", "second")))
 
     test(m"An exception escaping the scope commits nothing"):
       val vault = Vault()
 
       try
         VaultRef(vault).create(): scribe ?=>
-          scribe.append(t"doomed")
+          scribe.append("doomed")
           throw new RuntimeException("boom")
       catch case _: RuntimeException => ()
 
@@ -282,9 +282,9 @@ object Tests extends Suite("open", m"Aperture Tests"):
       val vault = Vault()
 
       VaultRef(vault).create(): scribe ?=>
-        scribe.append(t"only")
-        t"result"
-    . assert(_ == t"result")
+        scribe.append("only")
+        "result"
+    . assert(_ == "result")
 
     test(m"A composite mode's atoms are its constituent atomic modes"):
       (Read & Write & Exclusive).atoms
@@ -296,6 +296,6 @@ object Tests extends Suite("open", m"Aperture Tests"):
 
     test(m"A read operation with only the Write grant does not compile"):
       demilitarize:
-        Ref(t"theta").open[Doc](Write) { handle ?=> handle.title }
+        Ref("theta").open[Doc](Write) { handle ?=> handle.title }
       . map(_.message)
     . assert(!_.nil)

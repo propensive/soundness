@@ -33,7 +33,6 @@
 package aviation
 
 import anticipation.*
-import gossamer.*
 
 // The French Republican calendar (1793–1805) — Alexandrian in structure, its epoch 1 Vendémiaire An
 // I at JDN 2375840 (22 September 1792). The leap rule is the arithmetical `year % 4 == 3`, which
@@ -43,4 +42,4 @@ extends AlexandrianCalendar, Enumerated[FrenchRepublicanMonth](FrenchRepublicanM
   type MonthUnit = FrenchRepublicanMonth.type
 
   def epoch: Int = 2375840
-  val name: Text = t"French Republican"
+  val name: Text = "French Republican"

@@ -74,12 +74,15 @@ object Debuggee:
   // line is complete.
   private def announcement(output: String): Optional[Int] =
     val banner = "Listening for transport dt_socket at address: "
-    val start = output.indexOf(banner)
+    val start = Primitive.indexOf(output, banner)
 
     if start < 0 then Unset else
-      val rest = output.substring(start + banner.length).nn
-      val digits = rest.takeWhile(_.isDigit)
-      if digits.isEmpty || digits.length == rest.length then Unset else digits.toInt
+      val rest = Primitive.substring(output, start + Primitive.length(banner))
+      val digits = rest.stdlib.takeWhile(_.isDigit)
+
+      if Primitive.isEmpty(digits) || Primitive.length(digits) == Primitive.length(rest)
+      then Unset
+      else Integer.parseInt(digits)
 
   class Sessional
     ( using online:      Online,
@@ -101,9 +104,9 @@ object Debuggee:
     def session[result](target: Debuggee)(lambda: (session: Debug^) ?=> result): result =
       given Diagnostics = note
 
-      val launchFailed = Debugger.Error(Debugger.Error.Reason.Disconnected, t"could not launch")
-      val badPort = Debugger.Error(Debugger.Error.Reason.Disconnected, t"the port was invalid")
-      val unresponsive = Debugger.Error(Debugger.Error.Reason.Disconnected, t"never listened")
+      val launchFailed = Debugger.Error(Debugger.Error.Reason.Disconnected, "could not launch")
+      val badPort = Debugger.Error(Debugger.Error.Reason.Disconnected, "the port was invalid")
+      val unresponsive = Debugger.Error(Debugger.Error.Reason.Disconnected, "never listened")
 
       given execTactic: (Tactic[Exec.Error]^) = tactic.contramap(_ => launchFailed)
       given portTactic: (Tactic[Port.Error]^) = tactic.contramap(_ => badPort)
@@ -124,14 +127,14 @@ object Debuggee:
       // standard output before the program runs; the drain watches for that announcement, which
       // may arrive split across chunks, until it is heard.
       val announced: Promise[Int] = Promise()
-      val heard: Atomic.Ref[Text] = Atomic.Ref(t"")
+      val heard: Atomic.Ref[Text] = Atomic.Ref("")
 
       val outDrain: Task[Unit] = async:
         safely:
           job.stdout().chunks.each: chunk =>
             if target.port == 0 && !announced.ready then
-              val text = heard.since(_.s.+(chunk.stdlib.map(_.toChar).mkString).tt)
-              Debuggee.announcement(text.s).let(announced.offer(_))
+              val text = heard.since(_.+(chunk.stdlib.map(_.toChar).mkString))
+              Debuggee.announcement(text).let(announced.offer(_))
 
             console.out.put(chunk)
 
@@ -162,7 +165,7 @@ object Debuggee:
         // Connected directly (not via `Debugger(endpoint).session`): delegating would rebuild the
         // socket `Connectable` from the captured `online`, whose capture set `.duplex` rejects.
         // `connect` returns a plain `Duplex`, so `online` never has to flow into an empty set.
-        val endpoint = Endpoint(t"localhost", Port[Tcp](port))
+        val endpoint = Endpoint("localhost", Port[Tcp](port))
         val duplex = summon[(Endpoint[Tcp.Port] is Connectable)^].connect(endpoint, Unset)
 
         try
@@ -194,7 +197,7 @@ object Debuggee:
 case class Debuggee(command: Command, port: Int = 5005, suspended: Boolean = true):
   // The command with the jdwp agent option inserted just after the executable.
   private[vivisection] def agented: Command =
-    val wait = if suspended then t"y" else t"n"
+    val wait = if suspended then "y" else "n"
     val flag = t"-agentlib:jdwp=transport=dt_socket,server=y,suspend=$wait,address=*:$port"
     val args = command.arguments
 

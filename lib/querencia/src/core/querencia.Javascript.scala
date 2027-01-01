@@ -98,26 +98,26 @@ object Javascript:
       name
 
     // A member of `Optional` is a test for `null`, which `undefined` passes too.
-    case Foreign.Expression.Select(target, member, t"Optional") =>
-      if member == t"absent" then t"(${serialize(target)} == null)"
+    case Foreign.Expression.Select(target, member, "Optional") =>
+      if member == "absent" then t"(${serialize(target)} == null)"
       else t"(${serialize(target)} != null)"
 
     case Foreign.Expression.Select(target, member, _) =>
       t"${serialize(target)}.$member"
 
-    case Foreign.Expression.Apply(Foreign.Expression.Select(target, member, t"Optional"), terms) =>
+    case Foreign.Expression.Apply(Foreign.Expression.Select(target, member, "Optional"), terms) =>
       val value: Text = serialize(target)
 
       // What is done with a value which is present is a function of it, called at once.
       def choice(absent: Text, present: Text): Text =
         t"(function (it) { return it == null ? $absent : $present; })($value)"
 
-      if member == t"or" then t"($value ?? ${serialize(terms(0))})"
-      else if member == t"let" then choice(t"null", applied(terms(0)))
+      if member == "or" then t"($value ?? ${serialize(terms(0))})"
+      else if member == "let" then choice("null", applied(terms(0)))
       else choice(serialize(terms(0)), applied(terms(1)))
 
     case Foreign.Expression.Apply(target, arguments) =>
-      t"${serialize(target)}(${arguments.map(serialize).join(t", ")})"
+      t"${serialize(target)}(${arguments.map(serialize).join(", ")})"
 
     case Foreign.Expression.Index(target, index) =>
       t"${serialize(target)}[${serialize(index)}]"
@@ -126,22 +126,22 @@ object Javascript:
       literal(value)
 
     case Foreign.Expression.Construct(name, arguments) =>
-      t"new $name(${arguments.map(serialize).join(t", ")})"
+      t"new $name(${arguments.map(serialize).join(", ")})"
 
     case Foreign.Expression.Record(names, values) =>
       val members = names.zip(values).map: (name, value) => t"${quote(name)}: ${serialize(value)}"
-      t"{${members.join(t", ")}}"
+      t"{${members.join(", ")}}"
 
   // What a function makes of a value which is present, where the value is the one the
   // script names `it`: the function is called here, with a foreign value of that name, and
   // what it navigates to from there is what is written.
   private def applied(function: Foreign.Expression): Text = function match
     case Foreign.Expression.Literal(lambda: scala.Function1[?, ?]) =>
-      val subject: Foreign = Foreign.make(Foreign.Expression.Reference(t"it"))
+      val subject: Foreign = Foreign.make(Foreign.Expression.Reference("it"))
 
       Universal.cast[Foreign => Any](lambda)(subject) match
         case foreign: Foreign => serialize(foreign.expr)
-        case _: Unit          => t"undefined"
+        case _: Unit          => "undefined"
         case other            => literal(other)
 
     case other =>
@@ -151,15 +151,15 @@ object Javascript:
   // `true`/`false`; numbers (including the Hypotenuse fixed-width types, boxed as `Int`/`Long`/…)
   // render verbatim through their `toString`.
   private def literal(value: Any): Text = value match
-    case string: String   => quote(string.tt)
-    case boolean: Boolean => if boolean then t"true" else t"false"
-    case other            => Universal.toString(other).tt
+    case string: String   => quote(string)
+    case boolean: Boolean => if boolean then "true" else "false"
+    case other            => Universal.toString(other)
 
   // A single-quoted JavaScript string literal, escaping backslash, single-quote and newlines.
   private def quote(text: Text): Text =
     val escaped =
-      text.s.replace("\\", "\\\\").nn.replace("'", "\\'").nn.replace("\n", "\\n").nn
-      . replace("\r", "\\r").nn.tt
+      val escaped = Primitive.replace(Primitive.replace(text, "\\", "\\\\"), "'", "\\'")
+      Primitive.replace(Primitive.replace(escaped, "\n", "\\n"), "\r", "\\r")
 
     t"'$escaped'"
 

@@ -75,15 +75,17 @@ object KnownHosts:
           // security-critical, so it is taken from the provider directly rather than through
           // `hmac`, whose `Sha1` concession is for a user's choice of a weak algorithm.
           // [java-boundary] fresh array returned by the JDK, retained by nobody else
-          val name = Array.unsafeFrozen(bracketed.s.getBytes(jnc.StandardCharsets.UTF_8).nn)
-          Array.same(crypto.hmac(t"HmacSHA1").mac(salt, name), hash)
+          val name =
+            Array.unsafeFrozen(Primitive.getBytes(bracketed, jnc.StandardCharsets.UTF_8.nn))
+
+          Array.same(crypto.hmac("HmacSHA1").mac(salt, name), hash)
 
         case Patterns(patterns) =>
           def negates(pattern: Text): Boolean =
-            pattern.starts(t"!") && glob(pattern.skip(1), bracketed)
+            pattern.starts("!") && glob(pattern.skip(1), bracketed)
 
           def names(pattern: Text): Boolean =
-            !pattern.starts(t"!") && glob(pattern, bracketed)
+            !pattern.starts("!") && glob(pattern, bracketed)
 
           !patterns.exists(negates) && patterns.exists(names)
 
@@ -96,21 +98,21 @@ object KnownHosts:
       key:     Data,
       comment: Optional[Text] ):
 
-    def revoked: Boolean = marker == t"@revoked"
-    def authority: Boolean = marker == t"@cert-authority"
+    def revoked: Boolean = marker == "@revoked"
+    def authority: Boolean = marker == "@cert-authority"
 
   def apply(text: Text): KnownHosts =
-    KnownHosts(text.cut(t"\n").map(entry).sweep { case entry: Entry => entry }.to[List])
+    KnownHosts(text.cut("\n").map(entry).sweep { case entry: Entry => entry }.to[List])
 
   def entry(line: Text): Optional[Entry] =
     val trimmed = line.trim
 
-    if trimmed.length == 0 || trimmed.starts(t"#") then Unset else
-      val fields = trimmed.cut(t" ").filter(_.length > 0)
+    if trimmed.length == 0 || trimmed.starts("#") then Unset else
+      val fields = trimmed.cut(" ").filter(_.length > 0)
 
       val (marker, rest) = fields match
-        case marker :: rest if marker.starts(t"@") => (marker, rest)
-        case rest                                  => (Unset, rest)
+        case marker :: rest if marker.starts("@") => (marker, rest)
+        case rest                                 => (Unset, rest)
 
       rest match
         case hosts :: typeName :: encoded :: comment =>
@@ -120,19 +122,19 @@ object KnownHosts:
             if safely(Wire.Reader(key).text()) == typeName then key else Unset
 
           val host: Optional[Host] =
-            if hosts.starts(t"|1|") then hosts.skip(3).cut(t"|") match
+            if hosts.starts("|1|") then hosts.skip(3).cut("|") match
               case salt :: hash :: Nil =>
                 safely(salt.deserialize[Base64]).let: salt =>
                   safely(hash.deserialize[Base64]).let(Host.Hashed(salt, _))
 
               case _ =>
                 Unset
-            else Host.Patterns(hosts.cut(t","))
+            else Host.Patterns(hosts.cut(","))
 
           Ssh.KeyType(typeName).let: keyType =>
             key.let: key =>
               host.let: host =>
-                val remark = if comment == Nil then Unset else comment.join(t" ")
+                val remark = if comment == Nil then Unset else comment.join(" ")
                 Entry(marker, host, keyType, key, remark)
 
         case _ =>
@@ -140,8 +142,8 @@ object KnownHosts:
 
   // A shell-style glob with `*` and `?`, matched case-insensitively as OpenSSH matches hostnames.
   def glob(pattern: Text, candidate: Text): Boolean =
-    val p = pattern.lower.s.toCharArray.nn
-    val c = candidate.lower.s.toCharArray.nn
+    val p = Primitive.toCharArray(pattern.lower)
+    val c = Primitive.toCharArray(candidate.lower)
 
     def recur(pi: Int, ci: Int): Boolean =
       if pi == p.length then ci == c.length

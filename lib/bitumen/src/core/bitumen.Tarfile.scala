@@ -119,28 +119,28 @@ object Tarfile:
 
               val checksummed: Venture[Unit] = venture:
                 Tar.Header.verifyChecksum
-                  ( head, Tar.Header.decodeOctal(header.checksum, t"checksum") )
+                  ( head, Tar.Header.decodeOctal(header.checksum, "checksum") )
 
               // A block that fails its checksum cannot be trusted for anything — including the
               // size that locates the next header — so parsing on would only manufacture
               // cascade errors from corrupt bytes. Record the checksum error and end the walk.
               if !checksummed.ready then finish() else
-                val size: Int = Tar.Header.decodeOctal(header.size, t"size").long.toInt
-                val mtime: U32 = Tar.Header.decodeOctal(header.mtime, t"mtime")
-                val mode = UnixMode.from(Tar.Header.decodeOctal(header.mode, t"mode").long.toInt)
-                val uid = Tar.Header.decodeOctal(header.uid, t"uid").long.toInt
-                val gid = Tar.Header.decodeOctal(header.gid, t"gid").long.toInt
+                val size: Int = Tar.Header.decodeOctal(header.size, "size").long.toInt
+                val mtime: U32 = Tar.Header.decodeOctal(header.mtime, "mtime")
+                val mode = UnixMode.from(Tar.Header.decodeOctal(header.mode, "mode").long.toInt)
+                val uid = Tar.Header.decodeOctal(header.uid, "uid").long.toInt
+                val gid = Tar.Header.decodeOctal(header.gid, "gid").long.toInt
 
                 val unameText =
-                  paxOverlay.at(t"uname").or(globalOverlay.at(t"uname"))
+                  paxOverlay.at("uname").or(globalOverlay.at("uname"))
                   . or(Tar.Header.decodeNulText(header.uname))
 
                 val gnameText =
-                  paxOverlay.at(t"gname").or(globalOverlay.at(t"gname"))
+                  paxOverlay.at("gname").or(globalOverlay.at("gname"))
                   . or(Tar.Header.decodeNulText(header.gname))
 
-                val user = UnixUser(uid, unameText.puncture(t""))
-                val group = UnixGroup(gid, gnameText.puncture(t""))
+                val user = UnixUser(uid, unameText.puncture(""))
+                val group = UnixGroup(gid, gnameText.puncture(""))
 
                 header.typeFlag.toInt & 0xff match
                   case 'x' =>
@@ -163,7 +163,7 @@ object Tarfile:
                     val isExtended: Boolean = head.readUnchecked(482) != 0.toByte
 
                     val realSize: Long =
-                      Tar.Header.decodeOctal(head.segment((483).z till (495).z), t"realsize").long
+                      Tar.Header.decodeOctal(head.segment((483).z till (495).z), "realsize").long
 
                     val extSegments = readSparseExtensions(cursor, isExtended)
                     val data = takeData(cursor, size)
@@ -243,13 +243,13 @@ object Tarfile:
         Tar.Entry.Symlink(path, mode, user, group, mtime, link, extras)
 
       case '3' =>
-        val major = Tar.Header.decodeOctal(header.devMajor, t"devmajor")
-        val minor = Tar.Header.decodeOctal(header.devMinor, t"devminor")
+        val major = Tar.Header.decodeOctal(header.devMajor, "devmajor")
+        val minor = Tar.Header.decodeOctal(header.devMinor, "devminor")
         Tar.Entry.CharSpecial(path, mode, user, group, mtime, (major, minor), extras)
 
       case '4' =>
-        val major = Tar.Header.decodeOctal(header.devMajor, t"devmajor")
-        val minor = Tar.Header.decodeOctal(header.devMinor, t"devminor")
+        val major = Tar.Header.decodeOctal(header.devMajor, "devmajor")
+        val minor = Tar.Header.decodeOctal(header.devMinor, "devminor")
         Tar.Entry.BlockSpecial(path, mode, user, group, mtime, (major, minor), extras)
 
       case '6' =>
@@ -286,7 +286,7 @@ object Tarfile:
       if data.readUnchecked(i) != 0.toByte then allZero = false
       i = i + 1
 
-    if allZero then 0L else Tar.Header.decodeOctal(data, t"sparse.field").long
+    if allZero then 0L else Tar.Header.decodeOctal(data, "sparse.field").long
 
   private def readInlineSparseMap(headerBlock: Data): List[SparseSegment] raises Tar.Error =
     val builder = scala.collection.immutable.List.newBuilder[SparseSegment]
@@ -336,7 +336,7 @@ object Tarfile:
   :   Text =
 
     longName.or:
-      paxOverlay.at(t"path").or(globalOverlay.at(t"path")).lay:
+      paxOverlay.at("path").or(globalOverlay.at("path")).lay:
         val name = Tar.Header.decodeNulText(header.name)
         val prefix = Tar.Header.decodeNulText(header.prefix)
         stripTrailingSlash(if prefix.nil then name else t"$prefix/$name")
@@ -351,11 +351,11 @@ object Tarfile:
   :   Text =
 
     longLink.or:
-      paxOverlay.at(t"linkpath").or(globalOverlay.at(t"linkpath"))
+      paxOverlay.at("linkpath").or(globalOverlay.at("linkpath"))
       . or(Tar.Header.decodeNulText(header.linkName))
 
   private def stripTrailingSlash(text: Text): Text =
-    if text.ends(t"/") then text.skip(1, Rtl) else text
+    if text.ends("/") then text.skip(1, Rtl) else text
 
   private[bitumen] def decodePath(text: Text): Tar.Ref raises Tar.Error =
     import errorDiagnostics.emptyDiagnostics
@@ -370,7 +370,7 @@ object Tarfile:
     // `..` would be written outside the directory the archive is extracted into.
     if ref.ascent > 0 then abort(Tar.Error(Tar.Error.Reason.BadName(text))) else ref
 
-  private val structuralPaxKeys: Set[Text] = Set(t"path", t"linkpath", t"uname", t"gname")
+  private val structuralPaxKeys: Set[Text] = Set("path", "linkpath", "uname", "gname")
 
   // The blocks that precede an entry's own header: GNU long-name/long-link
   // pseudo-entries and/or a PAX extended-header entry, per the format. These
@@ -400,7 +400,7 @@ object Tarfile:
     val records = paxRecordsFor(entry).filter: (key, _) =>
       longNameFormat match
         case LongNameFormat.Pax => true
-        case LongNameFormat.Gnu => key != t"path" && key != t"linkpath"
+        case LongNameFormat.Gnu => key != "path" && key != "linkpath"
 
     val paxPart: Iterator[Data]^ =
       if records.nil then Iterator.empty else Tar.Entry.Pax(Pax.records(records)).serialize
@@ -409,15 +409,15 @@ object Tarfile:
 
   private def paxRecordsFor(entry: Tar.Entry): List[(Text, Text)] =
     val builder = scala.collection.immutable.List.newBuilder[(Text, Text)]
-    if entry.entryName.in[Data].length > 100 then builder += ((t"path", entry.entryName))
+    if entry.entryName.in[Data].length > 100 then builder += (("path", entry.entryName))
 
-    entry.link.let: link => if link.in[Data].length > 100 then builder += ((t"linkpath", link))
+    entry.link.let: link => if link.in[Data].length > 100 then builder += (("linkpath", link))
 
     val (user, group) = userAndGroup(entry)
 
-    user.name.let: name => if name.in[Data].length > 32 then builder += ((t"uname", name))
+    user.name.let: name => if name.in[Data].length > 32 then builder += (("uname", name))
 
-    group.name.let: name => if name.in[Data].length > 32 then builder += ((t"gname", name))
+    group.name.let: name => if name.in[Data].length > 32 then builder += (("gname", name))
 
     paxOf(entry).foreach: (k, v) => if !structuralPaxKeys.has(k) then builder += ((k, v))
 

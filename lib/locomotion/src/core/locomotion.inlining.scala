@@ -132,7 +132,7 @@ object inlining:
 
   // A recursive occurrence of the root type reads through the instance being generated.
   private def rootFor[fieldType: Lucid](using Quotes): Option[Term] =
-    val name = Type[fieldType].dealias.show.s
+    val name = Type[fieldType].dealias.show
 
     ongoing.value.flatMap(_.roots.get(name))
 
@@ -150,7 +150,7 @@ object inlining:
 
     case other =>
       other.symbol.lay(false): symbol =>
-        symbol.name.s == "generated" && symbol.owner.let(_.reference).lay(false): owner =>
+        symbol.name == "generated" && symbol.owner.let(_.reference).lay(false): owner =>
           alike(owner, Type[Protobuf.Parsable2]) || alike(owner, Type[Protobuf.Printable2])
 
   // Builtin scalar kinds; the natural wire code of each is `naturalCode`.
@@ -173,7 +173,7 @@ object inlining:
   // under capture checking, a quoted `Array[Byte]^{}` unpickles as `Array[Byte]^{any.rd}`,
   // which no longer conforms to the type it was quoted from.
   private def dataType(using Quotes): Type =
-    Symbol.Class.named("locomotion.ProtobufReader".tt).let(_.method("data".tt))
+    Symbol.Class.named("locomotion.ProtobufReader").let(_.method("data"))
     . or(halt(m"ProtobufReader has no data method"))
     . result
 
@@ -210,7 +210,7 @@ object inlining:
     val tpe = Type[field].dealias
 
     if builtinKind(tpe).isDefined then None else
-      cache.instances.getOrElseUpdate(tpe.show.s, Inlinable.Stager.summon[field].map(unwrap))
+      cache.instances.getOrElseUpdate(tpe.show, Inlinable.Stager.summon[field].map(unwrap))
       . orElse(structuralFor[field](cache))
 
   private def structuralFor[field: Lucid](cache: Cache)(using Quotes): Option[Inlinable] =
@@ -331,7 +331,7 @@ object inlining:
                 resolve[innerType](cache) match
                   case Some(instance)
                     if !instance.isInstanceOf[Inlinable.IterableInlinable[?]] &&
-                      !cache.active.contains(inner.show.s) =>
+                      !cache.active.contains(inner.show) =>
                       Plan.OptionalNested(instance, inner)
 
                   case _ =>
@@ -360,7 +360,7 @@ object inlining:
                   resolve[entry](cache) match
                     case Some(instance)
                       if !instance.isInstanceOf[Inlinable.IterableInlinable[?]] &&
-                        !cache.active.contains(entryType.show.s) =>
+                        !cache.active.contains(entryType.show) =>
                         Some(Elem.Nested(instance, entryType))
 
                     case _ =>
@@ -399,7 +399,7 @@ object inlining:
                     resolve[element](cache) match
                       case Some(instance)
                         if !instance.isInstanceOf[Inlinable.IterableInlinable[?]] &&
-                          !cache.active.contains(elementType.show.s) =>
+                          !cache.active.contains(elementType.show) =>
                           Plan.Gather(Elem.Nested(instance, elementType), elementType)
 
                       // A recursive element would expand forever, and other
@@ -423,7 +423,7 @@ object inlining:
             resolve[field](cache) match
               case Some(instance: Inlinable.IterableInlinable[?]) => Plan.Seam
 
-              case Some(instance) if !cache.active.contains(tpe.show.s) =>
+              case Some(instance) if !cache.active.contains(tpe.show) =>
                 Plan.Nested(instance)
 
               // A recursive message field would expand forever, and an
@@ -470,7 +470,7 @@ object inlining:
       val children = proscenium.List.iterator(classSymbol.children).toList
 
       val variants = children.collect:
-        case Symbol.Class(child) if child.caseClass => (child.name.s, child.tpe)
+        case Symbol.Class(child) if child.caseClass => (child.name, child.tpe)
 
       val supported =
         !applied(tpe) && classSymbol.sealedClass && children.nonEmpty &&
@@ -542,7 +542,7 @@ object inlining:
     ( using Quotes )
   :   Term of product =
 
-    val name = Type[product].dealias.show.s
+    val name = Type[product].dealias.show
     cache.active += name
 
     try productBody0[product](reader, cache) finally cache.active -= name
@@ -606,10 +606,10 @@ object inlining:
 
       // A slot, its definition and its reference are one value.
       val slots: List[Definition.Val] = List.range(0, arity).map: index =>
-        Definition.Var(("slot"+index).tt, fieldTypes(index), zero(fieldTypes(index)))
+        Definition.Var(("slot"+index), fieldTypes(index), zero(fieldTypes(index)))
 
       val seens: List[Definition.Val] = List.range(0, arity).map: index =>
-        Definition.Var(("seen"+index).tt, Type[Boolean], Term(false))
+        Definition.Var(("seen"+index), Type[Boolean], Term(false))
 
       val unit: Term = '{()}
 
@@ -657,7 +657,7 @@ object inlining:
                 case '[fieldType] =>
                   index ->
                     Definition.Val
-                      ( ("builder"+index).tt,
+                      ( ("builder"+index),
                         Type.Applied(Type[scm.Builder], elementType, fieldTypes(index)),
                         newBuilder[element, fieldType] )
 
@@ -670,7 +670,7 @@ object inlining:
               Some:
                 index ->
                   Definition.Val
-                    ( ("buffer"+index).tt,
+                    ( ("buffer"+index),
                       Type[scm.ListBuffer[Protobuf]],
                       '{scm.ListBuffer[Protobuf]()} )
 
@@ -890,10 +890,10 @@ object inlining:
       val readDefs: scala.collection.immutable.Map[Int, Definition.Method] =
         List.range(0, arity).flatMap: index =>
           def method(name: String, result: Type): (Int, Definition.Method) =
-            val codeParameters = List(("code".tt, Type[Int])).to(proscenium.List)
+            val codeParameters = List(("code", Type[Int])).to(proscenium.List)
 
             index ->
-              Definition.Method((name+index).tt, codeParameters, result): arguments =>
+              Definition.Method((name+index), codeParameters, result): arguments =>
                 occurrence(index, proscenium.List.iterator(arguments).next().narrow[Int])
 
           plans(index) match
@@ -950,9 +950,9 @@ object inlining:
       // reader the wire code it was declared with — and only another code, a seam field or
       // an unknown number reaches the dispatch on the field number.
       val step: Term =
-        val tag = Definition.Val("tag".tt, Type[Int], '{$parser.directTag()(using $tactic)})
+        val tag = Definition.Val("tag", Type[Int], '{$parser.directTag()(using $tactic)})
         val tagRef = tag.ref.narrow[Int]
-        val code = Definition.Val("code".tt, Type[Int], '{$tagRef & 7})
+        val code = Definition.Val("code", Type[Int], '{$tagRef & 7})
         val codeRef = code.ref.narrow[Int]
 
         val numbered: List[Term.Case] = List.range(0, arity).map: index =>
@@ -1115,7 +1115,7 @@ object inlining:
 
     val cache: Cache = Cache()
     val tpe = Type[product].dealias
-    cache.active += tpe.show.s
+    cache.active += tpe.show
     val classSymbol = tpe.classSymbol.or(halt(m"${tpe.show} is not a class"))
     val fields = caseFields(classSymbol)
     val fieldTypes: List[Type] = fields.map: field => tpe.memberType(field).dealias
@@ -1170,7 +1170,7 @@ object inlining:
   private def sumBody[sum: Lucid](reader: Term of (? <: ProtobufReader), cache: Cache)(using Quotes)
   :   Term of sum =
 
-    val name = Type[sum].dealias.show.s
+    val name = Type[sum].dealias.show
     cache.active += name
 
     try sumBody0[sum](reader, cache) finally cache.active -= name
@@ -1305,7 +1305,7 @@ object inlining:
 
       case KText =>
         ' {
-            val length = $sizes.stashText(${value.narrow[Text]}.s)
+            val length = $sizes.stashText(${value.narrow[Text]})
             ProtobufPrinter.varintSize(length.toLong) + length
           }
 
@@ -1476,7 +1476,7 @@ object inlining:
   private def active[product: Lucid, result](cache: Cache)(generate: => result)(using Quotes)
   :   result =
 
-    val name = Type[product].dealias.show.s
+    val name = Type[product].dealias.show
     cache.active += name
     try generate finally cache.active -= name
 
@@ -1958,8 +1958,8 @@ object inlining:
   // A type with any `Form` refinement removed: a read of `Play in Protobuf` infers the
   // instance's type as `Play { type Form = Protobuf }`, whose codec is `Play`'s.
   private def formless(tpe: Type)(using Quotes): Type = tpe.dealias match
-    case Type.Refinement(parent, name, _) if name.s == "Form" => formless(parent)
-    case other                                                => other
+    case Type.Refinement(parent, name, _) if name == "Form" => formless(parent)
+    case other                                              => other
 
   // ── The entry macros ───────────────────────────────────────────────────
   // Each generated instance is bound to a lazy `self`, so that a recursive
@@ -1991,7 +1991,7 @@ object inlining:
         """
 
     val instance = Universal.cast[Inlinable { type Self = value }](root)
-    val name = Type[value].dealias.show.s
+    val name = Type[value].dealias.show
 
     ' {
         lazy val self: value is Protobuf.Printable =
@@ -2040,7 +2040,7 @@ object inlining:
         """
 
     val instance = Universal.cast[Inlinable { type Self = value }](root)
-    val name = Type[value].dealias.show.s
+    val name = Type[value].dealias.show
 
     ' {
         lazy val self: value is Protobuf.Parsable =

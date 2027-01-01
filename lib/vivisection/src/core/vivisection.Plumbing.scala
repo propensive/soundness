@@ -52,11 +52,11 @@ private[vivisection] object Plumbing:
   // otherwise lands in, on a class's first use. This is `jdb`'s default exclusion list plus
   // Scala's runtime.
   val noise: List[Text] =
-    List(t"Lscala/runtime/", t"Ljava/", t"Ljavax/", t"Ljdk/", t"Lsun/", t"Lcom/sun/")
+    List("Lscala/runtime/", "Ljava/", "Ljavax/", "Ljdk/", "Lsun/", "Lcom/sun/")
 
   // The same, in the `ClassMatch` form a JDWP event request's `ClassExclude` modifier takes.
   val excluded: List[Text] =
-    List(t"scala.runtime.*", t"java.*", t"javax.*", t"jdk.*", t"sun.*", t"com.sun.*")
+    List("scala.runtime.*", "java.*", "javax.*", "jdk.*", "sun.*", "com.sun.*")
 
   private val AccBridge: Int = 0x0040
   private val AccSynthetic: Int = 0x1000
@@ -68,7 +68,7 @@ private[vivisection] object Plumbing:
   def flagged(info: Jdwp.MethodInfo): Boolean =
     val bridge = (info.modifiers & AccBridge) != 0
     val synthetic = (info.modifiers & AccSynthetic) != 0
-    bridge || (synthetic && !info.name.contains(t"$$anonfun$$"))
+    bridge || (synthetic && !Primitive.contains(info.name, "$anonfun$"))
 
   // Whether `name` is the accessor of a lazy val: the compiler emits its initializer as a sibling
   // `name$lzyINIT<n>`, and the accessor's only interesting act is calling it.

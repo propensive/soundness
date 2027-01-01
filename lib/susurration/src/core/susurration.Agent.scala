@@ -38,7 +38,6 @@ import anticipation.*
 import coaxial.*
 import contingency.*
 import fulminate.*
-import gossamer.*
 import rudiments.*
 import turbulence.*
 import vacuous.*
@@ -73,7 +72,7 @@ class Agent(path: Text)(using backend: Socket.Backend, diagnostics: Diagnostics)
     val reply = Wire.Reader(exchange(request.data))
 
     if reply.byte() != IdentitiesAnswer
-    then abort(Ssh.Error(Reason.Agent(t"did not list its keys")))
+    then abort(Ssh.Error(Reason.Agent("did not list its keys")))
 
     val count = reply.uint32()
 
@@ -83,8 +82,8 @@ class Agent(path: Text)(using backend: Socket.Backend, diagnostics: Diagnostics)
       signer(blob)
 
   private def signer(key: Data): Signer = new Signer:
-    private val keyType: Text = safely(Wire.Reader(key).text()).or(t"")
-    def algorithm: Text = if keyType == t"ssh-rsa" then t"rsa-sha2-256" else keyType
+    private val keyType: Text = safely(Wire.Reader(key).text()).or("")
+    def algorithm: Text = if keyType == "ssh-rsa" then "rsa-sha2-256" else keyType
     def blob: Data = key
 
     // Signing is total from the signer's side: the agent's refusal surfaces as an empty
@@ -93,21 +92,21 @@ class Agent(path: Text)(using backend: Socket.Backend, diagnostics: Diagnostics)
 
   private def request(key: Data, data: Data)(using Tactic[Ssh.Error]): Data =
     given wire: Tactic[Wire.Error] = malformed
-    val keyType = safely(Wire.Reader(key).text()).or(t"")
+    val keyType = safely(Wire.Reader(key).text()).or("")
     val request = Wire.Writer()
     request.byte(SignRequest)
     request.string(key)
     request.string(data)
-    request.uint32(if keyType == t"ssh-rsa" then Sha256Flag else 0)
+    request.uint32(if keyType == "ssh-rsa" then Sha256Flag else 0)
     val reply = Wire.Reader(exchange(request.data))
-    if reply.byte() != SignResponse then abort(Ssh.Error(Reason.Agent(t"refused to sign")))
+    if reply.byte() != SignResponse then abort(Ssh.Error(Reason.Agent("refused to sign")))
     reply.string()
 
   private def exchange(message: Data)(using Tactic[Ssh.Error]): Data =
     val duplex =
       mitigate:
         case error: Socket.Error =>
-          Ssh.Error(Reason.Agent(t"the agent's socket could not be opened"))
+          Ssh.Error(Reason.Agent("the agent's socket could not be opened"))
             ( using error.diagnostics )
 
       . protect(backend.duplexDomain(Uds(path), Nil))
@@ -124,7 +123,7 @@ class Agent(path: Text)(using backend: Socket.Backend, diagnostics: Diagnostics)
         val output: Array[Byte]^ = Array.allocate[Byte](count)
 
         try ji.DataInputStream(input).readFully(output.raw)
-        catch case _: ji.EOFException => abort(Ssh.Error(Reason.Agent(t"closed the connection")))
+        catch case _: ji.EOFException => abort(Ssh.Error(Reason.Agent("closed the connection")))
 
         Array.freeze(output)
 
@@ -132,7 +131,7 @@ class Agent(path: Text)(using backend: Socket.Backend, diagnostics: Diagnostics)
       val length = Wire.Reader(readFully(4)).uint32()
 
       if length <= 0 || length > Wire.Limit
-      then abort(Ssh.Error(Reason.Agent(t"sent a bad length")))
+      then abort(Ssh.Error(Reason.Agent("sent a bad length")))
 
       readFully(length)
     finally duplex.close()

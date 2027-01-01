@@ -53,13 +53,13 @@ import workingDirectories.systemWorkingDirectory
 def fixture(): Unit = cli:
   arguments match
     case Nil =>
-      execute(Out.print(t"ready") yet Exit.Ok)
+      execute(Out.print("ready") yet Exit.Ok)
 
     case Argument("args") :: rest =>
-      execute(Out.print(rest.map(_()).join(t"\n")) yet Exit.Ok)
+      execute(Out.print(rest.map(_()).join("\n")) yet Exit.Ok)
 
     case Argument("lines") :: rest =>
-      execute(Out.print(rest.map(_()).join(t"\n") + t"\n") yet Exit.Ok)
+      execute(Out.print(rest.map(_()).join("\n") + "\n") yet Exit.Ok)
 
     case Argument("echo") :: text :: Nil =>
       execute(Out.print(text()) yet Exit.Ok)
@@ -77,7 +77,7 @@ def fixture(): Unit = cli:
 
     case Argument("env") :: Argument(variable) :: Nil =>
       execute:
-        val value: Text = safely(Environment[Text](variable)).or(t"")
+        val value: Text = safely(Environment[Text](variable)).or("")
         Out.print(value) yet Exit.Ok
 
     case Argument("pid") :: Nil =>
@@ -86,19 +86,19 @@ def fixture(): Unit = cli:
     case Argument("pwd") :: Nil =>
       execute:
         val cwd: Text = safely(workingDirectory[Path on Local].encode).or:
-          jl.System.getProperty("user.dir").nn.tt
+          jl.System.getProperty("user.dir").nn
 
         Out.print(cwd) yet Exit.Ok
 
     case Argument("cat") :: Nil =>
       execute:
-        val line: Text = In.readLine().or(t"")
+        val line: Text = In.readLine().or("")
         Out.print(line) yet Exit.Ok
 
     case Argument("cooked") :: Nil =>
       execute:
         resident.cooked:
-          val line: Text = In.readLine().or(t"")
+          val line: Text = In.readLine().or("")
           Out.print(t"[$line]")
 
         Exit.Ok
@@ -106,7 +106,7 @@ def fixture(): Unit = cli:
     case Argument("version") :: Nil =>
       execute:
         val id: Text = safely(System.properties.build.id[Text]()).or:
-          safely((Classpath/"build.id").read[Text].trim).or(t"unknown")
+          safely((Classpath/"build.id").read[Text].trim).or("unknown")
 
         Out.print(t"v$id") yet Exit.Ok
 
@@ -124,7 +124,7 @@ def fixture(): Unit = cli:
             Signal.Response.Accept
 
         val raw: Text | Null = received.poll(2L, juc.TimeUnit.SECONDS)
-        val text: Text = if raw == null then t"(timeout)" else raw
+        val text: Text = if raw == null then "(timeout)" else raw
         Out.print(text) yet Exit.Ok
 
     case Argument("trap-reject") :: Nil =>
@@ -139,13 +139,13 @@ def fixture(): Unit = cli:
 
         trap:
           case Signal(Interrupt.Int, _, _, _) =>
-            received.offer(t"outer")
+            received.offer("outer")
             Signal.Response.Accept
 
         trap { case Signal(_: UnixSignal, _, _, _) => Signal.Response.Defer }
 
         val raw: Text | Null = received.poll(2L, juc.TimeUnit.SECONDS)
-        val text: Text = if raw == null then t"(timeout)" else raw
+        val text: Text = if raw == null then "(timeout)" else raw
         Out.print(text) yet Exit.Ok
 
     case Argument("trap-undefined") :: Nil =>

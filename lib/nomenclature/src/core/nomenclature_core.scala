@@ -47,15 +47,15 @@ extension (inline context: StringContext)
 private[nomenclature] object identifierRules:
   // HTML element id: at least one character and no ASCII whitespace.
   def dom(name: Text): Boolean =
-    val text = name.s
-    val length = text.length
+    val text = name
+    val length = Primitive.length(text)
 
     if length == 0 then false else
       var index = 0
       var valid = true
 
       while valid && index < length do
-        val char = text.charAt(index)
+        val char = Primitive.charAt(text, index)
 
         if char == '\t' || char == '\n' || char == '\r' || char == ' ' || char.toInt == 12
         then valid = false
@@ -68,8 +68,8 @@ private[nomenclature] object identifierRules:
   // optional leading `-` (or `--`), an ident-start code point, then ident code
   // points. Escapes and a lone `-` are not accepted.
   def css(name: Text): Boolean =
-    val text = name.s
-    val length = text.length
+    val text = name
+    val length = Primitive.length(text)
 
     def identStart(char: Char): Boolean =
       char == '_' || char.toInt >= 0x80 || (char >= 'a' && char <= 'z') ||
@@ -80,9 +80,11 @@ private[nomenclature] object identifierRules:
 
     val start =
       if length == 0 then -1
-      else if text.charAt(0) != '-' then (if identStart(text.charAt(0)) then 0 else -1)
-      else if length >= 2 && text.charAt(1) == '-' then 2
-      else if length >= 2 && identStart(text.charAt(1)) then 1
+      else if Primitive.charAt(text, 0) != '-'
+      then if identStart(Primitive.charAt(text, 0)) then 0
+      else -1
+      else if length >= 2 && Primitive.charAt(text, 1) == '-' then 2
+      else if length >= 2 && identStart(Primitive.charAt(text, 1)) then 1
       else -1
 
     if start < 0 then false else
@@ -90,7 +92,7 @@ private[nomenclature] object identifierRules:
       var valid = true
 
       while valid && index < length do
-        if !identChar(text.charAt(index)) then valid = false
+        if !identChar(Primitive.charAt(text, index)) then valid = false
         index += 1
 
       valid
@@ -98,15 +100,15 @@ private[nomenclature] object identifierRules:
   // Java identifier: an identifier-start character followed by identifier-part
   // characters, per `java.lang.Character`'s definition. Keywords are not excluded.
   def java(name: Text): Boolean =
-    val text = name.s
-    val length = text.length
+    val text = name
+    val length = Primitive.length(text)
 
-    if length == 0 || !text.charAt(0).javaIdentifierStart then false else
+    if length == 0 || !Primitive.charAt(text, 0).javaIdentifierStart then false else
       var index = 1
       var valid = true
 
       while valid && index < length do
-        if !text.charAt(index).javaIdentifierPart then valid = false
+        if !Primitive.charAt(text, index).javaIdentifierPart then valid = false
         index += 1
 
       valid

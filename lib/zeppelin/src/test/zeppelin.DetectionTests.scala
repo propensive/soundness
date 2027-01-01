@@ -41,47 +41,47 @@ import strategies.throwUnsafely
 object DetectionTests extends Suite("zip-detection", m"Zeppelin detection tests"):
   def run(): Unit =
     val archive: Data =
-      Zipfile(List(Zip.Entry(% / "hello.txt", t"Hello world".in[Data]))).read[Data]
+      Zipfile(List(Zip.Entry(% / "hello.txt", "Hello world".in[Data]))).read[Data]
 
     // An archive which follows something else, as a self-extracting archive follows a program.
-    val prefixed: Data = Array.concat(t"#!/bin/sh\n".in[Data], archive)
+    val prefixed: Data = Array.concat("#!/bin/sh\n".in[Data], archive)
 
     def stream(data: Data): Text = Cursor(data) match
       case Media["application/zip"](zip) =>
         val typed: Detection of "application/zip" under Plausible to Zipfile = zip
-        t"plausible"
+        "plausible"
 
       case _ =>
-        t"unknown"
+        "unknown"
 
     def memory(data: Data): Text = data match
       case Media["application/zip", Likely](zip) =>
         val typed: Detection of "application/zip" under Likely to Zipfile = zip
-        t"likely"
+        "likely"
 
       case _ =>
-        t"unknown"
+        "unknown"
 
     test(m"a stream which opens with an entry is plausibly an archive"):
       stream(archive)
-    . assert(_ == t"plausible")
+    . assert(_ == "plausible")
 
     test(m"a stream which opens with something else is not recognised"):
       stream(prefixed)
-    . assert(_ == t"unknown")
+    . assert(_ == "unknown")
 
     test(m"an archive in memory is likely an archive"):
       memory(archive)
-    . assert(_ == t"likely")
+    . assert(_ == "likely")
 
     test(m"an archive which follows something else is likely an archive"):
       memory(prefixed)
-    . assert(_ == t"likely")
+    . assert(_ == "likely")
 
     test(m"data which only opens like an archive is not likely one"):
       memory(hex"504b030400000000")
-    . assert(_ == t"unknown")
+    . assert(_ == "unknown")
 
     test(m"empty data is not an archive"):
       memory(Data())
-    . assert(_ == t"unknown")
+    . assert(_ == "unknown")

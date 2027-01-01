@@ -60,13 +60,14 @@ object Selection:
   val all: Selection = Selection(Nil, Nil, Nil, Nil, Nil, false, 1.0, 0)
 
   private def hex(text: Text): Boolean =
-    text.length == 6 && text.s.forall: char => char.isDigit || (char >= 'a' && char <= 'f')
+    text.length == 6 && text.stdlib.forall: char => char.isDigit || (char >= 'a' && char <= 'f')
 
   private def identifier(text: Text): Boolean =
-    text.length > 0 && text.s.charAt(0).javaIdentifierStart && text.s.forall(_.javaIdentifierPart)
+    text.length > 0 && Primitive.charAt(text, 0).javaIdentifierStart &&
+      text.stdlib.forall(_.javaIdentifierPart)
 
   private def number(text: Text): Optional[Double] =
-    if text.s.matches("-?[0-9]+(\\.[0-9]+)?") then safely(text.as[Double]) else Unset
+    if Primitive.matches(text, "-?[0-9]+(\\.[0-9]+)?") then safely(text.as[Double]) else Unset
 
   // Parses command-line selection terms. Identity terms (hashes, monikers, name globs) are
   // unioned; `kind:` terms, `tag:` terms and axis constraints (`parser=jacinta`, `N<32`,
@@ -76,39 +77,39 @@ object Selection:
   def parse(arguments: List[Text]): Selection =
     arguments.fold(all): (selection, argument) =>
       // An empty argument selects nothing and is not a term (so a bare `not:` is ignored).
-      if argument == t"" then selection
-      else if argument == t"--list" then selection.copy(listOnly = true)
+      if argument == "" then selection
+      else if argument == "--list" then selection.copy(listOnly = true)
       // `--scale=<factor>` is not a selection at all — it changes how long the tests it
       // admits are given to run — but it arrives on the same command line, and a host like
       // fume has no other channel to a suite. A non-positive or unparseable factor is
       // ignored rather than fatal: a mistyped duration should not lose a run's results.
-      else if argument.starts(t"--scale=") then
+      else if argument.starts("--scale=") then
         number(argument.skip(8)).lay(selection): factor =>
           if factor > 0.0 then selection.copy(scale = factor) else selection
       // `--workers=<n>` is not a selection either: it asks the runner to QUEUE the pure
       // assertions it admits and execute them on `n` workers behind the traversal of the
       // suite (see `Runner.defer`); 0, the default, runs everything inline. Unparseable or
       // negative counts are ignored, as a mistyped `--scale=`.
-      else if argument.starts(t"--workers=") then
+      else if argument.starts("--workers=") then
         number(argument.skip(10)).lay(selection): count =>
           if count >= 0.0 then selection.copy(workers = count.toInt) else selection
       // `--diagnose=<presentations>` asks for each failed assertion to be diagnosed, and says
       // how its values are to be presented (see `Diagnosis`); without it nothing is.
-      else if argument.starts(t"--diagnose=") then
+      else if argument.starts("--diagnose=") then
         selection.copy(diagnosis = Diagnosis.Request.parse(argument.skip(11)))
-      else if argument.starts(t"kind:") then
+      else if argument.starts("kind:") then
         val kinds = argument.skip(5) match
-          case t"test"    => List(Entry.Kind.Check)
-          case t"bench"   => List(Entry.Kind.Bench)
-          case t"stress"  => List(Entry.Kind.Stress)
-          case t"profile" => List(Entry.Kind.Profile)
-          case _          => Nil
+          case "test"    => List(Entry.Kind.Check)
+          case "bench"   => List(Entry.Kind.Bench)
+          case "stress"  => List(Entry.Kind.Stress)
+          case "profile" => List(Entry.Kind.Profile)
+          case _         => Nil
 
         selection.copy(kinds = selection.kinds + kinds)
       // `tag:a,b` admits a test carrying ANY of the listed tags; a second `tag:` term
       // intersects with the first, so `tag:slow tag:network` means slow AND network.
-      else if argument.starts(t"tag:") then
-        val tags: Set[Text] = argument.skip(4).cut(t",").filter(_ != t"").to[Set]
+      else if argument.starts("tag:") then
+        val tags: Set[Text] = argument.skip(4).cut(",").filter(_ != "").to[Set]
         // a selection has as many terms as the command line gave it
         import proscenium.dysasymptotics.linearEdit
         if tags.nil then selection else selection.copy(tags = selection.tags :+ tags)
@@ -117,7 +118,7 @@ object Selection:
       // `not:tag:slow not:kind:bench` excludes every slow test AND every benchmark. An inner
       // term that selects nothing in particular (`not:` alone, or `not:--list`) is ignored,
       // as excluding everything could never be what was meant.
-      else if argument.starts(t"not:") then
+      else if argument.starts("not:") then
         val exclusion = parse(List(argument.skip(4)))
 
         // a selection has as many terms as the command line gave it
@@ -144,21 +145,21 @@ object Selection:
     def bound(operator: Text)(make: (Text, Double) => Constraint): Optional[Constraint] =
       split(operator).let: (axis, value) => number(value).let(make(axis, _))
 
-    bound(t"<=")(Constraint.Most(_, _, true))
-    . or(bound(t">=")(Constraint.Least(_, _, true)))
-    . or(bound(t"<")(Constraint.Most(_, _, false)))
-    . or(bound(t">")(Constraint.Least(_, _, false)))
+    bound("<=")(Constraint.Most(_, _, true))
+    . or(bound(">=")(Constraint.Least(_, _, true)))
+    . or(bound("<")(Constraint.Most(_, _, false)))
+    . or(bound(">")(Constraint.Least(_, _, false)))
     . or:
-        split(t"=").let: (axis, value) =>
-          value.offsetOf(t"..").lay(Constraint.Membership(axis, value.cut(t",").to[Set])): index =>
+        split("=").let: (axis, value) =>
+          value.offsetOf("..").lay(Constraint.Membership(axis, value.cut(",").to[Set])): index =>
             val least: Text = value.before(index)
             val most: Text = value.skip(index.n0 + 2)
 
             // A range may be open at either end: `N=4..` means at least 4 and `N=..64` at
             // most 64 (both inclusive), spellings which need no shell quoting, unlike `>=`.
-            if least == t"" && most == t"" then Unset
-            else if least == t"" then number(most).let(Constraint.Most(axis, _, true))
-            else if most == t"" then number(least).let(Constraint.Least(axis, _, true))
+            if least == "" && most == "" then Unset
+            else if least == "" then number(most).let(Constraint.Most(axis, _, true))
+            else if most == "" then number(least).let(Constraint.Least(axis, _, true))
             else number(least).let: least => number(most).let(Constraint.Interval(axis, least, _))
 
 // A subset of a suite's tests, parsed from command-line terms: which tests run (and, for
@@ -218,11 +219,11 @@ case class Selection
   private def admitted(id: Test.Id): Boolean = terms.nil || locally:
     val chain = ancestry(id)
     val names = chain.reverse.map(_.name.text)
-    val path = names.join(t"/")
+    val path = names.join("/")
 
     // A path of monikers where declared, falling back to names, so that mixed selections
     // like `jacinta/parseJson` work even when only some links are named.
-    val monikerPath = chain.reverse.map { link => link.label.or(link.name.text) }.join(t"/")
+    val monikerPath = chain.reverse.map { link => link.label.or(link.name.text) }.join("/")
 
     terms.exists:
       case Selection.Term.Identifier(name) =>

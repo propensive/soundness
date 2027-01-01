@@ -59,10 +59,10 @@ object Position:
     private def raw: SourcePosition = Universal.cast[SourcePosition](position)
 
     // The path of the source file, as the compiler was given it.
-    def path: Text = raw.source.path.tt
+    def path: Text = raw.source.path
 
     // The name of the source file, without its directory.
-    def file: Text = raw.source.name.tt
+    def file: Text = raw.source.name
 
     // The offsets into the source file of the first character, and of the one after the last.
     def start: Int = raw.start
@@ -74,12 +74,12 @@ object Position:
 
     // The whole text of the source file, if the compiler has it.
     def content: Optional[Text] =
-      if raw.source.exists then raw.source.textContent.tt else Unset
+      if raw.source.exists then raw.source.textContent else Unset
 
     // The text the position covers, if the compiler has it.
     def source: Optional[Text] =
       if raw.source.exists && raw.span.exists
-      then raw.source.textContent.substring(raw.start, raw.end).nn.tt
+      then Primitive.substring(raw.source.textContent, raw.start, raw.end)
       else Unset
 
     // Another range of the same source file, by its offsets.

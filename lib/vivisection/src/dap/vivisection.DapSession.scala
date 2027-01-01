@@ -164,7 +164,7 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
       @scala.annotation.tailrec
       def relay(output: Chain[Data], category: Text): Unit = output match
         case data #:: rest =>
-          send(t"output", Dap.OutputBody(data.utf8, category).in[Json])
+          send("output", Dap.OutputBody(data.utf8, category).in[Json])
           relay(rest, category)
 
         case _ =>
@@ -172,11 +172,11 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
 
       val out: () -> Unit =
         // [closure-capture] stdout relay thunk over adapter and console
-        caps.unsafe.unsafeAssumePure: () => relay(console.stdout, t"stdout")
+        caps.unsafe.unsafeAssumePure: () => relay(console.stdout, "stdout")
 
       val err: () -> Unit =
         // [closure-capture] stderr relay thunk over adapter and console
-        caps.unsafe.unsafeAssumePure: () => relay(console.stderr, t"stderr")
+        caps.unsafe.unsafeAssumePure: () => relay(console.stderr, "stderr")
 
       val exit: () -> Unit =
         // [closure-capture] exit relay thunk over adapter and console
@@ -186,8 +186,8 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
               case Exit.Fail(code) => code
               case _               => 0
 
-            send(t"exited", Dap.ExitedBody(code).in[Json])
-            send(t"terminated")
+            send("exited", Dap.ExitedBody(code).in[Json])
+            send("terminated")
 
       val outTask: Task[Unit] = async(out())
       val errTask: Task[Unit] = async(err())
@@ -205,7 +205,7 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
     val id = threadHandle(halt.thread)
     stops(_(id) = DapSession.Stop(halt.thread, halt.location, halt.cause))
     halt.remain()
-    send(t"stopped", Dap.StoppedBody(reason, id, all, hits).in[Json])
+    send("stopped", Dap.StoppedBody(reason, id, all, hits).in[Json])
 
   // Clears every per-stop registry; handles minted before a resume are invalid after it.
   private def clearStops(): Unit =
@@ -218,18 +218,18 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
   private def enclosure(path: Text): Optional[Text] =
     import _root_.java.nio.file as jnf
 
-    try Debug.enclosure(jnf.Files.readString(jnf.Path.of(path.s)).nn.tt)
+    try Debug.enclosure(jnf.Files.readString(jnf.Path.of(path)).nn)
     catch case _: Exception => Unset
 
   private def basename(path: Text): Text =
-    val raw = path.s
-    val slash = raw.lastIndexOf('/') max raw.lastIndexOf('\\')
-    (if slash < 0 then raw else raw.substring(slash + 1).nn).tt
+    val raw = path
+    val slash = Primitive.lastIndexOf(raw, '/') max Primitive.lastIndexOf(raw, '\\')
+    (if slash < 0 then raw else Primitive.substring(raw, slash + 1))
 
   def handle(json: Json): Unit =
     val request = Dap.envelope(json)
 
-    if request.`type` == t"request" then
+    if request.`type` == "request" then
       if live() then inbox.put(json) else
         // Every error a request raises — a malformed argument, an unreachable endpoint, a
         // debugger fault — fails that request: the tactic minted here, per request, throws it,
@@ -242,16 +242,16 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
   // Answers the request which opened a session, once it is known whether one opened.
   private def opened(request: Dap.Envelope)(using Tactic[Hazard]): Unit =
     if ready.await() then respond(request)
-    else fail(request, t"the debug session could not be opened")
+    else fail(request, "the debug session could not be opened")
 
   // The requests which need no session: every other is a session's to answer.
   private def dispatch(request: Dap.Envelope, json: Json)(using Tactic[Hazard]): Unit =
-    request.command.or(t"") match
-      case t"initialize" =>
+    request.command.or("") match
+      case "initialize" =>
         respond(request, Dap.Capabilities().in[Json])
-        send(t"initialized")
+        send("initialized")
 
-      case t"launch" =>
+      case "launch" =>
         val arguments = json.arguments.as[Dap.LaunchArguments]
         val classpath = arguments.classpath.as[LocalClasspath]
         classpath0() = classpath
@@ -265,11 +265,11 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
           caps.unsafe.unsafeAssumePure: () =>
             val outcome: Optional[Unit] = safely[Debugger.Error]:
               val program: List[Text] =
-                List(t"-classpath", arguments.classpath, arguments.mainClass)
+                List("-classpath", arguments.classpath, arguments.mainClass)
 
               val words: List[Text] =
                 List
-                  ( List(t"java"),
+                  ( List("java"),
                     arguments.jvmOptions.or(Nil),
                     program,
                     arguments.arguments.or(Nil) )
@@ -299,7 +299,7 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
         val task: Task[Unit] = async(body())
         opened(request)
 
-      case t"attach" =>
+      case "attach" =>
         val arguments = json.arguments.as[Dap.AttachArguments]
 
         arguments.classpath.let: text =>
@@ -308,7 +308,7 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
           namer0() = Namer(classpath)
 
         val endpoint: Endpoint[Tcp.Port] =
-          Endpoint(arguments.hostName.or(t"localhost"), Port[Tcp](arguments.port))
+          Endpoint(arguments.hostName.or("localhost"), Port[Tcp](arguments.port))
 
         val body: () -> Unit =
           // [closure-capture] attach task body thunk over adapter capabilities
@@ -320,7 +320,7 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
               val duplex =
                 mitigate:
                   case error: Socket.Error =>
-                    Debugger.Error(Debugger.Error.Reason.Disconnected, t"could not connect")
+                    Debugger.Error(Debugger.Error.Reason.Disconnected, "could not connect")
                       ( using error.diagnostics )
 
                 . protect(summon[(Endpoint[Tcp.Port] is Connectable)^].connect(endpoint, Unset))
@@ -337,11 +337,11 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
         val task: Task[Unit] = async(body())
         opened(request)
 
-      case t"disconnect" =>
+      case "disconnect" =>
         respond(request)
 
       case _ =>
-        fail(request, t"no debug session is open")
+        fail(request, "no debug session is open")
 
   private def variableInfo(thread: Int, variable: Variable): Dap.VariableInfo =
     val ref = variable.value match
@@ -362,7 +362,7 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
 
     classpath0() match
       case classpath: LocalClasspath => body(classpath)
-      case _                         => fail(request, t"no classpath was given at launch or attach")
+      case _                         => fail(request, "no classpath was given at launch or attach")
 
   // The adapter's side of one open session: the breakpoints and watches it has set are
   // capabilities of the session, so they are kept here, where it is in scope, and by one task.
@@ -419,10 +419,10 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
       debug.halt(stop.thread, stop.location, stop.cause)
 
     private update def dispatch(request: Dap.Envelope, json: Json)(using Tactic[Hazard]): Unit =
-      request.command.or(t"") match
-        case t"setBreakpoints" =>
+      request.command.or("") match
+        case "setBreakpoints" =>
           val arguments = json.arguments.as[Dap.SetBreakpointsArguments]
-          val path = arguments.source.path.or(arguments.source.name.or(t""))
+          val path = arguments.source.path.or(arguments.source.name.or(""))
           val source = basename(path)
           val within: Optional[Text] = enclosure(path)
 
@@ -433,11 +433,11 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
             val id = counter.since(_ + 1)
 
             val verified: Jdwp.Location => Unit = _ =>
-              send(t"breakpoint", Dap.BreakpointEventBody(t"changed",
+              send("breakpoint", Dap.BreakpointEventBody("changed",
                   Dap.Breakpoint(true, id, spec.line)).in[Json])
 
             val handle = debug.breakpoint(source, Ordinal.uniary(spec.line), within, verified):
-              stop ?=> onStop(t"breakpoint", List(id), true)(using stop)
+              stop ?=> onStop("breakpoint", List(id), true)(using stop)
 
             Placed(handle, id, path, spec.line)
 
@@ -447,37 +447,37 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
           sourceBreakpoints = List.concat(created, kept)
           respond(request, Dap.BreakpointsBody(breakpoints).in[Json])
 
-        case t"setExceptionBreakpoints" =>
+        case "setExceptionBreakpoints" =>
           val arguments = json.arguments.as[Dap.SetExceptionBreakpointsArguments]
 
           revoke(exceptionRequests)
 
-          val uncaught = arguments.filters.has(t"uncaught")
-          val caught = arguments.filters.has(t"caught")
+          val uncaught = arguments.filters.has("uncaught")
+          val caught = arguments.filters.has("caught")
 
           exceptionRequests =
             if !uncaught && !caught then List() else
               val handle = debug.exceptions(uncaught, caught):
-                stop ?=> onStop(t"exception", List(), true)(using stop)
+                stop ?=> onStop("exception", List(), true)(using stop)
 
               List(handle)
 
           val breakpoints = arguments.filters.map: _ => Dap.Breakpoint(true)
           respond(request, Dap.BreakpointsBody(breakpoints).in[Json])
 
-        case t"setFunctionBreakpoints" =>
+        case "setFunctionBreakpoints" =>
           val arguments = json.arguments.as[Dap.SetFunctionBreakpointsArguments]
 
           unplace(functionBreakpoints)
 
           val created: List[Placed^{debug}] = arguments.breakpoints.map: spec =>
             val id = counter.since(_ + 1)
-            val dot = spec.name.s.lastIndexOf('.')
-            val cls = if dot < 0 then spec.name else spec.name.s.substring(0, dot).nn.tt
-            val method = if dot < 0 then t"" else spec.name.s.substring(dot + 1).nn.tt
+            val dot = Primitive.lastIndexOf(spec.name, '.')
+            val cls = if dot < 0 then spec.name else Primitive.substring(spec.name, 0, dot)
+            val method = if dot < 0 then "" else Primitive.substring(spec.name, dot + 1)
 
             val handle = debug.breakpoint(cls, method):
-              stop ?=> onStop(t"function breakpoint", List(id), true)(using stop)
+              stop ?=> onStop("function breakpoint", List(id), true)(using stop)
 
             Placed(handle, id, spec.name, 0)
 
@@ -487,7 +487,7 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
           functionBreakpoints = created
           respond(request, Dap.BreakpointsBody(breakpoints).in[Json])
 
-        case t"dataBreakpointInfo" =>
+        case "dataBreakpointInfo" =>
           val arguments = json.arguments.as[Dap.DataBreakpointInfoArguments]
 
           val target = arguments.variablesReference.let(reference => nodes(_.at(reference))) match
@@ -502,16 +502,16 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
             case variable: Variable => variable.provenance match
               case Variable.Provenance.Field(owner, _, _) =>
                 respond(request, Dap.DataBreakpointInfoBody(t"$owner:${arguments.name}",
-                    t"${arguments.name} on $owner", List(t"write")).in[Json])
+                    t"${arguments.name} on $owner", List("write")).in[Json])
 
               case _ =>
                 respond(request, Dap.DataBreakpointInfoBody(Unset,
-                    t"only a member field supports a data breakpoint").in[Json])
+                    "only a member field supports a data breakpoint").in[Json])
 
             case _ =>
-              respond(request, Dap.DataBreakpointInfoBody(Unset, t"unknown variable").in[Json])
+              respond(request, Dap.DataBreakpointInfoBody(Unset, "unknown variable").in[Json])
 
-        case t"setDataBreakpoints" =>
+        case "setDataBreakpoints" =>
           val arguments = json.arguments.as[Dap.SetDataBreakpointsArguments]
 
           revoke(watchRequests)
@@ -519,14 +519,14 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
           // A spec whose `dataId` is not `class:field`, or whose watch the VM refuses, simply
           // contributes no slot.
           val created: List[Breakpoint^{debug}] = arguments.breakpoints.flatMap: spec =>
-            val colon = spec.dataId.s.lastIndexOf(':')
+            val colon = Primitive.lastIndexOf(spec.dataId, ':')
 
             if colon < 0 then List() else
-              val cls = spec.dataId.s.substring(0, colon).nn.tt
-              val field = spec.dataId.s.substring(colon + 1).nn.tt
+              val cls = Primitive.substring(spec.dataId, 0, colon)
+              val field = Primitive.substring(spec.dataId, colon + 1)
 
               val handle = debug.watch(cls, field):
-                stop ?=> onStop(t"data breakpoint", List(), true)(using stop)
+                stop ?=> onStop("data breakpoint", List(), true)(using stop)
 
               handle match
                 case watch: Breakpoint =>
@@ -540,17 +540,17 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
           val breakpoints = arguments.breakpoints.map: spec => Dap.Breakpoint(!created.nil)
           respond(request, Dap.BreakpointsBody(breakpoints).in[Json])
 
-        case t"configurationDone" =>
+        case "configurationDone" =>
           debug.resume()
           respond(request)
 
-        case t"threads" =>
+        case "threads" =>
           val all = debug.threads().map: thread =>
-            Dap.ThreadInfo(threadHandle(thread), safely(debug.name(thread)).or(t"?"))
+            Dap.ThreadInfo(threadHandle(thread), safely(debug.name(thread)).or("?"))
 
           respond(request, Dap.ThreadsBody(all).in[Json])
 
-        case t"stackTrace" =>
+        case "stackTrace" =>
           val arguments = json.arguments.as[Dap.StackTraceArguments]
 
           withStop(request, arguments.threadId): halt =>
@@ -575,7 +575,7 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
                 val id = counter.since(_ + 1)
                 frames(_(id) = (arguments.threadId, depth.n0, frame, location))
                 val source = file.let(Dap.Source(_, path))
-                val hint: Optional[Text] = if position.inlined then t"subtle" else Unset
+                val hint: Optional[Text] = if position.inlined then "subtle" else Unset
 
                 // An inline frame is named for the definition the programmer wrote, when the
                 // launch classpath's TASTy can resolve it; the class-based name is the fallback.
@@ -590,16 +590,16 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
 
             respond(request, Dap.StackTraceBody(trace, trace.size).in[Json])
 
-        case t"scopes" =>
+        case "scopes" =>
           val arguments = json.arguments.as[Dap.FrameArguments]
 
-          frames(_.at(arguments.frameId)).lay(fail(request, t"unknown frame")): entry =>
+          frames(_.at(arguments.frameId)).lay(fail(request, "unknown frame")): entry =>
             val (thread, _, frame, location) = entry
             val ref = counter.since(_ + 1)
             nodes(_(ref) = DapSession.Node.Locals(thread, frame, location))
-            respond(request, Dap.ScopesBody(List(Dap.Scope(t"Locals", ref))).in[Json])
+            respond(request, Dap.ScopesBody(List(Dap.Scope("Locals", ref))).in[Json])
 
-        case t"variables" =>
+        case "variables" =>
           val arguments = json.arguments.as[Dap.VariablesArguments]
 
           nodes(_.at(arguments.variablesReference)) match
@@ -614,34 +614,34 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
                 respond(request, Dap.VariablesBody(all).in[Json])
 
             case _ =>
-              fail(request, t"unknown variables reference")
+              fail(request, "unknown variables reference")
 
-        case t"continue" =>
+        case "continue" =>
           clearStops()
           debug.resume()
           respond(request, Dap.ContinueBody().in[Json])
 
-        case t"next" =>
+        case "next" =>
           stepWith(request, json, Jdwp.StepDepth.Over)
 
-        case t"stepIn" =>
+        case "stepIn" =>
           stepWith(request, json, Jdwp.StepDepth.Into)
 
-        case t"stepOut" =>
+        case "stepOut" =>
           stepWith(request, json, Jdwp.StepDepth.Out)
 
-        case t"pause" =>
+        case "pause" =>
           val arguments = json.arguments.as[Dap.ThreadArguments]
 
-          threads(_.at(arguments.threadId)).lay(fail(request, t"unknown thread")): thread =>
+          threads(_.at(arguments.threadId)).lay(fail(request, "unknown thread")): thread =>
             val halt = debug.pause(thread)
             stops(_(arguments.threadId) = DapSession.Stop(thread, halt.location, halt.cause))
             respond(request)
 
-            send(t"stopped",
-                Dap.StoppedBody(t"pause", arguments.threadId, false).in[Json])
+            send("stopped",
+                Dap.StoppedBody("pause", arguments.threadId, false).in[Json])
 
-        case t"setVariable" =>
+        case "setVariable" =>
           val arguments = json.arguments.as[Dap.SetVariableArguments]
 
           nodes(_.at(arguments.variablesReference)) match
@@ -658,19 +658,19 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
                         fail(request, t"the value is not expressible in ${variable.erased}")
 
                   case _ =>
-                    fail(request, t"unknown variable")
+                    fail(request, "unknown variable")
 
             case _ =>
-              fail(request, t"only a local scope supports assignment")
+              fail(request, "only a local scope supports assignment")
 
-        case t"evaluate" =>
+        case "evaluate" =>
           val arguments = json.arguments.as[Dap.EvaluateArguments]
 
           // A hover must never run debuggee code (it fires on mere cursor movement), so it serves
           // only side-effect-free answers: the value and static type of a visible local, and the
           // elaboration of a call named in the stopped method. Anything else returns no hover.
           // Every other context (`repl`, `watch`, absent) evaluates as before.
-          if arguments.context == t"hover" then
+          if arguments.context == "hover" then
             withFrame(request, arguments.frameId): (depth, halt) =>
               withClasspath(request): classpath =>
                 // The evaluator block returns only pure data — the local's rendering and the raw
@@ -680,7 +680,7 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
                   halt.evaluator(classpath, depth): eval ?=>
                     val rendered: Optional[Text] =
                       eval.variables().seek(_.name == arguments.expression).let: variable =>
-                        val value = variable.value.lay(t"")(_.inspect)
+                        val value = variable.value.lay("")(_.inspect)
                         t"$value: ${variable.static.or(variable.erased)}"
 
                     val found = eval.elaborations().filter(_.method == arguments.expression)
@@ -689,7 +689,7 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
 
                 val callText: Optional[Text] = calls match
                   case Nil   => Unset
-                  case found => found.map(renderElaboration).join(t"\n")
+                  case found => found.map(renderElaboration).join("\n")
 
                 val answer: Optional[Text] = (local, callText) match
                   case (l: Text, c: Text) => t"$l\n$c"
@@ -699,7 +699,7 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
 
                 answer match
                   case text: Text => respond(request, Dap.EvaluateBody(text).in[Json])
-                  case _          => fail(request, t"no hover information is available")
+                  case _          => fail(request, "no hover information is available")
           else
             withFrame(request, arguments.frameId): (depth, halt) =>
               withClasspath(request): classpath =>
@@ -711,12 +711,12 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
 
                 respond(request, Dap.EvaluateBody(rendered).in[Json])
 
-        case t"completions" =>
+        case "completions" =>
           val arguments = json.arguments.as[Dap.CompletionsArguments]
 
           withFrame(request, arguments.frameId): (depth, halt) =>
             withClasspath(request): classpath =>
-              val cursor = (arguments.column - 1).max(0).min(arguments.text.length)
+              val cursor = (arguments.column - 1).max(0).min(Primitive.length(arguments.text))
 
               // Staging is pure: the evaluator only wraps the console fragment in the synthetic
               // class `evaluate` would compile, so the frame's locals are in scope at their
@@ -728,9 +728,9 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
                 val targets = complete(classpath, source, offset, cursor)
                 respond(request, Dap.CompletionsBody(targets).in[Json])
 
-              . or(fail(request, t"the frame does not support completion"))
+              . or(fail(request, "the frame does not support completion"))
 
-        case t"setExpression" =>
+        case "setExpression" =>
           val arguments = json.arguments.as[Dap.SetExpressionArguments]
 
           withFrame(request, arguments.frameId): (depth, halt) =>
@@ -738,22 +738,22 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
               halt.evaluator(classpath, depth): eval ?=> eval.assign(arguments.expression, arguments.value)
               respond(request, Dap.SetVariableBody(arguments.value).in[Json])
 
-        case t"exceptionInfo" =>
+        case "exceptionInfo" =>
           val arguments = json.arguments.as[Dap.ThreadArguments]
 
           withStop(request, arguments.threadId): halt =>
             halt.exceptionInfo() match
               case info: Halt.ExceptionInfo =>
-                val mode = if info.caught then t"always" else t"unhandled"
+                val mode = if info.caught then "always" else "unhandled"
                 respond(request, Dap.ExceptionInfoBody(info.className, mode, info.message).in[Json])
 
               case _ =>
-                fail(request, t"the thread is not stopped at an exception")
+                fail(request, "the thread is not stopped at an exception")
 
-        case t"restartFrame" =>
+        case "restartFrame" =>
           val arguments = json.arguments.as[Dap.FrameArguments]
 
-          frames(_.at(arguments.frameId)).lay(fail(request, t"unknown frame")): entry =>
+          frames(_.at(arguments.frameId)).lay(fail(request, "unknown frame")): entry =>
             val (thread, _, frame, _) = entry
 
             withStop(request, thread): halt =>
@@ -761,15 +761,15 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
               frames(_.clear())
               nodes(_.clear())
               respond(request)
-              send(t"stopped", Dap.StoppedBody(t"restart", thread).in[Json])
+              send("stopped", Dap.StoppedBody("restart", thread).in[Json])
 
-        case t"disconnect" =>
+        case "disconnect" =>
           clearStops()
           respond(request)
           inbox.stop()
 
         case _ =>
-          fail(request, t"unrecognized command")
+          fail(request, "unrecognized command")
 
     private update def stepWith(request: Dap.Envelope, json: Json, depth: Jdwp.StepDepth)
       ( using Tactic[Hazard] )
@@ -777,9 +777,9 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
 
       val arguments = json.arguments.as[Dap.ThreadArguments]
 
-      threads(_.at(arguments.threadId)).lay(fail(request, t"unknown thread")): thread =>
+      threads(_.at(arguments.threadId)).lay(fail(request, "unknown thread")): thread =>
         debug.step(thread, depth):
-          stop ?=> onStop(t"step", List(), false)(using stop)
+          stop ?=> onStop("step", List(), false)(using stop)
 
         clearStops()
         debug.resume()
@@ -790,7 +790,7 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
       ( using Tactic[Hazard] )
     :   Unit =
 
-      stops(_.at(thread)).lay(fail(request, t"the thread is not stopped")): stop =>
+      stops(_.at(thread)).lay(fail(request, "the thread is not stopped")): stop =>
         body(halt(stop))
 
     // The body is given how far out the frame is, with its thread's halt: an evaluation is
@@ -805,7 +805,7 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
           withStop(request, thread): halt => body(depth, halt)
 
         case _ =>
-          fail(request, t"unknown frame")
+          fail(request, "unknown frame")
 
   // Typechecks the staged source with an interactive compiler session over the debuggee's
   // classpath and rebases the resulting replacement span from source coordinates back to the
@@ -815,7 +815,7 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
   :   List[Dap.CompletionItem] =
 
     given LocalClasspath = classpath
-    given Scalac[3.9, ?] = Scalac[3.9](List(Scalac.Option[3.9](t"-experimental")))
+    given Scalac[3.9, ?] = Scalac[3.9](List(Scalac.Option[3.9]("-experimental")))
     given Highlight = harlequin.highlighting.typecheckedScala
 
     Scala.highlight(source, caret = (offset + cursor).z).completions.lay(List()): completions =>
@@ -834,12 +834,12 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
   // placeholder standing in for whatever the programmer wrote.
   private def renderElaboration(elaboration: prophesy.Elaboration): Text =
     val types = elaboration.typeArguments match
-      case Nil  => t""
-      case args => t"[${args.map(_.qualified).join(t", ")}]"
+      case Nil  => ""
+      case args => t"[${args.map(_.qualified).join(", ")}]"
 
     val givens = elaboration.givenArguments match
-      case Nil  => t""
-      case args => t"(using ${args.map(_.name).join(t", ")})"
+      case Nil  => ""
+      case args => t"(using ${args.map(_.name).join(", ")})"
 
     t"${elaboration.method}$types(…)$givens"
 
@@ -847,24 +847,24 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
     import prophesy.Completion.Kind
 
     kind match
-      case Kind.Method | Kind.Extension => t"method"
-      case Kind.Type                    => t"class"
-      case Kind.Module | Kind.Package   => t"module"
-      case Kind.Keyword                 => t"keyword"
-      case Kind.Term | Kind.Given       => t"variable"
+      case Kind.Method | Kind.Extension => "method"
+      case Kind.Type                    => "class"
+      case Kind.Module | Kind.Package   => "module"
+      case Kind.Keyword                 => "keyword"
+      case Kind.Term | Kind.Given       => "variable"
 
   // Parses a plain DAP `setVariable` value at the variable's erased type: the primitives, plus
   // a fresh remote string. Anything richer belongs to `setExpression`.
   private def parseValue(halt: Halt^, erased: Text, value: Text): Optional[Jdwp.Value] =
     safely:
-      erased.s match
-        case "Int"              => Jdwp.Value.OfInt(jl.Integer.parseInt(value.s))
-        case "Long"             => Jdwp.Value.OfLong(jl.Long.parseLong(value.s))
-        case "Boolean"          => Jdwp.Value.OfBoolean(jl.Boolean.parseBoolean(value.s))
-        case "Double"           => Jdwp.Value.OfDouble(jl.Double.parseDouble(value.s))
-        case "Float"            => Jdwp.Value.OfFloat(jl.Float.parseFloat(value.s))
-        case "Short"            => Jdwp.Value.OfShort(jl.Short.parseShort(value.s))
-        case "Byte"             => Jdwp.Value.OfByte(jl.Byte.parseByte(value.s))
+      erased match
+        case "Int"     => Jdwp.Value.OfInt(jl.Integer.parseInt(value))
+        case "Long"    => Jdwp.Value.OfLong(jl.Long.parseLong(value))
+        case "Boolean" => Jdwp.Value.OfBoolean(jl.Boolean.parseBoolean(value))
+        case "Double"  => Jdwp.Value.OfDouble(jl.Double.parseDouble(value))
+        case "Float"   => Jdwp.Value.OfFloat(jl.Float.parseFloat(value))
+        case "Short"   => Jdwp.Value.OfShort(jl.Short.parseShort(value))
+        case "Byte"    => Jdwp.Value.OfByte(jl.Byte.parseByte(value))
 
         case "java.lang.String" =>
           val string = halt.connection.createString(value)

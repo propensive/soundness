@@ -107,9 +107,9 @@ object Mdns:
         interfaces.flatMap(_.addresses.map(_.address))
 
       val label: Text =
-        safely(jn.InetAddress.getLocalHost.nn.getHostName.nn.tt).or(t"soundness").cut(t".").head
+        safely(Text(jn.InetAddress.getLocalHost.nn.getHostName.nn)).or("soundness").cut(".").head
 
-      val host2: Dns.Name = safely(Dns.Name(label, t"local")).or(dns"soundness.local")
+      val host2: Dns.Name = safely(Dns.Name(label, "local")).or(dns"soundness.local")
 
       new Transport:
         def host: Dns.Name = host2

@@ -65,7 +65,7 @@ object Artifact:
   // An executable JAR, bound to the JDK: the application node reached from `Classfile` through
   // `jarEdges`. Nested here, as `Artifact.Jar`, since `soundness` exports zeppelin's `Jar`.
   object Jar extends Artifact.Application:
-    def id: Text = t"jar"
+    def id: Text = "jar"
 
   // A machine-code executable, bound to one operating system and architecture's C library: one
   // application node per target triple, since a binary for one triple is as distinct from a

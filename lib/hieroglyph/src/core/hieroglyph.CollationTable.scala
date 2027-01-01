@@ -35,7 +35,6 @@ package hieroglyph
 import java.io as ji
 
 import anticipation.*
-import contingency.*
 import denominative.*
 import fulminate.*
 import murmuration.to
@@ -52,46 +51,53 @@ object CollationTable:
   lazy val root: CollationTable =
     val in: ji.InputStream =
       Optional(runtimeClass(this).getResourceAsStream("/hieroglyph/allkeys.txt"))
-      . or(remoteUnicodeData("UCA/16.0.0/allkeys.txt".tt))
+      . or(remoteUnicodeData("UCA/16.0.0/allkeys.txt"))
       . or(panic(m"could not find hieroglyph/allkeys.txt on the classpath"))
 
     val entries: Registry[Sequence[Int], Sequence[Long]]^ = Registry()
     val directives: Buffer[(Int, Int, Int)]^ = Buffer()
 
     scala.io.Source.fromInputStream(in).getLines().foreach: line =>
-      val hash = line.indexOf('#')
-      val data = if hash >= 0 then line.substring(0, hash).nn else line
+      val hash = Primitive.indexOf(line, '#')
+      val data = if hash >= 0 then Primitive.substring(line, 0, hash) else line
 
-      if data.startsWith("@implicitweights") then
-        val semicolon = data.indexOf(';')
-        val rangePart = data.substring("@implicitweights".length, semicolon).nn.trim.nn
-        val dots = rangePart.indexOf("..")
-        val start = Integer.parseInt(rangePart.substring(0, dots).nn, 16)
-        val end = Integer.parseInt(rangePart.substring(dots + 2).nn, 16)
-        val base = Integer.parseInt(data.substring(semicolon + 1).nn.trim.nn, 16)
+      if Primitive.startsWith(data, "@implicitweights") then
+        val semicolon = Primitive.indexOf(data, ';')
+
+        val rangePart =
+          Primitive.trim(Primitive.substring(data, Primitive.length("@implicitweights"), semicolon))
+
+        val dots = Primitive.indexOf(rangePart, "..")
+        val start = Integer.parseInt(Primitive.substring(rangePart, 0, dots), 16)
+        val end = Integer.parseInt(Primitive.substring(rangePart, dots + 2), 16)
+        val base = Integer.parseInt(Primitive.trim(Primitive.substring(data, semicolon + 1)), 16)
         directives.add((start, end, base))
-      else if !data.isEmpty && !data.startsWith("@") && data.indexOf(';') > 0 then
-        val semicolon = data.indexOf(';')
-        val keyPart = data.substring(0, semicolon).nn.trim.nn
+      else if !Primitive.isEmpty(data) && !Primitive.startsWith(data, "@") &&
+        Primitive.indexOf(data, ';') > 0
+      then
+        val semicolon = Primitive.indexOf(data, ';')
+        val keyPart = Primitive.trim(Primitive.substring(data, 0, semicolon))
 
         val key: Sequence[Int] =
           Sequence.from:
-            keyPart.split(" ").nn.iterator.filterNot(_.nn.isEmpty).map: part =>
+            val parts = Primitive.split(keyPart, " ").iterator
+
+            parts.filterNot { part => Primitive.isEmpty(part.nn) }.map: part =>
               Integer.parseInt(part.nn, 16)
 
         val elements: Buffer[Long]^ = Buffer()
-        var open = data.indexOf('[', semicolon)
+        var open = Primitive.indexOf(data, '[', semicolon)
 
         while open >= 0 do
-          val close = data.indexOf(']', open)
-          val content = data.substring(open + 1, close).nn
-          val variable = content.charAt(0) == '*'
-          val fields = content.substring(1).nn.split("\\.").nn
+          val close = Primitive.indexOf(data, ']', open)
+          val content = Primitive.substring(data, open + 1, close)
+          val variable = Primitive.charAt(content, 0) == '*'
+          val fields = Primitive.split(Primitive.substring(content, 1), "\\.")
           val primary = Integer.parseInt(fields(0).nn, 16)
           val secondary = Integer.parseInt(fields(1).nn, 16)
           val tertiary = Integer.parseInt(fields(2).nn, 16)
           elements.add(pack(primary << 8, secondary << 8, tertiary << 8, variable))
-          open = data.indexOf('[', close)
+          open = Primitive.indexOf(data, '[', close)
 
         if key.size > 0 then entries(key) = Sequence.freeze(elements)
 

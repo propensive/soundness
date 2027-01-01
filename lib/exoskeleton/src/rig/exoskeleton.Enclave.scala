@@ -93,7 +93,7 @@ object Enclave:
       val promise = Promise[Text]()
 
       async:
-        promise.offer(safely(sh"$path '{admin}' await".exec[Text]()).or(t"failed"))
+        promise.offer(safely(sh"$path '{admin}' await".exec[Text]()).or("failed"))
 
       block
       safely(promise.await())
@@ -106,12 +106,12 @@ object Enclave:
   def scratch(home: Path on Local, runtime: Optional[Path on Local] = Unset): Map[Text, Text] =
     val configuration: Map[Text, Text] =
       Map
-        ( t"HOME"                     -> home.encode,
-          t"XDG_CONFIG_HOME"          -> t"${home.encode}/.config",
-          t"XDG_DATA_HOME"            -> t"${home.encode}/.local/share",
-          t"BASH_COMPLETION_USER_DIR" -> t"${home.encode}/.local/share/bash-completion" )
+        ( "HOME"                     -> home.encode,
+          "XDG_CONFIG_HOME"          -> t"${home.encode}/.config",
+          "XDG_DATA_HOME"            -> t"${home.encode}/.local/share",
+          "BASH_COMPLETION_USER_DIR" -> t"${home.encode}/.local/share/bash-completion" )
 
-    runtime.lay(configuration): runtime => configuration + Map(t"XDG_RUNTIME_DIR" -> runtime.encode)
+    runtime.lay(configuration): runtime => configuration + Map("XDG_RUNTIME_DIR" -> runtime.encode)
 
   // `base`, with the variables `scratch` directs into `home` and `runtime`.
   def environment(base: Environment, home: Path on Local, runtime: Optional[Path on Local] = Unset)
@@ -125,7 +125,7 @@ object Enclave:
 
   // The published `xek` builder, which also signs, resolved from `$XEK`, else `dist/xek` under
   // the working directory, where `make xek-fetch` puts the one pinned in `etc/xek.tsv`.
-  private def xek(using Environment): Text = safely(Environment.xek[Text]).or(t"dist/xek")
+  private def xek(using Environment): Text = safely(Environment.xek[Text]).or("dist/xek")
 
   // The JVM's own environment, but with `XEK` naming `builder`, for a suite which knows where its
   // builder is: run inside a daemon, whose environment is sanitized and whose working directory
@@ -134,9 +134,9 @@ object Enclave:
     private val base: Environment = environments.javaBaseEnvironment
 
     def variable(name: Text): Optional[Text] =
-      if name == t"XEK" then builder else base.variable(name)
+      if name == "XEK" then builder else base.variable(name)
 
-    override def entries: Optional[Map[Text, Text]] = base.entries.let(_ + Map(t"XEK" -> builder))
+    override def entries: Optional[Map[Text, Text]] = base.entries.let(_ + Map("XEK" -> builder))
 
   // Generates an ML-DSA-44 key pair with `xek keygen`, as `<prefix>.seed` and `<prefix>.pub`,
   // returning the seed, to sign with, and the public key, to build an `Enclave` with. Signing
@@ -159,7 +159,7 @@ object Enclave:
       ( using Environment )
     :   Path on Local raises Exec.Error =
 
-      val options: List[Text] = if foreign then List(t"--foreign-key") else Nil
+      val options: List[Text] = if foreign then List("--foreign-key") else Nil
 
       sh"$xek sign --key $seed --in $path --out $out $options".exec[Exit]() match
         case Exit.Ok           => out
@@ -198,7 +198,7 @@ object Enclave:
           // suites need to fork.
           try
             val reported = sh"$path '{admin}' pid".exec[Text]().trim
-            if reported == t"" then abort(Enclave.Error(path))
+            if reported == "" then abort(Enclave.Error(path))
             block(using Tool(path, Pid(reported.as[Int]), home, runtime))
 
           finally safely(sh"$path '{admin}' kill".exec[Exit]())
@@ -236,7 +236,7 @@ extends Rig uses parasite.threads:
       // `Fqcn.apply` rather than the `fqcn""` interpolator: the macro's synthesized tree
       // fails capture-variable unification when expanded in a capture-checked module.
       val executor: Fqcn =
-        safely(Fqcn(t"superlunary.Executor2"))
+        safely(Fqcn("superlunary.Executor2"))
         . or(panic(m"the constant fully-qualified class name is well-formed"))
 
       val jarfile = supervise:
@@ -251,10 +251,10 @@ extends Rig uses parasite.threads:
       // Package the staged jar into an executable for this platform with the published `xek`
       // builder (spec lives in the `propensive/xek` repo), which fetches the runner stub it
       // needs.
-      val build: List[Text] = buildId.lay(Nil): id => List(t"--build-id", id.show)
-      val release: List[Text] = releaseKey.lay(Nil): key => List(t"--public-key", key.encode)
-      val recovery: List[Text] = recoveryKey.lay(Nil): key => List(t"--recovery-key", key.encode)
-      val application: List[Text] = appId.lay(Nil): id => List(t"--app-id", id)
+      val build: List[Text] = buildId.lay(Nil): id => List("--build-id", id.show)
+      val release: List[Text] = releaseKey.lay(Nil): key => List("--public-key", key.encode)
+      val recovery: List[Text] = recoveryKey.lay(Nil): key => List("--recovery-key", key.encode)
+      val application: List[Text] = appId.lay(Nil): id => List("--app-id", id)
       val options: List[Text] = build + release + recovery + application
 
       sh"${Enclave.xek} build $options $jarfile $target".exec[Exit]() match
@@ -276,6 +276,6 @@ extends Rig uses parasite.threads:
         variables(inputParameters = input):
           sh"${stage.target}".exec[Exit]()
 
-      t"""[""]"""
+      """[""]"""
 
     Enclave.Launcher(stage.target)

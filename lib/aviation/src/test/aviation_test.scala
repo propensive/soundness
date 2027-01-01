@@ -47,31 +47,31 @@ object Tests extends Suite("time", m"Aviation Tests"):
   def run(): Unit =
     suite(m"Parsing tests"):
       test(m"Parse a canonical date"):
-        t"2011-12-13".as[Date]
+        "2011-12-13".as[Date]
       .check(_ == 2011-Dec-13)
 
       test(m"Parse a date with a single-digit month"):
-        t"2011-09-13".as[Date]
+        "2011-09-13".as[Date]
       . assert(_ == 2011-Sep-13)
 
       test(m"Parse a date in the distant past"):
-        t"59-09-13".as[Date]
+        "59-09-13".as[Date]
       . assert(_ == 59-Sep-13)
 
       test(m"Month cannot be higher than 12"):
-        capture(t"59-13-13".as[Date])
-      . assert(_ == Moment.Error(_.Unknown(t"13", t"month")))
+        capture("59-13-13".as[Date])
+      . assert(_ == Moment.Error(_.Unknown("13", "month")))
 
       test(m"Month cannot be less than 1"):
-        capture(t"59-0-13".as[Date])
-      . assert(_ == Moment.Error(_.Unknown(t"0", t"month")))
+        capture("59-0-13".as[Date])
+      . assert(_ == Moment.Error(_.Unknown("0", "month")))
 
       test(m"Day cannot be over 31"):
-        capture(t"59-11-32".as[Date])
+        capture("59-11-32".as[Date])
       . assert(_ == Moment.Error(_.Invalid(59, 11, 32, calendars.gregorianCalendar)))
 
       test(m"Day must exist in month"):
-        capture(t"59-11-31".as[Date])
+        capture("59-11-31".as[Date])
       . assert(_ == Moment.Error(_.Invalid(59, 11, 31, calendars.gregorianCalendar)))
 
 
@@ -354,7 +354,7 @@ object Tests extends Suite("time", m"Aviation Tests"):
           val day = 10
           (1582-Oct-day).jdn
         . map(_.message)
-      . assert(_.exists(_.tt.contains(t"is not a literal")))
+      . assert(_.exists(text => text.contains("is not a literal")))
 
       test(m"A gap date computed at runtime is rejected by the regime's `jdn`"):
         capture(calendars.papalCutover.jdn(Year(1582), Oct, Day(10)))
@@ -385,205 +385,205 @@ object Tests extends Suite("time", m"Aviation Tests"):
       suite(m"ISO 8601"):
         import instantDecodables.iso8601InstantDecodable
         test(m"with Z suffix (UTC)"):
-          t"1994-11-06T08:49:37Z".as[Instant over Unix]
+          "1994-11-06T08:49:37Z".as[Instant over Unix]
         . assert(_ == Instant(784111777000L))
 
         test(m"with positive timezone offset"):
-          t"1994-11-06T09:49:37+01:00".as[Instant over Unix]
+          "1994-11-06T09:49:37+01:00".as[Instant over Unix]
         . assert(_ == Instant(784111777000L))
 
         test(m"with negative timezone offset"):
-          t"1994-11-06T03:49:37-05:00".as[Instant over Unix]
+          "1994-11-06T03:49:37-05:00".as[Instant over Unix]
         . assert(_ == Instant(784111777000L))
 
         test(m"with fractional seconds (.123)"):
-          t"2020-02-29T12:34:56.123Z".as[Instant over Unix]
+          "2020-02-29T12:34:56.123Z".as[Instant over Unix]
         . assert(_ == Instant(1582979696123L))
 
         test(m"with nanosecond precision (.123456789)"):
-          t"2020-02-29T12:34:56.123456789Z".as[Instant over Unix]
+          "2020-02-29T12:34:56.123456789Z".as[Instant over Unix]
         . assert(_ == Instant(1582979696123L))
 
         test(m"date-only format (midnight UTC)"):
-          t"2020-12-31".as[Instant over Unix]
+          "2020-12-31".as[Instant over Unix]
         . assert(_ == Instant(1609372800000L))
 
         test(m"ISO 8601 leap second accepted as next second"):
-          t"2016-12-31T23:59:60Z".as[Instant over Unix]
+          "2016-12-31T23:59:60Z".as[Instant over Unix]
         . assert(_ == Instant(1483228800000L))
 
         test(m"Month-only format"):
-          t"2012-11".as[Instant over Unix]
+          "2012-11".as[Instant over Unix]
         . assert(_ == Instant(1351728000000L))
 
         test(m"ISO 8601 with timezone offset and fractional seconds"):
-          t"2023-03-25T10:15:30.456+02:00".as[Instant over Unix]
+          "2023-03-25T10:15:30.456+02:00".as[Instant over Unix]
         . assert(_ == Instant(1679732130456L))
 
         test(m"Calendar date, full time, Z"):
-          t"2023-05-28T14:30:59Z".as[Instant over Unix]
+          "2023-05-28T14:30:59Z".as[Instant over Unix]
         . assert(_ == Instant(1685284259000L))
 
         test(m"Calendar date, basic format, full time, Z"):
-          t"20230528T143059Z".as[Instant over Unix]
+          "20230528T143059Z".as[Instant over Unix]
         . assert(_ == Instant(1685284259000L))
 
         test(m"Calendar date, full time, offset +00:00"):
-          t"2023-05-28T14:30:59+00:00".as[Instant over Unix]
+          "2023-05-28T14:30:59+00:00".as[Instant over Unix]
         . assert(_ == Instant(1685284259000L))
 
         test(m"Calendar date, full time, offset +02:00"):
-          t"2023-05-28T14:30:59+02:00".as[Instant over Unix]
+          "2023-05-28T14:30:59+02:00".as[Instant over Unix]
         . assert(_ == Instant(1685277059000L))
 
         test(m"Calendar date, full time, offset -05:00"):
-          t"2023-05-28T14:30:59-05:00".as[Instant over Unix]
+          "2023-05-28T14:30:59-05:00".as[Instant over Unix]
         . assert(_ == Instant(1685302259000L))
 
         test(m"Calendar date, fractional seconds, Z"):
-          t"2023-05-28T14:30:59.123Z".as[Instant over Unix]
+          "2023-05-28T14:30:59.123Z".as[Instant over Unix]
         . assert(_ == Instant(1685284259123L))
 
         test(m"Calendar date, comma as decimal separator, Z"):
-          t"2023-05-28T14:30:59,123Z".as[Instant over Unix]
+          "2023-05-28T14:30:59,123Z".as[Instant over Unix]
         . assert(_ == Instant(1685284259123L))
 
         test(m"Calendar date, hours and minutes, Z"):
-          t"2023-05-28T14:30Z".as[Instant over Unix]
+          "2023-05-28T14:30Z".as[Instant over Unix]
         . assert(_ == Instant(1685284200000L))
 
         test(m"Calendar date, hour only, Z"):
-          t"2023-05-28T14Z".as[Instant over Unix]
+          "2023-05-28T14Z".as[Instant over Unix]
         . assert(_ == Instant(1685282400000L))
 
         test(m"Week date, Sunday of week 21, full time, Z"):
-          t"2023-W21-7T14:30:59Z".as[Instant over Unix]
+          "2023-W21-7T14:30:59Z".as[Instant over Unix]
         . assert(_ == Instant(1685284259000L))
 
         test(m"Week date, Monday of week 21, full time, Z"):
-          t"2023-W21-1T14:30:59Z".as[Instant over Unix]
+          "2023-W21-1T14:30:59Z".as[Instant over Unix]
         . assert(_ == Instant(1684765859000L))
 
         test(m"Week date, basic format, Sunday of week 21, full time, Z"):
-          t"2023W217T143059Z".as[Instant over Unix]
+          "2023W217T143059Z".as[Instant over Unix]
         . assert(_ == Instant(1685284259000L))
 
         test(m"Start of UNIX epoch"):
-          t"1970-01-01T00:00:00Z".as[Instant over Unix]
+          "1970-01-01T00:00:00Z".as[Instant over Unix]
         . assert(_ == Instant(0L))
 
         test(m"Leap day 2020"):
-          t"2020-02-29T12:00:00Z".as[Instant over Unix]
+          "2020-02-29T12:00:00Z".as[Instant over Unix]
         . assert(_ == Instant(1582977600000L))
 
         test(m"End of 1999"):
-          t"1999-12-31T23:59:59Z".as[Instant over Unix]
+          "1999-12-31T23:59:59Z".as[Instant over Unix]
         . assert(_ == Instant(946684799000L))
 
         test(m"Start of 2000"):
-          t"2000-01-01T00:00:00Z".as[Instant over Unix]
+          "2000-01-01T00:00:00Z".as[Instant over Unix]
         . assert(_ == Instant(946684800000L))
 
         test(m"Far future 2199"):
-          t"2199-12-31T23:59:59Z".as[Instant over Unix]
+          "2199-12-31T23:59:59Z".as[Instant over Unix]
         . assert(_ == Instant(7258118399000L))
 
         test(m"Far past 1800"):
-          t"1800-01-01T00:00:00Z".as[Instant over Unix]
+          "1800-01-01T00:00:00Z".as[Instant over Unix]
         . assert(_ == Instant(-5364662400000L))
 
         test(m"Middle of the day"):
-          t"2023-06-15T12:00:00Z".as[Instant over Unix]
+          "2023-06-15T12:00:00Z".as[Instant over Unix]
         . assert(_ == Instant(1686830400000L))
 
         test(m"New Year 2023"):
-          t"2023-01-01T00:00:00Z".as[Instant over Unix]
+          "2023-01-01T00:00:00Z".as[Instant over Unix]
         . assert(_ == Instant(1672531200000L))
 
         test(m"DST change irrelevant (UTC)"):
-          t"2021-03-28T01:30:00Z".as[Instant over Unix]
+          "2021-03-28T01:30:00Z".as[Instant over Unix]
         . assert(_ == Instant(1616895000000L))
 
         test(m"Millisecond rounding test"):
-          t"2022-11-15T23:59:59Z".as[Instant over Unix]
+          "2022-11-15T23:59:59Z".as[Instant over Unix]
         . assert(_ == Instant(1668556799000L))
 
       suite(m"RFC 1123"):
         import instantDecodables.rfc1123InstantDecodable
         test(m"basic with GMT timezone"):
-          t"Sun, 06 Nov 1994 08:49:37 GMT".as[Instant over Unix]
+          "Sun, 06 Nov 1994 08:49:37 GMT".as[Instant over Unix]
         . assert(_ == Instant(784111777000L))
 
         test(m"with unusual day of week (consistency check)"):
-          t"Tue, 01 Jan 2019 00:00:00 GMT".as[Instant over Unix]
+          "Tue, 01 Jan 2019 00:00:00 GMT".as[Instant over Unix]
         . assert(_ == Instant(1546300800000L))
 
         test(m"Standard RFC1123 date with full weekday and month names"):
-          t"Sun, 06 Nov 1994 08:49:37 GMT".as[Instant over Unix]
+          "Sun, 06 Nov 1994 08:49:37 GMT".as[Instant over Unix]
         . assert(_ == Instant(784111777000L))
 
         test(m"Leap day in a leap year"):
-          t"Mon, 29 Feb 2016 12:00:00 GMT".as[Instant over Unix]
+          "Mon, 29 Feb 2016 12:00:00 GMT".as[Instant over Unix]
         . assert(_ == Instant(1456747200000L))
 
         test(m"Epoch start date"):
-          t"Thu, 01 Jan 1970 00:00:00 GMT".as[Instant over Unix]
+          "Thu, 01 Jan 1970 00:00:00 GMT".as[Instant over Unix]
         . assert(_ == Instant(0L))
 
         test(m"Last second before Y2K"):
-          t"Fri, 31 Dec 1999 23:59:59 GMT".as[Instant over Unix]
+          "Fri, 31 Dec 1999 23:59:59 GMT".as[Instant over Unix]
         . assert(_ == Instant(946684799000L))
 
         test(m"First second of Y2K"):
-          t"Sat, 01 Jan 2000 00:00:00 GMT".as[Instant over Unix]
+          "Sat, 01 Jan 2000 00:00:00 GMT".as[Instant over Unix]
         . assert(_ == Instant(946684800000L))
 
         test(m"Date with single-digit day"):
-          capture(t"Wed, 3 Jul 2002 17:45:00 GMT".as[Instant over Unix])
-        . assert(_ == Moment.Error(_.Format(t"Wed, 3 Jul 2002 17:45:00 GMT", Rfc1123, Prim + 6)(Rfc1123.Issue.Digit)))
+          capture("Wed, 3 Jul 2002 17:45:00 GMT".as[Instant over Unix])
+        . assert(_ == Moment.Error(_.Format("Wed, 3 Jul 2002 17:45:00 GMT", Rfc1123, Prim + 6)(Rfc1123.Issue.Digit)))
 
         test(m"Date with single-digit hour, minute, and second"):
-          t"Tue, 02 Mar 2021 07:08:09 GMT".as[Instant over Unix]
+          "Tue, 02 Mar 2021 07:08:09 GMT".as[Instant over Unix]
         . assert(_ == Instant(1614668889000L))
 
         test(m"Date with correct day of week (Monday)"):
-          t"Mon, 15 Aug 2022 18:30:00 GMT".as[Instant over Unix]
+          "Mon, 15 Aug 2022 18:30:00 GMT".as[Instant over Unix]
         . assert(_ == Instant(1660588200000L))
 
         test(m"Incorrect weekday (should be Sunday, not Monday)"):
-          t"Mon, 31 Dec 2006 23:59:59 GMT".as[Instant over Unix]
+          "Mon, 31 Dec 2006 23:59:59 GMT".as[Instant over Unix]
         . assert(_ == Instant(1167609599000L))
 
         test(m"Date around DST end (should be in UTC, so no DST effect)"):
-          t"Sun, 01 Nov 2020 01:30:00 GMT".as[Instant over Unix]
+          "Sun, 01 Nov 2020 01:30:00 GMT".as[Instant over Unix]
         . assert(_ == Instant(1604194200000L))
 
         test(m"Far future date (2100)"):
-          t"Fri, 01 Jan 2100 00:00:00 GMT".as[Instant over Unix]
+          "Fri, 01 Jan 2100 00:00:00 GMT".as[Instant over Unix]
         . assert(_ == Instant(4102444800000L))
 
         test(m"Far past date (1900)"):
-          t"Mon, 01 Jan 1900 00:00:00 GMT".as[Instant over Unix]
+          "Mon, 01 Jan 1900 00:00:00 GMT".as[Instant over Unix]
         . assert(_ == Instant(-2208988800000L))
 
         test(m"Time with 2-digit hour 23"):
-          t"Wed, 08 Sep 2021 23:00:00 GMT".as[Instant over Unix]
+          "Wed, 08 Sep 2021 23:00:00 GMT".as[Instant over Unix]
         . assert(_ == Instant(1631142000000L))
 
         test(m"Midday exactly (12:00:00)"):
-          t"Sat, 25 Dec 2021 12:00:00 GMT".as[Instant over Unix]
+          "Sat, 25 Dec 2021 12:00:00 GMT".as[Instant over Unix]
         . assert(_ == Instant(1640433600000L))
 
         test(m"New Year's Eve (2022)"):
-          t"Sat, 31 Dec 2022 23:59:59 GMT".as[Instant over Unix]
+          "Sat, 31 Dec 2022 23:59:59 GMT".as[Instant over Unix]
         . assert(_ == Instant(1672531199000L))
 
         test(m"Short month name test (Jan)"):
-          t"Sun, 01 Jan 2023 00:00:00 GMT".as[Instant over Unix]
+          "Sun, 01 Jan 2023 00:00:00 GMT".as[Instant over Unix]
         . assert(_ == Instant(1672531200000L))
 
         test(m"Minimum valid time (00:00:00)"):
-          t"Sun, 10 Oct 2021 00:00:00 GMT".as[Instant over Unix]
+          "Sun, 10 Oct 2021 00:00:00 GMT".as[Instant over Unix]
         . assert(_ == Instant(1633824000000L))
 
       suite(m"Working days tests"):
@@ -674,13 +674,13 @@ object Tests extends Suite("time", m"Aviation Tests"):
 
         suite(m"UK holidays example"):
           given Holidays = Holidays(List
-            ( Holiday(2025-Jan-1, t"New Year's Day"),
-              Holiday(2025-Apr-21, t"Good Friday"),
-              Holiday(2025-May-5, t"Early May Bank Holiday"),
-              Holiday(2025-May-26, t"Spring Bank Holiday"),
-              Holiday(2025-Aug-25, t"Summer Bank Holiday"),
-              Holiday(2025-Dec-25, t"Christmas Day"),
-              Holiday(2025-Dec-26, t"Boxing Day")) )
+            ( Holiday(2025-Jan-1, "New Year's Day"),
+              Holiday(2025-Apr-21, "Good Friday"),
+              Holiday(2025-May-5, "Early May Bank Holiday"),
+              Holiday(2025-May-26, "Spring Bank Holiday"),
+              Holiday(2025-Aug-25, "Summer Bank Holiday"),
+              Holiday(2025-Dec-25, "Christmas Day"),
+              Holiday(2025-Dec-26, "Boxing Day")) )
 
           test(m"Check the next working day after Monday is Tuesday"):
             import hebdomads.europeanHebdomad
@@ -835,32 +835,32 @@ object Tests extends Suite("time", m"Aviation Tests"):
       . assert(_ == true)
 
       test(m"Year decode from text"):
-        t"2024".as[Year]
+        "2024".as[Year]
       . assert(_ == Year(2024))
 
     suite(m"Month operations"):
       test(m"Month from text: Jan"):
-        Month(t"Jan")
+        Month("Jan")
       . assert(_ == Jan)
 
       test(m"Month from text: Dec"):
-        Month(t"Dec")
+        Month("Dec")
       . assert(_ == Dec)
 
       test(m"Month from invalid text"):
-        capture(Month(t"Ides"))
-      . assert(_ == Moment.Error(_.Unknown(t"Ides", t"month")))
+        capture(Month("Ides"))
+      . assert(_ == Moment.Error(_.Unknown("Ides", "month")))
 
       test(m"Month from invalid number 0"):
         capture(Month(0))
-      . assert(_ == Moment.Error(_.Unknown(t"0", t"month")))
+      . assert(_ == Moment.Error(_.Unknown("0", "month")))
 
       test(m"Month from invalid number 13"):
         capture(Month(13))
-      . assert(_ == Moment.Error(_.Unknown(t"13", t"month")))
+      . assert(_ == Moment.Error(_.Unknown("13", "month")))
 
       test(m"Month.unapply on text matches"):
-        t"jan" match
+        "jan" match
           case Month(m) => m
           case _        => Jan
       . assert(_ == Jan)
@@ -969,13 +969,13 @@ object Tests extends Suite("time", m"Aviation Tests"):
         import dateEndianness.bigEndian, dateSeparators.dotDateSeparator
         import monthFormats.englishShortMonths
         (Mar - 14).show
-      . assert(_ == t"Mar.14")
+      . assert(_ == "Mar.14")
 
       test(m"Anniversary Showable, little-endian dot separator"):
         import dateEndianness.littleEndian, dateSeparators.dotDateSeparator
         import monthFormats.englishShortMonths
         (Mar - 14).show
-      . assert(_ == t"14.Mar")
+      . assert(_ == "14.Mar")
 
     suite(m"Monthstamp"):
       import calendars.gregorianCalendar
@@ -1002,13 +1002,13 @@ object Tests extends Suite("time", m"Aviation Tests"):
         import dateEndianness.bigEndian, dateSeparators.dotDateSeparator, yearFormats.fullYears
         import monthFormats.englishShortMonths
         (2024 - Mar).show
-      . assert(_ == t"Mar.2024")
+      . assert(_ == "Mar.2024")
 
       test(m"Monthstamp Showable, little-endian"):
         import dateEndianness.littleEndian, dateSeparators.dotDateSeparator, yearFormats.fullYears
         import monthFormats.englishShortMonths
         (2024 - Mar).show
-      . assert(_ == t"2024.Mar")
+      . assert(_ == "2024.Mar")
 
       test(m"Adding months to a Monthstamp stays a Monthstamp"):
         val ms: Monthstamp = (2024 - Jan) + 2*Month
@@ -1064,14 +1064,14 @@ object Tests extends Suite("time", m"Aviation Tests"):
 
     suite(m"Holidays methods"):
       val holidays = Holidays(List
-        ( Holiday(2025-Jan-1, t"New Year's Day"),
-          Holiday(2025-Apr-21, t"Good Friday"),
-          Holiday(2025-Dec-25, t"Christmas Day"),
-          Holiday(2025-Dec-26, t"Boxing Day") ))
+        ( Holiday(2025-Jan-1, "New Year's Day"),
+          Holiday(2025-Apr-21, "Good Friday"),
+          Holiday(2025-Dec-25, "Christmas Day"),
+          Holiday(2025-Dec-26, "Boxing Day") ))
 
       test(m"holiday returns the matching Holiday"):
-        holidays.holiday(2025-Dec-25).let(_.name).or(t"")
-      . assert(_ == t"Christmas Day")
+        holidays.holiday(2025-Dec-25).let(_.name).or("")
+      . assert(_ == "Christmas Day")
 
       test(m"holiday on a non-holiday returns Unset"):
         holidays.holiday(2025-Mar-15).absent
@@ -1107,27 +1107,27 @@ object Tests extends Suite("time", m"Aviation Tests"):
       test(m"european format"):
         import dateFormats.europeanDateFormat
         date.show
-      . assert(_ == t"07.04.2025")
+      . assert(_ == "07.04.2025")
 
       test(m"american format"):
         import dateFormats.americanDateFormat
         date.show
-      . assert(_ == t"04/07/2025")
+      . assert(_ == "04/07/2025")
 
       test(m"unitedKingdom format"):
         import dateFormats.unitedKingdomDateFormat
         date.show
-      . assert(_ == t"07/04/2025")
+      . assert(_ == "07/04/2025")
 
       test(m"southEastAsia format"):
         import dateFormats.southEastAsiaDateFormat
         date.show
-      . assert(_ == t"07-04-2025")
+      . assert(_ == "07-04-2025")
 
       test(m"iso8601 format"):
         import dateFormats.iso8601DateFormat
         date.show
-      . assert(_ == t"2025-04-07")
+      . assert(_ == "2025-04-07")
 
       test(m"two-digit year variant"):
         import dateEndianness.bigEndian
@@ -1135,7 +1135,7 @@ object Tests extends Suite("time", m"Aviation Tests"):
         import dateSeparators.hyphenDateSeparator
         import yearFormats.twoDigitsYears
         date.show
-      . assert(_ == t"25-04-07")
+      . assert(_ == "25-04-07")
 
       test(m"variable width single-digit month"):
         import dateEndianness.bigEndian
@@ -1143,7 +1143,7 @@ object Tests extends Suite("time", m"Aviation Tests"):
         import dateSeparators.hyphenDateSeparator
         import yearFormats.fullYears
         date.show
-      . assert(_ == t"2025-4-7")
+      . assert(_ == "2025-4-7")
 
     suite(m"Clockface Showable formats"):
       val time = Clockface(14, 30, 59)
@@ -1153,178 +1153,178 @@ object Tests extends Suite("time", m"Aviation Tests"):
       test(m"military format"):
         import timeFormats.militaryTimeFormat
         time.show
-      . assert(_ == t"1430")
+      . assert(_ == "1430")
 
       test(m"ISO 8601 format to the millisecond"):
         import timeFormats.iso8601MillisecondsTimeFormat
         Clockface(14, 30, 59, 250_000_000).show
-      . assert(_ == t"14:30:59.250")
+      . assert(_ == "14:30:59.250")
 
       test(m"ISO 8601 format to the millisecond pads the fraction"):
         import timeFormats.iso8601MillisecondsTimeFormat
         Clockface(9, 5, 7, 4_000_000).show
-      . assert(_ == t"09:05:07.004")
+      . assert(_ == "09:05:07.004")
 
       test(m"ISO 8601 format to the millisecond of a whole second"):
         import timeFormats.iso8601MillisecondsTimeFormat
         time.show
-      . assert(_ == t"14:30:59.000")
+      . assert(_ == "14:30:59.000")
 
       test(m"Milliseconds are not shown by a format without seconds"):
         import hourFormats.twentyFourHourClock, timeNumerics.fixedWidthTimeNumerics
         import timeSeparators.colonTimeSeparator, timeSpecificities.millisecondsSpecificity
         Clockface(14, 30, 59, 250_000_000).show
-      . assert(_ == t"14:30")
+      . assert(_ == "14:30")
 
       test(m"civilian format at 14:30"):
         import timeFormats.civilianTimeFormat
         time.show
-      . assert(_ == t"02:30 PM")
+      . assert(_ == "02:30 PM")
 
       test(m"civilian format at noon"):
         import timeFormats.civilianTimeFormat
         noon.show
-      . assert(_ == t"12:00 PM")
+      . assert(_ == "12:00 PM")
 
       test(m"civilian format at midnight"):
         import timeFormats.civilianTimeFormat
         midnight.show
-      . assert(_ == t"12:00 AM")
+      . assert(_ == "12:00 AM")
 
       test(m"associatedPress format"):
         import timeFormats.associatedPressTimeFormat
         time.show
-      . assert(_ == t"2:30 p.m.")
+      . assert(_ == "2:30 p.m.")
 
       test(m"french format"):
         import timeFormats.frenchTimeFormat
         time.show
-      . assert(_ == t"14h30")
+      . assert(_ == "14h30")
 
       test(m"iso8601 time format"):
         import timeFormats.iso8601TimeFormat
         time.show
-      . assert(_ == t"14:30:59")
+      . assert(_ == "14:30:59")
 
       test(m"ledger format"):
         import timeFormats.ledgerTimeFormat
         time.show
-      . assert(_ == t"14.30")
+      . assert(_ == "14.30")
 
       test(m"railway format"):
         import timeFormats.railwayTimeFormat
         time.show
-      . assert(_ == t"14:30")
+      . assert(_ == "14:30")
 
     suite(m"Weekday name formatters"):
 
       test(m"english full names: Mon"):
         weekdays.englishWeekdays.name(Mon)
-      . assert(_ == t"Monday")
+      . assert(_ == "Monday")
 
       test(m"english full names: Sun"):
         weekdays.englishWeekdays.name(Sun)
-      . assert(_ == t"Sunday")
+      . assert(_ == "Sunday")
 
       test(m"englishShort: Mon"):
         weekdays.englishShortWeekdays.name(Mon)
-      . assert(_ == t"Mon")
+      . assert(_ == "Mon")
 
       test(m"englishShort: Sun"):
         weekdays.englishShortWeekdays.name(Sun)
-      . assert(_ == t"Sun")
+      . assert(_ == "Sun")
 
       test(m"oneLetterAmbiguous: Mon"):
         weekdays.oneLetterAmbiguousWeekdays.name(Mon)
-      . assert(_ == t"M")
+      . assert(_ == "M")
 
       test(m"oneLetterAmbiguous: Tue"):
         weekdays.oneLetterAmbiguousWeekdays.name(Tue)
-      . assert(_ == t"T")
+      . assert(_ == "T")
 
       test(m"shortestUnambiguous: Tue"):
         weekdays.shortestUnambiguousWeekdays.name(Tue)
-      . assert(_ == t"Tu")
+      . assert(_ == "Tu")
 
       test(m"shortestUnambiguous: Thu"):
         weekdays.shortestUnambiguousWeekdays.name(Thu)
-      . assert(_ == t"Th")
+      . assert(_ == "Th")
 
       test(m"twoLetter: Mon"):
         weekdays.twoLetterWeekdays.name(Mon)
-      . assert(_ == t"Mo")
+      . assert(_ == "Mo")
 
       test(m"twoLetter: Sat"):
         weekdays.twoLetterWeekdays.name(Sat)
-      . assert(_ == t"Sa")
+      . assert(_ == "Sa")
 
     suite(m"Month name formatters"):
 
       test(m"english full names: Jan"):
         monthFormats.englishMonths.name(Jan)
-      . assert(_ == t"January")
+      . assert(_ == "January")
 
       test(m"english full names: Sep"):
         monthFormats.englishMonths.name(Sep)
-      . assert(_ == t"September")
+      . assert(_ == "September")
 
       test(m"englishShort: Jan"):
         monthFormats.englishShortMonths.name(Jan)
-      . assert(_ == t"Jan")
+      . assert(_ == "Jan")
 
       test(m"englishShort: Sep"):
         monthFormats.englishShortMonths.name(Sep)
-      . assert(_ == t"Sep")
+      . assert(_ == "Sep")
 
       test(m"oneLetterAmbiguous: Jan"):
         monthFormats.oneLetterAmbiguousMonths.name(Jan)
-      . assert(_ == t"J")
+      . assert(_ == "J")
 
       test(m"oneLetterAmbiguous: Mar"):
         monthFormats.oneLetterAmbiguousMonths.name(Mar)
-      . assert(_ == t"M")
+      . assert(_ == "M")
 
       test(m"numeric: Jan"):
         monthFormats.numericMonths.name(Jan)
-      . assert(_ == t"1")
+      . assert(_ == "1")
 
       test(m"numeric: Dec"):
         monthFormats.numericMonths.name(Dec)
-      . assert(_ == t"12")
+      . assert(_ == "12")
 
       test(m"twoDigit: Jan"):
         monthFormats.twoDigitMonths.name(Jan)
-      . assert(_ == t"01")
+      . assert(_ == "01")
 
       test(m"twoDigit: Dec"):
         monthFormats.twoDigitMonths.name(Dec)
-      . assert(_ == t"12")
+      . assert(_ == "12")
 
     suite(m"Meridiem formatters"):
 
       test(m"upper Am"):
         timeMeridiems.upperMeridiem.text(Meridiem.Am)
-      . assert(_ == t"AM")
+      . assert(_ == "AM")
 
       test(m"upper Pm"):
         timeMeridiems.upperMeridiem.text(Meridiem.Pm)
-      . assert(_ == t"PM")
+      . assert(_ == "PM")
 
       test(m"lower Am"):
         timeMeridiems.lowerMeridiem.text(Meridiem.Am)
-      . assert(_ == t"am")
+      . assert(_ == "am")
 
       test(m"lower Pm"):
         timeMeridiems.lowerMeridiem.text(Meridiem.Pm)
-      . assert(_ == t"pm")
+      . assert(_ == "pm")
 
       test(m"upperPunctuated Am"):
         timeMeridiems.upperPunctuatedMeridiem.text(Meridiem.Am)
-      . assert(_ == t"A.M.")
+      . assert(_ == "A.M.")
 
       test(m"lowerPunctuated Pm"):
         timeMeridiems.lowerPunctuatedMeridiem.text(Meridiem.Pm)
-      . assert(_ == t"p.m.")
+      . assert(_ == "p.m.")
 
     suite(m"Date arithmetic edge cases"):
       import calendars.gregorianCalendar
@@ -1397,9 +1397,9 @@ object Tests extends Suite("time", m"Aviation Tests"):
 
     suite(m"WorkingDays edge cases"):
       given Holidays = Holidays(List
-        ( Holiday(2025-Jan-1, t"New Year's Day"),
-          Holiday(2025-Dec-25, t"Christmas Day"),
-          Holiday(2025-Dec-26, t"Boxing Day") ))
+        ( Holiday(2025-Jan-1, "New Year's Day"),
+          Holiday(2025-Dec-25, "Christmas Day"),
+          Holiday(2025-Dec-26, "Boxing Day") ))
 
       test(m"WorkingDays(0) on a Saturday bumps to Monday"):
         import hebdomads.europeanHebdomad
@@ -1430,22 +1430,22 @@ object Tests extends Suite("time", m"Aviation Tests"):
       import instantDecodables.iso8601InstantDecodable
 
       test(m"Non-digit at year start raises"):
-        capture(t"abcd-01-01".as[Instant over Unix])
+        capture("abcd-01-01".as[Instant over Unix])
       . matches:
           case _: Moment.Error =>
 
       test(m"Truncated year raises"):
-        capture(t"20".as[Instant over Unix])
+        capture("20".as[Instant over Unix])
       . matches:
           case _: Moment.Error =>
 
       test(m"Trailing junk after seconds raises"):
-        capture(t"2024-01-01T12:00:00garbage".as[Instant over Unix])
+        capture("2024-01-01T12:00:00garbage".as[Instant over Unix])
       . matches:
           case _: Moment.Error =>
 
       test(m"Bad week-date letter raises"):
-        capture(t"2024-X21-1".as[Instant over Unix])
+        capture("2024-X21-1".as[Instant over Unix])
       . matches:
           case _: Moment.Error =>
 
@@ -1453,22 +1453,22 @@ object Tests extends Suite("time", m"Aviation Tests"):
       import instantDecodables.rfc1123InstantDecodable
 
       test(m"Lowercase day name raises"):
-        capture(t"sun, 06 Nov 1994 08:49:37 GMT".as[Instant over Unix])
+        capture("sun, 06 Nov 1994 08:49:37 GMT".as[Instant over Unix])
       . matches:
           case _: Moment.Error =>
 
       test(m"Wrong month abbreviation raises"):
-        capture(t"Sun, 06 Jux 1994 08:49:37 GMT".as[Instant over Unix])
+        capture("Sun, 06 Jux 1994 08:49:37 GMT".as[Instant over Unix])
       . matches:
           case _: Moment.Error =>
 
       test(m"Missing trailing GMT raises"):
-        capture(t"Sun, 06 Nov 1994 08:49:37".as[Instant over Unix])
+        capture("Sun, 06 Nov 1994 08:49:37".as[Instant over Unix])
       . matches:
           case _: Moment.Error =>
 
       test(m"Truncated input raises"):
-        capture(t"Sun, ".as[Instant over Unix])
+        capture("Sun, ".as[Instant over Unix])
       . matches:
           case _: Moment.Error =>
 
@@ -1514,43 +1514,43 @@ object Tests extends Suite("time", m"Aviation Tests"):
       import durationDecodables.compactDurationDecodable
 
       test(m"A bare number is seconds"):
-        t"90".as[Duration].value
+        "90".as[Duration].value
       . assert(_.coincides(90.0))
 
       test(m"A unit scales the number"):
-        List(t"10m", t"2h", t"1d", t"250ms", t"1.5m").map(_.as[Duration].value)
+        List("10m", "2h", "1d", "250ms", "1.5m").map(_.as[Duration].value)
       . assert(_ == List(600.0, 7200.0, 86400.0, 0.25, 90.0))
 
       test(m"Surrounding space is ignored"):
-        t" 30 s ".as[Duration].value
+        " 30 s ".as[Duration].value
       . assert(_.coincides(30.0))
 
       test(m"Zero is a zero duration"):
-        t"0".as[Duration].value
+        "0".as[Duration].value
       . assert(_.coincides(0.0))
 
       test(m"A negative duration is an error"):
-        capture(t"-5s".as[Duration])
-      . assert(_ == Duration.Error(t"-5s"))
+        capture("-5s".as[Duration])
+      . assert(_ == Duration.Error("-5s"))
 
       test(m"Nonsense is an error"):
-        capture(t"soon".as[Duration])
-      . assert(_ == Duration.Error(t"soon"))
+        capture("soon".as[Duration])
+      . assert(_ == Duration.Error("soon"))
 
       test(m"Empty text is an error"):
-        capture(t"".as[Duration])
-      . assert(_ == Duration.Error(t""))
+        capture("".as[Duration])
+      . assert(_ == Duration.Error(""))
 
     suite(m"Compact duration formatting"):
       import durationFormats.compactDurationFormat
 
       test(m"The coarsest unit comes first, then every unit down to seconds"):
         List(5000L, 125000L, 3605000L, 90005000L, 420L).map(Duration(_).show)
-      . assert(_ == List(t"5s", t"2m 5s", t"1h 0m 5s", t"1d 1h 0m 5s", t"420ms"))
+      . assert(_ == List("5s", "2m 5s", "1h 0m 5s", "1d 1h 0m 5s", "420ms"))
 
       test(m"A negative duration carries its sign"):
         Duration(-125000L).show
-      . assert(_ == t"-2m 5s")
+      . assert(_ == "-2m 5s")
 
     suite(m"Duration construction"):
       test(m"Duration(1000L) is one second"):
@@ -2030,21 +2030,21 @@ object Tests extends Suite("time", m"Aviation Tests"):
       test(m"A Coptic date displays with its month name"):
         import calendars.copticCalendar
         copticCalendar.format(unsafely(Date(Year(1716), CopticMonth.Koiak, Day(22))))
-      . assert(_ == t"22 Koiak 1716")
+      . assert(_ == "22 Koiak 1716")
 
       test(m"Islamic month names are polished"):
         IslamicMonth.RabiAlAwwal.show
-      . assert(_ == t"Rabi I")
+      . assert(_ == "Rabi I")
 
       test(m"An Islamic date displays with its month name"):
         import calendars.islamicCalendar
         islamicCalendar.format(unsafely(Date(Year(1445), IslamicMonth.Ramadan, Day(15))))
-      . assert(_ == t"15 Ramadan 1445")
+      . assert(_ == "15 Ramadan 1445")
 
       test(m"The Hebrew leap month displays as Adar II"):
         import calendars.hebrewCalendar
         hebrewCalendar.format(unsafely(Date(Year(5784), HebrewMonth.AdarSheni, Day(1))))
-      . assert(_ == t"1 Adar II 5784")
+      . assert(_ == "1 Adar II 5784")
 
     suite(m"Clock"):
       test(m"Clock.fixed returns the same instant"):
@@ -2243,15 +2243,15 @@ object Tests extends Suite("time", m"Aviation Tests"):
 
       test(m"A bounded recurrence renders in ISO 8601 repeating-interval form"):
         Recurrence(2024-Jan-1, 1*Day, 5).encode
-      . assert(_ == t"R5/2024-01-01/P1D")
+      . assert(_ == "R5/2024-01-01/P1D")
 
       test(m"An unbounded recurrence renders with a bare R"):
         Recurrence(2024-Jan-1, 1*Day).encode
-      . assert(_ == t"R/2024-01-01/P1D")
+      . assert(_ == "R/2024-01-01/P1D")
 
       test(m"A recurrence round-trips from ISO 8601"):
         import monthEnds.clampMonthEnd
-        t"R3/2024-01-01/P1M".as[Recurrence of Date by (Timespan of Month.type)].occurrences.to[List]
+        "R3/2024-01-01/P1M".as[Recurrence of Date by (Timespan of Month.type)].occurrences.to[List]
       . assert(_ == List(2024-Jan-1, 2024-Feb-1, 2024-Mar-1))
 
       test(m"A rec literal builds a date recurrence at compile time"):
@@ -2266,7 +2266,7 @@ object Tests extends Suite("time", m"Aviation Tests"):
 
       test(m"A bounded rec literal round-trips its encoding"):
         rec"R5/2024-06-01/P1D".encode
-      . assert(_ == t"R5/2024-06-01/P1D")
+      . assert(_ == "R5/2024-06-01/P1D")
 
       test(m"An unbounded rec literal has no repetition count"):
         rec"R/2024-01-01/P1M".repetitions
@@ -2335,7 +2335,7 @@ object Tests extends Suite("time", m"Aviation Tests"):
       test(m"An rrule renders as an RFC 5545 rule string"):
         Rrule(2024-Jan-1, Frequency.Monthly, interval = 2, count = 10,
             byDay = List(WeekdayOrdinal(Mon, 3))).encode
-      . assert(_ == t"FREQ=MONTHLY;INTERVAL=2;COUNT=10;BYDAY=3MO")
+      . assert(_ == "FREQ=MONTHLY;INTERVAL=2;COUNT=10;BYDAY=3MO")
 
       test(m"An rrule round-trips through its RFC 5545 string"):
         val rule = Rrule(2024-Jan-1, Frequency.Yearly, byMonth = List(Nov),
@@ -2344,11 +2344,11 @@ object Tests extends Suite("time", m"Aviation Tests"):
       . assert(_ == true)
 
       test(m"A parsed rrule generates the right occurrences"):
-        Rrule.parse(t"FREQ=MONTHLY;BYDAY=-1FR", 2024-Jan-1).occurrences.keep(2).to[List]
+        Rrule.parse("FREQ=MONTHLY;BYDAY=-1FR", 2024-Jan-1).occurrences.keep(2).to[List]
       . assert(_ == List(2024-Jan-26, 2024-Feb-23))
 
       test(m"An invalid rrule string raises Rrule.Error"):
-        capture(Rrule.parse(t"FREQ=FORTNIGHTLY", 2024-Jan-1))
+        capture(Rrule.parse("FREQ=FORTNIGHTLY", 2024-Jan-1))
       . matches:
           case _: Rrule.Error =>
 
@@ -2428,30 +2428,30 @@ object Tests extends Suite("time", m"Aviation Tests"):
 
       test(m"An rrule reads as plain English"):
         Rrule(2024-Jan-1, Frequency.Monthly, byDay = List(WeekdayOrdinal(Mon, 3))).show
-      . assert(_ == t"every month on the 3rd Monday")
+      . assert(_ == "every month on the 3rd Monday")
 
       test(m"A yearly rule names the month and weekday"):
         Rrule(2024-Jan-1, Frequency.Yearly, byMonth = List(Nov),
             byDay = List(WeekdayOrdinal(Thu, 4))).show
-      . assert(_ == t"every year on the 4th Thursday of November")
+      . assert(_ == "every year on the 4th Thursday of November")
 
       test(m"A multi-weekday weekly rule with a count"):
         Rrule(2024-Jan-1, Frequency.Weekly, byDay = List(WeekdayOrdinal(Mon), WeekdayOrdinal(Wed),
             WeekdayOrdinal(Fri)), count = 10).show
-      . assert(_ == t"every week on Monday, Wednesday and Friday, 10 times")
+      . assert(_ == "every week on Monday, Wednesday and Friday, 10 times")
 
       test(m"The last day of the month"):
         Rrule(2024-Jan-1, Frequency.Monthly, byMonthDay = List(-1)).show
-      . assert(_ == t"every month on the last day")
+      . assert(_ == "every month on the last day")
 
       test(m"An interval reads as 'every N units'"):
         Rrule(2024-Jan-1, Frequency.Daily, interval = 3).show
-      . assert(_ == t"every 3 days")
+      . assert(_ == "every 3 days")
 
       test(m"A Recurrence reads as plain English"):
         import dateFormats.iso8601DateFormat
         Recurrence(2024-Jan-1, 2*Week, 5).show
-      . assert(_ == t"every 2 weeks, 5 times from 2024-01-01")
+      . assert(_ == "every 2 weeks, 5 times from 2024-01-01")
 
     suite(m"French descriptions"):
       given Locale[fr] = Locale(fr)
@@ -2461,21 +2461,21 @@ object Tests extends Suite("time", m"Aviation Tests"):
 
       test(m"The 3rd Monday of each month, in French"):
         Rrule(2024-Jan-1, Frequency.Monthly, byDay = List(WeekdayOrdinal(Mon, 3))).show
-      . assert(_ == t"tous les mois le 3e lundi")
+      . assert(_ == "tous les mois le 3e lundi")
 
       test(m"Thanksgiving, in French"):
         Rrule(2024-Jan-1, Frequency.Yearly, byMonth = List(Nov),
             byDay = List(WeekdayOrdinal(Thu, 4))).show
-      . assert(_ == t"tous les ans le 4e jeudi de novembre")
+      . assert(_ == "tous les ans le 4e jeudi de novembre")
 
       test(m"A relative timespan, in French"):
         Timespan(minutes = 18).show
-      . assert(_ == t"dans 18 minutes")
+      . assert(_ == "dans 18 minutes")
 
       test(m"A recurrence, in French"):
         import dateFormats.iso8601DateFormat
         Recurrence(2024-Jan-1, 2*Week, 5).show
-      . assert(_ == t"toutes les 2 semaines, 5 fois à partir du 2024-01-01")
+      . assert(_ == "toutes les 2 semaines, 5 fois à partir du 2024-01-01")
 
     suite(m"German descriptions"):
       given Locale[de] = Locale(de)
@@ -2485,16 +2485,16 @@ object Tests extends Suite("time", m"Aviation Tests"):
 
       test(m"The 3rd Monday of each month, in German"):
         Rrule(2024-Jan-1, Frequency.Monthly, byDay = List(WeekdayOrdinal(Mon, 3))).show
-      . assert(_ == t"jeden Monat am 3. Montag")
+      . assert(_ == "jeden Monat am 3. Montag")
 
       test(m"Thanksgiving, in German"):
         Rrule(2024-Jan-1, Frequency.Yearly, byMonth = List(Nov),
             byDay = List(WeekdayOrdinal(Thu, 4))).show
-      . assert(_ == t"jedes Jahr am 4. Donnerstag im November")
+      . assert(_ == "jedes Jahr am 4. Donnerstag im November")
 
       test(m"A relative timespan, in German"):
         Timespan(minutes = 18).show
-      . assert(_ == t"in 18 Minuten")
+      . assert(_ == "in 18 Minuten")
 
     suite(m"Spanish descriptions"):
       given Locale[es] = Locale(es)
@@ -2504,20 +2504,20 @@ object Tests extends Suite("time", m"Aviation Tests"):
 
       test(m"The 3rd Monday of each month, in Spanish"):
         Rrule(2024-Jan-1, Frequency.Monthly, byDay = List(WeekdayOrdinal(Mon, 3))).show
-      . assert(_ == t"cada mes el tercer lunes")
+      . assert(_ == "cada mes el tercer lunes")
 
       test(m"Thanksgiving, in Spanish"):
         Rrule(2024-Jan-1, Frequency.Yearly, byMonth = List(Nov),
             byDay = List(WeekdayOrdinal(Thu, 4))).show
-      . assert(_ == t"cada año el cuarto jueves de noviembre")
+      . assert(_ == "cada año el cuarto jueves de noviembre")
 
       test(m"A future relative timespan, in Spanish"):
         Timespan(minutes = 18).show
-      . assert(_ == t"en 18 minutos")
+      . assert(_ == "en 18 minutos")
 
       test(m"A past relative timespan, in Spanish"):
         Timespan(minutes = -18).show
-      . assert(_ == t"hace 18 minutos")
+      . assert(_ == "hace 18 minutos")
 
     suite(m"Locale gating"):
 
@@ -2580,22 +2580,22 @@ object Tests extends Suite("time", m"Aviation Tests"):
       . assert(_ == Timestamp(1970-Jan-1, Clockface(0, 0, 0)))
 
       test(m"Same instant in London during winter is GMT (offset 0)"):
-        val winter = t"2024-01-15T12:00:00Z".as[Instant over Unix](using instantDecodables.iso8601InstantDecodable)
+        val winter = "2024-01-15T12:00:00Z".as[Instant over Unix](using instantDecodables.iso8601InstantDecodable)
         winter.in(tz"Europe/London").time.hour
       . assert(_ == 12)
 
       test(m"Same instant in London during summer is BST (offset +1)"):
-        val summer = t"2024-07-15T12:00:00Z".as[Instant over Unix](using instantDecodables.iso8601InstantDecodable)
+        val summer = "2024-07-15T12:00:00Z".as[Instant over Unix](using instantDecodables.iso8601InstantDecodable)
         summer.in(tz"Europe/London").time.hour
       . assert(_ == 13)
 
       test(m"New York winter offset (UTC-5)"):
-        val winter = t"2024-01-15T12:00:00Z".as[Instant over Unix](using instantDecodables.iso8601InstantDecodable)
+        val winter = "2024-01-15T12:00:00Z".as[Instant over Unix](using instantDecodables.iso8601InstantDecodable)
         winter.in(tz"America/New_York").time.hour
       . assert(_ == 7)
 
       test(m"New York summer offset (UTC-4)"):
-        val summer = t"2024-07-15T12:00:00Z".as[Instant over Unix](using instantDecodables.iso8601InstantDecodable)
+        val summer = "2024-07-15T12:00:00Z".as[Instant over Unix](using instantDecodables.iso8601InstantDecodable)
         summer.in(tz"America/New_York").time.hour
       . assert(_ == 8)
 
@@ -2630,31 +2630,31 @@ object Tests extends Suite("time", m"Aviation Tests"):
         import gapPolicies.pushBackwardGapPolicy
         given Timezone = tz"Europe/London"
         val grounded = Timestamp(2024-Mar-31, Clockface(1, 30, 0)).instant
-        grounded == t"2024-03-31T00:30:00Z".as[Instant over Unix]
+        grounded == "2024-03-31T00:30:00Z".as[Instant over Unix]
       . assert(_ == true)
 
       // On 2024-10-27 London clocks go back at 02:00 BST, so 01:30 local occurs twice: first at
       // 00:30 UTC (BST), then again at 01:30 UTC (GMT).
       test(m"DST fall-back: earlier overlap occurrence round-trips through London"):
         import instantDecodables.iso8601InstantDecodable
-        val earlier = t"2024-10-27T00:30:00Z".as[Instant over Unix]
+        val earlier = "2024-10-27T00:30:00Z".as[Instant over Unix]
         earlier.in(tz"Europe/London").instant == earlier
       . assert(_ == true)
 
       test(m"DST fall-back: later overlap occurrence round-trips through London"):
         import instantDecodables.iso8601InstantDecodable
-        val later = t"2024-10-27T01:30:00Z".as[Instant over Unix]
+        val later = "2024-10-27T01:30:00Z".as[Instant over Unix]
         later.in(tz"Europe/London").instant == later
       . assert(_ == true)
 
       test(m"DST fall-back: later overlap occurrence is flagged Second"):
         import instantDecodables.iso8601InstantDecodable
-        t"2024-10-27T01:30:00Z".as[Instant over Unix].in(tz"Europe/London").occurrence
+        "2024-10-27T01:30:00Z".as[Instant over Unix].in(tz"Europe/London").occurrence
       . assert(_ == Occurrence.Second)
 
       test(m"DST fall-back: earlier overlap occurrence is flagged First"):
         import instantDecodables.iso8601InstantDecodable
-        t"2024-10-27T00:30:00Z".as[Instant over Unix].in(tz"Europe/London").occurrence
+        "2024-10-27T00:30:00Z".as[Instant over Unix].in(tz"Europe/London").occurrence
       . assert(_ == Occurrence.First)
 
       test(m"The two overlap occurrences ground one hour apart"):
@@ -2669,14 +2669,14 @@ object Tests extends Suite("time", m"Aviation Tests"):
       test(m"Spring-forward gap pushes forward by default"):
         import instantDecodables.iso8601InstantDecodable
         val grounded = Moment(2024-Mar-31, Clockface(1, 30, 0), tz"Europe/London").instant
-        grounded == t"2024-03-31T01:30:00Z".as[Instant over Unix]
+        grounded == "2024-03-31T01:30:00Z".as[Instant over Unix]
       . assert(_ == true)
 
       test(m"Spring-forward gap can push backward"):
         import instantDecodables.iso8601InstantDecodable
         import gapPolicies.pushBackwardGapPolicy
         val grounded = Moment(2024-Mar-31, Clockface(1, 30, 0), tz"Europe/London").instant
-        grounded == t"2024-03-31T00:30:00Z".as[Instant over Unix]
+        grounded == "2024-03-31T00:30:00Z".as[Instant over Unix]
       . assert(_ == true)
 
       test(m"Spring-forward gap can be rejected"):
@@ -2685,7 +2685,7 @@ object Tests extends Suite("time", m"Aviation Tests"):
       . assert(_ == Moment.Error(_.Gap))
 
       test(m"Timezone(t\"NotARealZone\") raises Timezone.Error"):
-        capture(Timezone(t"NotARealZone"))
+        capture(Timezone("NotARealZone"))
       . matches:
           case _: Timezone.Error =>
 
@@ -2749,7 +2749,7 @@ object Tests extends Suite("time", m"Aviation Tests"):
       test(m"A zoned leap second renders as :60"):
         val moment: Moment = ts"2016-12-31T23:59:60Z"
         moment.show
-      . assert(_ == t"2016-12-31T23:59:60Z")
+      . assert(_ == "2016-12-31T23:59:60Z")
 
       test(m"A zoneless leap second is a compile error"):
         demilitarize(ts"2016-12-31T23:59:60")
@@ -2811,17 +2811,17 @@ object Tests extends Suite("time", m"Aviation Tests"):
       . assert(_ == 12_000L)
 
       test(m"Instant in 2017 has +37 offset"):
-        val later = t"2017-06-15T00:00:00Z".as[Instant over Unix](using instantDecodables.iso8601InstantDecodable)
+        val later = "2017-06-15T00:00:00Z".as[Instant over Unix](using instantDecodables.iso8601InstantDecodable)
         LeapSeconds.tai(later.long) - later.long
       . assert(_ == 37_000L)
 
       test(m"Instant.over[Tai] counts leap seconds"):
-        val later = t"2017-06-15T00:00:00Z".as[Instant over Unix]
+        val later = "2017-06-15T00:00:00Z".as[Instant over Unix]
         later.over[Tai].long - later.long
       . assert(_ == 37_000L)
 
       test(m"An instant round-trips through TAI and back to POSIX"):
-        val instant = t"2017-06-15T00:00:00Z".as[Instant over Unix]
+        val instant = "2017-06-15T00:00:00Z".as[Instant over Unix]
         instant.over[Tai].over[Unix] == instant
       . assert(_ == true)
 
@@ -2832,7 +2832,7 @@ object Tests extends Suite("time", m"Aviation Tests"):
 
       test(m"An inserted leap second grounds to the following second"):
         val leapMoment = Moment(2016-Dec-31, Clockface(23, 59, 59), tz"UTC", leap = Leap.Inserted)
-        leapMoment.instant == t"2017-01-01T00:00:00Z".as[Instant over Unix]
+        leapMoment.instant == "2017-01-01T00:00:00Z".as[Instant over Unix]
       . assert(_ == true)
 
       test(m"An inserted leap second's TAI is one second before the following second"):
@@ -2865,18 +2865,18 @@ object Tests extends Suite("time", m"Aviation Tests"):
       test(m"A Timespan encodes as an ISO-8601 duration"):
         Timespan(years = 1, months = 2, days = 3, hours = 4, minutes = 5, seconds = Quantity(6.0))
         . encode
-      . assert(_ == t"P1Y2M3DT4H5M6S")
+      . assert(_ == "P1Y2M3DT4H5M6S")
 
       test(m"A zero Timespan encodes as PT0S"):
         Timespan().encode
-      . assert(_ == t"PT0S")
+      . assert(_ == "PT0S")
 
       test(m"Fractional seconds encode with a decimal point"):
         Timespan(seconds = Quantity(1.5)).encode
-      . assert(_ == t"PT1.5S")
+      . assert(_ == "PT1.5S")
 
       test(m"An ISO-8601 duration parses to a Timespan"):
-        t"P1Y2M3DT4H5M6S".as[Timespan]
+        "P1Y2M3DT4H5M6S".as[Timespan]
       . assert(_ == Timespan(years = 1, months = 2, days = 3, hours = 4, minutes = 5,
             seconds = Quantity(6.0)))
 
@@ -2886,13 +2886,13 @@ object Tests extends Suite("time", m"Aviation Tests"):
       . assert(_ == true)
 
       test(m"A bare P is not a valid duration"):
-        capture(t"P".as[Timespan])
-      . assert(_ == Timespan.Error(t"P"))
+        capture("P".as[Timespan])
+      . assert(_ == Timespan.Error("P"))
 
       test(m"A duration's components must be in order, whole, and each given once"):
         List
-          ( t"", t"PT", t"1D", t"P1", t"P1D2Y", t"P1Y1Y", t"P1.5D", t"PT1D", t"P1H", t"PT.5S",
-            t"PT1.S", t"PT1.5M", t"P-1D", t"P1D ", t"P1Y2M3DT4H5M6S7" )
+          ( "", "PT", "1D", "P1", "P1D2Y", "P1Y1Y", "P1.5D", "PT1D", "P1H", "PT.5S",
+            "PT1.S", "PT1.5M", "P-1D", "P1D ", "P1Y2M3DT4H5M6S7" )
 
         . map: text => capture[Timespan.Error](text.as[Timespan]) == Timespan.Error(text)
       . assert(_.all(_ == true))
@@ -2920,31 +2920,31 @@ object Tests extends Suite("time", m"Aviation Tests"):
 
       test(m"A future single component reads as \"in …\""):
         Timespan(minutes = 18).show
-      . assert(_ == t"in 18 minutes")
+      . assert(_ == "in 18 minutes")
 
       test(m"A future two-component span joins with \"and\""):
         Timespan(hours = 1, seconds = Quantity(6.0)).show
-      . assert(_ == t"in 1 hour and 6 seconds")
+      . assert(_ == "in 1 hour and 6 seconds")
 
       test(m"A past single component reads as \"… ago\""):
         Timespan(minutes = -8).show
-      . assert(_ == t"8 minutes ago")
+      . assert(_ == "8 minutes ago")
 
       test(m"A past two-component span reads as \"… ago\""):
         Timespan(hours = -12, minutes = -38).show
-      . assert(_ == t"12 hours and 38 minutes ago")
+      . assert(_ == "12 hours and 38 minutes ago")
 
       test(m"A singular component is not pluralised"):
         Timespan(hours = 1).show
-      . assert(_ == t"in 1 hour")
+      . assert(_ == "in 1 hour")
 
       test(m"Three components use commas and a final \"and\""):
         Timespan(hours = 2, minutes = 5, seconds = Quantity(3.0)).show
-      . assert(_ == t"in 2 hours, 5 minutes and 3 seconds")
+      . assert(_ == "in 2 hours, 5 minutes and 3 seconds")
 
       test(m"A zero timespan reads as \"just now\""):
         Timespan().show
-      . assert(_ == t"just now")
+      . assert(_ == "just now")
 
     suite(m"Horology sexagesimal"):
       val horology = Horology.sexagesimal
@@ -3001,7 +3001,7 @@ object Tests extends Suite("time", m"Aviation Tests"):
         import dateFormats.iso8601DateFormat
         import timeFormats.iso8601TimeFormat
         Timestamp(2024-Jan-15, Clockface(14, 30, 59)).show
-      . assert(_ == t"14:30:59, 2024-01-15")
+      . assert(_ == "14:30:59, 2024-01-15")
 
       test(m"Timestamp.year accessor"):
         Timestamp(2024-Mar-15, Clockface(0, 0, 0)).year
@@ -3026,20 +3026,20 @@ object Tests extends Suite("time", m"Aviation Tests"):
       . assert(_ == (2024, Mar))
 
       test(m"Timestamp.decode 'YYYY-MM-DDTHH:MM:SS'"):
-        t"2024-01-15T14:30:59".as[Timestamp]
+        "2024-01-15T14:30:59".as[Timestamp]
       . assert(_ == Timestamp(2024-Jan-15, Clockface(14, 30, 59)))
 
       test(m"Timestamp.decode 'YYYY-MM-DD HH:MM:SS'"):
-        t"2024-01-15 14:30:59".as[Timestamp]
+        "2024-01-15 14:30:59".as[Timestamp]
       . assert(_ == Timestamp(2024-Jan-15, Clockface(14, 30, 59)))
 
       test(m"Timestamp.decode rejects malformed input"):
-        capture(t"not-a-timestamp".as[Timestamp])
+        capture("not-a-timestamp".as[Timestamp])
       . matches:
           case _: Timestamp.Error =>
 
       test(m"Timestamp.decode rejects invalid month"):
-        capture(t"2024-13-15T14:30:59".as[Timestamp])
+        capture("2024-13-15T14:30:59".as[Timestamp])
       . matches:
           case _: Timestamp.Error =>
 
@@ -3072,7 +3072,7 @@ object Tests extends Suite("time", m"Aviation Tests"):
     suite(m"Time Zone Database"):
       def resource(path: String): Text =
         val stream = runtimeClass(Tests).getResourceAsStream(path).nn
-        try scala.io.Source.fromInputStream(stream)(using scala.io.Codec.UTF8).mkString.tt
+        try scala.io.Source.fromInputStream(stream)(using scala.io.Codec.UTF8).mkString
         finally stream.close()
 
       val database: Tzdb.Database = Tzdb.Database.bundled
@@ -3087,7 +3087,7 @@ object Tests extends Suite("time", m"Aviation Tests"):
         val (initial, transitions) = zone.transitions(low, high)
 
         def line(state: Tzdb.State): Text =
-          t"${state.offset.show} ${if state.daylight then t"1" else t"0"} ${state.abbreviation}"
+          t"${state.offset.show} ${if state.daylight then "1" else "0"} ${state.abbreviation}"
 
         def recur(todo: List[Tzdb.Transition], last: Tzdb.State, done: List[Text]): List[Text] =
           todo match
@@ -3109,15 +3109,15 @@ object Tests extends Suite("time", m"Aviation Tests"):
       // Each zone of `tzdb.transitions`, with how many transitions the reference has for it,
       // and their digest.
       val reference: List[(Text, Int, Text)] =
-        resource("/aviation/tzdb.transitions").cut(t"\n").filter: line =>
-          !line.starts(t"#") && line.length > 0
+        resource("/aviation/tzdb.transitions").cut("\n").filter: line =>
+          !line.starts("#") && line.length > 0
         . map: line =>
-            line.cut(t"\t").absolve match
+            line.cut("\t").absolve match
               case name :: count :: hash :: _ => (name, count.as[Int], hash)
 
       test(m"The release which is bundled is the one the reference was made from"):
         database.version
-      . assert(_ == t"2026f")
+      . assert(_ == "2026f")
 
       test(m"Every zone of the release is read"):
         reference.filter { (name, _, _) => database.zones.at(name).absent }.map(_(0))
@@ -3140,13 +3140,13 @@ object Tests extends Suite("time", m"Aviation Tests"):
       // line, and not only as a digest which does not match.
       val samples: List[(Text, List[Text])] =
         // What is before the first zone is the file's heading.
-        resource("/aviation/tzdb.samples").cut(t"\nZone ").absolve match
+        resource("/aviation/tzdb.samples").cut("\nZone ").absolve match
           case _ :: blocks => blocks.map: block =>
-            block.cut(t"\n").filter(_.length > 0).absolve match
+            block.cut("\n").filter(_.length > 0).absolve match
               case name :: lines => (name, lines)
 
       test(m"The zones kept in full are those the reference names"):
-        samples.map(_(0)).has(t"Europe/London") && samples.size == 12
+        samples.map(_(0)).has("Europe/London") && samples.size == 12
       . assert(_ == true)
 
       test(m"Each zone kept in full has every line the reference has"):
@@ -3177,31 +3177,31 @@ object Tests extends Suite("time", m"Aviation Tests"):
       . assert(_ == Nil)
 
       test(m"A name which is a link stands for the zone it links to"):
-        (database.canonical(t"Europe/Belfast"), database.canonical(t"Asia/Calcutta"))
-      . assert(_ == (t"Europe/London", t"Asia/Kolkata"))
+        (database.canonical("Europe/Belfast"), database.canonical("Asia/Calcutta"))
+      . assert(_ == ("Europe/London", "Asia/Kolkata"))
 
       test(m"A zone found by a link has the link's name"):
-        database.zone(t"Europe/Belfast").let(_.name)
-      . assert(_ == t"Europe/Belfast")
+        database.zone("Europe/Belfast").let(_.name)
+      . assert(_ == "Europe/Belfast")
 
       test(m"A name the database does not have is no zone"):
-        database.zone(t"Illyria/Orsino").absent
+        database.zone("Illyria/Orsino").absent
       . assert(_ == true)
 
       // A zone of the release; one which is not there has no eras, and fails what asks of it.
       def zone(name: Text): Tzdb.Zone = database.zone(name).or(Tzdb.Zone(name, Nil))
 
-      val london: Tzdb.Zone = zone(t"Europe/London")
-      val lordHowe: Tzdb.Zone = zone(t"Australia/Lord_Howe")
+      val london: Tzdb.Zone = zone("Europe/London")
+      val lordHowe: Tzdb.Zone = zone("Australia/Lord_Howe")
 
       test(m"What holds at an instant has its offset, saving and name"):
         // Noon UT on 15 July 2024, and on 15 January 2024
         (london.at(1721044800L), london.at(1705320000L))
-      . assert(_ == (Tzdb.State(3600, true, t"BST"), Tzdb.State(0, false, t"GMT")))
+      . assert(_ == (Tzdb.State(3600, true, "BST"), Tzdb.State(0, false, "GMT")))
 
       test(m"Before a zone's first rule it keeps local mean time"):
         london.at(-5000000000L)
-      . assert(_ == Tzdb.State(-75, false, t"LMT"))
+      . assert(_ == Tzdb.State(-75, false, "LMT"))
 
       test(m"A zone is answered beyond the year its table is first made for"):
         // Noon UT on 15 July 2300, and on 15 January 2300
@@ -3247,22 +3247,22 @@ object Tests extends Suite("time", m"Aviation Tests"):
 
         val rules: List[Rule] =
           List
-            ( Rule(1601, Forever, Mar, Day.Last(Weekday.Sun), 7200, Reckoning.Wall, 3600, true, t"S"),
-              Rule(1601, Forever, Oct, Day.After(Weekday.Sun, 25), 10800, Reckoning.Wall, 0, false, t"") )
+            ( Rule(1601, Forever, Mar, Day.Last(Weekday.Sun), 7200, Reckoning.Wall, 3600, true, "S"),
+              Rule(1601, Forever, Oct, Day.After(Weekday.Sun, 25), 10800, Reckoning.Wall, 0, false, "") )
 
         Zone
-          ( t"Illyria/Orsino",
+          ( "Illyria/Orsino",
             List
-              ( Era(4520, t"LMT", until = Until(1601)),
-                Era(3600, t"I%sT", rules) ) )
+              ( Era(4520, "LMT", until = Until(1601)),
+                Era(3600, "I%sT", rules) ) )
 
       test(m"A zone written in code answers as one from the database does"):
         // Noon UT on 15 July 2024, on 15 January 2024, and in 1600
         (illyria.at(1721044800L), illyria.at(1705320000L), illyria.at(-11670000000L))
       . assert:
-          _ == ( Tzdb.State(7200, true, t"IST"),
-                 Tzdb.State(3600, false, t"IT"),
-                 Tzdb.State(4520, false, t"LMT") )
+          _ == ( Tzdb.State(7200, true, "IST"),
+                 Tzdb.State(3600, false, "IT"),
+                 Tzdb.State(4520, false, "LMT") )
 
       test(m"A zone written in code has the transitions its rules give"):
         // The whole of 2024: the clocks change at 01:00 UT on 31 March and on 27 October
@@ -3275,32 +3275,32 @@ object Tests extends Suite("time", m"Aviation Tests"):
       . assert(_ == Clockface(14, 0, 0))
 
       test(m"A zone found by a link is inspected under the link's name"):
-        val read = database.zone(t"Europe/Belfast").let: zone =>
-          safely(Tzdb.Database.zone(t"Europe/Belfast", zone.inspect))
+        val read = database.zone("Europe/Belfast").let: zone =>
+          safely(Tzdb.Database.zone("Europe/Belfast", zone.inspect))
 
         read.let { zone => (zone.name, canonical(zone)) }
-      . assert(_ == (t"Europe/Belfast", canonical(london)))
+      . assert(_ == ("Europe/Belfast", canonical(london)))
 
       test(m"A zone written in code is inspected as the database would write it"):
         illyria.inspect
       . assert:
-          _ == t"""Rule A 1601 max - Mar lastSun 2:00 1:00 S
+          _ == """Rule A 1601 max - Mar lastSun 2:00 1:00 S
 Rule A 1601 max - Oct Sun>=25 3:00 0:00 -
 Zone Illyria/Orsino 1:15:20 - LMT 1601 Jan 1 0:00
      1:00 A I%sT"""
 
       test(m"A time zone is inspected as its zone is"):
         (Timezone(illyria).inspect == illyria.inspect, tz"+05:30".inspect)
-      . assert(_ == (true, t"Zone +05:30 5:30 - +05:30"))
+      . assert(_ == (true, "Zone +05:30 5:30 - +05:30"))
 
       test(m"Eras which follow the same rules are inspected with one set of them"):
-        tz"Europe/London".inspect.cut(t"\n").filter(_.starts(t"     ")).map(_.cut(t" ").filter(_.length > 0))
+        tz"Europe/London".inspect.cut("\n").filter(_.starts("     ")).map(_.cut(" ").filter(_.length > 0))
       . assert:
           _ == List
-                ( List(t"0:00", t"A", t"%s", t"1968", t"Oct", t"27", t"0:00"),
-                  List(t"1:00", t"-", t"BST", t"1971", t"Oct", t"31", t"2:00u"),
-                  List(t"0:00", t"A", t"%s", t"1996", t"Jan", t"1", t"0:00"),
-                  List(t"0:00", t"B", t"GMT/BST") )
+                ( List("0:00", "A", "%s", "1968", "Oct", "27", "0:00"),
+                  List("1:00", "-", "BST", "1971", "Oct", "31", "2:00u"),
+                  List("0:00", "A", "%s", "1996", "Jan", "1", "0:00"),
+                  List("0:00", "B", "GMT/BST") )
 
       test(m"The database made part of a program has every zone as the reference has it"):
         val embedded: Tzdb.Database = Tzdb.Database.embedded
@@ -3309,14 +3309,14 @@ Zone Illyria/Orsino 1:15:20 - LMT 1601 Jan 1 0:00
           embedded.zones.at(name).lay(true)(digest.compose(canonical)(_) != hash)
 
         (embedded.version, embedded.links.size == database.links.size, wrong.map(_(0)))
-      . assert(_ == (t"2026f", true, Nil))
+      . assert(_ == ("2026f", true, Nil))
 
       test(m"A zone is found by name, and by a name which links to it"):
-        (Timezone(t"Europe/London").zone.at(1721044800L), Timezone(t"GB").zone.at(1721044800L))
-      . assert(_ == (Tzdb.State(3600, true, t"BST"), Tzdb.State(3600, true, t"BST")))
+        (Timezone("Europe/London").zone.at(1721044800L), Timezone("GB").zone.at(1721044800L))
+      . assert(_ == (Tzdb.State(3600, true, "BST"), Tzdb.State(3600, true, "BST")))
 
       test(m"Two zones of one name are the same zone"):
-        Timezone(t"Europe/London") == tz"Europe/London"
+        Timezone("Europe/London") == tz"Europe/London"
       . assert(_ == true)
 
       // A literal expands to the code which constructs its zone: nothing is read as it runs.
@@ -3331,15 +3331,15 @@ Zone Illyria/Orsino 1:15:20 - LMT 1601 Jan 1 0:00
 
       test(m"A link written as a literal is the zone it links to"):
         (tz"GB".name, tz"GB".zone.at(1721044800L))
-      . assert(_ == (t"GB", Tzdb.State(3600, true, t"BST")))
+      . assert(_ == ("GB", Tzdb.State(3600, true, "BST")))
 
       test(m"An offset is a zone which never changes"):
-        List(t"Z", t"+01:00", t"-0330", t"+5", t"UTC+2", t"GMT-08:00", t"+05:30:15").map: name =>
+        List("Z", "+01:00", "-0330", "+5", "UTC+2", "GMT-08:00", "+05:30:15").map: name =>
           Timezone(name).zone.at(0L).offset
       . assert(_ == List(0, 3600, -12600, 18000, 7200, -28800, 19815))
 
       test(m"An offset which cannot be is no zone"):
-        List(t"+19:00", t"+01:60", t"+1:00", t"+", t"UTC+", t"+010", t"01:00").map: name =>
+        List("+19:00", "+01:60", "+1:00", "+", "UTC+", "+010", "01:00").map: name =>
           safely(Timezone(name)).absent
       . assert(_ == List(true, true, true, true, true, true, true))
 
@@ -3350,16 +3350,16 @@ Zone Illyria/Orsino 1:15:20 - LMT 1601 Jan 1 0:00
           Instant.of[Unix](1721044800000L).in(zone).show
       . assert:
           _ == List
-                ( t"2024-07-15T13:00:00+01:00",
-                  t"2024-07-15T17:30:00+05:30",
-                  t"2024-07-15T09:30:00-02:30",
-                  t"2024-07-15T12:00:00Z",
-                  t"2024-07-15T04:00:00-08:00" )
+                ( "2024-07-15T13:00:00+01:00",
+                  "2024-07-15T17:30:00+05:30",
+                  "2024-07-15T09:30:00-02:30",
+                  "2024-07-15T12:00:00Z",
+                  "2024-07-15T04:00:00-08:00" )
 
       test(m"A moment before standard time shows the seconds of local mean time"):
         import calendars.gregorianCalendar
         Moment(1800-Jan-1, Clockface(12, 0, 0), tz"Europe/London").show
-      . assert(_ == t"1800-01-01T12:00:00-00:01:15")
+      . assert(_ == "1800-01-01T12:00:00-00:01:15")
 
     suite(m"Compile-time error positioning"):
       test(m"a bad start segment underlines just that segment"):
@@ -3394,11 +3394,11 @@ Zone Illyria/Orsino 1:15:20 - LMT 1601 Jan 1 0:00
       test(m"An RFC 1123 timestamp with several bad fields accrues each error"):
         // Both day digits and one year digit are wrong: three independent format errors,
         // and no phantom `Invalid`-date error from a synthesised fallback date.
-        collectTime { Rfc1123.parse(t"Wed, XY Jul 20A2 17:45:00 GMT"); () }.count
+        collectTime { Rfc1123.parse("Wed, XY Jul 20A2 17:45:00 GMT"); () }.count
       . assert(_ == 3)
 
       test(m"A truncated ISO 8601 date accrues one error, not a masqueraded today()"):
-        collectTime { Iso8601.parse(t"2011-"); () }.count
+        collectTime { Iso8601.parse("2011-"); () }.count
       . assert(_ == 1)
 
     suite(m"Native-rendering coverage"):
@@ -3419,42 +3419,42 @@ Zone Illyria/Orsino 1:15:20 - LMT 1601 Jan 1 0:00
 
       test(m"a date inspects as an ISO 8601 timestamp"):
         (2024-Jan-15).inspect
-      . assert(_ == t"2024-01-15T00:00:00")
+      . assert(_ == "2024-01-15T00:00:00")
 
       test(m"a timestamp keeps its time of day"):
         ts"2024-01-15T09:30:00".inspect
-      . assert(_ == t"2024-01-15T09:30:00")
+      . assert(_ == "2024-01-15T09:30:00")
 
       // Ascribed: `Year.apply` is `inline`, so an unascribed `ts"2024"` types as the underlying
       // `Int` and would reach `Int`'s instance rather than `Year`'s.
       test(m"a year is not rendered as a bare number"):
         (ts"2024": Year).inspect
-      . assert(_ == t"2024ʸ")
+      . assert(_ == "2024ʸ")
 
       test(m"a day of the month is not rendered as a bare number"):
         (Day(8): Day).inspect
-      . assert(_ == t"8ᵈ")
+      . assert(_ == "8ᵈ")
 
       test(m"a count of working days has its own suffix"):
         WorkingDays(5).inspect
-      . assert(_ == t"5ʷᵈ")
+      . assert(_ == "5ʷᵈ")
 
       test(m"an instant shows its raw ticks"):
         Instant.of[Unix](1720000000000L).inspect
-      . assert(_ == t"⧗1720000000000")
+      . assert(_ == "⧗1720000000000")
 
       test(m"an anniversary inspects as an ISO yearless date"):
         (2024-Jan-15).anniversary.inspect
-      . assert(_ == t"--01-15")
+      . assert(_ == "--01-15")
 
       test(m"a timespan inspects as an ISO 8601 duration"):
         dur"P1Y2M3DT4H5M6S".inspect
-      . assert(_ == t"P1Y2M3DT4H5M6S")
+      . assert(_ == "P1Y2M3DT4H5M6S")
 
       test(m"a recurrence inspects as an ISO repeating interval"):
         rec"R3/2024-01-01/P1M".inspect
-      . assert(_ == t"R3/2024-01-01T00:00:00/P1M")
+      . assert(_ == "R3/2024-01-01T00:00:00/P1M")
 
       test(m"a recurrence rule carries its start"):
         Rrule(2024-Jan-15, Frequency.Monthly, count = 4).inspect
-      . assert(_ == t"Rrule(2024-01-15T00:00:00 ╱ FREQ=MONTHLY;COUNT=4)")
+      . assert(_ == "Rrule(2024-01-15T00:00:00 ╱ FREQ=MONTHLY;COUNT=4)")

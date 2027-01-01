@@ -64,15 +64,15 @@ private[punctuation] final class BlockParser:
   def parse(text: Text): Markdown of Layout =
     // `String.indexOf(char)` is JIT-intrinsified to a vectorised scan; this
     // beats a char-by-char Cursor traversal for line iteration.
-    val s = text.s
-    val len = s.length
+    val s = text
+    val len = Primitive.length(s)
     var pos = 0
     var lineNum = 0
 
     while pos < len do
-      val nlPos = s.indexOf('\n', pos)
+      val nlPos = Primitive.indexOf(s, '\n', pos)
       val end = if nlPos < 0 then len else nlPos
-      val line = if pos == 0 && end == len then text else s.substring(pos, end).nn.tt
+      val line = if pos == 0 && end == len then text else Primitive.substring(s, pos, end)
       processLine(line, lineNum.z)
 
       if nlPos < 0 then pos = len
@@ -258,19 +258,19 @@ private[punctuation] final class BlockParser:
 
   private def tryOpenOneContainer(line: Text, ln: Ordinal): (Text, Boolean) =
     // BlockQuote `>`
-    val s = line.s
-    val n = s.length
+    val s = line
+    val n = Primitive.length(s)
     var i = 0
     var indent = 0
-    while i < n && s.charAt(i) == ' ' && indent < 4 do { i += 1; indent += 1 }
+    while i < n && Primitive.charAt(s, i) == ' ' && indent < 4 do { i += 1; indent += 1 }
 
-    if indent < 4 && i < n && s.charAt(i) == '>' then
+    if indent < 4 && i < n && Primitive.charAt(s, i) == '>' then
       i += 1
       val colAfterMarker = indent + 1
       var leftover = 0
       var startCol = colAfterMarker
 
-      if i < n then s.charAt(i) match
+      if i < n then Primitive.charAt(s, i) match
         case ' ' =>
           i += 1; startCol = colAfterMarker + 1
 
@@ -285,8 +285,8 @@ private[punctuation] final class BlockParser:
       closeOpenLeafForNewBlock()
       val bq = BlockQuoteBuilder(ln)
       openStack += bq
-      val tail = if i >= n then "" else s.substring(i, n).nn
-      val rest = ParserSupport.buildResidual(tail, startCol, leftover).tt
+      val tail = if i >= n then "" else Primitive.substring(s, i, n)
+      val rest = ParserSupport.buildResidual(tail, startCol, leftover)
       return (rest, true)
 
     // Thematic break has higher priority than bullet/ordered list markers
