@@ -193,7 +193,7 @@ jiku 2 language
 
 % 0 1 0 0d795b8e1ba516330212677014b34e8c
 
-@ 0 23 0 08cdd4e15e865fda1fdb2d20d8142c0b
+@ 0 24 0 0daddeebc1680f8506c650a966bf05b6
 +   entry .version   la versión del formato del índice, escrita en la primera línea de cada fichero
 +   entry .hole      el carácter que ocupa en un nombre el lugar de una parte que solo se conoce en tiempo de ejecución
 +       Una sustitución en `m"…"`, o la totalidad de un nombre que no es un literal. Se escribe
@@ -206,9 +206,10 @@ jiku 2 language
 +       unidad de un compilador interactivo. No se notifica nada, y el resultado está vacío cuando Probably
 +       no está en el classpath del compilador. El `Record#line` de cada uno es la línea que da `index`.
 +   entry .Extent   dónde está una declaración en su fuente
-+       La de una prueba es la de la aplicación que la declara,
-+       `test(m"…")`, sin su cuerpo ni su aserción; la de un grupo es el
-+       bloque `suite(m"…")` entero, y la de una suite, la clase entera.
++     detail
++         La de una prueba es la de la aplicación que la declara,
++         `test(m"…")`, sin su cuerpo ni su aserción; la de un grupo es el
++         bloque `suite(m"…")` entero, y la de una suite, la clase entera.
 +     entry #start   el desplazamiento de su primer carácter en el texto de la fuente
 +     entry #end     el desplazamiento del carácter posterior al último
 +     entry #line    la línea de su primer carácter, contada desde 1

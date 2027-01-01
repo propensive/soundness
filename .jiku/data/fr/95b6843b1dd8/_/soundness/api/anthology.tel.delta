@@ -3,8 +3,8 @@ jiku 2 language
 @ 0 1 0 0cd51608e12a1c261254b222ac19d004
 +   entry .Notice
 +     info
-+         un diagnostic : son importance, son fichier, son message, son étendue, son balisage
-+         sémantique, son code bolt, les endroits liés et les correctifs
++         un diagnostic : importance, fichier, message, étendue, balisage sémantique, code bolt,
++         endroits liés et correctifs
 
 @ 0 8 0 1300f1bbde92ca361163fdc910913e2b
 +         `#related` et `#fixes` sont ce que `Scalac` transmet des autres endroits que, selon le
@@ -46,7 +46,7 @@ jiku 2 language
 +       `dotty.tools.dotc.config.Properties.versionNumberString` : la version du `scala3-compiler`
 +       présent sur le classpath d'exécution, qui est ce qu'indiquent la `#version` de chaque
 +       `Scalac` et la `version` de chaque processus.
-+   entry .Loading   le chargeur de classes dans lequel s'exécute le compilateur : le sien, un chargeur qui lui est donné, celui de l'outil, ou un chargeur en couches
++   entry .Loading   le chargeur de classes où s'exécute le compilateur : le sien, un chargeur qui lui est donné, celui de l'outil, ou un chargeur en couches
 +     detail
 +         Le compilateur trouve les macros et les plugins d'une compilation par un chargeur de
 +         classes dont le parent est le sien, si bien qu'une classe présente à la fois dans le

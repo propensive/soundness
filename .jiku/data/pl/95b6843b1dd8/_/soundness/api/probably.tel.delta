@@ -193,7 +193,7 @@ jiku 2 language
 
 % 0 1 0 0d795b8e1ba516330212677014b34e8c
 
-@ 0 23 0 08cdd4e15e865fda1fdb2d20d8142c0b
+@ 0 24 0 0daddeebc1680f8506c650a966bf05b6
 +   entry .version   wersja formatu indeksu, zapisywana w pierwszym wierszu każdego pliku
 +   entry .hole      znak, który zastępuje w nazwie część znaną dopiero w czasie wykonania
 +       Podstawienie w `m"…"` albo cała nazwa, która nie jest literałem. W wierszu indeksu
@@ -206,9 +206,10 @@ jiku 2 language
 +       jednostka interaktywnego kompilatora. Nic nie jest zgłaszane, a wynik jest pusty, gdy
 +       Probably nie ma na ścieżce klas kompilatora. `Record#line` każdego to wiersz, który daje `index`.
 +   entry .Extent   gdzie deklaracja znajduje się w swoim źródle
-+       Zakres testu to zakres aplikacji, która go deklaruje, `test(m"…")`, bez jego ciała i
-+       asercji; zakres grupy to cały blok `suite(m"…")`, a zakres zestawu – cała
-+       klasa.
++     detail
++         Zakres testu to zakres aplikacji, która go deklaruje, `test(m"…")`, bez jego ciała i
++         asercji; zakres grupy to cały blok `suite(m"…")`, a zakres zestawu – cała
++         klasa.
 +     entry #start   przesunięcie jej pierwszego znaku w tekście źródła
 +     entry #end     przesunięcie znaku za jej ostatnim znakiem
 +     entry #line    wiersz jej pierwszego znaku, liczony od 1

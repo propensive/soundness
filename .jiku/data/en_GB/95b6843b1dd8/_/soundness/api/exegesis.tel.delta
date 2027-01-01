@@ -6,22 +6,45 @@ jiku 2 language
 @ 0 1 0 1980896485926b7c0e000bac5ad58396
 +     entry #textDocumentSyncOptions   synchronisation in full, sent in place of `textDocumentSync`
 
-@ 0 4 0 007c5f06082a21b70be64658b3cbb923
-+         Only the `changes` form of the protocol's edit is modelled, not document changes with
-+         versions.
+% 0 4 0 007c5f06082a21b70be64658b3cbb923
 
-@ 0 2 0 17f7f7ea9c282d0702802576f8220be9
-+         What an `inlineValues` handler returns a list of. Only the literal-text form of the
-+         protocol's inline value is modelled.
+% 0 2 0 17f7f7ea9c282d0702802576f8220be9
 
-@ 0 4 0 04636c25f2cce6991fdffefe310022ef
-+         What a `diagnostics` handler returns, and `Connection#diagnostics` asks for. Only the
-+         `full` kind is modelled: `kind` defaults to it, and an unchanged report is expressed by
-+         returning the same `resultId`.
+% 0 4 0 04636c25f2cce6991fdffefe310022ef
 
 @ 0 32 0 16ccb77bf6047cef0dd96f8d2ae6f293
-+         Not modelled, since the client-capabilities record is large and a server reads only
-+         the corners it cares about; a `dynamicAccess.dynamicJson` import reaches into it.
++         A `dynamicAccess.dynamicJson` import reaches into it; `#capabilities` reads the
++         corners a server most often needs.
++     entry #capabilities   the editor's capabilities, as an `Lsp.ClientCapabilities`
++     entry #cancelled   whether the editor has cancelled the request this handler serves
++         The editor has then been answered `RequestCancelled` already, and what the handler
++         returns is not sent, so a handler which finds itself cancelled may return whatever
++         is cheapest. Always `false` in the handler of a notification.
++     entry #onCancel   has an action run when the request is cancelled, or now if it has been already
++         The place to tell whatever the handler waits on to stop. The action runs on the
++         thread which reads the editor, perhaps after the handler has returned, so it is
++         pure: it offers to a promise or sets a flag which the handler's wait is watching.
++
++         ```scala
++         import soundness.*
++
++         object Searching:
++           import Lsp.*
++
++           def register(using Lsp.Registry^): Unit =
++             workspaceSymbols:
++               val abandoned: Promise[Unit] = Promise()
++               workspace.onCancel(() => abandoned.offer(()))
++               Nil
++         ```
++     entry #workDoneToken   the token the editor sent for the request's progress, if any
++     entry #partialResultToken   the token the editor sent for the request's partial results, if any
++     entry #progress   reports progress on the request's token, and says whether there was one
++         A `WorkDoneProgressBegin`, then any number of `WorkDoneProgressReport`s, then a
++         `WorkDoneProgressEnd`.
++     entry #partial   sends part of the request's result on its token, and says whether there was one
++         What is sent this way is not sent again: a handler which has sent it all returns an
++         empty result.
 
 @ 0 1 0 0d80ce2e16ea26f81a0a4803049af76e
 +   entry .connected   runs a block once, on a task of its own, as soon as the server upstream has been initialised

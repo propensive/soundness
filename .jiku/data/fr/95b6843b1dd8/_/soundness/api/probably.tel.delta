@@ -229,7 +229,7 @@ jiku 2 language
 
 % 0 1 0 0d795b8e1ba516330212677014b34e8c
 
-@ 0 23 0 08cdd4e15e865fda1fdb2d20d8142c0b
+@ 0 24 0 0daddeebc1680f8506c650a966bf05b6
 +   entry .version
 +     info
 +         la version du format d'index, écrite sur la première ligne de chaque fichier

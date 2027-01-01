@@ -194,7 +194,7 @@ jiku 2 language
 
 % 0 1 0 0d795b8e1ba516330212677014b34e8c
 
-@ 0 23 0 08cdd4e15e865fda1fdb2d20d8142c0b
+@ 0 24 0 0daddeebc1680f8506c650a966bf05b6
 +   entry .version   versi format indeks, yang ditulis di baris pertama setiap berkas
 +   entry .hole      karakter yang dalam sebuah nama mewakili bagian yang baru diketahui saat runtime
 +       Substitusi dalam `m"…"`, atau keseluruhan nama yang bukan literal. Ia ditulis
@@ -207,9 +207,10 @@ jiku 2 language
 +       pada kompiler interaktif. Tidak ada yang dilaporkan, dan hasilnya kosong bila Probably tidak
 +       ada di classpath kompiler. `Record#line` masing-masing adalah baris yang diberikan `index`.
 +   entry .Extent   di mana sebuah deklarasi berada dalam sumbernya
-+       Cakupan sebuah tes adalah cakupan aplikasi yang mendeklarasikannya, `test(m"…")`, tanpa
-+       badan atau asersinya; cakupan sebuah grup adalah seluruh blok `suite(m"…")`, dan cakupan
-+       sebuah suite adalah seluruh kelasnya.
++     detail
++         Cakupan sebuah tes adalah cakupan aplikasi yang mendeklarasikannya, `test(m"…")`, tanpa
++         badan atau asersinya; cakupan sebuah grup adalah seluruh blok `suite(m"…")`, dan cakupan
++         sebuah suite adalah seluruh kelasnya.
 +     entry #start   offset karakter pertamanya dalam teks sumber
 +     entry #end     offset karakter setelah karakter terakhirnya
 +     entry #line    baris karakter pertamanya, dihitung dari 1

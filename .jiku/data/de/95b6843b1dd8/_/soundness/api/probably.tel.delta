@@ -190,7 +190,7 @@ jiku 2 language
 
 % 0 1 0 0d795b8e1ba516330212677014b34e8c
 
-@ 0 23 0 08cdd4e15e865fda1fdb2d20d8142c0b
+@ 0 24 0 0daddeebc1680f8506c650a966bf05b6
 +   entry .version   die Version des Indexformats, geschrieben in die erste Zeile jeder Datei
 +   entry .hole      das Zeichen, das in einem Namen für einen Teil steht, der erst zur Laufzeit bekannt ist
 +       Eine Substitution in `m"…"` oder das Ganze eines Namens, der kein
@@ -203,9 +203,10 @@ jiku 2 language
 +       eines interaktiven Compilers ist. Nichts wird gemeldet, und das Ergebnis ist leer, wo Probably nicht auf
 +       dem Klassenpfad des Compilers liegt. `Record#line` eines jeden ist die Zeile, die `index` liefert.
 +   entry .Extent   wo eine Deklaration in ihrem Quelltext steht
-+       Die eines Tests ist die der Applikation, die ihn deklariert,
-+       `test(m"…")`, ohne seinen Rumpf oder seine Zusicherung; die einer Gruppe
-+       ist der ganze `suite(m"…")`-Block und die einer Suite die ganze Klasse.
++     detail
++         Die eines Tests ist die der Applikation, die ihn deklariert,
++         `test(m"…")`, ohne seinen Rumpf oder seine Zusicherung; die einer Gruppe
++         ist der ganze `suite(m"…")`-Block und die einer Suite die ganze Klasse.
 +     entry #start   der Offset ihres ersten Zeichens im Text der Quelle
 +     entry #end     der Offset des Zeichens nach ihrem letzten
 +     entry #line    die Zeile ihres ersten Zeichens, ab 1 gezählt
